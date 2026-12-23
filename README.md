@@ -1,6 +1,6 @@
 # JodaChess — The Open-Mind AI Chess Coach
 
-> **Version:** `0.4.11` (`v0.4.0` GA Live — Bug `#86` legacy IANA timezone canonicalization & `tzdata` bundling; Bug `#87` blocked kingless pawn deadlock fix; Story `#85` all 6 phases / 174 modules playable, 9-viewport audit; Story `#84` Annotated Rapid Diary `/profile/diary`, Per-Phase Lazy Catalog Caching & 32-Badge E2E Verification Complete · Epic `#74` Phase 6 Yusupov & Epic `#67` Phase 5 Woodpecker Complete)  
+> **Version:** `0.5.0` (`v0.5.0` Active — Story `#92` 9-theme 3D Framed Tray / Frameless Slab chessboard & 12 luxury satin WebP figurines in `ChessBoard.tsx`; `v0.4.0` GA Live — Bug `#86` legacy IANA timezone canonicalization & `tzdata` bundling; Bug `#87` blocked kingless pawn deadlock fix; Story `#85` all 6 phases / 174 modules playable, 9-viewport audit)  
 > **Target Audience:** Beginners through intermediate club players (`Unrated → 1550+ Rapid` live in `v0.3.0`; `2100+` in `v0.4.0`).  
 > **Deployment Target:** Google Cloud Run (`europe-west1` Always-Free) + Firebase Auth + Firestore.
 

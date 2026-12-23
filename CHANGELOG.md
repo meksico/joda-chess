@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- Implemented `#92` (Parent `#90`, `v0.5.0`): upgraded shared `ChessBoard.tsx` (inherited by all 8 arenas) to render the 12 approved pre-baked `216×324` luxury 3D satin WebP figurines (`frontend/public/pieces/luxury-satin/*.webp`, preloaded in `frontend/index.html`, with `image/webp` MIME and `public, max-age=86400` cache headers in `backend/src/jodachess/presentation/app.py`), added `frontend/src/shared/boardThemes.ts` with 9 typed themes and `localStorage` persistence (`forest` + `tray` default), added 9 `[data-board-theme]` CSS token blocks, `.cboard-stage` stacking isolation + container-query square sizing, `.cboard--tray` / `.cboard--slab`, and exact `.piece-wrap--luxury` seating in `frontend/src/index.css`, raised `BoardArrowsOverlay.tsx` to `z-[120]` strictly inside `.cb-grid-well`, preserved all existing ARIA/`data-*` selectors, and verified unit, backend, and 5-viewport Playwright E2E checks including `568×320` zero overflow (`REQ-VIS-007`).
+
 ## [0.4.11] - 2026-12-15
 
 ### Fixed

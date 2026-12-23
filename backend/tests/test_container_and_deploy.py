@@ -13,7 +13,11 @@ from fastapi.testclient import TestClient
 
 from jodachess.config import Settings
 from jodachess.domain.models import LEGACY_IANA_TIMEZONE_ALIASES
-from jodachess.presentation.app import create_app
+from jodachess.presentation.app import (
+    _resolve_static_cache_control,
+    _resolve_static_media_type,
+    create_app,
+)
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
@@ -94,6 +98,12 @@ def test_spa_static_fallback_mime_types_cache_headers_and_api_404(
     api_404 = client.get("/api/does-not-exist")
     assert api_404.status_code == 404
     assert api_404.json()["error"] == "NotFoundError"
+
+    assert _resolve_static_media_type(Path("wK.webp")) == "image/webp"
+    assert (
+        _resolve_static_cache_control("pieces/luxury-satin/wK.webp")
+        == "public, max-age=86400"
+    )
 
     traversal_res = client.get("/..%2Fsecret.txt")
     assert traversal_res.status_code == 200

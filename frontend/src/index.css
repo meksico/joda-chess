@@ -7,6 +7,115 @@
   --bg-card: #26334a;
   --sq-light: #e8dcc4;
   --sq-dark: #7d9468;
+  /* Default board theme tokens (Botanical Forest) */
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #faf8e4 0%, #f3f1d8 72%, #e5e3c4 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #88a769 0%, #7a985c 72%, #68854b 100%);
+  --frame-bg: #322d2a;
+  --frame-lip: #1c1b19;
+  --frame-void: #292724;
+  --coord-color: rgba(212, 210, 200, 0.76);
+  --lip-light: #bcb99c;
+  --lip-dark: #4f6938;
+}
+
+/* ============ 9 APPROVED REFERENCE BOARD THEMES (#92) ============ */
+[data-board-theme="sand"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #fff2c6 0%, #f7e6b6 72%, #e8d49e 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #d9c28a 0%, #d0b67e 72%, #bfa46c 100%);
+  --frame-bg: #5b4f39;
+  --frame-lip: #3c3324;
+  --frame-void: #4a3f2d;
+  --coord-color: rgba(242, 228, 194, 0.80);
+  --lip-light: #c0af84;
+  --lip-dark: #9c895e;
+}
+
+[data-board-theme="forest"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #faf8e4 0%, #f3f1d8 72%, #e5e3c4 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #88a769 0%, #7a985c 72%, #68854b 100%);
+  --frame-bg: #322d2a;
+  --frame-lip: #1c1b19;
+  --frame-void: #292724;
+  --coord-color: rgba(212, 210, 200, 0.76);
+  --lip-light: #bcb99c;
+  --lip-dark: #4f6938;
+}
+
+[data-board-theme="nordic"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #f1f0dc 0%, #e7e6cf 72%, #d8d7bd 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #628bb0 0%, #527a9e 72%, #436788 100%);
+  --frame-bg: #2c445c;
+  --frame-lip: #1c2d3e;
+  --frame-void: #263c52;
+  --coord-color: rgba(178, 204, 228, 0.82);
+  --lip-light: #bfbea5;
+  --lip-dark: #375470;
+}
+
+[data-board-theme="lavender"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #ededfa 0%, #e2e1f3 72%, #d2d1e8 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #a68fc4 0%, #947cb5 72%, #8269a6 100%);
+  --frame-bg: #4b1d78;
+  --frame-lip: #280944;
+  --frame-void: #3d1564;
+  --coord-color: rgba(214, 196, 238, 0.82);
+  --lip-light: #b9b7d4;
+  --lip-dark: #6d548e;
+}
+
+[data-board-theme="walnut"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #f8e4c4 0%, #f1d9b4 72%, #e3c69b 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #c49872 0%, #b68a64 72%, #a37852 100%);
+  --frame-bg: #5c4134;
+  --frame-lip: #33211b;
+  --frame-void: #4a3328;
+  --coord-color: rgba(226, 205, 186, 0.80);
+  --lip-light: #c6ab83;
+  --lip-dark: #835e3f;
+}
+
+[data-board-theme="monochrome"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #f5f5f5 0%, #ececec 72%, #dcdcdc 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #ababab 0%, #9c9c9c 72%, #8a8a8a 100%);
+  --frame-bg: #626262;
+  --frame-lip: #3c3c3c;
+  --frame-void: #4d4d4d;
+  --coord-color: rgba(224, 224, 224, 0.82);
+  --lip-light: #c1c1c1;
+  --lip-dark: #707070;
+}
+
+[data-board-theme="ochre"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #fff6cc 0%, #f9edba 72%, #ebdca0 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #d5a944 0%, #ca9d38 72%, #b68924 100%);
+  --frame-bg: #7a5c12;
+  --frame-lip: #473100;
+  --frame-void: #62490c;
+  --coord-color: rgba(236, 214, 152, 0.84);
+  --lip-light: #cbbd84;
+  --lip-dark: #916c1c;
+}
+
+[data-board-theme="berry"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #fff0f5 0%, #fae3ec 72%, #edd0dc 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #df8ca8 0%, #d57f9c 72%, #bf6886 100%);
+  --frame-bg: #742d4d;
+  --frame-lip: #4a1a30;
+  --frame-void: #5a213b;
+  --coord-color: rgba(242, 194, 212, 0.84);
+  --lip-light: #d2b1be;
+  --lip-dark: #9d506b;
+}
+
+[data-board-theme="obsidian"] {
+  --sq-light-grad: radial-gradient(circle at 50% 42%, #c2c5ca 0%, #b4b7bc 72%, #a1a5aa 100%);
+  --sq-dark-grad: radial-gradient(circle at 50% 42%, #767a80 0%, #6a6d73 72%, #595c62 100%);
+  --frame-bg: #232426;
+  --frame-lip: #101112;
+  --frame-void: #191a1c;
+  --coord-color: rgba(164, 168, 174, 0.78);
+  --lip-light: #84878d;
+  --lip-dark: #44464b;
 }
 
 html,
@@ -73,5 +182,396 @@ a:focus-visible {
   .compact-coach-footer {
     padding-top: 3px;
     padding-bottom: 3px;
+  }
+}
+
+/* ============ 3D CHESS BOARD & LUXURY SATIN PIECES (#92) ============ */
+.cboard-stage {
+  container-type: size;
+  isolation: isolate;
+  z-index: 0;
+  overflow: visible;
+  padding: 20px 6px 8px;
+}
+
+.cboard {
+  --cb-cols: 8;
+  --cb-rows: 8;
+  --cb-pad-top: 0px;
+  --cb-pad-right: 0px;
+  --cb-rail-w: 0px;
+  --cb-rail-h: 0px;
+  --cb-lip-h: 9px;
+  --cb-coord-fs: 10px;
+  --cb-radius: 4px;
+  --cb-chrome-x: calc(var(--cb-rail-w) + var(--cb-pad-right));
+  --cb-chrome-y: calc(var(--cb-pad-top) + var(--cb-rail-h) + var(--cb-lip-h));
+  --sq-size: max(
+    1px,
+    min(
+      calc((100cqw - var(--cb-chrome-x)) / var(--cb-cols)),
+      calc((100cqh - var(--cb-chrome-y)) / var(--cb-rows))
+    )
+  );
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  overflow: visible;
+  border-radius: var(--cb-radius);
+  box-shadow:
+    0 24px 40px -8px rgba(0, 0, 0, 0.48),
+    0 10px 18px -4px rgba(0, 0, 0, 0.30);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Mode: 3D Framed Tray */
+.cboard--tray {
+  --cb-pad-top: 10px;
+  --cb-pad-right: 10px;
+  --cb-rail-w: 22px;
+  --cb-rail-h: 20px;
+  --cb-lip-h: 10px;
+  --cb-coord-fs: 10px;
+  --cb-radius: 6px;
+  background: var(--frame-bg);
+  padding: var(--cb-pad-top) var(--cb-pad-right) 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    0 24px 40px -8px rgba(0, 0, 0, 0.50),
+    0 10px 18px -4px rgba(0, 0, 0, 0.32);
+}
+
+.cboard--tray .cb-inner {
+  display: grid;
+  grid-template-columns: var(--cb-rail-w) auto;
+  grid-template-rows: auto var(--cb-rail-h);
+  overflow: visible;
+}
+
+.cboard--tray .cb-grid-well {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.10);
+  overflow: visible;
+}
+
+.cboard--tray .cb-rail-ranks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  font-size: var(--cb-coord-fs);
+  font-weight: 800;
+  color: var(--coord-color);
+  line-height: 1;
+  padding: 2px 0;
+}
+
+.cboard--tray .cb-rail-files {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font-size: var(--cb-coord-fs);
+  font-weight: 800;
+  color: var(--coord-color);
+  line-height: 1;
+}
+
+.cboard--tray .cb-frame-lip {
+  width: 100%;
+  height: var(--cb-lip-h);
+  background: linear-gradient(
+    180deg,
+    var(--frame-lip) 0%,
+    color-mix(in srgb, var(--frame-lip) 72%, #000) 100%
+  );
+  border-radius: 0 0 var(--cb-radius) var(--cb-radius);
+}
+
+.cboard--tray .cb-tile-lip {
+  display: none;
+}
+
+/* Mode: Frameless 3D Tabletop Slab */
+.cboard--slab {
+  --cb-pad-top: 0px;
+  --cb-pad-right: 0px;
+  --cb-rail-w: 0px;
+  --cb-rail-h: 0px;
+  --cb-lip-h: 9px;
+  --cb-radius: 2px;
+  background: transparent;
+  padding: 0;
+}
+
+.cboard--slab .cb-inner {
+  display: block;
+  overflow: visible;
+}
+
+.cboard--slab .cb-rail-ranks,
+.cboard--slab .cb-rail-files,
+.cboard--slab .cb-frame-lip {
+  display: none;
+}
+
+.cboard--slab .cb-grid-well {
+  box-shadow: none;
+  overflow: visible;
+}
+
+.cboard--slab .cb-tile-lip {
+  display: grid;
+  width: 100%;
+  height: var(--cb-lip-h);
+  overflow: hidden;
+  border-radius: 0 0 2px 2px;
+}
+
+.cb-lip-cell--light {
+  background: linear-gradient(
+    180deg,
+    var(--lip-light) 0%,
+    color-mix(in srgb, var(--lip-light) 82%, #000) 100%
+  );
+}
+
+.cb-lip-cell--dark {
+  background: linear-gradient(
+    180deg,
+    var(--lip-dark) 0%,
+    color-mix(in srgb, var(--lip-dark) 80%, #000) 100%
+  );
+}
+
+/* Grid & Squares — overflow: visible preserves overhanging crowns & full 360° shadows */
+.cb-grid-well {
+  position: relative;
+  display: grid;
+  overflow: visible;
+}
+
+.cb-sq {
+  position: relative;
+  width: var(--sq-size);
+  height: var(--sq-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cb-sq--light {
+  background: var(--sq-light-grad);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+.cb-sq--dark {
+  background: var(--sq-dark-grad);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+}
+
+.cb-sq--last::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 224, 92, 0.34);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cb-sq--selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(56, 189, 248, 0.32);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.90);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cb-sq--mine::after,
+.cb-sq--blunder::after,
+.cb-sq--ad-attacker::after,
+.cb-sq--ad-defender::after,
+.cb-sq--gem::after,
+.cb-sq--key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cb-sq--mine::after {
+  inset: 8%;
+  border-radius: 9px;
+  background: rgba(226, 76, 86, 0.24);
+  box-shadow: inset 0 0 0 2px rgba(226, 76, 86, 0.72);
+}
+
+.cb-sq--blunder::after {
+  box-shadow: inset 0 0 0 2px rgba(244, 63, 94, 0.95);
+}
+
+.cb-sq--ad-attacker::after {
+  box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.85);
+}
+
+.cb-sq--ad-defender::after {
+  box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.85);
+}
+
+.cb-sq--gem::after {
+  box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.90);
+}
+
+.cb-sq--key::after {
+  box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.92);
+}
+
+.cb-danger-halo {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 2.5px solid rgba(239, 68, 68, 0.92);
+  box-shadow:
+    0 0 12px rgba(239, 68, 68, 0.56),
+    inset 0 0 8px rgba(239, 68, 68, 0.22);
+  pointer-events: none;
+  z-index: 4;
+  animation: pulseHalo 1.5s ease-in-out infinite;
+}
+
+.cb-mine-wrap,
+.cb-gem-wrap {
+  position: relative;
+  width: 64%;
+  height: 64%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Pre-baked Luxury 3D Satin WebP Figurines (216x324 — exact handoff seating) */
+.piece-wrap--luxury {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 94%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 12;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease;
+}
+
+.cb-sq--selected .piece-wrap--luxury {
+  transform: translateX(-50%) translateY(-14%) scale(1.06);
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.34));
+}
+
+.piece-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cb-legal-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.30);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.cb-legal-ring {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 3.5px solid rgba(15, 23, 42, 0.34);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.20);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.cb-val-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 90;
+}
+
+@media (max-height: 430px) {
+  .cboard-stage {
+    padding: 14px 4px 5px;
+  }
+  .cboard--tray {
+    --cb-pad-top: 6px;
+    --cb-pad-right: 6px;
+    --cb-rail-w: 16px;
+    --cb-rail-h: 14px;
+    --cb-lip-h: 7px;
+    --cb-coord-fs: 8.5px;
+    --cb-radius: 5px;
+  }
+  .cboard--slab {
+    --cb-lip-h: 7px;
+  }
+}
+
+@media (max-height: 360px) {
+  .cboard-stage {
+    padding: 12px 4px 3px;
+  }
+  .cboard--tray {
+    --cb-pad-top: 5px;
+    --cb-pad-right: 5px;
+    --cb-rail-w: 14px;
+    --cb-rail-h: 13px;
+    --cb-lip-h: 6px;
+    --cb-coord-fs: 7.5px;
+    --cb-radius: 5px;
+  }
+  .cboard--slab {
+    --cb-lip-h: 6px;
+  }
+  .cb-val-badge {
+    top: -1px;
+    right: -1px;
+    min-width: 13px;
+    height: 13px;
+    font-size: 7.5px;
   }
 }
