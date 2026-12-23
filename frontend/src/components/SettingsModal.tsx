@@ -8,6 +8,16 @@ import {
 } from '../domain/gamification';
 import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
+import {
+  BOARD_FRAME_MODES,
+  BOARD_THEMES,
+  readBoardStylePreference,
+  saveBoardStylePreference,
+  subscribeBoardStylePreference,
+  type BoardFrameMode,
+  type BoardStylePreference,
+  type BoardThemeId,
+} from '../shared/boardThemes';
 import type { CopyDictionary } from '../shared/i18n';
 import type { UserSettings, UserSettingsPatch } from '../shared/types';
 
@@ -40,6 +50,9 @@ export function SettingsModal({
   const [dailyGoalMin, setDailyGoalMin] = useState<number>(effectiveInitial.dailyGoalMin);
   const [fatigueCapMin, setFatigueCapMin] = useState<number>(effectiveInitial.fatigueCapMin);
   const [restDayNotice, setRestDayNotice] = useState<'min' | 'max' | null>(null);
+  const [boardStyle, setBoardStyle] = useState<BoardStylePreference>(() =>
+    readBoardStylePreference(),
+  );
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const browserTimezone = useMemo(() => detectBrowserTimezone(), []);
@@ -54,7 +67,15 @@ export function SettingsModal({
     setDailyGoalMin(src.dailyGoalMin);
     setFatigueCapMin(src.fatigueCapMin);
     setRestDayNotice(null);
+    setBoardStyle(readBoardStylePreference());
   }, [isOpen, initialSettings]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    return subscribeBoardStylePreference(setBoardStyle);
+  }, [isOpen]);
 
   useDismissibleOverlay({
     isOpen,
@@ -76,6 +97,14 @@ export function SettingsModal({
   }
 
   const g = t.gamification;
+
+  const handleSelectBoardTheme = (theme: BoardThemeId) => {
+    setBoardStyle(saveBoardStylePreference({ theme }));
+  };
+
+  const handleSelectBoardFrame = (frame: BoardFrameMode) => {
+    setBoardStyle(saveBoardStylePreference({ frame }));
+  };
 
   const handleToggleRestDay = (dayIndex: number) => {
     const result = toggleRestDaySelection(restDays, dayIndex);
@@ -126,6 +155,87 @@ export function SettingsModal({
             ✕
           </button>
         </div>
+
+        <section
+          id={ANCHORS.settingsModalBoardStyle}
+          aria-label={g.settingsBoardStyleTitle}
+          className="flex flex-col gap-2 border-b border-slate-800 pb-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-[11px] font-bold text-slate-200">{g.settingsBoardStyleTitle}</span>
+            <div
+              id={ANCHORS.settingsModalBoardFrame}
+              role="group"
+              aria-label={g.settingsBoardFrameLabel}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950/60 p-0.5"
+            >
+              {BOARD_FRAME_MODES.map((mode) => {
+                const active = boardStyle.frame === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={active}
+                    data-board-frame-option={mode}
+                    onClick={() => handleSelectBoardFrame(mode)}
+                    className={`min-h-[26px] rounded-md border px-2 text-[10px] font-bold transition-colors ${
+                      active
+                        ? 'border-sky-400/70 bg-sky-500/25 text-sky-100'
+                        : 'border-transparent text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    {g.settingsBoardFrameLabels[mode]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <fieldset id={ANCHORS.settingsModalBoardThemes} className="m-0 border-0 p-0">
+            <legend className="sr-only">{g.settingsBoardThemesLabel}</legend>
+            <div className="grid grid-cols-3 gap-1.5">
+              {BOARD_THEMES.map((meta) => {
+                const selected = boardStyle.theme === meta.id;
+                const label = g.settingsBoardThemeLabels[meta.id];
+                return (
+                  <button
+                    key={meta.id}
+                    type="button"
+                    aria-pressed={selected}
+                    data-board-theme-option={meta.id}
+                    title={label}
+                    onClick={() => handleSelectBoardTheme(meta.id)}
+                    className={`flex min-h-[34px] min-w-0 items-center gap-1.5 rounded-lg border px-1.5 py-1 text-left transition-colors ${
+                      selected
+                        ? 'border-sky-400 bg-sky-500/20 text-sky-100'
+                        : 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-slate-500 hover:bg-slate-700/80'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-grid h-5 w-5 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-[4px] border-2"
+                      style={{
+                        borderColor:
+                          boardStyle.frame === 'tray' ? meta.swatches.frame : meta.swatches.lip,
+                        boxShadow: `0 2px 0 ${meta.swatches.lip}`,
+                      }}
+                    >
+                      <span style={{ backgroundColor: meta.swatches.light }} />
+                      <span style={{ backgroundColor: meta.swatches.dark }} />
+                      <span style={{ backgroundColor: meta.swatches.dark }} />
+                      <span style={{ backgroundColor: meta.swatches.light }} />
+                    </span>
+                    <span className="min-w-0 truncate text-[10px] font-bold leading-tight">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <p className="m-0 text-[10px] text-slate-400">{g.settingsBoardStyleHint}</p>
+        </section>
 
         <form
           id={ANCHORS.settingsModalForm}

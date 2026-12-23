@@ -121,6 +121,90 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
   });
 
+  test('switches board theme (9 swatches) & tray/slab frame live in SettingsModal and persists across reload (#93)', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/play?mode=sparring&level=1');
+
+    await page.locator(`#${ANCHORS.streakHudPill}`).click();
+    await page
+      .locator(`#${ANCHORS.streakHudPopover}`)
+      .getByRole('button', { name: /Settings/i })
+      .click();
+
+    const styleSection = page.locator(`#${ANCHORS.settingsModalBoardStyle}`);
+    await expect(styleSection).toBeVisible();
+    await expect(styleSection.locator('[data-board-theme-option]')).toHaveCount(9);
+    await expect(styleSection.locator('[data-board-frame-option]')).toHaveCount(2);
+    await expect(styleSection.locator('[data-board-theme-option="forest"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(styleSection.locator('[data-board-frame-option="tray"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await styleSection.locator('[data-board-theme-option="nordic"]').click();
+    await styleSection.locator('[data-board-frame-option="slab"]').click();
+
+    const board = page.locator(`#${ANCHORS.playArenaBoard}`);
+    await expect(board).toHaveAttribute('data-board-theme', 'nordic');
+    await expect(board).toHaveAttribute('data-board-frame', 'slab');
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#${ANCHORS.settingsModal}`)).toHaveCount(0);
+
+    const saved = await page.evaluate(() => ({
+      theme: window.localStorage.getItem('jodachess.boardTheme'),
+      frame: window.localStorage.getItem('jodachess.boardFrame'),
+    }));
+    expect(saved).toEqual({ theme: 'nordic', frame: 'slab' });
+
+    await page.reload();
+    await expect(board).toHaveAttribute('data-board-theme', 'nordic');
+    await expect(board).toHaveAttribute('data-board-frame', 'slab');
+
+    await page.goto('/play?mode=sparring&level=1&settings=open');
+    await expect(styleSection).toBeVisible();
+    await expect(styleSection.locator('[data-board-theme-option="nordic"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(styleSection.locator('[data-board-frame-option="slab"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await assertZeroOverflowAndBounds(page);
+
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Switch Language' }).click();
+    await page.locator(`#${ANCHORS.streakHudPill}`).click();
+    await page
+      .locator(`#${ANCHORS.streakHudPopover}`)
+      .getByRole('button', { name: /Налаштування/i })
+      .click();
+    await expect(styleSection.getByText('Стиль дошки')).toBeVisible();
+    await expect(styleSection.getByText('Скандинавський сланець')).toBeVisible();
+    await expect(styleSection.getByRole('button', { name: '3D-лоток' })).toBeVisible();
+    await expect(styleSection.getByRole('button', { name: 'Плита' })).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
   test('canonicalizes legacy browser Europe/Kiev timezone and saves via live PATCH /api/me (#86)', async ({
     page,
     request,
@@ -134,7 +218,12 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     });
 
     await page.setViewportSize({ width: 844, height: 390 });
+    const meLoaded = page.waitForResponse(
+      (res) => res.url().includes('/api/me') && res.request().method() === 'GET',
+    );
     await page.goto('/profile/badges?settings=open');
+    await meLoaded;
+    await expect(page.locator(`#${ANCHORS.badgeCabinetSummary}`)).toBeVisible();
 
     const modal = page.locator(`#${ANCHORS.settingsModal}`);
     await expect(modal).toBeVisible();
