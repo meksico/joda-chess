@@ -41,6 +41,7 @@ interface ChessBoardProps {
   gemSquares?: readonly SquareCoord[];
   mineSquares?: readonly SquareCoord[];
   highlightSquares?: readonly SquareCoord[];
+  lessonHighlightSquares?: readonly SquareCoord[];
   boardTheme?: BoardThemeId;
   boardFrame?: BoardFrameMode;
 }
@@ -79,6 +80,7 @@ export function ChessBoard({
   gemSquares = [],
   mineSquares = [],
   highlightSquares = [],
+  lessonHighlightSquares = [],
   boardTheme,
   boardFrame,
 }: ChessBoardProps) {
@@ -114,6 +116,10 @@ export function ChessBoard({
   const gemSet = useMemo(() => new Set(gemSquares), [gemSquares]);
   const mineSet = useMemo(() => new Set(mineSquares), [mineSquares]);
   const highlightSet = useMemo(() => new Set(highlightSquares), [highlightSquares]);
+  const lessonHighlightSet = useMemo(
+    () => new Set(lessonHighlightSquares),
+    [lessonHighlightSquares],
+  );
 
   const hangingSquareSet = useMemo(() => {
     const set = new Set(tacticalSummary.hangingSquares);
@@ -233,6 +239,7 @@ export function ChessBoard({
               const isGem = gemSet.has(sq.coord);
               const isMine = mineSet.has(sq.coord);
               const isKeyHighlight = highlightSet.has(sq.coord);
+              const isLessonHighlight = lessonHighlightSet.has(sq.coord);
               const isLastMove =
                 lastMove !== null &&
                 (lastMove.from === sq.coord || lastMove.to === sq.coord);
@@ -260,6 +267,8 @@ export function ChessBoard({
                 statusClass = 'cb-sq--gem';
               } else if (isKeyHighlight) {
                 statusClass = 'cb-sq--key';
+              } else if (isLessonHighlight) {
+                statusClass = 'cb-sq--lesson-highlight';
               }
 
               const squareClasses = [
@@ -295,6 +304,7 @@ export function ChessBoard({
                   data-gem={isGem ? 'true' : undefined}
                   data-mine={isMine ? 'true' : undefined}
                   data-key-square={isKeyHighlight ? 'true' : undefined}
+                  data-lesson-highlight={isLessonHighlight ? 'true' : undefined}
                   onClick={() => onTapSquare(sq.coord)}
                   style={{ zIndex: squareZIndex }}
                   className={squareClasses}

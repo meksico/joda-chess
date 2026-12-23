@@ -133,6 +133,50 @@ def _check_secrets(path: Path, content: str, root: Path) -> list[str]:
     return errors
 
 
+def _check_single_chessboard_invariant(root: Path) -> list[str]:
+    """Ensure only ChessBoard.tsx renders boards across frontend/src/components (#97)."""
+    components_dir = root / "frontend" / "src" / "components"
+    if not components_dir.is_dir():
+        return []
+
+    required_consumers = (
+        "PlayArenaShell.tsx",
+        "LessonCardRunner.tsx",
+        "MiniGameArena.tsx",
+        "PuzzleArena.tsx",
+        "HybridPracticeRunner.tsx",
+        "ImbalanceTaggerArena.tsx",
+        "WoodpeckerArena.tsx",
+        "LessonExamArena.tsx",
+        "MistakeVaultView.tsx",
+    )
+    forbidden_tokens = ('role="grid"', "PIECE_GLYPHS", "<BoardArrowsOverlay")
+
+    errors: list[str] = []
+    for tsx in sorted(components_dir.glob("*.tsx")):
+        if tsx.name.endswith(".test.tsx") or tsx.name == "ChessBoard.tsx":
+            continue
+        text = tsx.read_text(encoding="utf-8")
+        for token in forbidden_tokens:
+            if token in text:
+                rel = tsx.relative_to(root)
+                errors.append(
+                    f"{rel}: forbidden board token '{token}' outside ChessBoard.tsx (#97)"
+                )
+
+    for consumer_name in required_consumers:
+        consumer_path = components_dir / consumer_name
+        if not consumer_path.is_file():
+            errors.append(f"Missing expected board consumer component: {consumer_name}")
+            continue
+        text = consumer_path.read_text(encoding="utf-8")
+        if "from './ChessBoard'" not in text and 'from "./ChessBoard"' not in text:
+            errors.append(
+                f"frontend/src/components/{consumer_name}: must import shared ChessBoard (#97)"
+            )
+    return errors
+
+
 def _check_semver_parity(root: Path) -> list[str]:
     """Verify SemVer single source of truth across pyproject, init, SRS, and .env.example."""
     errors: list[str] = []
@@ -208,6 +252,7 @@ def run_quality_checks(root: Path) -> list[str]:
         errors.extend(_check_annotations(py_file, tree, root))
         errors.extend(_check_hexagonal_boundaries(py_file, tree, root))
 
+    errors.extend(_check_single_chessboard_invariant(root))
     errors.extend(_check_semver_parity(root))
     return errors
 
@@ -224,7 +269,7 @@ def main() -> int:
         return 1
     print(
         f"QUALITY GATE PASSED: {len(py_files)} Python files checked "
-        "(AST, PEP-8 <=100, 100% types, hexagonal bounds, SemVer, secrets)."
+        "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, SemVer, secrets)."
     )
     return 0
 

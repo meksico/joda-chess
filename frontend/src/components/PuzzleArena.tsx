@@ -56,6 +56,7 @@ export interface PuzzleArenaProps {
   onBackToBoard: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
   onOpenMistakeVault?: (moduleId?: string) => void;
+  onOpenSettings?: () => void;
   onProgressUpdated: (nextProgress: UserModuleProgress) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
@@ -90,6 +91,7 @@ export function PuzzleArena({
   onBackToBoard,
   onOpenModule,
   onOpenMistakeVault,
+  onOpenSettings,
   onProgressUpdated,
   onBadgesUnlocked,
   onRefreshGamification,
@@ -623,6 +625,17 @@ export function PuzzleArena({
               >
                 <span aria-hidden="true">🗂</span>
                 <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
+              </button>
+            )}
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                aria-label={t.gamification.openSettingsBtn}
+                title={t.gamification.openSettingsBtn}
+                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
+              >
+                <span aria-hidden="true">⚙️</span>
               </button>
             )}
             <button

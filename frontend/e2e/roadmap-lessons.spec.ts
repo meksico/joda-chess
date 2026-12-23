@@ -112,8 +112,24 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     // Cold-load /learn/mg_1_1_1?tab=lesson
     await page.goto('/learn/mg_1_1_1?tab=lesson');
     await expect(page.locator(`#${ANCHORS.learnArena}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.learnArenaBoard}`)).toBeVisible();
+    const lessonBoard = page.locator(`#${ANCHORS.learnArenaBoard}`);
+    await expect(lessonBoard).toBeVisible();
+    await expect(lessonBoard).toHaveAttribute('data-board-theme', 'forest');
+    await expect(lessonBoard).toHaveAttribute('data-board-frame', 'tray');
+    await expect(lessonBoard.locator('img.piece-img')).toHaveCount(8);
+    expect(await lessonBoard.textContent()).not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
     await expect(page.locator(`#${ANCHORS.learnArenaArrows}`)).toBeVisible();
+
+    // Open Settings directly from Lesson header and verify live theme/frame update across tabs (#97)
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const styleSection = page.locator(`#${ANCHORS.settingsModalBoardStyle}`);
+    await expect(styleSection).toBeVisible();
+    await styleSection.locator('[data-board-theme-option="nordic"]').click();
+    await styleSection.locator('[data-board-frame-option="slab"]').click();
+    await expect(lessonBoard).toHaveAttribute('data-board-theme', 'nordic');
+    await expect(lessonBoard).toHaveAttribute('data-board-frame', 'slab');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#${ANCHORS.settingsModal}`)).toHaveCount(0);
 
     // Wrong move triggers retry hint
     await page.getByRole('button', { name: 'a2', exact: true }).click();
@@ -130,17 +146,23 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await page.getByRole('button', { name: /switch language/i }).click();
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Виконано/i);
 
-    // Switch to Practice tab and verify URL + Back history
+    // Switch to Practice tab and verify URL + shared theme/frame inheritance + Back history
     await page.getByRole('tab', { name: /Практика/i }).click();
     await expect(page).toHaveURL(/\/learn\/mg_1_1_1\?tab=practice$/);
     await expect(page.locator(`#${ANCHORS.learnArenaPractice}`)).toBeVisible();
+    await expect(lessonBoard).toHaveAttribute('data-board-theme', 'nordic');
+    await expect(lessonBoard).toHaveAttribute('data-board-frame', 'slab');
 
     await page.goBack();
     await expect(page).toHaveURL(/\/learn\/mg_1_1_1\?tab=lesson$/);
 
     // Kingless Phase 1 lesson card (mg_1_1_2: 8v8 Pawn Race)
     await page.goto('/learn/mg_1_1_2?tab=lesson');
-    await expect(page.locator(`#${ANCHORS.learnArenaBoard}`)).toBeVisible();
+    await expect(lessonBoard).toBeVisible();
+    await expect(lessonBoard).toHaveAttribute('data-board-theme', 'nordic');
+    await expect(lessonBoard).toHaveAttribute('data-board-frame', 'slab');
+    await expect(lessonBoard.locator('img.piece-img')).toHaveCount(16);
+    expect(await lessonBoard.textContent()).not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
     await page.getByRole('button', { name: 'e2', exact: true }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
