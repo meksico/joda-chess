@@ -1,6 +1,6 @@
 # JodaChess — The Open-Mind AI Chess Coach
 
-> **Version:** `0.5.1` (`v0.5.0` Complete — Story `#93` 9-swatch Board Theme & `Tray`/`Slab` picker in Settings; Story `#92` 9-theme 3D Framed Tray / Frameless Slab chessboard & 12 luxury satin WebP figurines in `ChessBoard.tsx`; `v0.4.0` GA Live — Bug `#86` legacy IANA timezone canonicalization & `tzdata` bundling; Bug `#87` blocked kingless pawn deadlock fix; Story `#85` all 6 phases / 174 modules playable, 9-viewport audit)  
+> **Version:** `0.5.2` (`v0.5.0` Complete — Bug `#97` single shared 3D `ChessBoard` across all 9 views incl. 174 Lesson tabs + learn Settings buttons + static guard; Story `#93` 9-swatch Board Theme & `Tray`/`Slab` picker in Settings; Story `#92` 9-theme 3D Framed Tray / Frameless Slab chessboard & 12 luxury satin WebP figurines; `v0.4.0` GA Live)  
 > **Target Audience:** Beginners through intermediate club players (`Unrated → 1550+ Rapid` live in `v0.3.0`; `2100+` in `v0.4.0`).  
 > **Deployment Target:** Google Cloud Run (`europe-west1` Always-Free) + Firebase Auth + Firestore.
 

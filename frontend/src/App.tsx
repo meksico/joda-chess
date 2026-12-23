@@ -673,6 +673,7 @@ export function App({
           onBackToRoadmap={(phase = 'phase_2') => navigate({ name: 'roadmap', phase })}
           onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
           onToggleLang={handleToggleLang}
+          onOpenSettings={handleOpenSettings}
           onBadgesUnlocked={handleBadgesUnlocked}
           onRefreshGamification={() => void refreshGamificationSummary()}
           onNotify={(msg: string, tone: ToastTone = 'info') => showToast(msg, tone)}

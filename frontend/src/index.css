@@ -401,7 +401,8 @@ a:focus-visible {
 .cb-sq--ad-attacker::after,
 .cb-sq--ad-defender::after,
 .cb-sq--gem::after,
-.cb-sq--key::after {
+.cb-sq--key::after,
+.cb-sq--lesson-highlight::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -434,6 +435,10 @@ a:focus-visible {
 
 .cb-sq--key::after {
   box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.92);
+}
+
+.cb-sq--lesson-highlight::after {
+  box-shadow: inset 0 0 0 2.5px rgba(52, 211, 153, 0.92);
 }
 
 .cb-danger-halo {

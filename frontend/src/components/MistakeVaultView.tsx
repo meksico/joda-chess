@@ -42,6 +42,7 @@ export interface MistakeVaultViewProps {
   onBackToRoadmap: (phase?: PhaseId) => void;
   onBackToBoard: () => void;
   onToggleLang: () => void;
+  onOpenSettings?: () => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
   onNotify: (message: string, tone?: ToastTone) => void;
@@ -93,6 +94,7 @@ export function MistakeVaultView({
   onBackToRoadmap,
   onBackToBoard,
   onToggleLang,
+  onOpenSettings,
   onBadgesUnlocked,
   onRefreshGamification,
   onNotify,
@@ -450,6 +452,17 @@ export function MistakeVaultView({
           >
             {c.mistakeVaultRefreshBtn}
           </button>
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label={t.gamification.openSettingsBtn}
+              title={t.gamification.openSettingsBtn}
+              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            >
+              <span aria-hidden="true">⚙️</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleLang}

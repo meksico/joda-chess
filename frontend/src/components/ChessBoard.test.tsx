@@ -300,4 +300,33 @@ describe('ChessBoard', () => {
     expect(lipCells[1]).toHaveClass('cb-lip-cell--light');
     expect(lipCells[2]).toHaveClass('cb-lip-cell--dark');
   });
+
+  it('applies data-lesson-highlight and cb-sq--lesson-highlight for lesson cards (#97)', () => {
+    const summary = analyzePosition(t.etudes['etude-1'].fen);
+    render(
+      <ChessBoard
+        t={t}
+        tacticalSummary={summary}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={null}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={{ ...DEFAULT_VISUAL_AIDS, halos: false, ad: false }}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        boardId={ANCHORS.learnArenaBoard}
+        arrowsId={ANCHORS.learnArenaArrows}
+        lessonHighlightSquares={['b2', 'b4']}
+      />,
+    );
+
+    const b2 = screen.getByRole('button', { name: 'b2' });
+    const b4 = screen.getByRole('button', { name: 'b4' });
+    const a2 = screen.getByRole('button', { name: 'a2' });
+    expect(b2).toHaveAttribute('data-lesson-highlight', 'true');
+    expect(b2).toHaveClass('cb-sq--lesson-highlight');
+    expect(b4).toHaveAttribute('data-lesson-highlight', 'true');
+    expect(a2).not.toHaveAttribute('data-lesson-highlight');
+  });
 });

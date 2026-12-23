@@ -1,6 +1,13 @@
 import { Chess, type Square } from 'chess.js';
 import { FILES, RANKS } from './boardGeometry';
-import type { PieceColor, PieceType, SquareCoord } from './chessTypes';
+import type {
+  ArrowHint,
+  PieceColor,
+  PieceType,
+  PositionTacticalSummary,
+  SquareControlInfo,
+  SquareCoord,
+} from './chessTypes';
 
 export interface LessonPiece {
   color: PieceColor;
@@ -32,6 +39,66 @@ const PIECE_VALUES_MAP: Record<PieceType, number> = {
 
 export function getLessonPieceValue(type: PieceType): number {
   return PIECE_VALUES_MAP[type];
+}
+
+export function buildLessonTacticalSummary(
+  fen: string,
+  parsedBoard: ParsedLessonBoard,
+  arrows: readonly ArrowHint[] = [],
+): PositionTacticalSummary {
+  const attackerDefenderMap: Record<SquareCoord, SquareControlInfo> = {};
+  let whiteMaterial = 0;
+  let blackMaterial = 0;
+
+  for (const rank of RANKS) {
+    for (const file of FILES) {
+      const square = `${file}${rank}`;
+      const piece = parsedBoard.pieces[square] ?? null;
+      const value = piece ? getLessonPieceValue(piece.type) : 0;
+      if (piece) {
+        if (piece.color === 'w') {
+          whiteMaterial += value;
+        } else {
+          blackMaterial += value;
+        }
+      }
+      attackerDefenderMap[square] = {
+        square,
+        occupant: piece ? { color: piece.color, type: piece.type, value } : null,
+        whiteAttackers: [],
+        blackAttackers: [],
+        attackers: 0,
+        defenders: 0,
+        attackerSquares: [],
+        defenderSquares: [],
+        isHanging: false,
+        isEnPrise: false,
+        netTradeValue: 0,
+        tradeOutcome: 'safe',
+      };
+    }
+  }
+
+  return {
+    fen,
+    turn: parsedBoard.turn,
+    inCheck: false,
+    isCheckmate: false,
+    isStalemate: false,
+    isDraw: false,
+    isGameOver: false,
+    materialBalance: whiteMaterial - blackMaterial,
+    whiteMaterial,
+    blackMaterial,
+    capturedByWhite: [],
+    capturedByBlack: [],
+    hangingSquares: [],
+    attackerDefenderMap,
+    bestMove: null,
+    bestMoveSan: null,
+    topLines: [],
+    arrows: [...arrows],
+  };
 }
 
 function squareToCoords(sq: SquareCoord): { file: number; rank: number } | null {

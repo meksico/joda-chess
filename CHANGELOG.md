@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-23
+
+### Fixed
+- Fixed `#97` (Parent `#90`): migrated `frontend/src/components/LessonCardRunner.tsx` (all `174` curriculum Lesson tabs — the sole remaining inline flat 2D Unicode board) onto shared `ChessBoard.tsx` via `buildLessonTacticalSummary` (`frontend/src/domain/lessonBoard.ts`) and `lessonHighlightSquares` (`data-lesson-highlight`) in `ChessBoard.tsx` / `index.css`; added static single-board invariant check to `scripts/quality_check.py` ensuring only `ChessBoard.tsx` renders `role="grid"`, `PIECE_GLYPHS`, or `<BoardArrowsOverlay` and all `9` board views import it; added compact `⚙️` Settings triggers across learn/practice/vault headers (`LessonCardRunner`, `MiniGameArena`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena`, `MistakeVaultView`) (`REQ-VIS-007`, `REQ-VIS-008`).
+
 ## [0.5.1] - 2026-12-23
 
 ### Added

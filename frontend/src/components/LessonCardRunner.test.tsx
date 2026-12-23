@@ -156,6 +156,7 @@ describe('LessonCardRunner (#38)', () => {
     const api = createMockApi(SAMPLE_MODULE_DETAIL);
     const onNotify = vi.fn();
     const onChangeTab = vi.fn();
+    const onOpenSettings = vi.fn();
 
     render(
       <LessonCardRunner
@@ -169,6 +170,7 @@ describe('LessonCardRunner (#38)', () => {
         onToggleLang={vi.fn()}
         onBackToRoadmap={vi.fn()}
         onBackToBoard={vi.fn()}
+        onOpenSettings={onOpenSettings}
         onMissingModule={vi.fn()}
         onNotify={onNotify}
       />,
@@ -177,6 +179,15 @@ describe('LessonCardRunner (#38)', () => {
     await waitFor(() => {
       expect(document.getElementById(ANCHORS.learnArenaBoard)).not.toBeNull();
     });
+
+    const board = document.getElementById(ANCHORS.learnArenaBoard)!;
+    expect(board).toHaveAttribute('data-board-theme', 'forest');
+    expect(board).toHaveAttribute('data-board-frame', 'tray');
+    expect(board.querySelectorAll('img.piece-img')).toHaveLength(8);
+    expect(board.textContent ?? '').not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
 
     // Bold markdown rendered properly
     expect(screen.getByText('Goal:').tagName).toBe('STRONG');
@@ -228,6 +239,12 @@ describe('LessonCardRunner (#38)', () => {
     await waitFor(() => {
       expect(screen.getByText(/Зіграйте e2 на e4/i)).toBeInTheDocument();
     });
+
+    const board = document.getElementById(ANCHORS.learnArenaBoard)!;
+    expect(board).toHaveAttribute('data-board-theme', 'forest');
+    expect(board).toHaveAttribute('data-board-frame', 'tray');
+    expect(board.querySelectorAll('img.piece-img')).toHaveLength(16);
+    expect(board.textContent ?? '').not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
 
     await user.click(screen.getByRole('button', { name: 'e2' }));
     await user.click(screen.getByRole('button', { name: 'e4' }));

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BOARD_COORDS, PIECE_GLYPHS } from '../domain/boardGeometry';
 import type { ArrowHint, SquareCoord } from '../domain/chessTypes';
 import { requiresHybridEndgameRunner } from '../domain/endgameJudge';
 import { requiresImbalanceTaggerRunner } from '../domain/imbalanceTagger';
@@ -21,8 +20,8 @@ import {
 } from '../domain/woodpeckerRunner';
 import {
   applyLessonMove,
+  buildLessonTacticalSummary,
   getLessonLegalTargets,
-  getLessonPieceValue,
   parseLessonFen,
 } from '../domain/lessonBoard';
 import {
@@ -49,7 +48,7 @@ import {
   type UserModuleProgress,
   type VisualAidsState,
 } from '../shared/types';
-import { BoardArrowsOverlay } from './BoardArrowsOverlay';
+import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
 import { HybridPracticeRunner } from './HybridPracticeRunner';
 import { ImbalanceTaggerArena } from './ImbalanceTaggerArena';
@@ -244,21 +243,6 @@ export function LessonCardRunner({
     }
   }, [activeLesson, resetLessonBoardState]);
 
-  useEffect(() => {
-    if (!selectedSquare) {
-      return undefined;
-    }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedSquare(null);
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedSquare]);
-
   const parsedBoard = useMemo(() => parseLessonFen(boardFen), [boardFen]);
 
   const legalTargets = useMemo(
@@ -266,11 +250,6 @@ export function LessonCardRunner({
     [boardFen, selectedSquare],
   );
   const legalTargetSet = useMemo(() => new Set(legalTargets), [legalTargets]);
-
-  const highlightSet = useMemo(
-    () => new Set(activeLesson?.boardState.highlights ?? []),
-    [activeLesson],
-  );
 
   const activeArrows: ArrowHint[] = useMemo(() => {
     const baseArrows: ArrowHint[] = [...(activeLesson?.boardState.arrows ?? [])];
@@ -289,6 +268,16 @@ export function LessonCardRunner({
     }
     return baseArrows;
   }, [activeLesson, hintRevealed, microStatus]);
+
+  const lessonTacticalSummary = useMemo(
+    () => buildLessonTacticalSummary(boardFen, parsedBoard, activeArrows),
+    [boardFen, parsedBoard, activeArrows],
+  );
+
+  const lessonVisualAids = useMemo(
+    () => ({ ...visualAids, halos: false, ad: false }),
+    [visualAids],
+  );
 
   const handleTapSquare = (square: SquareCoord) => {
     if (!activeLesson) {
@@ -485,6 +474,7 @@ export function LessonCardRunner({
         onBackToBoard={onBackToBoard}
         onOpenModule={onOpenModule}
         onOpenMistakeVault={onOpenMistakeVault}
+        onOpenSettings={onOpenSettings}
         onProgressUpdated={handleProgressUpdated}
         onBadgesUnlocked={onBadgesUnlocked}
         onRefreshGamification={onRefreshGamification}
@@ -541,6 +531,7 @@ export function LessonCardRunner({
         onOpenModule={onOpenModule}
         onOpenMistakeVault={onOpenMistakeVault}
         onOpenWoodpeckerDashboard={onOpenWoodpeckerDashboard}
+        onOpenSettings={onOpenSettings}
         onProgressUpdated={handleProgressUpdated}
         onBadgesUnlocked={onBadgesUnlocked}
         onRefreshGamification={onRefreshGamification}
@@ -566,6 +557,7 @@ export function LessonCardRunner({
         onBackToRoadmap={onBackToRoadmap}
         onBackToBoard={onBackToBoard}
         onOpenModule={onOpenModule}
+        onOpenSettings={onOpenSettings}
         onProgressUpdated={handleProgressUpdated}
         onBadgesUnlocked={onBadgesUnlocked}
         onRefreshGamification={onRefreshGamification}
@@ -592,6 +584,7 @@ export function LessonCardRunner({
         onBackToBoard={onBackToBoard}
         onOpenModule={onOpenModule}
         onOpenMistakeVault={onOpenMistakeVault}
+        onOpenSettings={onOpenSettings}
         onProgressUpdated={handleProgressUpdated}
         onBadgesUnlocked={onBadgesUnlocked}
         onRefreshGamification={onRefreshGamification}
@@ -633,114 +626,22 @@ export function LessonCardRunner({
           </button>
         </header>
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-          <div
-            id={ANCHORS.learnArenaBoard}
-            role="grid"
-            aria-label={c.learnBoardAria}
-            className="relative grid aspect-square h-full max-h-full max-w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-md border-2 border-slate-700 select-none"
-          >
-            {BOARD_COORDS.map((coord, index) => {
-              const row = Math.floor(index / 8);
-              const col = index % 8;
-              const isLight = (row + col) % 2 === 0;
-              const piece = parsedBoard.pieces[coord];
-              const glyphKey = piece
-                ? piece.color === 'w'
-                  ? piece.type.toUpperCase()
-                  : piece.type
-                : null;
-              const glyph = glyphKey ? PIECE_GLYPHS[glyphKey] ?? null : null;
-              const pieceValue = piece ? getLessonPieceValue(piece.type) : 0;
-
-              const isSelected = selectedSquare === coord;
-              const isLegalTarget = legalTargetSet.has(coord);
-              const isHighlighted = highlightSet.has(coord);
-              const isLastMove =
-                lastMove !== null && (lastMove.from === coord || lastMove.to === coord);
-
-              let ringClass = '';
-              if (isSelected) {
-                ringClass = 'ring-2 ring-inset ring-sky-400';
-              } else if (isLastMove) {
-                ringClass = 'square-last-move';
-              } else if (isHighlighted) {
-                ringClass = 'ring-2 ring-inset ring-emerald-400/90';
-              }
-
-              const coordTextColor = isLight ? 'text-slate-700/75' : 'text-slate-950/70';
-
-              return (
-                <button
-                  key={coord}
-                  type="button"
-                  aria-label={coord}
-                  aria-pressed={isSelected}
-                  data-piece={glyphKey ?? undefined}
-                  data-legal-target={isLegalTarget ? 'true' : undefined}
-                  data-lesson-highlight={isHighlighted ? 'true' : undefined}
-                  data-last-move={isLastMove ? 'true' : undefined}
-                  onClick={() => handleTapSquare(coord)}
-                  className={`relative flex h-full w-full items-center justify-center overflow-hidden text-[clamp(14px,4.4vh,34px)] leading-none ${
-                    isLight ? 'bg-[#e8dcc4] text-slate-900' : 'bg-[#7d9468] text-slate-950'
-                  } ${ringClass}`}
-                >
-                  {col === 0 && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-0.5 left-0.5 z-0 text-[7px] leading-none font-bold ${coordTextColor}`}
-                    >
-                      {coord[1]}
-                    </span>
-                  )}
-                  {row === 7 && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute right-0.5 bottom-0.5 z-0 text-[7px] leading-none font-bold ${coordTextColor}`}
-                    >
-                      {coord[0]}
-                    </span>
-                  )}
-                  {glyph && (
-                    <span
-                      aria-hidden="true"
-                      className={`relative z-10 ${
-                        piece?.color === 'w'
-                          ? 'text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.95)]'
-                          : 'text-slate-950'
-                      }`}
-                    >
-                      {glyph}
-                    </span>
-                  )}
-                  {isLegalTarget && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute z-10 rounded-full ${
-                        glyph
-                          ? 'inset-1 border-2 border-sky-400/85'
-                          : 'h-2.5 w-2.5 bg-sky-500/75'
-                      }`}
-                    />
-                  )}
-                  {visualAids.values && pieceValue > 0 && (
-                    <span
-                      aria-hidden="true"
-                      data-piece-value={pieceValue}
-                      className="pointer-events-none absolute top-0.5 right-0.5 z-10 rounded bg-slate-950/85 px-0.5 text-[8px] leading-tight font-extrabold text-slate-50 sm:text-[9px]"
-                    >
-                      {pieceValue}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            {visualAids.arrows && (
-              <BoardArrowsOverlay id={ANCHORS.learnArenaArrows} arrows={activeArrows} />
-            )}
-          </div>
-        </div>
+        <ChessBoard
+          t={t}
+          tacticalSummary={lessonTacticalSummary}
+          selectedSquare={selectedSquare}
+          legalTargets={legalTargets}
+          lastMove={lastMove}
+          pendingBlunder={null}
+          arrows={activeArrows}
+          visualAids={lessonVisualAids}
+          onTapSquare={handleTapSquare}
+          onClearSelection={() => setSelectedSquare(null)}
+          boardId={ANCHORS.learnArenaBoard}
+          arrowsId={ANCHORS.learnArenaArrows}
+          ariaLabel={c.learnBoardAria}
+          lessonHighlightSquares={activeLesson?.boardState.highlights ?? []}
+        />
       </section>
 
       <aside className="flex h-full min-w-0 flex-1 flex-col bg-slate-900">
@@ -781,6 +682,17 @@ export function LessonCardRunner({
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                aria-label={t.gamification.openSettingsBtn}
+                title={t.gamification.openSettingsBtn}
+                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
+              >
+                <span aria-hidden="true">⚙️</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleLang}
