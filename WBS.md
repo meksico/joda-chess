@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`11 SP` · Active) — **`271 SP` cumulative** (`263 SP` Done, `8 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`11 SP` · Active) — **`271 SP` cumulative** (`268 SP` Done, `3 SP` Remaining)
 
 ---
 
@@ -10,23 +10,23 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.5.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-23 09:22 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-23 09:40 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `█████████▌` `97.0%` (`263 / 271 SP` · `47/49` stories) | **Value Delivery Ratio (`VDR`)** | `79.0%` | `GREEN` |
-| **Active Speed** | `41.8 min/SP` (`1.44 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `8.9%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.62/SP` · Loaded TCO `~$0.66/SP` | **Rework Ratio (`RWR`)** | `12.9%` | `GREEN` |
-| **Total Spend (TCO)** | `391.45M` tok (`19.03M/368.72M/3.70M`) · `~$168.84` · Cache `95.1%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~5.6h · ~$5.32 | **Calibration Source** | `Local (46 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `98.9%` (`268 / 271 SP` · `48/49` stories) | **Value Delivery Ratio (`VDR`)** | `79.1%` | `GREEN` |
+| **Active Speed** | `41.0 min/SP` (`1.46 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.62/SP` · Loaded TCO `~$0.66/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
+| **Total Spend (TCO)** | `398.19M` tok (`20.27M/374.13M/3.78M`) · `~$171.01` · Cache `94.9%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | ~2.0h · ~$1.98 | **Calibration Source** | `Local (47 stories)` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `164.86M` | `~$66.18` | `39.2%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `131.53M` | `~$67.26` | `39.8%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `58.92M` | `~$20.30` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `36.13M` | `~$15.10` | `8.9%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`391.45M`** | **`~$168.84`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `168.11M` | `~$67.31` | `39.4%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `133.63M` | `~$67.94` | `39.7%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `59.18M` | `~$20.41` | `11.9%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `37.26M` | `~$15.35` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`398.19M`** | **`~$171.01`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
@@ -34,8 +34,9 @@
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
 1. **Active Target (`v0.5.0` — Next `READY` Story):**
-   - [`#92`](https://github.com/meksico/joda-chess/issues/92) — **Implement 9-Theme 3D Framed/Slab Board & 12 Luxury Satin WebP Pieces in `ChessBoard.tsx`** (`5 SP`, `P1`, Feature `#90`, `v0.5.0` — `READY`)
-2. **Last Completed (`DONE` — `3/11 SP` in `v0.5.0` · `v0.4.0` GA & Post-GA Bugs `#86`/`#87` Done):**
+   - [`#93`](https://github.com/meksico/joda-chess/issues/93) — **Add Board Theme (9 Swatches) & Frame Mode (Tray/Slab) Picker in Settings** (`3 SP`, `P2`, Feature `#90`, `v0.5.0` — `READY`)
+2. **Last Completed (`DONE` — `8/11 SP` in `v0.5.0` · `v0.4.0` GA & Post-GA Bugs `#86`/`#87` Done):**
+   - [`#92`](https://github.com/meksico/joda-chess/issues/92) — **Implement 9-Theme 3D Framed/Slab Board & 12 Luxury Satin WebP Pieces in `ChessBoard.tsx`** (`5 SP`, `P1`, Feature `#90`, `v0.5.0` — shipped `v0.5.0`)
    - [`#91`](https://github.com/meksico/joda-chess/issues/91) — **Design Luxury 3D Satin Chess Pieces, 9-Theme Lookbook & Dev Handoff Package** (`3 SP`, `P1`, Feature `#90`, `v0.5.0` — `docs/design/`)
    - [`#86`](https://github.com/meksico/JodaChess/issues/86) — **[BUG] Timezone settings save error** (`2 SP`, `P1`, Parent `#46`, `v0.2.0` — fixed in `v0.4.11`)
    - [`#87`](https://github.com/meksico/JodaChess/issues/87) — **[BUG] White pawns wrongly won being blocked by black** (`2 SP`, `P1`, Parent `#39`, `v0.2.0` — fixed in `v0.4.10`)
@@ -51,7 +52,7 @@
 | `v0.2.0` | Platform Hardening + Phase 1–2 Playable Curriculum (Static JSON Catalog + Dual-Rule Engine) + Streaks & 32-Badge Telemetry | MVP 1 vertical slice with 48 playable curriculum modules, `0` Firestore catalog reads, and full `STRK-01..08` / `ACH-*` loop | 65 | 65 |
 | `v0.3.0` | Live Rapid Training (`15+10`/`10+5`) + Unassisted Self-Review + Phase 3 Endgames (`24` mod) + Phase 4 Imbalances (`24` mod) | MVP 2 intermediate Silman arc (`1150→1550 Rapid`), `96/174` playable modules, Move-12 Check-In & Lucena/Philidor 6-round gate | 65 | 65 |
 | `v0.4.0` | Phase 5 Woodpecker (`woodpecker_cycles`, 700-puzzle CC0 bank, 7 Cycles) + Phase 6 Yusupov (`54` mod, 24-pt exams, cooldowns) + GA | Complete `174/174` playable curriculum (`Unrated→2100+`), Annotated Diary, all 32 badges verified & Cloud Run GA | 65 | 65 |
-| `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (board & pieces only) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 8 arenas & compact Settings picker | 11 | 3 |
+| `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (board & pieces only) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 8 arenas & compact Settings picker | 11 | 8 |
 
 ---
 
@@ -145,7 +146,7 @@
 | [`#85`](https://github.com/meksico/JodaChess/issues/85) | Run Full 6-Phase 9-Viewport Regression Audit, Deploy 7 Firestore Indexes & Ship v0.4.0 GA to Cloud Run *(Parent: #83)* | Story | P2 - Medium | 5 | DONE | `8.35M (873k/7.44M/38k) · ~$5.41` | v0.4.0 |
 | [`#90`](https://github.com/meksico/joda-chess/issues/90) | **[FEAT] Luxury 3D Satin Chessboard & 9-Theme Style System** | Feature | P1 - High | Σ 11 | IN PROGRESS | — | v0.5.0 |
 | [`#91`](https://github.com/meksico/joda-chess/issues/91) | Design Luxury 3D Satin Chess Pieces, 9-Theme Lookbook & Dev Handoff Package *(Parent: #90)* | Story | P1 - High | 3 | DONE | — | v0.5.0 |
-| [`#92`](https://github.com/meksico/joda-chess/issues/92) | Implement 9-Theme 3D Framed/Slab Board & 12 Luxury Satin WebP Pieces in ChessBoard.tsx *(Parent: #90)* | Story | P1 - High | 5 | READY | — | v0.5.0 |
+| [`#92`](https://github.com/meksico/joda-chess/issues/92) | Implement 9-Theme 3D Framed/Slab Board & 12 Luxury Satin WebP Pieces in ChessBoard.tsx *(Parent: #90)* | Story | P1 - High | 5 | DONE | — | v0.5.0 |
 | [`#93`](https://github.com/meksico/joda-chess/issues/93) | Add Board Theme (9 Swatches) & Frame Mode (Tray/Slab) Picker in Settings *(Parent: #90)* | Story | P2 - Medium | 3 | READY | — | v0.5.0 |
 
 ---
