@@ -1245,12 +1245,14 @@ def _register_api_routes(app: FastAPI) -> None:
 
 
 def _resolve_static_media_type(path: Path) -> str | None:
-    """Return explicit MIME types for PWA/WASM assets across minimal Linux images."""
+    """Return explicit MIME types for PWA/WASM/WebP assets across minimal Linux images."""
     suffix = path.suffix.lower()
     if suffix == ".wasm":
         return "application/wasm"
     if suffix == ".webmanifest":
         return "application/manifest+json"
+    if suffix == ".webp":
+        return "image/webp"
     return None
 
 
@@ -1258,7 +1260,7 @@ def _resolve_static_cache_control(relative_posix: str) -> str:
     """Choose immutable caching for hashed Vite assets and no-cache for HTML/manifest."""
     if relative_posix.startswith("assets/"):
         return "public, max-age=31536000, immutable"
-    if relative_posix.startswith("engine/"):
+    if relative_posix.startswith(("engine/", "pieces/")):
         return "public, max-age=86400"
     if relative_posix in {"", "index.html", "manifest.webmanifest"}:
         return "no-cache"

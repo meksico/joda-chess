@@ -40,7 +40,7 @@ export function BoardArrowsOverlay({
       id={id}
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+      className="pointer-events-none absolute inset-0 z-[120] h-full w-full overflow-visible"
     >
       <defs>
         {ARROW_COLORS.map((color) => (

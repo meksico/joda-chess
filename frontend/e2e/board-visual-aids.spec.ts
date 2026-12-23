@@ -173,4 +173,151 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
       await assertZeroOverflow(page, vp.width === 568 && vp.height === 320);
     });
   }
+
+  test('loads all 12 luxury satin WebPs, aligns SVG arrows to .cb-grid-well, and fits Pawns cleanly (#92)', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/play?mode=sparring&level=1');
+
+    const board = page.locator(`#${ANCHORS.playArenaBoard}`);
+    await expect(board).toHaveAttribute('data-board-theme', 'forest');
+    await expect(board).toHaveAttribute('data-board-frame', 'tray');
+
+    const pieceCodes = [
+      'wK', 'wQ', 'wR', 'wB', 'wN', 'wP',
+      'bK', 'bQ', 'bR', 'bB', 'bN', 'bP',
+    ];
+    for (const code of pieceCodes) {
+      const response = await page.request.get(`/pieces/luxury-satin/${code}.webp`);
+      expect(response.status(), `sprite ${code}.webp status`).toBe(200);
+      expect(response.headers()['content-type']).toContain('image/webp');
+    }
+
+    const spriteMetrics = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img.piece-img'));
+      return imgs.map((img) => ({
+        src: img.getAttribute('src'),
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+      }));
+    });
+    expect(spriteMetrics).toHaveLength(32);
+    for (const metric of spriteMetrics) {
+      expect(metric.complete).toBe(true);
+      expect(metric.naturalWidth).toBe(216);
+      expect(metric.naturalHeight).toBe(324);
+    }
+
+    const pawnFit = await page.evaluate(() => {
+      const squares = ['a2', 'e2', 'a7', 'e7'];
+      return squares.map((coord) => {
+        const btn = document.querySelector<HTMLButtonElement>(`button[aria-label="${coord}"]`);
+        const img = btn?.querySelector<HTMLImageElement>('img.piece-img');
+        const btnRect = btn?.getBoundingClientRect();
+        const imgRect = img?.getBoundingClientRect();
+        if (!btnRect || !imgRect || !img || !img.complete) {
+          return { coord, visibleTopMarginRatio: -1 };
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          return { coord, visibleTopMarginRatio: -1 };
+        }
+        ctx.drawImage(img, 0, 0);
+        const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let firstOpaqueY = height;
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            if (data[(y * width + x) * 4 + 3] > 128) {
+              firstOpaqueY = y;
+              break;
+            }
+          }
+          if (firstOpaqueY < height) {
+            break;
+          }
+        }
+        const paintedTop = imgRect.top + (firstOpaqueY / img.naturalHeight) * imgRect.height;
+        return {
+          coord,
+          visibleTopMarginRatio: (paintedTop - btnRect.top) / btnRect.height,
+        };
+      });
+    });
+    for (const item of pawnFit) {
+      expect(
+        item.visibleTopMarginRatio,
+        `Painted Pawn on ${item.coord} should fit inside its square with top margin`,
+      ).toBeGreaterThan(0.02);
+    }
+
+    await page.goto('/play?mode=etude&id=etude-3');
+    const alignment = await page.evaluate((arrowsId) => {
+      const well = document.querySelector('.cb-grid-well');
+      const outer = document.querySelector('.cboard--tray');
+      const svg = document.getElementById(arrowsId);
+      const w = well?.getBoundingClientRect();
+      const o = outer?.getBoundingClientRect();
+      const s = svg?.getBoundingClientRect();
+      return {
+        well: w ? { left: w.left, top: w.top, width: w.width, height: w.height } : null,
+        outer: o ? { left: o.left, top: o.top, width: o.width, height: o.height } : null,
+        svg: s ? { left: s.left, top: s.top, width: s.width, height: s.height } : null,
+      };
+    }, ANCHORS.playArenaArrows);
+
+    expect(alignment.well).not.toBeNull();
+    expect(alignment.outer).not.toBeNull();
+    expect(alignment.svg).not.toBeNull();
+    expect(Math.abs(alignment.svg!.left - alignment.well!.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.svg!.top - alignment.well!.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.svg!.width - alignment.well!.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.svg!.height - alignment.well!.height)).toBeLessThanOrEqual(1);
+    expect(alignment.outer!.width).toBeGreaterThan(alignment.well!.width);
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('renders forest/nordic/obsidian tray and sand slab with zero SE 568x320 overflow (#92)', async ({
+    page,
+  }) => {
+    const combos = [
+      { theme: 'forest', frame: 'tray' },
+      { theme: 'nordic', frame: 'tray' },
+      { theme: 'sand', frame: 'slab' },
+      { theme: 'obsidian', frame: 'tray' },
+    ] as const;
+
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto('/play?mode=etude&id=etude-3');
+    for (const combo of combos) {
+      await page.evaluate(({ theme, frame }) => {
+        window.localStorage.setItem('jodachess.boardTheme', theme);
+        window.localStorage.setItem('jodachess.boardFrame', frame);
+      }, combo);
+      await page.reload();
+      const board = page.locator(`#${ANCHORS.playArenaBoard}`);
+      await expect(board).toHaveAttribute('data-board-theme', combo.theme);
+      await expect(board).toHaveAttribute('data-board-frame', combo.frame);
+      await page.getByRole('button', { name: 'd4' }).click();
+      await expect(page.locator(`#${ANCHORS.playArenaAdPill}`)).toBeVisible();
+      await assertZeroOverflow(page, true);
+    }
+  });
 });

@@ -1,14 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveActiveBoardArrows } from '../domain/boardGeometry';
 import { analyzePosition } from '../domain/tacticalFacts';
 import { ANCHORS } from '../shared/anchors';
+import {
+  saveBoardStylePreference,
+  type BoardFrameMode,
+  type BoardThemeId,
+} from '../shared/boardThemes';
 import { COPY } from '../shared/i18n';
 import { DEFAULT_VISUAL_AIDS, type VisualAidsState } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
 
 const t = COPY.en;
+
+afterEach(() => {
+  window.localStorage.clear();
+  delete document.documentElement.dataset.boardTheme;
+  delete document.documentElement.dataset.boardFrame;
+});
 
 function renderBoard(
   fen: string,
@@ -17,6 +28,10 @@ function renderBoard(
     visualAids?: Partial<VisualAidsState>;
     onTapSquare?: (sq: string) => void;
     onClearSelection?: () => void;
+    boardTheme?: BoardThemeId;
+    boardFrame?: BoardFrameMode;
+    visibleFiles?: readonly string[];
+    visibleRanks?: readonly number[];
   } = {},
 ) {
   const tacticalSummary = analyzePosition(fen);
@@ -49,6 +64,10 @@ function renderBoard(
       visualAids={visualAids}
       onTapSquare={overrides.onTapSquare ?? vi.fn()}
       onClearSelection={overrides.onClearSelection ?? vi.fn()}
+      boardTheme={overrides.boardTheme}
+      boardFrame={overrides.boardFrame}
+      visibleFiles={overrides.visibleFiles}
+      visibleRanks={overrides.visibleRanks}
     />,
   );
 }
@@ -175,5 +194,110 @@ describe('ChessBoard', () => {
     );
 
     expect(container.querySelector(`#${ANCHORS.playArenaAdPill}`)).not.toBeInTheDocument();
+  });
+
+  it('defaults to forest tray, supports theme/frame overrides, and reacts to preference saves (#92)', () => {
+    const { container, rerender } = renderBoard(t.etudes['etude-1'].fen);
+    const board = container.querySelector(`#${ANCHORS.playArenaBoard}`);
+    expect(board).toHaveAttribute('data-board-theme', 'forest');
+    expect(board).toHaveAttribute('data-board-frame', 'tray');
+    expect(board).toHaveClass('cboard', 'cboard--tray');
+
+    act(() => {
+      saveBoardStylePreference({ theme: 'obsidian', frame: 'slab' });
+    });
+    expect(board).toHaveAttribute('data-board-theme', 'obsidian');
+    expect(board).toHaveAttribute('data-board-frame', 'slab');
+    expect(board).toHaveClass('cboard', 'cboard--slab');
+
+    const summary = analyzePosition(t.etudes['etude-1'].fen);
+    rerender(
+      <ChessBoard
+        t={t}
+        tacticalSummary={summary}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={null}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        boardTheme="sand"
+        boardFrame="slab"
+      />,
+    );
+    expect(board).toHaveAttribute('data-board-theme', 'sand');
+    expect(board).toHaveAttribute('data-board-frame', 'slab');
+  });
+
+  it('renders luxury satin WebP images with zero Unicode chess glyphs (#92)', () => {
+    const { container } = renderBoard(
+      'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    );
+    const imgs = container.querySelectorAll('.piece-wrap--luxury > img.piece-img');
+    expect(imgs).toHaveLength(32);
+
+    for (const img of imgs) {
+      expect(img.getAttribute('src')).toMatch(/^\/pieces\/luxury-satin\/[wb][KQRBNP]\.webp$/);
+      expect(img).toHaveAttribute('alt', '');
+      expect(img).toHaveAttribute('aria-hidden', 'true');
+    }
+
+    const buttons = container.querySelectorAll('button.cb-sq');
+    expect(buttons).toHaveLength(64);
+    for (const btn of buttons) {
+      expect(btn.textContent ?? '').not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
+    }
+  });
+
+  it('mounts arrows inside .cb-grid-well, orders row z-index with +5 selection, and renders tray/slab lips (#92)', () => {
+    const { container, rerender } = renderBoard(t.etudes['etude-3'].fen, {
+      selectedSquare: 'd4',
+      boardFrame: 'tray',
+    });
+
+    const well = container.querySelector('.cb-grid-well');
+    const arrows = container.querySelector(`#${ANCHORS.playArenaArrows}`);
+    expect(well).not.toBeNull();
+    expect(arrows?.parentElement).toBe(well);
+
+    const a8 = screen.getByRole('button', { name: 'a8' });
+    const a1 = screen.getByRole('button', { name: 'a1' });
+    const d4 = screen.getByRole('button', { name: 'd4' });
+    expect(Number(a8.style.zIndex)).toBe(10);
+    expect(Number(a1.style.zIndex)).toBe(80);
+    expect(Number(d4.style.zIndex)).toBe(55);
+    expect(Number(a8.style.zIndex)).toBeLessThan(Number(a1.style.zIndex));
+
+    expect(container.querySelector('.cb-rail-ranks')).toBeInTheDocument();
+    expect(container.querySelector('.cb-rail-files')).toBeInTheDocument();
+    expect(container.querySelector('.cb-frame-lip')).toBeInTheDocument();
+
+    const summary = analyzePosition(t.etudes['etude-3'].fen);
+    rerender(
+      <ChessBoard
+        t={t}
+        tacticalSummary={summary}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={null}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        boardTheme="sand"
+        boardFrame="slab"
+        visibleFiles={['a', 'b', 'c', 'd', 'e', 'f']}
+        visibleRanks={[6, 5, 4, 3, 2, 1]}
+      />,
+    );
+
+    const lipCells = container.querySelectorAll('.cb-tile-lip > span');
+    expect(lipCells).toHaveLength(6);
+    expect(lipCells[0]).toHaveClass('cb-lip-cell--dark');
+    expect(lipCells[1]).toHaveClass('cb-lip-cell--light');
+    expect(lipCells[2]).toHaveClass('cb-lip-cell--dark');
   });
 });
