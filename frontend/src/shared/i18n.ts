@@ -1,4 +1,5 @@
 import type { BlunderReason } from '../domain/calibrator';
+import { BOARD_THEMES, type BoardFrameMode, type BoardThemeId } from './boardThemes';
 import type { TradeOutcome } from '../domain/chessTypes';
 import { CURATED_ETUDES, type EtudeFeedbackKey } from '../domain/etudes';
 import type { PresetTurningPointKey, SilmanImbalanceKey } from '../domain/selfReview';
@@ -30,6 +31,16 @@ import type {
   YusupovColorTier,
 } from './types';
 import type { MiniGameOutcomeReason } from '../domain/miniGameEngine';
+
+function buildBoardThemeLabels(lang: Lang): Record<BoardThemeId, string> {
+  return BOARD_THEMES.reduce(
+    (acc, theme) => {
+      acc[theme.id] = theme.label[lang];
+      return acc;
+    },
+    {} as Record<BoardThemeId, string>,
+  );
+}
 
 export interface EtudeMeta {
   id: EtudeId;
@@ -595,6 +606,12 @@ export interface CopyDictionary {
     settingsSavingBtn: string;
     settingsCancelBtn: string;
     settingsSaveError: string;
+    settingsBoardStyleTitle: string;
+    settingsBoardStyleHint: string;
+    settingsBoardThemesLabel: string;
+    settingsBoardFrameLabel: string;
+    settingsBoardFrameLabels: Record<BoardFrameMode, string>;
+    settingsBoardThemeLabels: Record<BoardThemeId, string>;
     weekdayShortNames: readonly [string, string, string, string, string, string, string];
     weekdayFullNames: readonly [string, string, string, string, string, string, string];
     badgeCabinetAria: string;
@@ -1888,6 +1905,15 @@ export const COPY: Record<Lang, CopyDictionary> = {
       settingsSavingBtn: 'Saving…',
       settingsCancelBtn: 'Cancel',
       settingsSaveError: 'Could not save training settings — check values and retry.',
+      settingsBoardStyleTitle: 'Board Style',
+      settingsBoardStyleHint: 'Applies immediately across all arenas on this device.',
+      settingsBoardThemesLabel: 'Board Theme (9 palettes)',
+      settingsBoardFrameLabel: 'Frame Mode',
+      settingsBoardFrameLabels: {
+        tray: '3D Tray',
+        slab: 'Slab',
+      },
+      settingsBoardThemeLabels: buildBoardThemeLabels('en'),
       weekdayShortNames: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       weekdayFullNames: [
         'Monday',
@@ -3320,6 +3346,15 @@ export const COPY: Record<Lang, CopyDictionary> = {
       settingsSavingBtn: 'Збереження…',
       settingsCancelBtn: 'Скасувати',
       settingsSaveError: 'Не вдалося зберегти налаштування — перевірте значення й повторіть.',
+      settingsBoardStyleTitle: 'Стиль дошки',
+      settingsBoardStyleHint: 'Застосовується миттєво на всіх аренах цього пристрою.',
+      settingsBoardThemesLabel: 'Тема дошки (9 палітр)',
+      settingsBoardFrameLabel: 'Тип рамки',
+      settingsBoardFrameLabels: {
+        tray: '3D-лоток',
+        slab: 'Плита',
+      },
+      settingsBoardThemeLabels: buildBoardThemeLabels('uk'),
       weekdayShortNames: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
       weekdayFullNames: [
         'Понеділок',

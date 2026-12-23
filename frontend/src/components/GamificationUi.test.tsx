@@ -3,13 +3,25 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { HttpApiAdapter } from '../adapters/httpApiAdapter';
+import { resolveActiveBoardArrows } from '../domain/boardGeometry';
 import { buildDemoGamificationSummary } from '../domain/gamification';
+import { analyzePosition } from '../domain/tacticalFacts';
 import type { ApiPort } from '../ports/apiPort';
 import type { AuthPort, AuthState } from '../ports/authPort';
 import { ANCHORS } from '../shared/anchors';
+import {
+  BOARD_FRAME_STORAGE_KEY,
+  BOARD_THEME_IDS,
+  BOARD_THEME_STORAGE_KEY,
+} from '../shared/boardThemes';
 import { COPY } from '../shared/i18n';
-import type { GamificationSummaryResponse, UserSettings } from '../shared/types';
+import {
+  DEFAULT_VISUAL_AIDS,
+  type GamificationSummaryResponse,
+  type UserSettings,
+} from '../shared/types';
 import { BadgeCabinetView } from './BadgeCabinetView';
+import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
 import { SettingsModal } from './SettingsModal';
 import { StreakHudPill } from './StreakHudPill';
@@ -73,11 +85,19 @@ function createMockAuth(): AuthPort {
 
 describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)', () => {
   afterEach(() => {
+    window.localStorage.removeItem(BOARD_THEME_STORAGE_KEY);
+    window.localStorage.removeItem(BOARD_FRAME_STORAGE_KEY);
+    delete document.documentElement.dataset.boardTheme;
+    delete document.documentElement.dataset.boardFrame;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   beforeEach(() => {
+    window.localStorage.removeItem(BOARD_THEME_STORAGE_KEY);
+    window.localStorage.removeItem(BOARD_FRAME_STORAGE_KEY);
+    delete document.documentElement.dataset.boardTheme;
+    delete document.documentElement.dataset.boardFrame;
     window.matchMedia = vi.fn().mockImplementation(() => ({
       matches: false,
       media: '',
@@ -442,6 +462,132 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
 
     await expect(adapter.patchMe({ settings: { timezone: 'Mars/Olympus' } })).rejects.toThrow(
       "Invalid IANA timezone 'Mars/Olympus'.",
+    );
+  });
+
+  it('renders 9 board themes and tray/slab frame controls with EN/UK parity (#93)', () => {
+    const { container, rerender } = render(
+      <SettingsModal
+        t={COPY.en}
+        isOpen
+        initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+
+    const themeButtons = container.querySelectorAll('[data-board-theme-option]');
+    const frameButtons = container.querySelectorAll('[data-board-frame-option]');
+    expect(themeButtons).toHaveLength(BOARD_THEME_IDS.length);
+    expect(frameButtons).toHaveLength(2);
+    expect(container.querySelector('[data-board-theme-option="forest"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(container.querySelector('[data-board-frame-option="tray"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('Board Style')).toBeInTheDocument();
+    expect(screen.getByText('Botanical Forest')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '3D Tray' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Slab' })).toBeInTheDocument();
+
+    rerender(
+      <SettingsModal
+        t={COPY.uk}
+        isOpen
+        initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Стиль дошки')).toBeInTheDocument();
+    expect(screen.getByText('Ботанічний ліс')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '3D-лоток' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Плита' })).toBeInTheDocument();
+  });
+
+  it('applies theme and frame immediately to ChessBoard, persists localStorage, and restores on remount without calling onSave (#93)', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const tacticalSummary = analyzePosition(fen);
+    const arrows = resolveActiveBoardArrows({
+      pendingBlunder: null,
+      hintArrows: [],
+      tacticalSummary,
+      lastAiMove: null,
+      inspectedControl: null,
+      showInspectionArrows: DEFAULT_VISUAL_AIDS.ad,
+    });
+
+    const { container, unmount } = render(
+      <div>
+        <ChessBoard
+          t={COPY.en}
+          tacticalSummary={tacticalSummary}
+          selectedSquare={null}
+          legalTargets={[]}
+          lastMove={null}
+          pendingBlunder={null}
+          arrows={arrows}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          onTapSquare={vi.fn()}
+          onClearSelection={vi.fn()}
+        />
+        <SettingsModal
+          t={COPY.en}
+          isOpen
+          initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
+          onClose={vi.fn()}
+          onSave={onSave}
+        />
+      </div>,
+    );
+
+    const board = container.querySelector(`#${ANCHORS.playArenaBoard}`);
+    expect(board).toHaveAttribute('data-board-theme', 'forest');
+    expect(board).toHaveAttribute('data-board-frame', 'tray');
+
+    await user.click(container.querySelector('[data-board-theme-option="obsidian"]') as HTMLElement);
+    await user.click(container.querySelector('[data-board-frame-option="slab"]') as HTMLElement);
+
+    expect(container.querySelector('[data-board-theme-option="obsidian"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(container.querySelector('[data-board-frame-option="slab"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(window.localStorage.getItem(BOARD_THEME_STORAGE_KEY)).toBe('obsidian');
+    expect(window.localStorage.getItem(BOARD_FRAME_STORAGE_KEY)).toBe('slab');
+    expect(document.documentElement.dataset.boardTheme).toBe('obsidian');
+    expect(document.documentElement.dataset.boardFrame).toBe('slab');
+    expect(board).toHaveAttribute('data-board-theme', 'obsidian');
+    expect(board).toHaveAttribute('data-board-frame', 'slab');
+    expect(onSave).not.toHaveBeenCalled();
+
+    unmount();
+
+    const remount = render(
+      <SettingsModal
+        t={COPY.en}
+        isOpen
+        initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+    expect(remount.container.querySelector('[data-board-theme-option="obsidian"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(remount.container.querySelector('[data-board-frame-option="slab"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
   });
 });

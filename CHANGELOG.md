@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-23
+
+### Added
+- Implemented `#93` (Parent `#90`, completes `v0.5.0`): added a compact **Board Style** picker (9 theme swatches + `3D Tray` / `Slab` frame-mode toggle) inside `frontend/src/components/SettingsModal.tsx` outside the schedule `<form>`, with BEM anchors in `frontend/src/shared/anchors.ts`, single-sourced EN/UK copy in `frontend/src/shared/i18n.ts`, instant live preview across mounted `ChessBoard` instances, `localStorage` persistence (zero backend changes), and Vitest + Playwright E2E tests covering reload persistence, EN/UK parity, and 9-viewport zero overflow (`REQ-VIS-008`).
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
