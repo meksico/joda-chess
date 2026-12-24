@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-24
+
+### Added
+- Implemented `#105` (Parent `#104`, `v0.7.0` Story 1 — Global Board-Palette Theme Engine & Overlay Alignment): extended `frontend/src/shared/boardThemes.ts` with typed per-theme `accent` metadata (`solid`, `onSolid`, `text`) across all 9 themes; extended `frontend/src/index.css` with Option A **Full Palette Harmony** tokens (`--theme-accent-*`, `--overlay-backdrop`, `--input-*`, `--progress-track-bg`, `--radar-*`, `--rank-*`), root `color-scheme` polarity and `--mood-bg` canvas, `--panel-accent-text` harmonized to `--theme-accent-text`, and reusable `.arena-modal-backdrop`, `.arena-modal-card`, `.arena-popover-card`, `.arena-input`, `.arena-btn--primary`, `.arena-btn--accent`, `.arena-chip--selected`, `.arena-progress-track/fill`, `.arena-page-stage`, `.arena-toast`, and `.arena-topbar-pill--*` classes; exported reusable `AppPageTopBar` from `frontend/src/components/LearnArenaChrome.tsx`; aligned 6 global overlays and 2 gate screens (`SettingsModal`, `Move12CheckInModal`, `ArenaHudBar` popovers, `StreakHudPill`, `ToastBanner`, `SignInView`, `PortraitGuard`) onto adaptive mood surfaces and per-theme accents; added unit tests and `frontend/e2e/global-theme-overlays.spec.ts` verifying live light/dark polarity morphing and zero overflow across viewports (`REQ-VIS-010`).
+
 ## [0.6.1] - 2026-12-24
 
 ### Added

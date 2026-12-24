@@ -129,19 +129,19 @@ export function SettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2">
+    <div className="arena-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2">
       <div
         ref={dialogRef}
         id={ANCHORS.settingsModal}
         role="dialog"
         aria-modal="true"
         aria-label={g.settingsModalAria}
-        className="flex max-h-[calc(100dvh-1rem)] w-full max-w-md flex-col gap-2.5 overflow-y-auto rounded-2xl border border-sky-400/70 bg-slate-900 p-3 text-slate-100 shadow-2xl"
+        className="arena-modal-card flex max-h-[calc(100dvh-1rem)] w-full max-w-md flex-col gap-2.5 overflow-y-auto rounded-2xl p-3"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <div className="arena-divider flex items-center justify-between gap-2 border-b pb-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <span aria-hidden="true">⚙️</span>
-            <h2 className="m-0 truncate text-sm font-extrabold text-slate-50">
+            <h2 className="arena-text m-0 truncate text-sm font-extrabold">
               {g.settingsModalTitle}
             </h2>
           </div>
@@ -150,7 +150,7 @@ export function SettingsModal({
             disabled={isSaving}
             onClick={onClose}
             aria-label={g.closeSettingsAria}
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-600 bg-slate-800 text-xs font-bold text-slate-100 hover:bg-slate-700 disabled:opacity-60"
+            className="arena-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold disabled:opacity-60"
           >
             ✕
           </button>
@@ -159,15 +159,15 @@ export function SettingsModal({
         <section
           id={ANCHORS.settingsModalBoardStyle}
           aria-label={g.settingsBoardStyleTitle}
-          className="flex flex-col gap-2 border-b border-slate-800 pb-2.5"
+          className="arena-divider flex flex-col gap-2 border-b pb-2.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-[11px] font-bold text-slate-200">{g.settingsBoardStyleTitle}</span>
+            <span className="arena-text-soft text-[11px] font-bold">{g.settingsBoardStyleTitle}</span>
             <div
               id={ANCHORS.settingsModalBoardFrame}
               role="group"
               aria-label={g.settingsBoardFrameLabel}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950/60 p-0.5"
+              className="arena-surface-subtle inline-flex items-center gap-1 rounded-lg p-0.5"
             >
               {BOARD_FRAME_MODES.map((mode) => {
                 const active = boardStyle.frame === mode;
@@ -178,10 +178,8 @@ export function SettingsModal({
                     aria-pressed={active}
                     data-board-frame-option={mode}
                     onClick={() => handleSelectBoardFrame(mode)}
-                    className={`min-h-[26px] rounded-md border px-2 text-[10px] font-bold transition-colors ${
-                      active
-                        ? 'border-sky-400/70 bg-sky-500/25 text-sky-100'
-                        : 'border-transparent text-slate-300 hover:bg-slate-800'
+                    className={`min-h-[26px] rounded-md px-2 text-[10px] font-bold transition-colors ${
+                      active ? 'arena-chip--selected' : 'arena-chip border-transparent bg-transparent'
                     }`}
                   >
                     {g.settingsBoardFrameLabels[mode]}
@@ -205,10 +203,8 @@ export function SettingsModal({
                     data-board-theme-option={meta.id}
                     title={label}
                     onClick={() => handleSelectBoardTheme(meta.id)}
-                    className={`flex min-h-[34px] min-w-0 items-center gap-1.5 rounded-lg border px-1.5 py-1 text-left transition-colors ${
-                      selected
-                        ? 'border-sky-400 bg-sky-500/20 text-sky-100'
-                        : 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-slate-500 hover:bg-slate-700/80'
+                    className={`flex min-h-[34px] min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors ${
+                      selected ? 'arena-chip--selected' : 'arena-option-card'
                     }`}
                   >
                     <span
@@ -234,7 +230,7 @@ export function SettingsModal({
             </div>
           </fieldset>
 
-          <p className="m-0 text-[10px] text-slate-400">{g.settingsBoardStyleHint}</p>
+          <p className="arena-text-muted m-0 text-[10px]">{g.settingsBoardStyleHint}</p>
         </section>
 
         <form
@@ -246,7 +242,7 @@ export function SettingsModal({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor={ANCHORS.settingsModalTimezone}
-                className="text-[11px] font-bold text-slate-200"
+                className="arena-text-soft text-[11px] font-bold"
               >
                 {g.settingsTimezoneLabel}
               </label>
@@ -255,7 +251,7 @@ export function SettingsModal({
                   type="button"
                   disabled={isSaving}
                   onClick={() => setTimezone(browserTimezone)}
-                  className="rounded border border-sky-500/50 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-200 hover:bg-sky-500/25"
+                  className="arena-btn--accent rounded px-1.5 py-0.5 text-[10px] font-bold disabled:opacity-60"
                 >
                   {g.settingsDetectTzBtn} ({browserTimezone})
                 </button>
@@ -266,7 +262,7 @@ export function SettingsModal({
               value={timezone}
               disabled={isSaving}
               onChange={(event) => setTimezone(event.target.value)}
-              className="min-h-[34px] w-full rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-semibold text-slate-100"
+              className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
             >
               {timezoneOptions.map((tz) => (
                 <option key={tz} value={tz}>
@@ -274,14 +270,14 @@ export function SettingsModal({
                 </option>
               ))}
             </select>
-            <p className="m-0 text-[10px] text-slate-400">{g.settingsTimezoneHint}</p>
+            <p className="arena-text-muted m-0 text-[10px]">{g.settingsTimezoneHint}</p>
           </div>
 
           <fieldset
             id={ANCHORS.settingsModalRestDays}
             className="m-0 flex flex-col gap-1 border-0 p-0"
           >
-            <legend className="mb-1 text-[11px] font-bold text-slate-200">
+            <legend className="arena-text-soft mb-1 text-[11px] font-bold">
               {g.settingsRestDaysLabel}
             </legend>
             <div className="grid grid-cols-7 gap-1">
@@ -295,10 +291,8 @@ export function SettingsModal({
                     aria-pressed={selected}
                     aria-label={g.weekdayFullNames[idx]}
                     onClick={() => handleToggleRestDay(idx)}
-                    className={`min-h-[32px] rounded-lg border px-1 text-[11px] font-bold transition-colors ${
-                      selected
-                        ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
-                        : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    className={`min-h-[32px] rounded-lg px-1 text-[11px] font-bold transition-colors ${
+                      selected ? 'arena-btn--active-success' : 'arena-chip'
                     }`}
                   >
                     {shortLabel}
@@ -306,9 +300,9 @@ export function SettingsModal({
                 );
               })}
             </div>
-            <p className="m-0 text-[10px] text-slate-400">{g.settingsRestDaysHint}</p>
+            <p className="arena-text-muted m-0 text-[10px]">{g.settingsRestDaysHint}</p>
             {restDayNotice && (
-              <p role="alert" className="m-0 text-[10px] font-semibold text-amber-300">
+              <p role="alert" className="arena-text-warning m-0 text-[10px] font-semibold">
                 {restDayNotice === 'min'
                   ? g.settingsRestDaysMinError
                   : g.settingsRestDaysMaxError}
@@ -320,7 +314,7 @@ export function SettingsModal({
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={ANCHORS.settingsModalDailyGoal}
-                className="text-[11px] font-bold text-slate-200"
+                className="arena-text-soft text-[11px] font-bold"
               >
                 {g.settingsDailyGoalLabel}
               </label>
@@ -333,7 +327,7 @@ export function SettingsModal({
                 disabled={isSaving}
                 value={dailyGoalMin}
                 onChange={(event) => setDailyGoalMin(Number(event.target.value))}
-                className="min-h-[34px] w-full rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-semibold text-slate-100"
+                className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
               />
               <div className="flex flex-wrap gap-1">
                 {DAILY_GOAL_PRESETS.map((preset) => (
@@ -343,10 +337,8 @@ export function SettingsModal({
                     disabled={isSaving}
                     aria-pressed={dailyGoalMin === preset}
                     onClick={() => setDailyGoalMin(preset)}
-                    className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                      dailyGoalMin === preset
-                        ? 'border-sky-400 bg-sky-500/25 text-sky-100'
-                        : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      dailyGoalMin === preset ? 'arena-chip--selected' : 'arena-chip'
                     }`}
                   >
                     {preset}m
@@ -358,7 +350,7 @@ export function SettingsModal({
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={ANCHORS.settingsModalFatigueCap}
-                className="text-[11px] font-bold text-slate-200"
+                className="arena-text-soft text-[11px] font-bold"
               >
                 {g.settingsFatigueCapLabel}
               </label>
@@ -371,27 +363,27 @@ export function SettingsModal({
                 disabled={isSaving}
                 value={fatigueCapMin}
                 onChange={(event) => setFatigueCapMin(Number(event.target.value))}
-                className="min-h-[34px] w-full rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-semibold text-slate-100"
+                className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
               />
-              <p className="m-0 text-[10px] text-slate-400">{g.settingsFatigueCapHint}</p>
+              <p className="arena-text-muted m-0 text-[10px]">{g.settingsFatigueCapHint}</p>
             </div>
           </div>
 
           {saveError && (
             <p
               role="alert"
-              className="m-0 rounded-lg border border-rose-400/60 bg-rose-950/70 px-2.5 py-1.5 text-[11px] font-semibold text-rose-100"
+              className="arena-card--danger m-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold"
             >
               {saveError}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-2">
+          <div className="arena-divider flex items-center justify-end gap-2 border-t pt-2">
             <button
               type="button"
               disabled={isSaving}
               onClick={onClose}
-              className="min-h-[32px] rounded-lg border border-slate-600 bg-slate-800 px-3 text-xs font-bold text-slate-200 hover:bg-slate-700 disabled:opacity-60"
+              className="arena-btn min-h-[32px] rounded-lg px-3 text-xs font-bold disabled:opacity-60"
             >
               {g.settingsCancelBtn}
             </button>
@@ -399,7 +391,7 @@ export function SettingsModal({
               type="submit"
               disabled={isSaving}
               aria-busy={isSaving}
-              className="min-h-[32px] rounded-lg border border-emerald-400 bg-emerald-500 px-3.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+              className="arena-btn--primary min-h-[32px] rounded-lg px-3.5 text-xs font-extrabold disabled:opacity-60"
             >
               {isSaving ? g.settingsSavingBtn : g.settingsSaveBtn}
             </button>

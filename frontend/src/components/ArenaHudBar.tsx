@@ -301,15 +301,15 @@ export function ArenaHudBar({
           id={ANCHORS.visualAidsPopover}
           role="dialog"
           aria-label={t.aidsTitle}
-          className="fixed top-[38px] md:top-[48px] left-2 z-40 flex w-56 max-w-[calc(100vw-1rem)] flex-col gap-1.5 rounded-xl border border-sky-400/70 bg-slate-900 p-2.5 text-slate-100 shadow-2xl"
+          className="arena-popover-card fixed top-[38px] md:top-[48px] left-2 z-40 flex w-56 max-w-[calc(100vw-1rem)] flex-col gap-1.5 rounded-xl p-2.5"
         >
-          <div className="flex items-center justify-between text-xs font-bold text-slate-100">
+          <div className="arena-text flex items-center justify-between text-xs font-bold">
             <span>{t.aidsTitle}</span>
             <button
               type="button"
               onClick={onCloseAids}
               aria-label={t.closeVisualAids}
-              className="rounded-md border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold hover:bg-slate-700"
+              className="arena-btn rounded-md px-2 py-0.5 text-[10px] font-bold"
             >
               ✕
             </button>
@@ -320,14 +320,12 @@ export function ArenaHudBar({
               type="button"
               aria-pressed={visualAids[key]}
               onClick={() => onToggleVisualAid(key)}
-              className="flex items-center justify-between rounded-lg bg-slate-800 px-2 py-1.5 text-left text-[11px] text-slate-100 hover:bg-slate-700"
+              className="arena-option-card flex items-center justify-between rounded-lg px-2 py-1.5 text-left text-[11px]"
             >
               <span>{t.aidLabels[key]}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  visualAids[key]
-                    ? 'bg-emerald-500 text-emerald-950'
-                    : 'bg-slate-600 text-slate-200'
+                  visualAids[key] ? 'arena-btn--primary' : 'arena-panel-badge'
                 }`}
               >
                 {visualAids[key] ? 'ON' : 'OFF'}
@@ -343,20 +341,20 @@ export function ArenaHudBar({
           id={ANCHORS.accountMenuPopover}
           role="dialog"
           aria-label={t.accountMenuAria}
-          className="fixed top-[38px] md:top-[48px] right-2 z-40 flex w-56 max-w-[calc(100vw-1rem)] flex-col gap-1.5 rounded-xl border border-sky-400/70 bg-slate-900 p-2.5 text-slate-100 shadow-2xl"
+          className="arena-popover-card fixed top-[38px] md:top-[48px] right-2 z-40 flex w-56 max-w-[calc(100vw-1rem)] flex-col gap-1.5 rounded-xl p-2.5"
         >
-          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-100">
+          <div className="arena-text flex items-center justify-between gap-2 text-[11px] font-bold">
             <span className="truncate">{user.email}</span>
             <button
               type="button"
               onClick={onCloseAccount}
               aria-label={t.closeAccountMenuAria}
-              className="rounded-md border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold hover:bg-slate-700"
+              className="arena-btn rounded-md px-2 py-0.5 text-[10px] font-bold"
             >
               ✕
             </button>
           </div>
-          <div className="text-[10px] font-semibold text-slate-400">
+          <div className="arena-text-muted text-[10px] font-semibold">
             JodaChess v{APP_VERSION}
           </div>
           <button
@@ -365,7 +363,7 @@ export function ArenaHudBar({
               onCloseAccount();
               onNavigate({ name: 'roadmap', phase: 'phase_1' });
             }}
-            className="rounded-lg bg-sky-500/20 px-2.5 py-1.5 text-left text-[11px] font-bold text-sky-100 hover:bg-sky-500/30"
+            className="arena-btn--accent rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"
           >
             🗺️ {t.navRoadmap}
           </button>
@@ -375,7 +373,7 @@ export function ArenaHudBar({
               onCloseAccount();
               onNavigate({ name: 'woodpecker' });
             }}
-            className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-100 hover:bg-emerald-500/25"
+            className="arena-btn--active-success rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"
           >
             {t.woodpecker.navWoodpecker}
           </button>
@@ -385,7 +383,7 @@ export function ArenaHudBar({
               onCloseAccount();
               onNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' });
             }}
-            className="rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-amber-100 hover:bg-amber-500/25"
+            className="arena-btn--active-warning rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"
           >
             {t.gamification.navBadges}
           </button>
@@ -395,7 +393,7 @@ export function ArenaHudBar({
               onCloseAccount();
               onNavigate({ name: 'diary', mode: 'all' });
             }}
-            className="rounded-lg bg-indigo-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-indigo-100 hover:bg-indigo-500/25"
+            className="arena-btn--purple rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"
           >
             {t.diary.navDiary}
           </button>
@@ -406,7 +404,7 @@ export function ArenaHudBar({
                 onCloseAccount();
                 onOpenSettings();
               }}
-              className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+              className="arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
             >
               {t.gamification.navSettings}
             </button>
@@ -423,7 +421,7 @@ export function ArenaHudBar({
                 onNavigate({ name: 'scorecard', gameId: 'demo-game' });
               }
             }}
-            className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+            className="arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
           >
             {t.navScorecard}
           </button>
@@ -434,7 +432,7 @@ export function ArenaHudBar({
                 onCloseAccount();
                 onNavigate({ name: 'admin', filter: 'all' });
               }}
-              className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+              className="arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
             >
               {t.navAdmin}
             </button>
@@ -445,7 +443,7 @@ export function ArenaHudBar({
               onCloseAccount();
               onSignOut();
             }}
-            className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-left text-[11px] font-semibold text-rose-200 hover:bg-slate-700"
+            className="arena-btn--danger rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
           >
             {t.navSignout}
           </button>

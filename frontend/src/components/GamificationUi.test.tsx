@@ -133,6 +133,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
 
     const popover = screen.getByRole('dialog', { name: /Streak & Rhythm/i });
     expect(popover).toBeInTheDocument();
+    expect(popover).toHaveClass('arena-popover-card');
     expect(popover).toHaveTextContent(/Qualified today/i);
     expect(popover).toHaveTextContent(/Rebound Week: 3\/5/i);
     expect(popover).toHaveTextContent(/50\/30\/20 Weekly Balance/i);

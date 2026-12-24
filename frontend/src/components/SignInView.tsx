@@ -34,26 +34,28 @@ export function SignInView({
     <main
       id={ANCHORS.signinView}
       aria-label={t.signinAria}
-      className="flex h-dvh w-full items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-4 py-3"
+      className="arena-shell arena-signin-glow items-center justify-center px-3 py-2 sm:px-6 sm:py-4"
     >
-      <div className="grid w-full max-w-3xl grid-cols-1 items-center gap-4 sm:grid-cols-[1.15fr_0.85fr] sm:gap-6">
+      <div className="grid w-full max-w-3xl grid-cols-1 items-center gap-3 sm:grid-cols-[1.15fr_0.85fr] sm:gap-6">
         <div className="min-w-0 space-y-2">
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+          <div className="arena-chip--selected inline-flex flex-wrap items-center gap-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold">
             <span>♟️ JodaChess</span>
             <span>v{APP_VERSION}</span>
-            <span className="text-slate-400">·</span>
+            <span aria-hidden="true" className="opacity-50">
+              ·
+            </span>
             <span data-testid="signin-provider-badge">{t.signinModeBadge[authProvider]}</span>
           </div>
-          <h1 className="text-[clamp(1.05rem,2.5vw,1.65rem)] font-extrabold leading-tight text-slate-50">
+          <h1 className="arena-text m-0 text-[clamp(1rem,2.4vw,1.6rem)] font-extrabold leading-tight">
             {t.signinHeading}
           </h1>
-          <p className="text-[clamp(0.75rem,1.4vw,0.9rem)] leading-snug text-slate-300">
+          <p className="arena-text-soft m-0 text-[clamp(0.72rem,1.35vw,0.9rem)] leading-snug">
             {t.signinSub}
           </p>
-          <ul className="space-y-1 text-[clamp(0.72rem,1.3vw,0.82rem)] text-slate-200">
+          <ul className="arena-text-soft m-0 list-none space-y-1 p-0 text-[clamp(0.7rem,1.25vw,0.82rem)]">
             {t.signinBullets.map((bullet) => (
               <li key={bullet} className="flex items-start gap-1.5">
-                <span aria-hidden="true" className="text-emerald-400">
+                <span aria-hidden="true" className="arena-panel-accent font-extrabold">
                   ✓
                 </span>
                 <span>{bullet}</span>
@@ -65,15 +67,15 @@ export function SignInView({
         <section
           id={ANCHORS.signinViewCard}
           aria-label={t.signinCardTitle}
-          className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-700/70 bg-slate-800/90 p-4 shadow-xl"
+          className="arena-modal-card flex min-w-0 flex-col gap-3 rounded-2xl p-3.5 sm:p-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-bold text-slate-100">{t.signinCardTitle}</h2>
+            <h2 className="arena-text m-0 text-xs font-bold">{t.signinCardTitle}</h2>
             <button
               type="button"
               onClick={onToggleLang}
               aria-label={t.switchLangAria}
-              className="min-h-8 rounded-lg border border-slate-600 bg-slate-700/80 px-2.5 text-[11px] font-bold text-slate-100 hover:bg-slate-600"
+              className="arena-btn min-h-8 rounded-lg px-2.5 text-[11px] font-bold"
             >
               {lang === 'en' ? 'EN / UK' : 'UK / EN'}
             </button>
@@ -83,9 +85,12 @@ export function SignInView({
             onClick={onSignIn}
             disabled={buttonDisabled}
             aria-busy={isLoadingSession || isSubmitting}
-            className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-md hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="arena-btn--primary flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl px-4 py-2 text-xs font-bold shadow-md disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span aria-hidden="true" className="text-sm font-black text-sky-600">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-black text-slate-900"
+            >
               G
             </span>
             <span>
@@ -100,12 +105,12 @@ export function SignInView({
             <p
               role="alert"
               data-testid="signin-error-alert"
-              className="rounded-lg border border-rose-500/40 bg-rose-950/60 px-2.5 py-1.5 text-[11px] leading-snug text-rose-200"
+              className="arena-card--danger m-0 rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug"
             >
               {activeAlert}
             </p>
           ) : null}
-          <p className="text-center text-[11px] text-slate-400">{t.signinQuota}</p>
+          <p className="arena-text-muted m-0 text-center text-[11px]">{t.signinQuota}</p>
         </section>
       </div>
     </main>

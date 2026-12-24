@@ -146,3 +146,65 @@ export function LearnArenaPanelTabs({
     </header>
   );
 }
+
+export interface AppPageTopBarProps {
+  leftSlot: ReactNode;
+  rightSlot?: ReactNode;
+  lang: Lang;
+  switchLangAria: string;
+  onToggleLang: () => void;
+  settingsAria?: string;
+  onOpenSettings?: () => void;
+  backBoardLabel?: string;
+  onBackToBoard?: () => void;
+}
+
+export function AppPageTopBar({
+  leftSlot,
+  rightSlot,
+  lang,
+  switchLangAria,
+  onToggleLang,
+  settingsAria,
+  onOpenSettings,
+  backBoardLabel,
+  onBackToBoard,
+}: AppPageTopBarProps) {
+  return (
+    <header className="arena-topbar compact-arena-hud">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">{leftSlot}</div>
+
+      <div className="flex shrink-0 items-center gap-1">
+        {rightSlot}
+        {onOpenSettings && settingsAria && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            aria-label={settingsAria}
+            title={settingsAria}
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 text-[10px] font-bold"
+          >
+            <span aria-hidden="true">⚙️</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onToggleLang}
+          aria-label={switchLangAria}
+          className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+        >
+          {lang.toUpperCase()}
+        </button>
+        {onBackToBoard && backBoardLabel && (
+          <button
+            type="button"
+            onClick={onBackToBoard}
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2.5 text-[10px] font-bold"
+          >
+            {backBoardLabel}
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}

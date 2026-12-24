@@ -56,12 +56,12 @@ export function StreakHudPill({
   const fatigueWarning = summary?.streak.fatigueWarningActive ?? false;
 
   const pillAccentClass = fatigueCapReached
-    ? 'border-rose-400/70 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30'
+    ? 'arena-topbar-pill--danger'
     : fatigueWarning
-      ? 'border-amber-400/70 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30'
+      ? 'arena-topbar-pill--warning'
       : qualifiedToday
-        ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25'
-        : 'border-slate-600 bg-slate-700 text-slate-100 hover:bg-slate-600';
+        ? 'arena-topbar-pill--success'
+        : 'arena-topbar-pill';
 
   const curWidth = Math.max(0, Math.min(100, Math.round(ratio.curriculumPct)));
   const rapWidth = Math.max(0, Math.min(100 - curWidth, Math.round(ratio.rapidPct)));
@@ -78,11 +78,11 @@ export function StreakHudPill({
         aria-controls={ANCHORS.streakHudPopover}
         aria-label={g.streakPillAria(streak, shields)}
         data-qualified={qualifiedToday ? 'true' : 'false'}
-        className={`inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-md border px-1.5 text-[10px] font-bold transition-colors ${pillAccentClass}`}
+        className={`inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold transition-colors ${pillAccentClass}`}
       >
         <span aria-hidden="true">🔥</span>
         <span>{streak}</span>
-        <span aria-hidden="true" className="text-slate-400">
+        <span aria-hidden="true" className="text-white/45">
           ·
         </span>
         <span aria-hidden="true">🛡️</span>
@@ -95,57 +95,63 @@ export function StreakHudPill({
           id={ANCHORS.streakHudPopover}
           role="dialog"
           aria-label={g.streakPopoverTitle}
-          className="fixed top-10 right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-3rem)] flex-col gap-2 overflow-y-auto rounded-xl border border-amber-400/70 bg-slate-900 p-2.5 text-slate-100 shadow-2xl"
+          className="arena-popover-card fixed top-10 md:top-12 right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-3rem)] flex-col gap-2 overflow-y-auto rounded-xl p-2.5"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <span aria-hidden="true">🔥</span>
-              <span className="truncate text-xs font-extrabold">{g.streakPopoverTitle}</span>
+              <span className="arena-text truncate text-xs font-extrabold">
+                {g.streakPopoverTitle}
+              </span>
             </div>
             <button
               type="button"
               onClick={closePopover}
               aria-label={g.closeStreakPopoverAria}
-              className="rounded-md border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold hover:bg-slate-700"
+              className="arena-btn rounded-md px-2 py-0.5 text-[10px] font-bold"
             >
               ✕
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-[10px]">
+          <div className="arena-surface-subtle flex items-center justify-between gap-1.5 rounded-lg px-2 py-1 text-[10px]">
             <span
-              className={`rounded-full px-1.5 py-0.5 font-bold ${
-                qualifiedToday
-                  ? 'bg-emerald-500/20 text-emerald-200'
-                  : 'bg-sky-500/20 text-sky-200'
+              className={`rounded-full border px-1.5 py-0.5 font-bold ${
+                qualifiedToday ? 'arena-card--success' : 'arena-card--info'
               }`}
             >
               {qualifiedToday ? `✓ ${g.todayQualifiedBadge}` : g.todayPendingBadge}
             </span>
-            <span className="truncate text-slate-300">
+            <span className="arena-text-soft truncate">
               {g.todayMinutesLabel(minutesToday, dailyGoalMin)}
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5 text-center">
-            <div className="rounded-lg border border-slate-700 bg-slate-800 px-1.5 py-1">
-              <div className="text-[9px] font-semibold text-slate-400">{g.currentStreakLabel}</div>
-              <div className="text-sm font-extrabold text-amber-300">{streak}d</div>
+            <div className="arena-surface-card rounded-lg px-1.5 py-1">
+              <div className="arena-text-muted text-[9px] font-semibold">
+                {g.currentStreakLabel}
+              </div>
+              <div className="arena-text-warning text-sm font-extrabold">{streak}d</div>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-slate-800 px-1.5 py-1">
-              <div className="text-[9px] font-semibold text-slate-400">{g.longestStreakLabel}</div>
-              <div className="text-sm font-extrabold text-slate-100">{longest}d</div>
+            <div className="arena-surface-card rounded-lg px-1.5 py-1">
+              <div className="arena-text-muted text-[9px] font-semibold">
+                {g.longestStreakLabel}
+              </div>
+              <div className="arena-text text-sm font-extrabold">{longest}d</div>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-slate-800 px-1.5 py-1">
-              <div className="text-[9px] font-semibold text-slate-400">{g.shieldsLabel}</div>
-              <div className="text-sm font-extrabold text-sky-300">{g.shieldsValue(shields, 2)}</div>
+            <div className="arena-surface-card rounded-lg px-1.5 py-1">
+              <div className="arena-text-muted text-[9px] font-semibold">{g.shieldsLabel}</div>
+              <div className="arena-text-info text-sm font-extrabold">
+                {g.shieldsValue(shields, 2)}
+              </div>
             </div>
           </div>
 
           {reboundActive && (
             <div
               role="status"
-              className="rounded-lg border border-amber-400/50 bg-amber-950/60 px-2 py-1 text-[10px] leading-snug font-semibold text-amber-100"
+              className="arena-card--warning rounded-lg border px-2 py-1 text-[10px] leading-snug font-semibold"
             >
               {g.reboundWeekBanner(reboundDone, 5, pausedPeak)}
             </div>
@@ -153,17 +159,17 @@ export function StreakHudPill({
 
           <div
             id={ANCHORS.streakHudCadence}
-            className="flex flex-col gap-1 rounded-lg border border-slate-700/80 bg-slate-800/70 p-2"
+            className="arena-surface-subtle flex flex-col gap-1 rounded-lg p-2"
           >
             <div className="flex items-center justify-between gap-1 text-[10px]">
-              <span className="font-bold text-slate-200">{g.weeklyCadenceTitle}</span>
+              <span className="arena-text font-bold">{g.weeklyCadenceTitle}</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold ${
                   ratio.balanced
-                    ? 'bg-emerald-500/20 text-emerald-200'
+                    ? 'arena-card--success'
                     : ratio.phase1GraceActive
-                      ? 'bg-indigo-500/20 text-indigo-200'
-                      : 'bg-slate-700 text-slate-300'
+                      ? 'arena-card--purple'
+                      : 'arena-panel-badge'
                 }`}
               >
                 {ratio.balanced
@@ -175,13 +181,13 @@ export function StreakHudPill({
             </div>
             <div
               aria-hidden="true"
-              className="flex h-2 w-full overflow-hidden rounded-full bg-slate-950"
+              className="arena-progress-track flex h-2 w-full overflow-hidden rounded-full"
             >
-              <span className="bg-sky-400" style={{ width: `${curWidth}%` }} />
-              <span className="bg-emerald-400" style={{ width: `${rapWidth}%` }} />
-              <span className="bg-amber-400" style={{ width: `${revWidth}%` }} />
+              <span className="bg-sky-500" style={{ width: `${curWidth}%` }} />
+              <span className="bg-emerald-500" style={{ width: `${rapWidth}%` }} />
+              <span className="bg-amber-500" style={{ width: `${revWidth}%` }} />
             </div>
-            <div className="flex items-center justify-between gap-1 text-[9px] text-slate-300">
+            <div className="arena-text-soft flex items-center justify-between gap-1 text-[9px]">
               <span>
                 {g.cadenceSegments.curriculum} {Math.round(ratio.curriculumPct)}%
               </span>
@@ -192,13 +198,13 @@ export function StreakHudPill({
                 {g.cadenceSegments.review} {Math.round(ratio.reviewPct)}%
               </span>
             </div>
-            <div className="flex items-center justify-between text-[9px] text-slate-400">
+            <div className="arena-text-muted flex items-center justify-between text-[9px]">
               <span>{g.cadenceWeeksLabel(weeklyCadenceStreak)}</span>
               <span>{summary?.timezone ?? 'UTC'}</span>
             </div>
           </div>
 
-          <p className="m-0 text-[9px] leading-snug text-slate-400">{g.todayRuleHint}</p>
+          <p className="arena-text-muted m-0 text-[9px] leading-snug">{g.todayRuleHint}</p>
 
           <div className="grid grid-cols-2 gap-1.5">
             <button
@@ -207,7 +213,7 @@ export function StreakHudPill({
                 closePopover();
                 onOpenBadges();
               }}
-              className="min-h-[30px] rounded-lg border border-amber-400/60 bg-amber-500/20 px-2 py-1 text-[10px] font-bold text-amber-100 hover:bg-amber-500/30"
+              className="arena-btn--active-warning min-h-[30px] rounded-lg px-2 py-1 text-[10px] font-bold"
             >
               {g.openBadgesBtn(unlockedCount, totalBadges)}
             </button>
@@ -217,7 +223,7 @@ export function StreakHudPill({
                 closePopover();
                 onOpenSettings();
               }}
-              className="min-h-[30px] rounded-lg border border-slate-600 bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+              className="arena-btn min-h-[30px] rounded-lg px-2 py-1 text-[10px] font-bold"
             >
               ⚙️ {g.openSettingsBtn}
             </button>

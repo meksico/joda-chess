@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { AppPageTopBar, LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
 
 describe('LearnArenaChrome', () => {
   it('renders LearnArenaTopBar with dark topbar class, settings, lang, and navigation callbacks', async () => {
@@ -76,5 +76,40 @@ describe('LearnArenaChrome', () => {
 
     await user.click(lessonTab);
     expect(onChangeTab).toHaveBeenCalledWith('lesson');
+  });
+
+  it('renders AppPageTopBar with unified dark topbar class, slots, settings, lang, and back action (#105)', async () => {
+    const user = userEvent.setup();
+    const onOpenSettings = vi.fn();
+    const onToggleLang = vi.fn();
+    const onBackToBoard = vi.fn();
+
+    const { container } = render(
+      <AppPageTopBar
+        leftSlot={<h1>Roadmap</h1>}
+        rightSlot={<button type="button">Vault</button>}
+        lang="uk"
+        switchLangAria="Switch language"
+        onToggleLang={onToggleLang}
+        settingsAria="Settings"
+        onOpenSettings={onOpenSettings}
+        backBoardLabel="Back to Board"
+        onBackToBoard={onBackToBoard}
+      />,
+    );
+
+    const header = container.querySelector('header');
+    expect(header).toHaveClass('arena-topbar');
+    expect(screen.getByRole('heading', { name: 'Roadmap' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Vault' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Switch language' })).toHaveTextContent('UK');
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Switch language' }));
+    await user.click(screen.getByRole('button', { name: 'Back to Board' }));
+
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(onToggleLang).toHaveBeenCalledTimes(1);
+    expect(onBackToBoard).toHaveBeenCalledTimes(1);
   });
 });
