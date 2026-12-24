@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-24
+
+### Added
+- Implemented `#106` (Parent `#104`, `v0.7.0` Story 2 — Curriculum Hub Screens Global Board Theme Alignment): extended `frontend/src/index.css` with `.arena-hub-grid`, `.arena-hub-panel`, `.arena-card--selected`, `.arena-text-orange`, `.arena-btn--orange`, and `.arena-progress-fill--success|danger|muted` utilities plus compact landscape padding rules; refactored `RoadmapView.tsx` (including Phase 6 Orange/Blue/Green color tiers) and `WoodpeckerDashboardView.tsx` (7-cycle rail, KPI tiles, compression chart, bottleneck & transfer cards) onto `.arena-shell`, `AppPageTopBar` with `⚙️` Settings access, floating frosted full-height 2-pane hub layout, and adaptive light/dark + per-theme accent tokens with zero hardcoded Tailwind palette classes; added unit tests (`RoadmapView.test.tsx`, `WoodpeckerDashboardView.test.tsx`) and `frontend/e2e/curriculum-hub-theme.spec.ts` verifying live theme morphing and zero horizontal overflow across 5 landscape viewports (`REQ-VIS-010`).
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

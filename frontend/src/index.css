@@ -1014,6 +1014,48 @@ a:focus-visible {
   padding: clamp(8px, 1.5vh, 16px) clamp(8px, 2vw, 24px);
 }
 
+.arena-hub-grid {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  gap: clamp(8px, 1.4vw, 16px);
+  overflow: hidden;
+}
+
+.arena-hub-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--panel-text);
+  border-radius: 14px;
+  transition: background-color 220ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.arena-card--selected {
+  background: var(--theme-accent-soft);
+  border: 1px solid var(--theme-accent-border);
+  color: var(--panel-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent-solid) 22%, transparent);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.arena-progress-fill--success {
+  background: var(--panel-chip-active-border);
+}
+
+.arena-progress-fill--danger {
+  background: var(--panel-danger-border);
+}
+
+.arena-progress-fill--muted {
+  background: color-mix(in srgb, var(--panel-text-muted) 38%, transparent);
+}
+
 .arena-toast {
   background: var(--topbar-bg);
   color: var(--topbar-text);
@@ -1315,6 +1357,21 @@ a:focus-visible {
   color: var(--panel-purple-text);
 }
 
+.arena-text-orange {
+  color: var(--panel-orange-text);
+}
+
+.arena-btn--orange {
+  background: var(--panel-orange-bg);
+  border: 1px solid var(--panel-orange-border);
+  color: var(--panel-orange-text);
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.arena-btn--orange:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
 .arena-code-pill {
   background: var(--panel-card-muted-bg);
   border: 1px solid var(--panel-card-border);
@@ -1450,6 +1507,12 @@ a:focus-visible {
     padding: 0 8px;
     gap: 4px;
   }
+  .arena-page-stage {
+    padding: 6px 8px;
+  }
+  .arena-hub-panel {
+    border-radius: 11px;
+  }
   .arena-stage {
     padding: 7px 10px;
   }
@@ -1466,6 +1529,15 @@ a:focus-visible {
     height: 32px;
     padding: 0 6px;
     gap: 4px;
+  }
+  .arena-page-stage {
+    padding: 4px 6px;
+  }
+  .arena-hub-grid {
+    gap: 6px;
+  }
+  .arena-hub-panel {
+    border-radius: 9px;
   }
   .arena-stage {
     padding: 5px 6px;

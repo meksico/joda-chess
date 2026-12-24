@@ -1,6 +1,6 @@
 # JodaChess — The Open-Mind AI Chess Coach
 
-> **Version:** `0.7.0` (`v0.7.0` In Progress — Global Board-Driven Theme System Option A across all 17 screens & 6 overlays; `v0.6.0` Complete; `v0.5.0` Complete; `v0.4.0` GA Live)  
+> **Version:** `0.7.1` (`v0.7.0` In Progress — Global Board-Driven Theme System Option A across all 17 screens & 6 overlays; `v0.6.0` Complete; `v0.5.0` Complete; `v0.4.0` GA Live)  
 > **Target Audience:** Beginners through intermediate club players (`Unrated → 1550+ Rapid` live in `v0.3.0`; `2100+` in `v0.4.0`).  
 > **Deployment Target:** Google Cloud Run (`europe-west1` Always-Free) + Firebase Auth + Firestore.
 
