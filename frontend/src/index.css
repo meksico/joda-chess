@@ -68,6 +68,10 @@
   --panel-purple-bg: rgba(168, 85, 247, 0.12);
   --panel-purple-border: rgba(147, 51, 234, 0.42);
   --panel-purple-text: #581c87;
+  --panel-orange-bg: rgba(249, 115, 22, 0.14);
+  --panel-orange-border: rgba(234, 88, 12, 0.45);
+  --panel-orange-text: #9a3412;
+  --panel-star-text: #b45309;
   --panel-simpler-bg: rgba(14, 165, 233, 0.10);
   --panel-simpler-text: #075985;
 }
@@ -225,6 +229,10 @@
   --panel-purple-bg: rgba(88, 28, 135, 0.46);
   --panel-purple-border: rgba(192, 132, 252, 0.58);
   --panel-purple-text: #f3e8ff;
+  --panel-orange-bg: rgba(249, 115, 22, 0.22);
+  --panel-orange-border: rgba(251, 146, 60, 0.60);
+  --panel-orange-text: #ffedd5;
+  --panel-star-text: #fbbf24;
   --panel-simpler-bg: rgba(2, 6, 23, 0.62);
   --panel-simpler-text: #bae6fd;
 }
@@ -934,6 +942,179 @@ a:focus-visible {
 
 .arena-move-heading {
   color: var(--panel-accent-text);
+}
+
+/* Extended adaptive panel helpers for all 8 learn arenas (#101) */
+.arena-surface-card {
+  border-radius: 12px;
+  border: 1px solid var(--panel-card-border);
+  background: var(--panel-card-bg);
+  color: var(--panel-text);
+}
+
+.arena-surface-subtle {
+  border-radius: 12px;
+  border: 1px solid var(--panel-card-border);
+  background: var(--panel-card-muted-bg);
+  color: var(--panel-text-soft);
+}
+
+.arena-panel-card--centered {
+  max-width: 440px;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+.arena-divider {
+  border-color: var(--panel-border);
+}
+
+.arena-text {
+  color: var(--panel-text);
+}
+
+.arena-text-soft {
+  color: var(--panel-text-soft);
+}
+
+.arena-text-muted {
+  color: var(--panel-text-muted);
+}
+
+.arena-text-star {
+  color: var(--panel-star-text);
+}
+
+.arena-text-info {
+  color: var(--panel-info-text);
+}
+
+.arena-text-success {
+  color: var(--panel-success-text);
+}
+
+.arena-text-warning {
+  color: var(--panel-warning-text);
+}
+
+.arena-text-danger {
+  color: var(--panel-danger-text);
+}
+
+.arena-text-purple {
+  color: var(--panel-purple-text);
+}
+
+.arena-code-pill {
+  background: var(--panel-card-muted-bg);
+  border: 1px solid var(--panel-card-border);
+  color: var(--panel-accent-text);
+}
+
+.arena-card--orange {
+  background: var(--panel-orange-bg);
+  border-color: var(--panel-orange-border);
+  color: var(--panel-orange-text);
+}
+
+.arena-tab {
+  background: var(--panel-btn-bg);
+  border: 1px solid var(--panel-btn-border);
+  color: var(--panel-text-soft);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.arena-tab:hover {
+  background: var(--panel-btn-hover);
+  color: var(--panel-text);
+}
+
+.arena-tab--lesson {
+  background: var(--panel-info-bg);
+  border: 1px solid var(--panel-info-border);
+  color: var(--panel-info-text);
+}
+
+.arena-tab--practice {
+  background: var(--panel-success-bg);
+  border: 1px solid var(--panel-success-border);
+  color: var(--panel-success-text);
+}
+
+.arena-tab--purple {
+  background: var(--panel-purple-bg);
+  border: 1px solid var(--panel-purple-border);
+  color: var(--panel-purple-text);
+}
+
+.arena-btn--info {
+  background: var(--panel-info-bg);
+  border: 1px solid var(--panel-info-border);
+  color: var(--panel-info-text);
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.arena-btn--info:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.arena-btn--purple {
+  background: var(--panel-purple-bg);
+  border: 1px solid var(--panel-purple-border);
+  color: var(--panel-purple-text);
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.arena-btn--purple:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.arena-option-card {
+  background: var(--panel-card-bg);
+  border: 1px solid var(--panel-card-border);
+  color: var(--panel-text);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.arena-option-card:hover:not(:disabled) {
+  background: var(--panel-btn-hover);
+}
+
+.arena-option-card--dim {
+  background: var(--panel-card-muted-bg);
+  border: 1px solid var(--panel-card-border);
+  color: var(--panel-text-muted);
+}
+
+.arena-option-card--info {
+  background: var(--panel-info-bg);
+  border: 1px solid var(--panel-info-border);
+  color: var(--panel-info-text);
+}
+
+.arena-option-card--purple {
+  background: var(--panel-purple-bg);
+  border: 1px solid var(--panel-purple-border);
+  color: var(--panel-purple-text);
+}
+
+.arena-option-card--warning {
+  background: var(--panel-warning-bg);
+  border: 1px solid var(--panel-warning-border);
+  color: var(--panel-warning-text);
+}
+
+.arena-option-card--success {
+  background: var(--panel-success-bg);
+  border: 1px solid var(--panel-success-border);
+  color: var(--panel-success-text);
+}
+
+.arena-option-card--danger {
+  background: var(--panel-danger-bg);
+  border: 1px solid var(--panel-danger-border);
+  color: var(--panel-danger-text);
 }
 
 @media (max-height: 520px), (max-width: 959px) {

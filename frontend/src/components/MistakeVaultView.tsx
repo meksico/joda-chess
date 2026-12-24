@@ -416,39 +416,39 @@ export function MistakeVaultView({
     <main
       id={ANCHORS.mistakeVault}
       aria-label={c.mistakeVaultAria}
-      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      <header className="flex h-[36px] shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-2.5">
-        <div className="flex min-w-0 items-center gap-2">
+      <header className="arena-topbar compact-arena-hud">
+        <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={() => onBackToRoadmap('phase_2')}
-            className="min-h-[26px] shrink-0 rounded-md border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
           >
             {c.learnBackRoadmap}
           </button>
-          <h1 className="truncate text-xs font-extrabold text-amber-200 sm:text-sm">
+          <h1 className="min-w-0 truncate text-[11px] font-extrabold text-amber-200 sm:text-xs">
             {c.mistakeVaultTitle}
           </h1>
-          <span className="shrink-0 rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+          <span className="shrink-0 rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-100">
             {c.mistakeVaultQueueCount(items.length)}
           </span>
           {moduleIdFilter && (
             <button
               type="button"
               onClick={onClearModuleFilter}
-              className="hidden shrink-0 rounded-full border border-sky-400/50 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 sm:inline-block"
+              className="hidden shrink-0 rounded-full border border-sky-400/50 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 md:inline-block"
             >
               {`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
             </button>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => void loadVault()}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
           >
             {c.mistakeVaultRefreshBtn}
           </button>
@@ -458,7 +458,7 @@ export function MistakeVaultView({
               onClick={onOpenSettings}
               aria-label={t.gamification.openSettingsBtn}
               title={t.gamification.openSettingsBtn}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 text-[10px] font-bold"
             >
               <span aria-hidden="true">⚙️</span>
             </button>
@@ -467,14 +467,14 @@ export function MistakeVaultView({
             type="button"
             onClick={onToggleLang}
             aria-label={t.switchLangAria}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
           >
             {lang.toUpperCase()}
           </button>
           <button
             type="button"
             onClick={onBackToBoard}
-            className="min-h-[26px] rounded-md border border-sky-500/60 bg-sky-500/15 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full border-sky-400/40 bg-sky-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25"
           >
             {t.backBoard}
           </button>
@@ -482,220 +482,232 @@ export function MistakeVaultView({
       </header>
 
       {loading ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center p-4 text-xs font-semibold text-slate-300">
-          {c.mistakeVaultLoading}
+        <div className="arena-stage">
+          <div className="arena-panel-card arena-panel-card--centered items-center justify-center p-5 text-center text-xs font-semibold arena-text-soft">
+            {c.mistakeVaultLoading}
+          </div>
         </div>
       ) : loadError ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4 text-center">
-          <p className="text-xs font-semibold text-rose-200">{c.mistakeVaultLoadError}</p>
-          <button
-            type="button"
-            onClick={() => void loadVault()}
-            className="rounded-lg border border-sky-400 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-100 hover:bg-sky-500/30"
-          >
-            {c.roadmapRetryBtn}
-          </button>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-          <h2 className="text-sm font-extrabold text-emerald-200">{c.mistakeVaultEmptyTitle}</h2>
-          <p className="max-w-md text-xs text-slate-300">{c.mistakeVaultEmptyDesc}</p>
-          {graduatedIds.length > 0 && (
-            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
-              {c.mistakeVaultGraduatedBadge} ({graduatedIds.length})
-            </span>
-          )}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-            {moduleIdFilter && (
-              <button
-                type="button"
-                onClick={onClearModuleFilter}
-                className="rounded-lg border border-sky-400 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-100 hover:bg-sky-500/30"
-              >
-                {c.mistakeVaultClearFilterBtn}
-              </button>
-            )}
+        <div className="arena-stage">
+          <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-3 p-5 text-center">
+            <p className="text-xs font-semibold arena-text-danger">{c.mistakeVaultLoadError}</p>
             <button
               type="button"
-              onClick={() => onBackToRoadmap('phase_2')}
-              className="rounded-lg border border-emerald-400 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/30"
+              onClick={() => void loadVault()}
+              className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
             >
-              {c.learnBackRoadmap}
+              {c.roadmapRetryBtn}
             </button>
           </div>
         </div>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
-          <section className="flex h-full w-[min(46%,100dvh)] min-w-0 shrink-0 flex-col items-center justify-center border-r border-slate-800 p-1.5">
-            {activePhase2Exercise ? (
-              <ChessBoard
-                t={t}
-                tacticalSummary={tacticalSummary}
-                selectedSquare={selectedSquare}
-                legalTargets={legalTargets}
-                lastMove={
-                  activePuzzleItem?.lastMove
-                    ? { from: activePuzzleItem.lastMove.from, to: activePuzzleItem.lastMove.to }
-                    : null
-                }
-                pendingBlunder={null}
-                arrows={activeArrows}
-                visualAids={{ ...visualAids, arrows: true }}
-                onTapSquare={handleTapSquare}
-                onClearSelection={() => setSelectedSquare(null)}
-                suppressEscape={false}
-                boardId={ANCHORS.mistakeVaultBoard}
-                arrowsId={ANCHORS.mistakeVaultArrows}
-                ariaLabel={c.mistakeVaultBoardAria}
-              />
-            ) : (
-              <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-4 text-center">
-                <p className="text-xs font-semibold text-slate-200">{c.mistakeVaultSandboxNote}</p>
-                {activeVaultItem && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                    className="rounded-lg border border-emerald-400 bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-emerald-100 hover:bg-emerald-500/30"
-                  >
-                    {c.mistakeVaultOpenSandboxBtn}
-                  </button>
-                )}
-              </div>
+      ) : items.length === 0 ? (
+        <div className="arena-stage">
+          <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2.5 p-5 text-center">
+            <h2 className="text-sm font-extrabold arena-text-success">{c.mistakeVaultEmptyTitle}</h2>
+            <p className="max-w-md text-xs arena-text-soft">{c.mistakeVaultEmptyDesc}</p>
+            {graduatedIds.length > 0 && (
+              <span className="arena-card--success rounded-full border px-2.5 py-0.5 text-[11px] font-bold">
+                {c.mistakeVaultGraduatedBadge} ({graduatedIds.length})
+              </span>
             )}
-          </section>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              {moduleIdFilter && (
+                <button
+                  type="button"
+                  onClick={onClearModuleFilter}
+                  className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
+                >
+                  {c.mistakeVaultClearFilterBtn}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onBackToRoadmap('phase_2')}
+                className="arena-btn--active-success rounded-lg px-3 py-1.5 text-xs font-bold"
+              >
+                {c.learnBackRoadmap}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="arena-stage">
+          <div className="arena-stage__grid">
+            <section className="arena-board-zone">
+              {activePhase2Exercise ? (
+                <ChessBoard
+                  t={t}
+                  tacticalSummary={tacticalSummary}
+                  selectedSquare={selectedSquare}
+                  legalTargets={legalTargets}
+                  lastMove={
+                    activePuzzleItem?.lastMove
+                      ? { from: activePuzzleItem.lastMove.from, to: activePuzzleItem.lastMove.to }
+                      : null
+                  }
+                  pendingBlunder={null}
+                  arrows={activeArrows}
+                  visualAids={{ ...visualAids, arrows: true }}
+                  onTapSquare={handleTapSquare}
+                  onClearSelection={() => setSelectedSquare(null)}
+                  suppressEscape={false}
+                  boardId={ANCHORS.mistakeVaultBoard}
+                  arrowsId={ANCHORS.mistakeVaultArrows}
+                  ariaLabel={c.mistakeVaultBoardAria}
+                />
+              ) : (
+                <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2 p-4 text-center">
+                  <p className="text-xs font-semibold arena-text-soft">{c.mistakeVaultSandboxNote}</p>
+                  {activeVaultItem && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
+                      className="arena-btn--active-success rounded-lg px-3 py-1 text-xs font-extrabold"
+                    >
+                      {c.mistakeVaultOpenSandboxBtn}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
 
-          <aside className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto bg-slate-900 p-2">
-            {activeVaultItem && (
-              <div className="rounded-xl border border-amber-400/50 bg-slate-800/90 p-2">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-200">
-                      {activeVaultItem.state.moduleId.toUpperCase()}
-                    </span>
-                    <span className="truncate text-[11px] font-bold text-slate-100">
-                      {activeVaultItem.moduleTitle?.[lang] ?? activeVaultItem.state.moduleId}
-                    </span>
-                  </div>
-                  <span className="shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-200">
+            <aside className="arena-panel-card">
+              <div className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="arena-card--warning shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-extrabold">
+                    {activeVaultItem?.state.moduleId.toUpperCase() ?? c.mistakeVaultTitle}
+                  </span>
+                  <span className="truncate text-[11px] font-bold arena-text">
+                    {activeVaultItem?.moduleTitle?.[lang] ?? activeVaultItem?.state.moduleId ?? ''}
+                  </span>
+                </div>
+                {activeVaultItem && (
+                  <span className="arena-card--success shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-extrabold">
                     {c.mistakeVaultStreakBadge(
                       activeVaultItem.state.streakCount,
                       MISTAKE_VAULT_GRADUATION_STREAK,
                     )}
                   </span>
-                </div>
+                )}
+              </div>
 
-                {activePhase2Exercise && (
-                  <>
-                    <p className="mt-1 text-[11px] font-semibold text-slate-100">
-                      {activePhase2Exercise.prompt[lang]}
-                    </p>
-                    {activePhase2Exercise.themeTags.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {activePhase2Exercise.themeTags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold text-indigo-200"
+              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2">
+                {activeVaultItem && (
+                  <div className="arena-surface-card p-2.5">
+                    {activePhase2Exercise && (
+                      <>
+                        <p className="text-[11px] font-semibold arena-text">
+                          {activePhase2Exercise.prompt[lang]}
+                        </p>
+                        {activePhase2Exercise.themeTags.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {activePhase2Exercise.themeTags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="arena-card--purple rounded border px-1.5 py-0.5 text-[9px] font-bold"
+                              >
+                                {formatThemeTag(tag, lang)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {activePuzzleItem?.hintRevealed && activePhase2Exercise.hintText && (
+                          <p className="arena-card--info mt-1.5 rounded border px-2 py-1 text-[10px]">
+                            {activePhase2Exercise.hintText[lang]}
+                          </p>
+                        )}
+                        {activePuzzleItem?.lastWrongMoveSan && (
+                          <p
+                            role="status"
+                            className="arena-card--warning mt-1.5 rounded border px-2 py-1 text-[10px] font-bold"
                           >
-                            {formatThemeTag(tag, lang)}
-                          </span>
-                        ))}
-                      </div>
+                            {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
+                          </p>
+                        )}
+                      </>
                     )}
-                    {activePuzzleItem?.hintRevealed && activePhase2Exercise.hintText && (
-                      <p className="mt-1 rounded bg-sky-500/15 px-2 py-1 text-[10px] text-sky-100">
-                        {activePhase2Exercise.hintText[lang]}
-                      </p>
-                    )}
-                    {activePuzzleItem?.lastWrongMoveSan && (
-                      <p
-                        role="status"
-                        className="mt-1 rounded bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-100"
+
+                    <p className="mt-1.5 text-[10px] arena-text-muted">{c.mistakeVaultNextReviewNote}</p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {activePhase2Exercise && activePuzzleItem?.status === 'active' && (
+                        <button
+                          type="button"
+                          disabled={saving || activePuzzleItem.hintsUsed >= 1}
+                          onClick={handleHint}
+                          className="arena-btn--info min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold disabled:opacity-45"
+                        >
+                          {c.microCheckHintBtn}
+                        </button>
+                      )}
+                      {activePhase2Exercise && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={handleResetActive}
+                          className="arena-btn min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold disabled:opacity-45"
+                        >
+                          {c.learnResetBoard}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
+                        className="arena-btn--active-success min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold"
                       >
-                        {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
-                      </p>
-                    )}
-                  </>
+                        {c.mistakeVaultOpenModuleBtn}
+                      </button>
+                    </div>
+                  </div>
                 )}
 
-                <p className="mt-1 text-[10px] text-slate-300">{c.mistakeVaultNextReviewNote}</p>
-
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  {activePhase2Exercise && activePuzzleItem?.status === 'active' && (
-                    <button
-                      type="button"
-                      disabled={saving || (activePuzzleItem.hintsUsed >= 1)}
-                      onClick={handleHint}
-                      className="min-h-[24px] rounded-md border border-sky-400/60 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 disabled:opacity-45"
-                    >
-                      {c.microCheckHintBtn}
-                    </button>
-                  )}
-                  {activePhase2Exercise && (
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={handleResetActive}
-                      className="min-h-[24px] rounded-md border border-slate-600 bg-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-45"
-                    >
-                      {c.learnResetBoard}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                    className="min-h-[24px] rounded-md border border-emerald-400/60 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100 hover:bg-emerald-500/25"
-                  >
-                    {c.mistakeVaultOpenModuleBtn}
-                  </button>
-                </div>
+                <section
+                  id={ANCHORS.mistakeVaultList}
+                  aria-label={c.mistakeVaultTitle}
+                  className="flex flex-col gap-1"
+                >
+                  {items.map((entry) => {
+                    const isSelected = activeVaultItem?.state.exerciseId === entry.state.exerciseId;
+                    return (
+                      <button
+                        key={entry.state.exerciseId}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedExerciseId(entry.state.exerciseId)}
+                        className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left ${
+                          isSelected ? 'arena-option-card--warning' : 'arena-option-card'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 text-[10px] font-extrabold">
+                            <span className="arena-text-warning">
+                              {entry.state.moduleId.toUpperCase()}
+                            </span>
+                            <span className="truncate font-semibold arena-text-soft">
+                              {entry.moduleTitle?.[lang] ?? entry.state.exerciseId}
+                            </span>
+                          </div>
+                          {entry.exercise && (
+                            <p className="truncate text-[10px] arena-text-muted">
+                              {entry.exercise.prompt[lang]}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1 text-[9px] font-bold">
+                          <span className="arena-card--success rounded border px-1.5 py-0.5">
+                            {entry.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
+                          </span>
+                          <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                            {c.puzzleItemTimeSec(entry.state.avgSolveTimeMs)}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </section>
               </div>
-            )}
-
-            <section
-              id={ANCHORS.mistakeVaultList}
-              aria-label={c.mistakeVaultTitle}
-              className="flex flex-col gap-1"
-            >
-              {items.map((entry) => {
-                const isSelected = activeVaultItem?.state.exerciseId === entry.state.exerciseId;
-                return (
-                  <button
-                    key={entry.state.exerciseId}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedExerciseId(entry.state.exerciseId)}
-                    className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors ${
-                      isSelected
-                        ? 'border-amber-400 bg-amber-500/15 text-slate-50'
-                        : 'border-slate-800 bg-slate-950/70 text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-amber-200">
-                        <span>{entry.state.moduleId.toUpperCase()}</span>
-                        <span className="truncate font-semibold text-slate-300">
-                          {entry.moduleTitle?.[lang] ?? entry.state.exerciseId}
-                        </span>
-                      </div>
-                      {entry.exercise && (
-                        <p className="truncate text-[10px] text-slate-300">
-                          {entry.exercise.prompt[lang]}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1 text-[9px] font-bold">
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-emerald-200">
-                        {entry.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
-                      </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
-                        {c.puzzleItemTimeSec(entry.state.avgSolveTimeMs)}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </section>
-          </aside>
+            </aside>
+          </div>
         </div>
       )}
     </main>

@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · `5 SP` Done, `5 SP` Ready) — **`284 SP` cumulative** (`279 SP` Done, `5 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) — **`284 SP` cumulative** (`284 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,32 +10,33 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.6.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 07:25 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 07:48 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `98.2%` (`276 / 281 SP` · `50/51` stories) | **Value Delivery Ratio (`VDR`)** | `79.0%` | `GREEN` |
-| **Active Speed** | `39.5 min/SP` (`1.52 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.60/SP` · Loaded TCO `~$0.64/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
-| **Total Spend (TCO)** | `408.82M` tok (`21.23M/383.72M/3.87M`) · `~$172.54` · Cache `94.8%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~3.3h · ~$3.20 | **Calibration Source** | `Local (50 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`281 / 281 SP` · `51/51` stories) | **Value Delivery Ratio (`VDR`)** | `79.0%` | `GREEN` |
+| **Active Speed** | `38.8 min/SP` (`1.55 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.59/SP` · Loaded TCO `~$0.63/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
+| **Total Spend (TCO)** | `416.11M` tok (`21.69M/390.41M/4.01M`) · `~$173.51` · Cache `94.7%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `173.67M` | `~$68.12` | `39.5%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `135.09M` | `~$68.19` | `39.5%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `61.12M` | `~$20.62` | `11.9%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `38.95M` | `~$15.61` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`408.82M`** | **`~$172.54`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `176.89M` | `~$68.43` | `39.4%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `137.29M` | `~$68.67` | `39.6%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `62.15M` | `~$20.74` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `39.77M` | `~$15.68` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`416.11M`** | **`~$173.51`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target (`v0.6.0` In Progress — `5/10 SP`):**
-   - [`#101`](https://github.com/meksico/joda-chess/issues/101) — **Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas** (`5 SP`, `P1`, Feature `#99`, `v0.6.0` — `READY`)
-2. **Last Completed (`DONE` — `5/10 SP` in `v0.6.0` · `v0.5.0` Complete `14/14 SP`):**
+1. **Active Target (`v0.6.0` Complete — `10/10 SP`):**
+   - None — all `v0.6.0` items (`#100`, `#101`, Feature `#99`) are `DONE` (`0.6.1`). Ready for next milestone planning.
+2. **Last Completed (`DONE` — `10/10 SP` in `v0.6.0` · `v0.5.0` Complete `14/14 SP`):**
+   - [`#101`](https://github.com/meksico/joda-chess/issues/101) — **Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas** (`5 SP`, `P1`, Feature `#99`, `v0.6.0` — shipped `v0.6.1`)
    - [`#100`](https://github.com/meksico/joda-chess/issues/100) — **Implement Board-Matched Mood Stage, Unified Dark Top Bar, 4-Side Board Breathing Room & Floating Adaptive `CoachCorner` in `PlayArena`** (`5 SP`, `P1`, Feature `#99`, `v0.6.0` — shipped `v0.6.0`)
    - [`#97`](https://github.com/meksico/joda-chess/issues/97) — **[BUG] Unify `LessonCardRunner` onto shared 3D `ChessBoard` & add Settings access in learn arenas** (`3 SP`, `P1`, Feature `#90`, `v0.5.0` — shipped `v0.5.2`)
    - [`#93`](https://github.com/meksico/joda-chess/issues/93) — **Add Board Theme (9 Swatches) & Frame Mode (Tray/Slab) Picker in Settings** (`3 SP`, `P2`, Feature `#90`, `v0.5.0` — shipped `v0.5.1`)
@@ -56,7 +57,7 @@
 | `v0.3.0` | Live Rapid Training (`15+10`/`10+5`) + Unassisted Self-Review + Phase 3 Endgames (`24` mod) + Phase 4 Imbalances (`24` mod) | MVP 2 intermediate Silman arc (`1150→1550 Rapid`), `96/174` playable modules, Move-12 Check-In & Lucena/Philidor 6-round gate | 65 | 65 |
 | `v0.4.0` | Phase 5 Woodpecker (`woodpecker_cycles`, 700-puzzle CC0 bank, 7 Cycles) + Phase 6 Yusupov (`54` mod, 24-pt exams, cooldowns) + GA | Complete `174/174` playable curriculum (`Unrated→2100+`), Annotated Diary, all 32 badges verified & Cloud Run GA | 65 | 65 |
 | `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (single board across all 9 views) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 9 views incl. 174 Lesson tabs & Settings picker | 14 | 14 |
-| `v0.6.0` | Board-Matched Mood Stage, Unified Dark Top Bar & Floating Adaptive Arena Layout | Always-on mood canvas, full-width `#0b0e14` top bar, 4-side board breathing room & floating adaptive side panel (`PlayArena` + 8 learn arenas) | 10 | 5 |
+| `v0.6.0` | Board-Matched Mood Stage, Unified Dark Top Bar & Floating Adaptive Arena Layout | Always-on mood canvas, full-width `#0b0e14` top bar, 4-side board breathing room & floating adaptive side panel (`PlayArena` + 8 learn arenas) | 10 | 10 |
 
 ---
 
@@ -153,9 +154,9 @@
 | [`#92`](https://github.com/meksico/joda-chess/issues/92) | Implement 9-Theme 3D Framed/Slab Board & 12 Luxury Satin WebP Pieces in ChessBoard.tsx *(Parent: #90)* | Story | P1 - High | 5 | DONE | — | v0.5.0 |
 | [`#93`](https://github.com/meksico/joda-chess/issues/93) | Add Board Theme (9 Swatches) & Frame Mode (Tray/Slab) Picker in Settings *(Parent: #90)* | Story | P2 - Medium | 3 | DONE | — | v0.5.0 |
 | [`#97`](https://github.com/meksico/joda-chess/issues/97) | [BUG] Unify LessonCardRunner onto shared 3D ChessBoard & add Settings access in learn arenas *(Parent: #90)* | Bug | P1 - High | 3 | DONE | — | v0.5.0 |
-| [`#99`](https://github.com/meksico/joda-chess/issues/99) | **[FEAT] Board-Matched Mood Stage, Unified Top Bar & Floating Adaptive Arena Layout** | Feature | P1 - High | Σ 10 | IN PROGRESS | `3.69M (302k/3.35M/45k) · ~$0.45` | v0.6.0 |
+| [`#99`](https://github.com/meksico/joda-chess/issues/99) | **[FEAT] Board-Matched Mood Stage, Unified Top Bar & Floating Adaptive Arena Layout** | Feature | P1 - High | Σ 10 | DONE | `10.98M (765k/10.04M/178k) · ~$1.43` | v0.6.0 |
 | [`#100`](https://github.com/meksico/joda-chess/issues/100) | Implement Board-Matched Mood Stage, Unified Dark Top Bar, 4-Side Board Breathing Room & Floating Adaptive CoachCorner in PlayArena *(Parent: #99)* | Story | P1 - High | 5 | DONE | `3.69M (302k/3.35M/45k) · ~$0.45` | v0.6.0 |
-| [`#101`](https://github.com/meksico/joda-chess/issues/101) | Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas *(Parent: #99)* | Story | P1 - High | 5 | READY | — | v0.6.0 |
+| [`#101`](https://github.com/meksico/joda-chess/issues/101) | Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas *(Parent: #99)* | Story | P1 - High | 5 | DONE | `7.28M (463k/6.69M/133k) · ~$0.97` | v0.6.0 |
 
 ---
 

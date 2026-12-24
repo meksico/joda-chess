@@ -46,6 +46,7 @@ import type {
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
+import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
 
 export interface LessonExamArenaProps {
   t: CopyDictionary;
@@ -73,6 +74,12 @@ const EXAM_COLOR_TIER_PILL: Record<YusupovColorTier, string> = {
   Orange: 'border-orange-400/60 bg-orange-500/20 text-orange-100',
   Blue: 'border-sky-400/60 bg-sky-500/20 text-sky-100',
   Green: 'border-emerald-400/60 bg-emerald-500/20 text-emerald-100',
+};
+
+const EXAM_COLOR_TIER_PANEL_PILL: Record<YusupovColorTier, string> = {
+  Orange: 'arena-card--orange border',
+  Blue: 'arena-card--info border',
+  Green: 'arena-card--success border',
 };
 
 const ZERO_VISUAL_AIDS: VisualAidsState = {
@@ -765,647 +772,607 @@ export function LessonExamArena({
       data-color-tier={bookInfo.colorTier}
       data-book-number={bookInfo.bookNumber}
       data-exam-status={isLockedByCooldown ? 'cooldown' : runState.runStatus}
-      className="flex h-[100dvh] w-full flex-row overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      {/* Left column: Zero-Hint Exam Chessboard */}
-      <section className="flex h-full w-[min(48%,100dvh)] min-w-0 shrink-0 flex-col gap-1 border-r border-slate-800 p-1.5">
-        <header className="compact-arena-hud flex h-[34px] shrink-0 min-w-0 items-center justify-between gap-1">
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap(phase.phaseId)}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {c.learnBackRoadmap}
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-100">
+      <LearnArenaTopBar
+        backRoadmapLabel={c.learnBackRoadmap}
+        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
+        contextBadge={
+          <>
             <span className="truncate text-sky-200">{mod.code}</span>
             <span
               className={`hidden shrink-0 rounded border px-1 py-0 text-[9px] font-extrabold sm:inline ${EXAM_COLOR_TIER_PILL[bookInfo.colorTier]}`}
             >
               {e.bookTierBadge(bookInfo.bookNumber, e.colorTierLabels[bookInfo.colorTier])}
             </span>
-          </div>
-
+          </>
+        }
+        leftAction={
           <div
             id={ANCHORS.learnArenaTimer}
-            className={`shrink-0 rounded-lg border px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums ${
+            className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums ${
               isLowClock
                 ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
-                : 'border-indigo-400/60 bg-indigo-500/15 text-indigo-100'
+                : 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100'
             }`}
           >
             {e.clockLabel(formatExamClock(runState.remainingSec))}
           </div>
-        </header>
+        }
+        lang={lang}
+        switchLangAria={t.switchLangAria}
+        onToggleLang={onToggleLang}
+        backBoardLabel={t.backBoard}
+        onBackToBoard={onBackToBoard}
+        settingsAria={t.gamification.openSettingsBtn}
+        onOpenSettings={onOpenSettings}
+      />
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-          <ChessBoard
-            t={t}
-            tacticalSummary={analysis}
-            selectedSquare={selectedSquare}
-            legalTargets={legalTargets}
-            lastMove={
-              activeItem?.lastMove
-                ? { from: activeItem.lastMove.from, to: activeItem.lastMove.to }
-                : null
-            }
-            pendingBlunder={null}
-            arrows={boardArrows}
-            visualAids={boardVisualAids}
-            onTapSquare={handleTapSquare}
-            onClearSelection={() => setSelectedSquare(null)}
-            boardId={ANCHORS.learnArenaBoard}
-            arrowsId={ANCHORS.learnArenaArrows}
-            ariaLabel={e.boardAria}
-            visibleFiles={boardVisibleFiles}
-            visibleRanks={boardVisibleRanks}
-          />
-        </div>
-      </section>
+      <div className="arena-stage">
+        <div className="arena-stage__grid">
+          {/* Left column: Zero-Hint Exam Chessboard */}
+          <section className="arena-board-zone">
+            <ChessBoard
+              t={t}
+              tacticalSummary={analysis}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={
+                activeItem?.lastMove
+                  ? { from: activeItem.lastMove.from, to: activeItem.lastMove.to }
+                  : null
+              }
+              pendingBlunder={null}
+              arrows={boardArrows}
+              visualAids={boardVisualAids}
+              onTapSquare={handleTapSquare}
+              onClearSelection={() => setSelectedSquare(null)}
+              boardId={ANCHORS.learnArenaBoard}
+              arrowsId={ANCHORS.learnArenaArrows}
+              ariaLabel={e.boardAria}
+              visibleFiles={boardVisibleFiles}
+              visibleRanks={boardVisibleRanks}
+            />
+          </section>
 
-      {/* Right column: Navigator, Prompt, Cooldown Banner & 24-Pt Breakdown */}
-      <aside className="flex h-full min-w-0 flex-1 flex-col bg-slate-900">
-        <header className="compact-coach-header flex h-[36px] shrink-0 items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800 px-2">
-          <div
-            role="tablist"
-            aria-label={c.learnTabsAria}
-            className="flex min-w-0 items-center gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={false}
-              onClick={() => onChangeTab('lesson')}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-600"
-            >
-              {c.learnTabLesson}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={true}
-              className="min-h-[26px] rounded-md border border-emerald-400 bg-emerald-500/20 px-2 text-[10px] font-bold text-emerald-100"
-            >
-              {c.learnTabPractice}
-            </button>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            <span
-              data-testid="exam-zero-hints-badge"
-              className="rounded border border-rose-400/50 bg-rose-500/15 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-200"
-            >
-              {e.zeroHintsBadge}
-            </span>
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={t.gamification.openSettingsBtn}
-                title={t.gamification.openSettingsBtn}
-                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-              >
-                <span aria-hidden="true">⚙️</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-label={t.switchLangAria}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {lang.toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={onBackToBoard}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {t.backBoard}
-            </button>
-          </div>
-        </header>
-
-        {/* Status strip */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800/60 px-2 py-1 text-[10px]">
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
-            <span className="truncate font-extrabold text-slate-100">{mod.title[lang]}</span>
-            <span
-              className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold ${EXAM_COLOR_TIER_PILL[bookInfo.colorTier]}`}
-            >
-              {e.colorTierLabels[bookInfo.colorTier]}
-            </span>
-            {examConfig.isGrandGraduation ? (
-              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-200">
-                {e.grandGradBadge}
-              </span>
-            ) : examConfig.isSynthesisExam ? (
-              <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold text-indigo-200">
-                {e.synthesisExamBadge}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5">
-            {runState.resumedFromServer && !isSubmitted && (
-              <span
-                data-testid="exam-resumed-badge"
-                className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold text-sky-200"
-              >
-                {e.resumedSessionBadge}
-              </span>
-            )}
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-bold text-slate-200 tabular-nums">
-              {e.progressBadge(answeredCount, runState.items.length)}
-            </span>
-          </div>
-        </div>
-
-        <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-
-        {/* Scrollable body */}
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
-          {/* Active 21d / 30d Cooldown Lockout Banner */}
-          {showCooldownBanner && (
-            <section
-              id={ANCHORS.examCooldownBanner}
-              aria-label={e.cooldownBannerAria}
-              data-cooldown-days={examConfig.cooldownDays}
-              className="flex flex-col gap-1.5 rounded-xl border border-amber-400/70 bg-amber-500/15 p-2.5 text-[11px]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <h2 className="text-xs font-extrabold text-amber-100">
-                  ⏳ {e.cooldownBannerTitle(examConfig.cooldownDays)}
-                </h2>
-                <span className="rounded-full bg-amber-400/25 px-2 py-0.5 font-mono text-[10px] font-extrabold text-amber-100 tabular-nums">
-                  {formatCooldownCountdown(
-                    resolvedCooldownRemainingSec || examConfig.cooldownDays * 86400,
-                    lang,
-                  )}
+          {/* Right column: Navigator, Prompt, Cooldown Banner & 24-Pt Breakdown */}
+          <aside className="arena-panel-card">
+            <LearnArenaPanelTabs
+              activeTab="practice"
+              tabsAriaLabel={c.learnTabsAria}
+              lessonLabel={c.learnTabLesson}
+              practiceLabel={c.learnTabPractice}
+              onChangeTab={onChangeTab}
+              rightSlot={
+                <span
+                  data-testid="exam-zero-hints-badge"
+                  className="arena-card--danger rounded border px-1.5 py-0.5 text-[9px] font-extrabold whitespace-nowrap"
+                >
+                  {e.zeroHintsBadge}
                 </span>
-              </div>
+              }
+            />
 
-              <p className="text-[11px] font-bold text-amber-50">
-                {e.cooldownCountdownLine(
-                  formatCooldownCountdown(
-                    resolvedCooldownRemainingSec || examConfig.cooldownDays * 86400,
-                    lang,
-                  ),
-                  formatIsoDateShort(resolvedCooldownUntil),
-                )}
-              </p>
-
-              <p className="text-[10px] leading-snug text-amber-100/90">
-                {e.cooldownExplanation(examConfig.passPoints, examConfig.partialMinPoints)}
-              </p>
-
-              <div className="flex flex-col gap-1 pt-0.5">
-                <span className="text-[10px] font-extrabold tracking-wide text-amber-200 uppercase">
-                  {e.cooldownRemedialHeading}
+            {/* Status strip */}
+            <div className="arena-panel-subbar flex shrink-0 flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 text-[10px]">
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <span className="truncate font-extrabold arena-text">{mod.title[lang]}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${EXAM_COLOR_TIER_PANEL_PILL[bookInfo.colorTier]}`}
+                >
+                  {e.colorTierLabels[bookInfo.colorTier]}
                 </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onChangeTab('lesson')}
-                    className="min-h-[26px] rounded-md border border-amber-300/70 bg-amber-400/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-50 hover:bg-amber-400/30"
-                  >
-                    {e.cooldownReviewLessonBtn}
-                  </button>
-                  {onOpenModule &&
-                    remedialLinks.slice(0, 6).map((remId) => (
-                      <button
-                        key={remId}
-                        type="button"
-                        onClick={() => onOpenModule(remId, 'lesson')}
-                        className="min-h-[26px] rounded-md border border-sky-400/60 bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/30"
-                      >
-                        {e.breakdownRemedialBtn(formatModuleCodeFromId(remId))}
-                      </button>
-                    ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* 1..12 or 1..24 Question Navigator */}
-          <nav
-            id={ANCHORS.learnArenaExamNav}
-            aria-label={e.navigatorAria}
-            className="rounded-xl border border-slate-700/80 bg-slate-800/70 p-2"
-          >
-            <div className="grid grid-cols-6 gap-1 sm:grid-cols-6 lg:grid-cols-12">
-              {runState.items.map((item, idx) => {
-                const isCurrent = idx === runState.currentIndex;
-                const breakdownRow = localSummary.breakdown[idx];
-                let slotTone =
-                  'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500';
-                let statusText = e.navStatusUnanswered;
-
-                if (isSubmitted && breakdownRow) {
-                  statusText = e.navStatusPoints(
-                    breakdownRow.pointsEarned,
-                    breakdownRow.maxPoints,
-                  );
-                  if (breakdownRow.pointsEarned >= breakdownRow.maxPoints) {
-                    slotTone = 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100';
-                  } else if (breakdownRow.pointsEarned > 0) {
-                    slotTone = 'border-amber-400/70 bg-amber-500/20 text-amber-100';
-                  } else {
-                    slotTone = 'border-rose-400/70 bg-rose-500/20 text-rose-100';
-                  }
-                } else if (item.status === 'answered') {
-                  statusText = e.navStatusAnswered;
-                  slotTone = 'border-sky-400/70 bg-sky-500/20 text-sky-100';
-                } else if (item.status === 'in_progress') {
-                  statusText = e.navStatusInProgress;
-                  slotTone = 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100';
-                }
-
-                return (
-                  <button
-                    key={item.exercise.exerciseId}
-                    type="button"
-                    aria-current={isCurrent ? 'step' : undefined}
-                    aria-label={e.questionNavBtnAria(item.exercise.examSlot, statusText)}
-                    onClick={() => handleSelectQuestion(idx)}
-                    className={`min-h-[26px] rounded-md border px-1 py-0.5 text-[10px] font-extrabold tabular-nums transition-colors ${slotTone} ${
-                      isCurrent ? 'ring-2 ring-sky-300 ring-offset-1 ring-offset-slate-900' : ''
-                    }`}
-                  >
-                    {item.exercise.examSlot}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-
-          {/* Active Question Card (during exam OR post-exam board inspection) */}
-          {activeItem && !isLockedByCooldown && (
-            <section className="flex flex-col gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 p-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <h2 className="text-xs font-extrabold text-slate-50">
-                  {e.questionSlotTitle(
-                    activeItem.exercise.examSlot,
-                    runState.items.length,
-                    activeItem.exercise.maxPoints,
-                  )}
-                </h2>
-                <div className="flex items-center gap-1 text-[10px] font-bold">
-                  <span className="rounded bg-slate-900 px-1.5 py-0.5 text-slate-300">
-                    {c.turnToMoveLabel(activeItem.exercise.playerColor)}
+                {examConfig.isGrandGraduation ? (
+                  <span className="arena-card--warning rounded border px-1.5 py-0.5 text-[9px] font-extrabold">
+                    {e.grandGradBadge}
                   </span>
-                  <span className="rounded bg-slate-900 px-1.5 py-0.5 text-slate-400 tabular-nums">
-                    ~{activeItem.exercise.ratingBand}
+                ) : examConfig.isSynthesisExam ? (
+                  <span className="arena-card--purple rounded border px-1.5 py-0.5 text-[9px] font-bold">
+                    {e.synthesisExamBadge}
                   </span>
-                </div>
+                ) : null}
               </div>
 
-              <p className="text-[11px] leading-snug text-slate-200">
-                {activeItem.exercise.prompt[lang]}
-              </p>
-
-              {!isSubmitted && (
-                <>
-                  {continueBanner ? (
-                    <p
-                      role="status"
-                      className="rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-2 py-1 text-[10px] font-bold text-indigo-100"
-                    >
-                      {e.continueLineBanner(continueBanner.playerSan, continueBanner.replySan)}
-                    </p>
-                  ) : activeItem.status === 'answered' ? (
-                    <p
-                      role="status"
-                      data-testid="exam-answer-recorded"
-                      className="rounded-lg border border-sky-400/50 bg-sky-500/15 px-2 py-1 text-[10px] font-bold text-sky-100"
-                    >
-                      {e.answerRecordedBanner(activeItem.submittedUciMoves.join(' '))}
-                    </p>
-                  ) : (
-                    <p className="text-[10px] text-slate-400">{e.unansweredPromptHint}</p>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={runState.currentIndex === 0}
-                        onClick={() => handleSelectQuestion(runState.currentIndex - 1)}
-                        className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-40"
-                      >
-                        {e.prevQuestionBtn}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={runState.currentIndex >= runState.items.length - 1}
-                        onClick={() => handleSelectQuestion(runState.currentIndex + 1)}
-                        className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-40"
-                      >
-                        {e.nextQuestionBtn}
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1">
-                      {activeItem.submittedUciMoves.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleClearAnswer}
-                          className="min-h-[26px] rounded-md border border-amber-400/60 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-                        >
-                          {e.clearAnswerBtn}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        disabled={checkpointSaving}
-                        onClick={() => void syncCheckpoint(runState, { showToast: true })}
-                        className="min-h-[26px] rounded-md border border-sky-400/60 bg-sky-500/15 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 disabled:opacity-50"
-                      >
-                        {checkpointSaving ? e.savingCheckpointBtn : e.saveCheckpointBtn}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </section>
-          )}
-
-          {/* Post-Exam Result & 24-Point Partial-Credit Breakdown */}
-          {isSubmitted && (
-            <section
-              id={ANCHORS.learnArenaResult}
-              aria-label={e.breakdownHeading}
-              className="flex flex-col gap-2 rounded-xl border border-slate-700 bg-slate-800/90 p-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-xs font-extrabold text-slate-50">
-                    {resolvedPassed
-                      ? e.resultPassedTitle
-                      : resolvedResetModuleIds.length > 0
-                        ? e.resultResetTitle
-                        : resolvedCooldownUntil || localSummary.outcomeBand === 'cooldown'
-                          ? e.resultCooldownTitle(examConfig.cooldownDays)
-                          : localSummary.outcomeBand === 'passed_pending_rapid'
-                            ? e.resultPassedPendingRapidTitle
-                            : e.resultResetTitle}
-                  </h2>
-                  <p
-                    data-testid="exam-points-headline"
-                    className="mt-0.5 text-sm font-black text-emerald-300 tabular-nums"
-                  >
-                    {e.pointsHeadline(resolvedPointsEarned, resolvedPointsMax, resolvedScore100)}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-end gap-0.5 text-[10px]">
+              <div className="flex shrink-0 items-center gap-1.5">
+                {runState.resumedFromServer && !isSubmitted && (
                   <span
-                    aria-label={c.starsAria(resolvedStars)}
-                    className="text-xs font-bold text-amber-400"
+                    data-testid="exam-resumed-badge"
+                    className="arena-card--info rounded border px-1.5 py-0.5 text-[9px] font-bold"
                   >
-                    {'★'.repeat(resolvedStars)}
-                    {'☆'.repeat(Math.max(0, 3 - resolvedStars))}
+                    {e.resumedSessionBadge}
                   </span>
-                  <span className="font-semibold text-slate-300 tabular-nums">
-                    {e.creditSplitLine(
-                      localSummary.fullCreditCount,
-                      localSummary.partialCreditCount,
-                      localSummary.zeroCreditCount,
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              {/* ACH-PH-08 Graduation Celebration */}
-              {unlockedGraduationBadge && (
-                <div
-                  data-badge-unlocked={YUSUPOV_GRADUATION_BADGE_ID}
-                  className="rounded-lg border border-emerald-400 bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-100"
-                >
-                  🏆 {e.grandGradAchievedBanner}
-                </div>
-              )}
-
-              {/* YU-6.3.18 Passed Exam Score but <10 Annotated Rapid Games */}
-              {!resolvedPassed &&
-                examConfig.isGrandGraduation &&
-                resolvedPointsEarned >= examConfig.passPoints && (
-                  <p
-                    data-testid="exam-grand-grad-pending-rapid"
-                    className="rounded-lg border border-sky-400/60 bg-sky-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-sky-100"
-                  >
-                    {e.grandGradPendingRapidNote(
-                      annotatedRapidGamesCount,
-                      localSummary.annotatedRapidGamesRequired,
-                    )}
-                  </p>
                 )}
+                <span className="arena-panel-badge rounded px-1.5 py-0.5 font-bold tabular-nums">
+                  {e.progressBadge(answeredCount, runState.items.length)}
+                </span>
+              </div>
+            </div>
 
-              {/* Mandatory 4-Chapter / Block Reset Notice (<= 12/24 or <= 13/24) */}
-              {resolvedResetModuleIds.length > 0 && !resolvedPassed && (
-                <div
-                  data-testid="exam-reset-notice"
-                  className="flex flex-col gap-1.5 rounded-lg border border-rose-400/70 bg-rose-500/15 p-2 text-[10px]"
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+
+            {/* Scrollable body */}
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2">
+              {/* Active 21d / 30d Cooldown Lockout Banner */}
+              {showCooldownBanner && (
+                <section
+                  id={ANCHORS.examCooldownBanner}
+                  aria-label={e.cooldownBannerAria}
+                  data-cooldown-days={examConfig.cooldownDays}
+                  className="arena-card--warning flex flex-col gap-1.5 rounded-xl border p-2.5 text-[11px]"
                 >
-                  <strong className="font-extrabold text-rose-100">
-                    ↺ {e.resetNoticeTitle}
-                  </strong>
-                  <p className="text-rose-100/90">
-                    {e.resetNoticeBody(resolvedResetModuleIds.length, examConfig.partialMinPoints)}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {resolvedResetModuleIds.map((resetId) => (
-                      <button
-                        key={resetId}
-                        type="button"
-                        onClick={() => onOpenModule?.(resetId, 'lesson')}
-                        className="min-h-[24px] rounded border border-rose-300/60 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-50 hover:bg-rose-500/35"
-                      >
-                        {formatModuleCodeFromId(resetId)}
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <h2 className="text-xs font-extrabold">
+                      ⏳ {e.cooldownBannerTitle(examConfig.cooldownDays)}
+                    </h2>
+                    <span className="arena-btn--active-warning rounded-full px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
+                      {formatCooldownCountdown(
+                        resolvedCooldownRemainingSec || examConfig.cooldownDays * 86400,
+                        lang,
+                      )}
+                    </span>
                   </div>
-                </div>
-              )}
 
-              {lockedPreview && (
-                <p className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-100">
-                  {e.lockedPreviewNote}
-                </p>
-              )}
+                  <p className="text-[11px] font-bold arena-text">
+                    {e.cooldownCountdownLine(
+                      formatCooldownCountdown(
+                        resolvedCooldownRemainingSec || examConfig.cooldownDays * 86400,
+                        lang,
+                      ),
+                      formatIsoDateShort(resolvedCooldownUntil),
+                    )}
+                  </p>
 
-              {submitError && (
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-400/60 bg-rose-500/15 px-2 py-1 text-[10px] text-rose-100">
-                  <span>{t.toasts.examSubmitError}</span>
-                  <button
-                    type="button"
-                    onClick={() => void submitExamForGrading(runState)}
-                    className="rounded border border-rose-300 bg-rose-500/25 px-2 py-0.5 font-extrabold text-rose-50 hover:bg-rose-500/40"
-                  >
-                    {e.retrySubmitBtn}
-                  </button>
-                </div>
-              )}
+                  <p className="text-[10px] leading-snug opacity-90">
+                    {e.cooldownExplanation(examConfig.passPoints, examConfig.partialMinPoints)}
+                  </p>
 
-              {/* Post-Exam Action Buttons */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {resolvedPassed && nextUnlockedModuleId && onOpenModule && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                    className="min-h-[28px] rounded-lg border border-emerald-400 bg-emerald-500/25 px-2.5 py-1 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/35"
-                  >
-                    {e.nextModuleBtn}
-                  </button>
-                )}
-                {resolvedResetModuleIds.length > 0 && onOpenModule && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(resolvedResetModuleIds[0], 'lesson')}
-                    className="min-h-[28px] rounded-lg border border-rose-400 bg-rose-500/25 px-2.5 py-1 text-[10px] font-extrabold text-rose-50 hover:bg-rose-500/35"
-                  >
-                    {e.resetStartFromBtn(formatModuleCodeFromId(resolvedResetModuleIds[0]))}
-                  </button>
-                )}
-                {!cooldownState.active && (
-                  <button
-                    type="button"
-                    onClick={handleRetakeExam}
-                    className="min-h-[28px] rounded-lg border border-sky-400/60 bg-sky-500/15 px-2.5 py-1 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25"
-                  >
-                    {e.retakeExamBtn}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onBackToRoadmap('phase_6')}
-                  className="min-h-[28px] rounded-lg border border-slate-600 bg-slate-700 px-2.5 py-1 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-                >
-                  {e.backToRoadmapBtn}
-                </button>
-              </div>
-
-              {/* 24-Pt Per-Question Breakdown List */}
-              <div
-                id={ANCHORS.learnArenaExamBreakdown}
-                aria-label={e.breakdownAria}
-                className="flex flex-col gap-1 border-t border-slate-700 pt-2"
-              >
-                <h3 className="text-[10px] font-extrabold tracking-wide text-slate-300 uppercase">
-                  {e.breakdownHeading}
-                </h3>
-                <ul className="flex flex-col gap-1">
-                  {localSummary.breakdown.map((row, idx) => {
-                    const rowTone =
-                      row.pointsEarned >= row.maxPoints
-                        ? 'border-emerald-500/40 bg-emerald-500/10'
-                        : row.pointsEarned > 0
-                          ? 'border-amber-500/40 bg-amber-500/10'
-                          : 'border-rose-500/40 bg-rose-500/10';
-                    const ptsTone =
-                      row.pointsEarned >= row.maxPoints
-                        ? 'text-emerald-200'
-                        : row.pointsEarned > 0
-                          ? 'text-amber-200'
-                          : 'text-rose-200';
-                    return (
-                      <li
-                        key={row.exerciseId}
-                        data-exam-slot={row.slot}
-                        data-exam-points={row.pointsEarned}
-                        className={`flex flex-col gap-1 rounded-lg border p-1.5 text-[10px] ${rowTone}`}
+                  <div className="flex flex-col gap-1 pt-0.5">
+                    <span className="text-[10px] font-extrabold tracking-wide uppercase">
+                      {e.cooldownRemedialHeading}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onChangeTab('lesson')}
+                        className="arena-btn--active-warning min-h-[26px] rounded-md px-2 py-0.5 text-[10px] font-extrabold"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-extrabold text-slate-100 tabular-nums">
-                              #{row.slot}
-                            </span>
-                            <span className={`font-black tabular-nums ${ptsTone}`}>
-                              {e.breakdownRowPoints(row.pointsEarned, row.maxPoints)}
-                            </span>
-                            <span className="font-mono text-[9px] text-slate-300">
-                              {e.breakdownSubmittedLabel}:{' '}
-                              {row.answered
-                                ? row.submittedUciMoves.join(' ')
-                                : e.breakdownUnansweredLabel}
-                            </span>
-                            <span className="font-mono text-[9px] text-emerald-200">
-                              · {e.breakdownSolutionLabel}: {row.solutionUciMoves.join(' ')}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleSelectQuestion(idx)}
-                              className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-100 hover:bg-slate-700"
-                            >
-                              {e.breakdownInspectBtn}
-                            </button>
-                            {row.pointsEarned < row.maxPoints &&
-                              row.remedialModuleId &&
-                              onOpenModule && (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenModule(row.remedialModuleId!, 'lesson')}
-                                  className="rounded border border-sky-400/60 bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold text-sky-100 hover:bg-sky-500/30"
-                                >
-                                  {e.breakdownRemedialBtn(
-                                    formatModuleCodeFromId(row.remedialModuleId),
-                                  )}
-                                </button>
-                              )}
-                          </div>
-                        </div>
-                        {row.matchedPartialNote && (
-                          <p className="text-[9px] leading-snug text-amber-100">
-                            {row.matchedPartialNote[lang]}
-                          </p>
-                        )}
-                      </li>
+                        {e.cooldownReviewLessonBtn}
+                      </button>
+                      {onOpenModule &&
+                        remedialLinks.slice(0, 6).map((remId) => (
+                          <button
+                            key={remId}
+                            type="button"
+                            onClick={() => onOpenModule(remId, 'lesson')}
+                            className="arena-btn--info min-h-[26px] rounded-md px-2 py-0.5 text-[10px] font-bold"
+                          >
+                            {e.breakdownRemedialBtn(formatModuleCodeFromId(remId))}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* 1..12 or 1..24 Question Navigator */}
+              <nav
+                id={ANCHORS.learnArenaExamNav}
+                aria-label={e.navigatorAria}
+                className="arena-surface-subtle p-2"
+              >
+                <div className="grid grid-cols-6 gap-1 lg:grid-cols-12">
+                  {runState.items.map((item, idx) => {
+                    const isCurrent = idx === runState.currentIndex;
+                    const breakdownRow = localSummary.breakdown[idx];
+                    let slotTone = 'arena-option-card';
+                    let statusText = e.navStatusUnanswered;
+
+                    if (isSubmitted && breakdownRow) {
+                      statusText = e.navStatusPoints(
+                        breakdownRow.pointsEarned,
+                        breakdownRow.maxPoints,
+                      );
+                      if (breakdownRow.pointsEarned >= breakdownRow.maxPoints) {
+                        slotTone = 'arena-option-card--success';
+                      } else if (breakdownRow.pointsEarned > 0) {
+                        slotTone = 'arena-option-card--warning';
+                      } else {
+                        slotTone = 'arena-option-card--danger';
+                      }
+                    } else if (item.status === 'answered') {
+                      statusText = e.navStatusAnswered;
+                      slotTone = 'arena-option-card--info';
+                    } else if (item.status === 'in_progress') {
+                      statusText = e.navStatusInProgress;
+                      slotTone = 'arena-option-card--purple';
+                    }
+
+                    return (
+                      <button
+                        key={item.exercise.exerciseId}
+                        type="button"
+                        aria-current={isCurrent ? 'step' : undefined}
+                        aria-label={e.questionNavBtnAria(item.exercise.examSlot, statusText)}
+                        onClick={() => handleSelectQuestion(idx)}
+                        className={`min-h-[26px] rounded-md px-1 py-0.5 text-[10px] font-extrabold tabular-nums ${slotTone} ${
+                          isCurrent ? 'ring-2 ring-sky-500' : ''
+                        }`}
+                      >
+                        {item.exercise.examSlot}
+                      </button>
                     );
                   })}
-                </ul>
+                </div>
+              </nav>
+
+              {/* Active Question Card (during exam OR post-exam board inspection) */}
+              {activeItem && !isLockedByCooldown && (
+                <section className="arena-surface-card flex flex-col gap-1.5 p-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <h2 className="text-xs font-extrabold arena-text">
+                      {e.questionSlotTitle(
+                        activeItem.exercise.examSlot,
+                        runState.items.length,
+                        activeItem.exercise.maxPoints,
+                      )}
+                    </h2>
+                    <div className="flex items-center gap-1 text-[10px] font-bold">
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                        {c.turnToMoveLabel(activeItem.exercise.playerColor)}
+                      </span>
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5 tabular-nums arena-text-muted">
+                        ~{activeItem.exercise.ratingBand}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] leading-snug arena-text-soft">
+                    {activeItem.exercise.prompt[lang]}
+                  </p>
+
+                  {!isSubmitted && (
+                    <>
+                      {continueBanner ? (
+                        <p
+                          role="status"
+                          className="arena-card--purple rounded-lg border px-2 py-1 text-[10px] font-bold"
+                        >
+                          {e.continueLineBanner(continueBanner.playerSan, continueBanner.replySan)}
+                        </p>
+                      ) : activeItem.status === 'answered' ? (
+                        <p
+                          role="status"
+                          data-testid="exam-answer-recorded"
+                          className="arena-card--info rounded-lg border px-2 py-1 text-[10px] font-bold"
+                        >
+                          {e.answerRecordedBanner(activeItem.submittedUciMoves.join(' '))}
+                        </p>
+                      ) : (
+                        <p className="text-[10px] arena-text-muted">{e.unansweredPromptHint}</p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={runState.currentIndex === 0}
+                            onClick={() => handleSelectQuestion(runState.currentIndex - 1)}
+                            className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold disabled:opacity-40"
+                          >
+                            {e.prevQuestionBtn}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={runState.currentIndex >= runState.items.length - 1}
+                            onClick={() => handleSelectQuestion(runState.currentIndex + 1)}
+                            className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold disabled:opacity-40"
+                          >
+                            {e.nextQuestionBtn}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1">
+                          {activeItem.submittedUciMoves.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={handleClearAnswer}
+                              className="arena-btn--active-warning min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                            >
+                              {e.clearAnswerBtn}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={checkpointSaving}
+                            onClick={() => void syncCheckpoint(runState, { showToast: true })}
+                            className="arena-btn--info min-h-[26px] rounded-md px-2 text-[10px] font-bold disabled:opacity-50"
+                          >
+                            {checkpointSaving ? e.savingCheckpointBtn : e.saveCheckpointBtn}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
+
+              {/* Post-Exam Result & 24-Point Partial-Credit Breakdown */}
+              {isSubmitted && (
+                <section
+                  id={ANCHORS.learnArenaResult}
+                  aria-label={e.breakdownHeading}
+                  className="arena-surface-card flex flex-col gap-2 p-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-xs font-extrabold arena-text">
+                        {resolvedPassed
+                          ? e.resultPassedTitle
+                          : resolvedResetModuleIds.length > 0
+                            ? e.resultResetTitle
+                            : resolvedCooldownUntil || localSummary.outcomeBand === 'cooldown'
+                              ? e.resultCooldownTitle(examConfig.cooldownDays)
+                              : localSummary.outcomeBand === 'passed_pending_rapid'
+                                ? e.resultPassedPendingRapidTitle
+                                : e.resultResetTitle}
+                      </h2>
+                      <p
+                        data-testid="exam-points-headline"
+                        className="mt-0.5 text-sm font-black arena-text-success tabular-nums"
+                      >
+                        {e.pointsHeadline(resolvedPointsEarned, resolvedPointsMax, resolvedScore100)}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-0.5 text-[10px]">
+                      <span
+                        aria-label={c.starsAria(resolvedStars)}
+                        className="arena-text-star text-xs font-bold"
+                      >
+                        {'★'.repeat(resolvedStars)}
+                        {'☆'.repeat(Math.max(0, 3 - resolvedStars))}
+                      </span>
+                      <span className="font-semibold arena-text-soft tabular-nums">
+                        {e.creditSplitLine(
+                          localSummary.fullCreditCount,
+                          localSummary.partialCreditCount,
+                          localSummary.zeroCreditCount,
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* ACH-PH-08 Graduation Celebration */}
+                  {unlockedGraduationBadge && (
+                    <div
+                      data-badge-unlocked={YUSUPOV_GRADUATION_BADGE_ID}
+                      className="arena-card--success rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold"
+                    >
+                      🏆 {e.grandGradAchievedBanner}
+                    </div>
+                  )}
+
+                  {/* YU-6.3.18 Passed Exam Score but <10 Annotated Rapid Games */}
+                  {!resolvedPassed &&
+                    examConfig.isGrandGraduation &&
+                    resolvedPointsEarned >= examConfig.passPoints && (
+                      <p
+                        data-testid="exam-grand-grad-pending-rapid"
+                        className="arena-card--info rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold"
+                      >
+                        {e.grandGradPendingRapidNote(
+                          annotatedRapidGamesCount,
+                          localSummary.annotatedRapidGamesRequired,
+                        )}
+                      </p>
+                    )}
+
+                  {/* Mandatory 4-Chapter / Block Reset Notice (<= 12/24 or <= 13/24) */}
+                  {resolvedResetModuleIds.length > 0 && !resolvedPassed && (
+                    <div
+                      data-testid="exam-reset-notice"
+                      className="arena-card--danger flex flex-col gap-1.5 rounded-lg border p-2 text-[10px]"
+                    >
+                      <strong className="font-extrabold">
+                        ↺ {e.resetNoticeTitle}
+                      </strong>
+                      <p className="opacity-90">
+                        {e.resetNoticeBody(resolvedResetModuleIds.length, examConfig.partialMinPoints)}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {resolvedResetModuleIds.map((resetId) => (
+                          <button
+                            key={resetId}
+                            type="button"
+                            onClick={() => onOpenModule?.(resetId, 'lesson')}
+                            className="arena-btn--danger min-h-[24px] rounded px-2 py-0.5 text-[10px] font-bold"
+                          >
+                            {formatModuleCodeFromId(resetId)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {lockedPreview && (
+                    <p className="arena-card--warning rounded-lg border px-2 py-1 text-[10px] font-semibold">
+                      {e.lockedPreviewNote}
+                    </p>
+                  )}
+
+                  {submitError && (
+                    <div className="arena-card--danger flex items-center justify-between gap-2 rounded-lg border px-2 py-1 text-[10px]">
+                      <span>{t.toasts.examSubmitError}</span>
+                      <button
+                        type="button"
+                        onClick={() => void submitExamForGrading(runState)}
+                        className="arena-btn--danger rounded px-2 py-0.5 font-extrabold"
+                      >
+                        {e.retrySubmitBtn}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Post-Exam Action Buttons */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {resolvedPassed && nextUnlockedModuleId && onOpenModule && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
+                        className="arena-btn--active-success min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                      >
+                        {e.nextModuleBtn}
+                      </button>
+                    )}
+                    {resolvedResetModuleIds.length > 0 && onOpenModule && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenModule(resolvedResetModuleIds[0], 'lesson')}
+                        className="arena-btn--danger min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                      >
+                        {e.resetStartFromBtn(formatModuleCodeFromId(resolvedResetModuleIds[0]))}
+                      </button>
+                    )}
+                    {!cooldownState.active && (
+                      <button
+                        type="button"
+                        onClick={handleRetakeExam}
+                        className="arena-btn--info min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-bold"
+                      >
+                        {e.retakeExamBtn}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onBackToRoadmap('phase_6')}
+                      className="arena-btn min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-bold"
+                    >
+                      {e.backToRoadmapBtn}
+                    </button>
+                  </div>
+
+                  {/* 24-Pt Per-Question Breakdown List */}
+                  <div
+                    id={ANCHORS.learnArenaExamBreakdown}
+                    aria-label={e.breakdownAria}
+                    className="arena-divider flex flex-col gap-1 border-t pt-2"
+                  >
+                    <h3 className="text-[10px] font-extrabold tracking-wide arena-text-muted uppercase">
+                      {e.breakdownHeading}
+                    </h3>
+                    <ul className="flex flex-col gap-1">
+                      {localSummary.breakdown.map((row, idx) => {
+                        const rowTone =
+                          row.pointsEarned >= row.maxPoints
+                            ? 'arena-card--success'
+                            : row.pointsEarned > 0
+                              ? 'arena-card--warning'
+                              : 'arena-card--danger';
+                        const ptsTone =
+                          row.pointsEarned >= row.maxPoints
+                            ? 'arena-text-success'
+                            : row.pointsEarned > 0
+                              ? 'arena-text-warning'
+                              : 'arena-text-danger';
+                        return (
+                          <li
+                            key={row.exerciseId}
+                            data-exam-slot={row.slot}
+                            data-exam-points={row.pointsEarned}
+                            className={`flex flex-col gap-1 rounded-lg border p-1.5 text-[10px] ${rowTone}`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-extrabold arena-text tabular-nums">
+                                  #{row.slot}
+                                </span>
+                                <span className={`font-black tabular-nums ${ptsTone}`}>
+                                  {e.breakdownRowPoints(row.pointsEarned, row.maxPoints)}
+                                </span>
+                                <span className="font-mono text-[9px] arena-text-soft">
+                                  {e.breakdownSubmittedLabel}:{' '}
+                                  {row.answered
+                                    ? row.submittedUciMoves.join(' ')
+                                    : e.breakdownUnansweredLabel}
+                                </span>
+                                <span className="font-mono text-[9px] arena-text-success">
+                                  · {e.breakdownSolutionLabel}: {row.solutionUciMoves.join(' ')}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectQuestion(idx)}
+                                  className="arena-btn rounded px-1.5 py-0.5 text-[9px] font-bold"
+                                >
+                                  {e.breakdownInspectBtn}
+                                </button>
+                                {row.pointsEarned < row.maxPoints &&
+                                  row.remedialModuleId &&
+                                  onOpenModule && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenModule(row.remedialModuleId!, 'lesson')}
+                                      className="arena-btn--info rounded px-1.5 py-0.5 text-[9px] font-bold"
+                                    >
+                                      {e.breakdownRemedialBtn(
+                                        formatModuleCodeFromId(row.remedialModuleId),
+                                      )}
+                                    </button>
+                                  )}
+                              </div>
+                            </div>
+                            {row.matchedPartialNote && (
+                              <p className="text-[9px] leading-snug arena-text-warning">
+                                {row.matchedPartialNote[lang]}
+                              </p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* Footer Controls */}
+            <footer className="arena-panel-footer compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onChangeTab('lesson')}
+                  className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                >
+                  ← {c.learnTabLesson}
+                </button>
+                {!isSubmitted && !isLockedByCooldown && (
+                  <button
+                    type="button"
+                    onClick={() => void handleResetDraft()}
+                    className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                  >
+                    {e.resetSessionBtn}
+                  </button>
+                )}
               </div>
-            </section>
-          )}
+
+              {!isSubmitted && !isLockedByCooldown && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void submitExamForGrading(runState, false)}
+                  className="arena-btn--active-success min-h-[28px] shrink-0 rounded-md px-3 text-[10px] font-extrabold disabled:opacity-50"
+                >
+                  {submitting
+                    ? e.submittingExamBtn
+                    : e.submitExamBtn(answeredCount, runState.items.length)}
+                </button>
+              )}
+            </footer>
+          </aside>
         </div>
-
-        {/* Footer Controls */}
-        <footer className="compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 border-t border-slate-700/60 bg-slate-800 px-2 py-1">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onChangeTab('lesson')}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              ← {c.learnTabLesson}
-            </button>
-            {!isSubmitted && !isLockedByCooldown && (
-              <button
-                type="button"
-                onClick={() => void handleResetDraft()}
-                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-200 hover:bg-slate-600"
-              >
-                {e.resetSessionBtn}
-              </button>
-            )}
-          </div>
-
-          {!isSubmitted && !isLockedByCooldown && (
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void submitExamForGrading(runState, false)}
-              className="min-h-[28px] shrink-0 rounded-md border border-emerald-400 bg-emerald-500/25 px-3 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/35 disabled:opacity-50"
-            >
-              {submitting
-                ? e.submittingExamBtn
-                : e.submitExamBtn(answeredCount, runState.items.length)}
-            </button>
-          )}
-        </footer>
-      </aside>
+      </div>
     </main>
   );
 }

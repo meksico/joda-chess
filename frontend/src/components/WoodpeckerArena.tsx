@@ -52,6 +52,7 @@ import type {
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
+import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
 
 export interface WoodpeckerArenaProps {
   t: CopyDictionary;
@@ -653,539 +654,501 @@ export function WoodpeckerArena({
     <main
       id={ANCHORS.learnArena}
       aria-label={w.arenaAria}
-      className="flex h-[100dvh] w-full flex-row overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      <section className="flex h-full w-[min(50%,100dvh)] min-w-0 shrink-0 flex-col gap-1 border-r border-slate-800 p-1.5">
-        <header className="compact-arena-hud flex h-[34px] shrink-0 min-w-0 items-center justify-between gap-1">
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap(phase.phaseId)}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {c.learnBackRoadmap}
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-sky-200">
-            <span className="truncate">{mod.code}</span>
+      <LearnArenaTopBar
+        backRoadmapLabel={c.learnBackRoadmap}
+        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
+        contextBadge={
+          <>
+            <span className="truncate text-sky-200">{mod.code}</span>
             {windowSpec && (
               <span className="hidden truncate text-emerald-300 sm:inline">
                 · {w.cycleBadge(windowSpec.cycleNumber, formatWindowDuration(windowSpec.targetWindowHours, lang))}
               </span>
             )}
-          </div>
-
-          {onOpenWoodpeckerDashboard && (
+          </>
+        }
+        leftAction={
+          onOpenWoodpeckerDashboard ? (
             <button
               type="button"
+              aria-label={w.openDashboardBtn}
               onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-              className="min-h-[28px] shrink-0 rounded-lg border border-amber-400/50 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+              className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
             >
-              🪶 {w.openDashboardBtn}
+              <span aria-hidden="true">🪶</span>
+              <span className="hidden sm:inline">{w.openDashboardBtn}</span>
             </button>
-          )}
-        </header>
+          ) : undefined
+        }
+        lang={lang}
+        switchLangAria={t.switchLangAria}
+        onToggleLang={onToggleLang}
+        backBoardLabel={t.backBoard}
+        onBackToBoard={onBackToBoard}
+        settingsAria={t.gamification.openSettingsBtn}
+        onOpenSettings={onOpenSettings}
+      />
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-          <ChessBoard
-            t={t}
-            tacticalSummary={analysis}
-            selectedSquare={selectedSquare}
-            legalTargets={legalTargets}
-            lastMove={
-              activeItem?.lastMove
-                ? { from: activeItem.lastMove.from, to: activeItem.lastMove.to }
-                : null
-            }
-            pendingBlunder={null}
-            arrows={activeArrows}
-            visualAids={boardVisualAids}
-            onTapSquare={handleSquareClick}
-            onClearSelection={() => setSelectedSquare(null)}
-            boardId={ANCHORS.learnArenaBoard}
-            arrowsId={ANCHORS.learnArenaArrows}
-            ariaLabel={w.boardAria}
-            visibleFiles={boardVisibleFiles}
-            visibleRanks={boardVisibleRanks}
-          />
-        </div>
-      </section>
+      <div className="arena-stage">
+        <div className="arena-stage__grid">
+          <section className="arena-board-zone">
+            <ChessBoard
+              t={t}
+              tacticalSummary={analysis}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={
+                activeItem?.lastMove
+                  ? { from: activeItem.lastMove.from, to: activeItem.lastMove.to }
+                  : null
+              }
+              pendingBlunder={null}
+              arrows={activeArrows}
+              visualAids={boardVisualAids}
+              onTapSquare={handleSquareClick}
+              onClearSelection={() => setSelectedSquare(null)}
+              boardId={ANCHORS.learnArenaBoard}
+              arrowsId={ANCHORS.learnArenaArrows}
+              ariaLabel={w.boardAria}
+              visibleFiles={boardVisibleFiles}
+              visibleRanks={boardVisibleRanks}
+            />
+          </section>
 
-      <aside
-        id={ANCHORS.learnArenaWoodpecker}
-        data-session-type={runState.sessionType}
-        data-cycle-number={cycleNumber ?? 'none'}
-        className="flex h-full min-w-0 flex-1 flex-col bg-slate-900"
-      >
-        <header className="compact-coach-header flex h-[36px] shrink-0 items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800 px-2">
-          <div
-            role="tablist"
-            aria-label={c.learnTabsAria}
-            className="flex min-w-0 items-center gap-1"
+          <aside
+            id={ANCHORS.learnArenaWoodpecker}
+            data-session-type={runState.sessionType}
+            data-cycle-number={cycleNumber ?? 'none'}
+            className="arena-panel-card"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={false}
-              aria-controls={ANCHORS.learnArenaLesson}
-              onClick={() => onChangeTab('lesson')}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-600"
+            <LearnArenaPanelTabs
+              activeTab="practice"
+              tabsAriaLabel={c.learnTabsAria}
+              lessonLabel={c.learnTabLesson}
+              practiceLabel={c.learnTabPractice}
+              lessonControlsId={ANCHORS.learnArenaLesson}
+              practiceControlsId={ANCHORS.learnArenaWoodpecker}
+              onChangeTab={onChangeTab}
+            />
+
+            <div
+              id={ANCHORS.learnArenaWoodpeckerStatus}
+              className="arena-panel-subbar flex shrink-0 flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 text-[10px]"
             >
-              {c.learnTabLesson}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={true}
-              aria-controls={ANCHORS.learnArenaWoodpecker}
-              onClick={() => onChangeTab('practice')}
-              className="min-h-[26px] rounded-md border border-emerald-400 bg-emerald-500/20 px-2 text-[10px] font-bold text-emerald-100"
-            >
-              {c.learnTabPractice}
-            </button>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={t.gamification.openSettingsBtn}
-                title={t.gamification.openSettingsBtn}
-                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-              >
-                <span aria-hidden="true">⚙️</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-label={t.switchLangAria}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {lang.toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={onBackToBoard}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {t.backBoard}
-            </button>
-          </div>
-        </header>
-
-        <div
-          id={ANCHORS.learnArenaWoodpeckerStatus}
-          className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-slate-800 bg-slate-900/95 px-2 py-1 text-[10px]"
-        >
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
-            <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-extrabold text-sky-200 tabular-nums">
-              {w.progressBadge(
-                Math.min(runState.currentIndex + 1, Math.max(1, runState.items.length)),
-                runState.items.length,
-              )}
-            </span>
-            {runState.resumedCompletedCount > 0 && (
-              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-bold text-indigo-100 tabular-nums">
-                {w.deckResumedBadge(runState.resumedCompletedCount, runState.deckSize)}
-              </span>
-            )}
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-bold text-slate-200 tabular-nums">
-              {liveMetrics.accuracyPct}%
-            </span>
-            {liveMetrics.avgSec > 0 && (
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-bold text-slate-300 tabular-nums">
-                {w.avgSolveLabel(`${liveMetrics.avgSec.toFixed(1)}s`)}
-              </span>
-            )}
-            {liveMetrics.ratio !== null && (
-              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-extrabold text-emerald-200 tabular-nums">
-                {w.speedRatioBadge(liveMetrics.ratio)}
-              </span>
-            )}
-            {isSprintExempt && (
-              <span
-                data-testid="woodpecker-arena-strk06"
-                className="rounded bg-emerald-500/25 px-1.5 py-0.5 font-extrabold text-emerald-100"
-              >
-                {w.strk06ExemptBadge}
-              </span>
-            )}
-          </div>
-
-          <div
-            id={ANCHORS.learnArenaTimer}
-            role="timer"
-            className={`flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold tabular-nums ${
-              bossRemainingSec !== null && bossRemainingSec <= 60
-                ? 'text-rose-200'
-                : 'text-amber-200'
-            }`}
-          >
-            <span>{formatSolveTimeSec(itemElapsedMs)}</span>
-            <span className="text-slate-500">·</span>
-            <span>
-              {bossRemainingSec !== null
-                ? w.transfer546BossClockLabel(formatClockMmSs(bossRemainingSec))
-                : windowRemainingSec !== null
-                  ? formatCountdownSec(windowRemainingSec, lang)
-                  : formatClockMmSs(runElapsedSec)}
-            </span>
-          </div>
-        </div>
-
-        <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-
-        {cycleNumber !== null && (
-          <div
-            id={ANCHORS.learnArenaWoodpeckerBatchBar}
-            className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 bg-slate-950/70 px-2 py-1 text-[10px]"
-          >
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="font-bold text-slate-200 tabular-nums">
-                {w.batchBufferLabel(
-                  runState.pendingBatchAttempts.length,
-                  runState.batchSize,
-                  runState.checkpointsSaved,
-                )}
-              </span>
-              {runState.totalBlindGuesses > 0 && (
-                <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-bold text-rose-200">
-                  {w.antiGuessCountBadge(runState.totalBlindGuesses)}
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <span className="arena-card--info rounded border px-1.5 py-0.5 font-extrabold tabular-nums">
+                  {w.progressBadge(
+                    Math.min(runState.currentIndex + 1, Math.max(1, runState.items.length)),
+                    runState.items.length,
+                  )}
                 </span>
-              )}
+                {runState.resumedCompletedCount > 0 && (
+                  <span className="arena-card--purple rounded border px-1.5 py-0.5 font-bold tabular-nums">
+                    {w.deckResumedBadge(runState.resumedCompletedCount, runState.deckSize)}
+                  </span>
+                )}
+                <span className="arena-panel-badge rounded px-1.5 py-0.5 font-bold tabular-nums">
+                  {liveMetrics.accuracyPct}%
+                </span>
+                {liveMetrics.avgSec > 0 && (
+                  <span className="arena-panel-badge rounded px-1.5 py-0.5 font-bold tabular-nums">
+                    {w.avgSolveLabel(`${liveMetrics.avgSec.toFixed(1)}s`)}
+                  </span>
+                )}
+                {liveMetrics.ratio !== null && (
+                  <span className="arena-card--success rounded border px-1.5 py-0.5 font-extrabold tabular-nums">
+                    {w.speedRatioBadge(liveMetrics.ratio)}
+                  </span>
+                )}
+                {isSprintExempt && (
+                  <span
+                    data-testid="woodpecker-arena-strk06"
+                    className="arena-card--success rounded border px-1.5 py-0.5 font-extrabold"
+                  >
+                    {w.strk06ExemptBadge}
+                  </span>
+                )}
+              </div>
+
+              <div
+                id={ANCHORS.learnArenaTimer}
+                role="timer"
+                className={`flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold tabular-nums ${
+                  bossRemainingSec !== null && bossRemainingSec <= 60
+                    ? 'arena-text-danger'
+                    : 'arena-text-warning'
+                }`}
+              >
+                <span>{formatSolveTimeSec(itemElapsedMs)}</span>
+                <span className="arena-text-muted">·</span>
+                <span>
+                  {bossRemainingSec !== null
+                    ? w.transfer546BossClockLabel(formatClockMmSs(bossRemainingSec))
+                    : windowRemainingSec !== null
+                      ? formatCountdownSec(windowRemainingSec, lang)
+                      : formatClockMmSs(runElapsedSec)}
+                </span>
+              </div>
             </div>
 
-            <button
-              type="button"
-              disabled={checkpointing || runState.pendingBatchAttempts.length === 0}
-              onClick={() => void flushBatchCheckpoint(runState)}
-              className="min-h-[24px] shrink-0 rounded-md border border-sky-400/60 bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/30 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {checkpointing ? w.checkpointSavingBtn : w.checkpointNowBtn}
-            </button>
-          </div>
-        )}
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
-          {isTransferBoss && (
-            <div
-              data-testid="wp546-cycle-gate-banner"
-              data-cycle-gate-verified={String(singleDaySprintVerified)}
-              className={`flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold ${
-                singleDaySprintVerified
-                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100'
-                  : 'border-amber-400/60 bg-amber-500/15 text-amber-100'
-              }`}
-            >
-              <span className="min-w-0 flex-1">
-                {singleDaySprintVerified
-                  ? w.transfer546BossBannerVerified
-                  : w.transfer546BossBannerLocked}
-              </span>
-              {!singleDaySprintVerified && onOpenWoodpeckerDashboard && (
-                <button
-                  type="button"
-                  onClick={() => onOpenWoodpeckerDashboard(6)}
-                  className="min-h-[24px] shrink-0 rounded-md border border-amber-300 bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-50 hover:bg-amber-400/35"
-                >
-                  {w.transfer546VerifyCycleBtn}
-                </button>
-              )}
-            </div>
-          )}
-
-          {isRapidAuditModule && (
-            <div
-              data-testid="wp545-rapid-audit-banner"
-              className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-sky-400/50 bg-sky-500/10 px-2.5 py-1.5 text-[10px]"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="font-extrabold text-sky-100">⏱ {w.transfer545BannerTitle}</div>
-                <div className="mt-0.5 font-semibold text-slate-200 tabular-nums">
-                  {w.transfer545ProgressLine(
-                    Math.min(
-                      WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                      gamificationSummary?.streak.validRapidGamesCount ?? 0,
-                    ),
-                    Math.min(
-                      WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                      gamificationSummary?.streak.validSelfReviewsCount ?? 0,
-                    ),
-                    WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+            {cycleNumber !== null && (
+              <div
+                id={ANCHORS.learnArenaWoodpeckerBatchBar}
+                className="arena-panel-subbar arena-divider flex shrink-0 flex-wrap items-center justify-between gap-1.5 border-b px-2.5 py-1 text-[10px]"
+              >
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="font-bold arena-text-soft tabular-nums">
+                    {w.batchBufferLabel(
+                      runState.pendingBatchAttempts.length,
+                      runState.batchSize,
+                      runState.checkpointsSaved,
+                    )}
+                  </span>
+                  {runState.totalBlindGuesses > 0 && (
+                    <span className="arena-card--danger rounded border px-1.5 py-0.5 font-bold">
+                      {w.antiGuessCountBadge(runState.totalBlindGuesses)}
+                    </span>
                   )}
                 </div>
-              </div>
-              {onStartTransferRapid && (
+
                 <button
                   type="button"
-                  onClick={onStartTransferRapid}
-                  className="min-h-[26px] shrink-0 rounded-md border border-sky-400 bg-sky-500/25 px-2 py-0.5 text-[10px] font-extrabold text-sky-50 hover:bg-sky-500/35"
+                  disabled={checkpointing || runState.pendingBatchAttempts.length === 0}
+                  onClick={() => void flushBatchCheckpoint(runState)}
+                  className="arena-btn--info min-h-[24px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {w.transfer545LaunchRapidBtn}
+                  {checkpointing ? w.checkpointSavingBtn : w.checkpointNowBtn}
                 </button>
-              )}
-            </div>
-          )}
-
-          {bottleneckMode !== null && (
-            <div
-              data-testid="woodpecker-bottleneck-banner"
-              className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-100"
-            >
-              <div className="font-extrabold">
-                🎯{' '}
-                {bottleneckMode === 'outliers_over_15s'
-                  ? w.bottleneck533Badge
-                  : w.bottleneck522Badge}
               </div>
-              <div className="mt-0.5 text-amber-100/90">
-                {bottleneckMeta?.fromLiveTelemetry
-                  ? w.bottleneckLiveSourceNote(
-                      bottleneckMeta.missedCount,
-                      bottleneckMeta.slowCount,
-                      bottleneckMeta.outlierCount,
-                    )
-                  : w.bottleneckFallbackSourceNote}
-              </div>
-            </div>
-          )}
+            )}
 
-          {runState.blindGuessAlertActive && (
-            <div
-              role="status"
-              aria-live="polite"
-              data-testid="woodpecker-anti-guess-alert"
-              className="rounded-lg border border-rose-400/70 bg-rose-500/20 px-2.5 py-1.5 text-[11px] font-bold text-rose-100"
-            >
-              {runState.consecutiveBlindGuesses >= 3
-                ? w.antiGuessStreakBanner(
-                    runState.consecutiveBlindGuesses,
-                    runState.blindGuessPenaltyPts,
-                  )
-                : w.antiGuessBanner(
-                    formatSolveTimeSec(runState.lastBlindGuessMs ?? 0),
-                    WOODPECKER_BLIND_GUESS_PENALTY_PTS,
-                    runState.consecutiveBlindGuesses,
-                  )}
-            </div>
-          )}
-
-          {isCompleted ? (
-            <section
-              id={ANCHORS.learnArenaResult}
-              aria-label={w.resultPassedTitle}
-              className="flex flex-col gap-2 rounded-xl border border-slate-700 bg-slate-800/90 p-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-extrabold text-slate-50">
-                  {(sessionResult?.passedGate ?? localSummary.passedGate)
-                    ? w.resultPassedTitle
-                    : w.resultRetryTitle}
-                </h2>
-                <span className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 text-xs font-extrabold text-amber-200">
-                  {c.sandboxScoreSummary(
-                    sessionResult?.score100 ?? localSummary.score100,
-                    sessionResult?.stars ?? localSummary.stars,
-                  )}
-                </span>
-              </div>
-
-              <p className="text-xs font-semibold text-slate-200">
-                {w.resultSummaryLine(
-                  localSummary.solvedCount,
-                  localSummary.totalCount,
-                  localSummary.accuracyPct,
-                  `${localSummary.avgSolveTimeSec.toFixed(1)}s`,
-                )}
-              </p>
-
-              {localSummary.speedCompressionRatio !== null && (
-                <p className="text-[11px] font-bold text-emerald-300">
-                  {w.speedRatioBadge(localSummary.speedCompressionRatio)}
-                </p>
-              )}
-
-              {isSprintExempt && (
-                <p
-                  data-testid="woodpecker-result-strk06"
-                  className="rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-bold text-emerald-100"
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2">
+              {isTransferBoss && (
+                <div
+                  data-testid="wp546-cycle-gate-banner"
+                  data-cycle-gate-verified={String(singleDaySprintVerified)}
+                  className={`flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold ${
+                    singleDaySprintVerified
+                      ? 'arena-card--success'
+                      : 'arena-card--warning'
+                  }`}
                 >
-                  {w.resultSprintExemptConfirmed}
-                </p>
+                  <span className="min-w-0 flex-1">
+                    {singleDaySprintVerified
+                      ? w.transfer546BossBannerVerified
+                      : w.transfer546BossBannerLocked}
+                  </span>
+                  {!singleDaySprintVerified && onOpenWoodpeckerDashboard && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenWoodpeckerDashboard(6)}
+                      className="arena-btn--active-warning min-h-[24px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
+                    >
+                      {w.transfer546VerifyCycleBtn}
+                    </button>
+                  )}
+                </div>
               )}
 
-              {sessionResult?.unlockedPhaseIds.includes('phase_6') && (
+              {isRapidAuditModule && (
+                <div
+                  data-testid="wp545-rapid-audit-banner"
+                  className="arena-card--info flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-extrabold">⏱ {w.transfer545BannerTitle}</div>
+                    <div className="mt-0.5 font-semibold arena-text-soft tabular-nums">
+                      {w.transfer545ProgressLine(
+                        Math.min(
+                          WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                          gamificationSummary?.streak.validRapidGamesCount ?? 0,
+                        ),
+                        Math.min(
+                          WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                          gamificationSummary?.streak.validSelfReviewsCount ?? 0,
+                        ),
+                        WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                      )}
+                    </div>
+                  </div>
+                  {onStartTransferRapid && (
+                    <button
+                      type="button"
+                      onClick={onStartTransferRapid}
+                      className="min-h-[26px] shrink-0 rounded-md border border-sky-500 bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-sky-500"
+                    >
+                      {w.transfer545LaunchRapidBtn}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {bottleneckMode !== null && (
+                <div
+                  data-testid="woodpecker-bottleneck-banner"
+                  className="arena-card--warning rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold"
+                >
+                  <div className="font-extrabold">
+                    🎯{' '}
+                    {bottleneckMode === 'outliers_over_15s'
+                      ? w.bottleneck533Badge
+                      : w.bottleneck522Badge}
+                  </div>
+                  <div className="mt-0.5 opacity-90">
+                    {bottleneckMeta?.fromLiveTelemetry
+                      ? w.bottleneckLiveSourceNote(
+                          bottleneckMeta.missedCount,
+                          bottleneckMeta.slowCount,
+                          bottleneckMeta.outlierCount,
+                        )
+                      : w.bottleneckFallbackSourceNote}
+                  </div>
+                </div>
+              )}
+
+              {runState.blindGuessAlertActive && (
                 <div
                   role="status"
-                  data-phase-unlocked="phase_6"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/70 bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-100"
+                  aria-live="polite"
+                  data-testid="woodpecker-anti-guess-alert"
+                  className="arena-card--danger rounded-lg border px-2.5 py-1.5 text-[11px] font-bold"
                 >
-                  <span>🎓 {w.transferPhase6UnlockedBanner}</span>
-                  <button
-                    type="button"
-                    onClick={() => onBackToRoadmap('phase_6')}
-                    className="min-h-[26px] shrink-0 rounded-md border border-emerald-300 bg-emerald-400/25 px-2 py-0.5 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-400/35"
-                  >
-                    {w.transferOpenPhase6Btn}
-                  </button>
+                  {runState.consecutiveBlindGuesses >= 3
+                    ? w.antiGuessStreakBanner(
+                        runState.consecutiveBlindGuesses,
+                        runState.blindGuessPenaltyPts,
+                      )
+                    : w.antiGuessBanner(
+                        formatSolveTimeSec(runState.lastBlindGuessMs ?? 0),
+                        WOODPECKER_BLIND_GUESS_PENALTY_PTS,
+                        runState.consecutiveBlindGuesses,
+                      )}
                 </div>
               )}
 
-              {sessionResult?.newlyUnlockedBadges &&
-                sessionResult.newlyUnlockedBadges.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {sessionResult.newlyUnlockedBadges.map((badge) => (
-                      <span
-                        key={badge.badgeId}
-                        data-badge-unlocked={badge.badgeId}
-                        className="rounded-full border border-amber-400/70 bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-100"
-                      >
-                        🏅 {badge.title[lang]}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-              {localSummary.totalBlindGuesses > 0 && (
-                <p className="rounded-lg border border-rose-400/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-rose-200">
-                  {w.resultPenaltyNote(
-                    localSummary.totalBlindGuesses,
-                    localSummary.blindGuessPenaltyPts,
-                  )}
-                </p>
-              )}
-
-              {submitting && (
-                <p className="text-[11px] font-semibold text-sky-200">
-                  {c.sandboxSavingResult}
-                </p>
-              )}
-              {lockedPreview && (
-                <p className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-100">
-                  {t.toasts.woodpeckerSessionLockedPreview}
-                </p>
-              )}
-              {submitError && (
-                <p className="rounded-lg border border-rose-400/50 bg-rose-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-rose-100">
-                  {t.toasts.woodpeckerSessionError}
-                </p>
-              )}
-
-              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                {onOpenWoodpeckerDashboard && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-                    className="min-h-[30px] rounded-lg border border-emerald-400/70 bg-emerald-500/20 px-3 py-1 text-[11px] font-extrabold text-emerald-100 hover:bg-emerald-500/30"
-                  >
-                    🪶 {w.openDashboardBtn}
-                  </button>
-                )}
-                {sessionResult?.unlockedModuleIds?.[0] && onOpenModule && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenModule(sessionResult.unlockedModuleIds[0], 'lesson')}
-                    className="min-h-[30px] rounded-lg border border-sky-400/70 bg-sky-500/20 px-3 py-1 text-[11px] font-extrabold text-sky-100 hover:bg-sky-500/30"
-                  >
-                    {c.sandboxNextModuleBtn}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  className="min-h-[30px] rounded-lg border border-slate-600 bg-slate-700 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-600"
+              {isCompleted ? (
+                <section
+                  id={ANCHORS.learnArenaResult}
+                  aria-label={w.resultPassedTitle}
+                  className="arena-surface-card flex flex-col gap-2 p-3"
                 >
-                  {w.restartRunBtn}
-                </button>
-              </div>
-            </section>
-          ) : activeItem ? (
-            <>
-              <div className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-1">
-                    <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-300">
-                      {w.zeroHintsLockedBadge}
-                    </span>
-                    <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-sky-200">
-                      {c.turnToMoveLabel(playerColor)}
-                    </span>
-                    {activeItem.exercise.deckIndex !== null &&
-                      activeItem.exercise.deckIndex !== undefined && (
-                        <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-300">
-                          #{activeItem.exercise.deckIndex}/700
-                        </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-extrabold arena-text">
+                      {(sessionResult?.passedGate ?? localSummary.passedGate)
+                        ? w.resultPassedTitle
+                        : w.resultRetryTitle}
+                    </h2>
+                    <span className="arena-card--warning rounded-full border px-2 py-0.5 text-xs font-extrabold">
+                      {c.sandboxScoreSummary(
+                        sessionResult?.score100 ?? localSummary.score100,
+                        sessionResult?.stars ?? localSummary.stars,
                       )}
-                    {activeItem.priorTimeMs !== null && (
-                      <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-200 tabular-nums">
-                        {w.priorSolveTimeBadge(formatSolveTimeSec(activeItem.priorTimeMs))}
+                    </span>
+                  </div>
+
+                  <p className="text-xs font-semibold arena-text-soft">
+                    {w.resultSummaryLine(
+                      localSummary.solvedCount,
+                      localSummary.totalCount,
+                      localSummary.accuracyPct,
+                      `${localSummary.avgSolveTimeSec.toFixed(1)}s`,
+                    )}
+                  </p>
+
+                  {localSummary.speedCompressionRatio !== null && (
+                    <p className="text-[11px] font-bold arena-text-success">
+                      {w.speedRatioBadge(localSummary.speedCompressionRatio)}
+                    </p>
+                  )}
+
+                  {isSprintExempt && (
+                    <p
+                      data-testid="woodpecker-result-strk06"
+                      className="arena-card--success rounded-lg border px-2.5 py-1.5 text-[11px] font-bold"
+                    >
+                      {w.resultSprintExemptConfirmed}
+                    </p>
+                  )}
+
+                  {sessionResult?.unlockedPhaseIds.includes('phase_6') && (
+                    <div
+                      role="status"
+                      data-phase-unlocked="phase_6"
+                      className="arena-card--success flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold"
+                    >
+                      <span>🎓 {w.transferPhase6UnlockedBanner}</span>
+                      <button
+                        type="button"
+                        onClick={() => onBackToRoadmap('phase_6')}
+                        className="arena-btn--active-success min-h-[26px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
+                      >
+                        {w.transferOpenPhase6Btn}
+                      </button>
+                    </div>
+                  )}
+
+                  {sessionResult?.newlyUnlockedBadges &&
+                    sessionResult.newlyUnlockedBadges.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {sessionResult.newlyUnlockedBadges.map((badge) => (
+                          <span
+                            key={badge.badgeId}
+                            data-badge-unlocked={badge.badgeId}
+                            className="arena-card--warning rounded-full border px-2 py-0.5 text-[10px] font-extrabold"
+                          >
+                            🏅 {badge.title[lang]}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                  {localSummary.totalBlindGuesses > 0 && (
+                    <p className="arena-card--danger rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold">
+                      {w.resultPenaltyNote(
+                        localSummary.totalBlindGuesses,
+                        localSummary.blindGuessPenaltyPts,
+                      )}
+                    </p>
+                  )}
+
+                  {submitting && (
+                    <p className="text-[11px] font-semibold arena-text-info">
+                      {c.sandboxSavingResult}
+                    </p>
+                  )}
+                  {lockedPreview && (
+                    <p className="arena-card--warning rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold">
+                      {t.toasts.woodpeckerSessionLockedPreview}
+                    </p>
+                  )}
+                  {submitError && (
+                    <p className="arena-card--danger rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold">
+                      {t.toasts.woodpeckerSessionError}
+                    </p>
+                  )}
+
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {onOpenWoodpeckerDashboard && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
+                        className="arena-btn--active-success min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                      >
+                        🪶 {w.openDashboardBtn}
+                      </button>
+                    )}
+                    {sessionResult?.unlockedModuleIds?.[0] && onOpenModule && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenModule(sessionResult.unlockedModuleIds[0], 'lesson')}
+                        className="arena-btn--info min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                      >
+                        {c.sandboxNextModuleBtn}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleRestart}
+                      className="arena-btn min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-bold"
+                    >
+                      {w.restartRunBtn}
+                    </button>
+                  </div>
+                </section>
+              ) : activeItem ? (
+                <>
+                  <div className="arena-surface-card p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1">
+                        <span className="arena-panel-badge rounded px-1.5 py-0.5 text-[9px] font-extrabold">
+                          {w.zeroHintsLockedBadge}
+                        </span>
+                        <span className="arena-card--info rounded border px-1.5 py-0.5 text-[9px] font-bold">
+                          {c.turnToMoveLabel(playerColor)}
+                        </span>
+                        {activeItem.exercise.deckIndex !== null &&
+                          activeItem.exercise.deckIndex !== undefined && (
+                            <span className="arena-panel-badge rounded px-1.5 py-0.5 font-mono text-[9px] font-bold">
+                              #{activeItem.exercise.deckIndex}/700
+                            </span>
+                          )}
+                        {activeItem.priorTimeMs !== null && (
+                          <span className="arena-card--danger rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                            {w.priorSolveTimeBadge(formatSolveTimeSec(activeItem.priorTimeMs))}
+                          </span>
+                        )}
+                      </div>
+                      <span className="arena-card--warning rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                        Elo ~{activeItem.exercise.ratingBand}
                       </span>
+                    </div>
+
+                    <p className="mt-1.5 text-xs font-bold arena-text">
+                      {activeItem.exercise.prompt[lang]}
+                    </p>
+
+                    {!mod.isDiagnosticMix && activeItem.exercise.themeTags.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {activeItem.exercise.themeTags.slice(0, 3).map((tag) => (
+                          <span
+                            key={tag}
+                            className="arena-panel-badge rounded-full px-2 py-0.5 text-[9px] font-semibold"
+                          >
+                            {formatThemeTag(tag, lang)}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-amber-200 tabular-nums">
-                    Elo ~{activeItem.exercise.ratingBand}
-                  </span>
-                </div>
 
-                <p className="mt-1.5 text-xs font-bold text-slate-100">
-                  {activeItem.exercise.prompt[lang]}
-                </p>
-
-                {!mod.isDiagnosticMix && activeItem.exercise.themeTags.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {activeItem.exercise.themeTags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[9px] font-semibold text-slate-300"
-                      >
-                        {formatThemeTag(tag, lang)}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {stepBanner && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="rounded-lg border border-sky-400/50 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-bold text-sky-100"
-                >
-                  {w.stepBanner(stepBanner.playerSan, stepBanner.replySan)}
-                </div>
-              )}
-
-              {activeItem.status === 'solved' && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-100"
-                >
-                  {w.solvedBanner(
-                    activeItem.lastMove?.san ?? '',
-                    formatSolveTimeSec(activeItem.timeSpentMs),
+                  {stepBanner && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="arena-card--info rounded-lg border px-2.5 py-1.5 text-[11px] font-bold"
+                    >
+                      {w.stepBanner(stepBanner.playerSan, stepBanner.replySan)}
+                    </div>
                   )}
-                </div>
-              )}
 
-              {activeItem.status === 'failed' && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="rounded-lg border border-amber-400/60 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-100"
-                >
-                  {w.missedBanner(activeItem.lastWrongMoveSan ?? '—', expectedFirstUci)}
-                </div>
-              )}
+                  {activeItem.status === 'solved' && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="arena-card--success rounded-lg border px-2.5 py-1.5 text-[11px] font-bold"
+                    >
+                      {w.solvedBanner(
+                        activeItem.lastMove?.san ?? '',
+                        formatSolveTimeSec(activeItem.timeSpentMs),
+                      )}
+                    </div>
+                  )}
 
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800 pt-2">
+                  {activeItem.status === 'failed' && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="arena-card--warning rounded-lg border px-2.5 py-1.5 text-[11px] font-bold"
+                    >
+                      {w.missedBanner(activeItem.lastWrongMoveSan ?? '—', expectedFirstUci)}
+                    </div>
+                  )}
+                </>
+              ) : null}
+            </div>
+
+            {!isCompleted && activeItem && (
+              <footer className="arena-panel-footer compact-coach-footer flex shrink-0 flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {isItemActive ? (
                     <button
                       type="button"
                       onClick={handleSkipReveal}
-                      className="min-h-[30px] rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/25"
+                      className="arena-btn--active-warning min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-bold"
                     >
                       {w.skipRevealBtn}
                     </button>
@@ -1193,7 +1156,7 @@ export function WoodpeckerArena({
                     <button
                       type="button"
                       onClick={handleAdvance}
-                      className="min-h-[30px] rounded-lg border border-emerald-400/70 bg-emerald-500/20 px-3 py-1 text-[11px] font-extrabold text-emerald-100 hover:bg-emerald-500/30"
+                      className="arena-btn--active-success min-h-[28px] rounded-lg px-3 py-1 text-[10px] font-extrabold"
                     >
                       {isLastItem ? w.finishRunBtn : w.nextItemBtn}
                     </button>
@@ -1203,10 +1166,10 @@ export function WoodpeckerArena({
                     type="button"
                     aria-pressed={activeItem.flaggedForVault}
                     onClick={() => setRunState((prev) => toggleWoodpeckerVaultFlag(prev))}
-                    className={`min-h-[30px] rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
+                    className={`min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-bold ${
                       activeItem.flaggedForVault
-                        ? 'border-amber-400 bg-amber-500/25 text-amber-100'
-                        : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                        ? 'arena-btn--active-warning'
+                        : 'arena-btn'
                     }`}
                   >
                     {activeItem.flaggedForVault
@@ -1215,14 +1178,14 @@ export function WoodpeckerArena({
                   </button>
                 </div>
 
-                <span className="text-[10px] font-semibold text-slate-400">
+                <span className="text-[10px] font-semibold arena-text-muted">
                   {c.statusLabels[progress.status]}
                 </span>
-              </div>
-            </>
-          ) : null}
+              </footer>
+            )}
+          </aside>
         </div>
-      </aside>
+      </div>
     </main>
   );
 }

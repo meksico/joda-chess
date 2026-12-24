@@ -46,6 +46,7 @@ import type {
   VisualAidsState,
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
+import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
 
 export interface MiniGameArenaProps {
   t: CopyDictionary;
@@ -618,426 +619,386 @@ export function MiniGameArena({
     <main
       id={ANCHORS.learnArena}
       aria-label={c.learnArenaAria}
-      className="flex h-[100dvh] w-full flex-row overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      <section className="flex h-full w-[min(50%,100dvh)] min-w-0 shrink-0 flex-col gap-1 border-r border-slate-800 p-1.5">
-        <header className="compact-arena-hud flex h-[34px] shrink-0 min-w-0 items-center justify-between gap-1">
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap(phase.phaseId)}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {c.learnBackRoadmap}
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-            <span className="truncate">{mod.code}</span>
-            <span className="hidden text-slate-400 sm:inline">·</span>
-            <span className="hidden truncate text-slate-300 sm:inline">
+      <LearnArenaTopBar
+        backRoadmapLabel={c.learnBackRoadmap}
+        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
+        contextBadge={
+          <>
+            <span className="truncate text-emerald-200">{mod.code}</span>
+            <span className="hidden text-white/40 sm:inline">·</span>
+            <span className="hidden truncate text-slate-200 sm:inline">
               {c.sandboxEngineLabels[exercise.sandboxConfig.engineType]}
             </span>
-          </div>
-
+          </>
+        }
+        leftAction={
           <button
             type="button"
             onClick={() => handleRestart(false)}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
           >
             {c.sandboxRestartBtn}
           </button>
-        </header>
+        }
+        lang={lang}
+        switchLangAria={t.switchLangAria}
+        onToggleLang={onToggleLang}
+        backBoardLabel={t.backBoard}
+        onBackToBoard={onBackToBoard}
+        settingsAria={t.gamification.openSettingsBtn}
+        onOpenSettings={onOpenSettings}
+      />
 
-        <ChessBoard
-          t={t}
-          tacticalSummary={tacticalSummary}
-          selectedSquare={selectedSquare}
-          legalTargets={legalTargets}
-          lastMove={sandboxState.lastMove}
-          pendingBlunder={null}
-          arrows={boardArrows}
-          visualAids={visualAids}
-          onTapSquare={handleTapSquare}
-          onClearSelection={() => setSelectedSquare(null)}
-          boardId={ANCHORS.learnArenaBoard}
-          arrowsId={ANCHORS.learnArenaArrows}
-          ariaLabel={isEndgameDrill ? c.endgameBoardAria : c.sandboxBoardAria}
-          visibleFiles={boardVisibleFiles}
-          visibleRanks={boardVisibleRanks}
-          gemSquares={sandboxState.remainingGems}
-          mineSquares={sandboxState.mineSquares}
-        />
-      </section>
+      <div className="arena-stage">
+        <div className="arena-stage__grid">
+          <section className="arena-board-zone">
+            <ChessBoard
+              t={t}
+              tacticalSummary={tacticalSummary}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={sandboxState.lastMove}
+              pendingBlunder={null}
+              arrows={boardArrows}
+              visualAids={visualAids}
+              onTapSquare={handleTapSquare}
+              onClearSelection={() => setSelectedSquare(null)}
+              boardId={ANCHORS.learnArenaBoard}
+              arrowsId={ANCHORS.learnArenaArrows}
+              ariaLabel={isEndgameDrill ? c.endgameBoardAria : c.sandboxBoardAria}
+              visibleFiles={boardVisibleFiles}
+              visibleRanks={boardVisibleRanks}
+              gemSquares={sandboxState.remainingGems}
+              mineSquares={sandboxState.mineSquares}
+            />
+          </section>
 
-      <aside className="flex h-full min-w-0 flex-1 flex-col bg-slate-900">
-        <header className="compact-coach-header flex h-[36px] shrink-0 items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800 px-2">
-          <div
-            role="tablist"
-            aria-label={c.learnTabsAria}
-            className="flex min-w-0 items-center gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={false}
-              aria-controls={ANCHORS.learnArenaLesson}
-              onClick={() => onChangeTab('lesson')}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-600"
-            >
-              {c.learnTabLesson}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={true}
-              aria-controls={ANCHORS.learnArenaPractice}
-              onClick={() => onChangeTab('practice')}
-              className="min-h-[26px] rounded-md border border-emerald-400 bg-emerald-500/20 px-2 text-[10px] font-bold text-emerald-100"
-            >
-              {c.learnTabPractice}
-            </button>
-          </div>
+          <aside className="arena-panel-card">
+            <LearnArenaPanelTabs
+              activeTab="practice"
+              tabsAriaLabel={c.learnTabsAria}
+              lessonLabel={c.learnTabLesson}
+              practiceLabel={c.learnTabPractice}
+              lessonControlsId={ANCHORS.learnArenaLesson}
+              practiceControlsId={ANCHORS.learnArenaPractice}
+              onChangeTab={onChangeTab}
+            />
 
-          <div className="flex shrink-0 items-center gap-1">
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={t.gamification.openSettingsBtn}
-                title={t.gamification.openSettingsBtn}
-                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-              >
-                <span aria-hidden="true">⚙️</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-label={t.switchLangAria}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {lang.toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={onBackToBoard}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {t.backBoard}
-            </button>
-          </div>
-        </header>
-
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px]">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-extrabold text-slate-100">{mod.title[lang]}</span>
-            <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-bold text-slate-300">
-              {c.tierLabel(mod.tierCode)}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {requiredConsecutiveClears !== null && (
-              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-bold text-indigo-100">
-                {c.sandboxStreakBadge(effectiveStreak, requiredConsecutiveClears)}
-              </span>
-            )}
-            <span
-              aria-label={c.starsAria(progress.stars)}
-              className="font-bold text-amber-400"
-            >
-              {'★'.repeat(progress.stars)}
-              {'☆'.repeat(Math.max(0, 3 - progress.stars))}
-            </span>
-          </div>
-        </div>
-
-        <div
-          id={ANCHORS.learnArenaPractice}
-          role="tabpanel"
-          aria-label={c.learnTabPractice}
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2"
-        >
-          <section
-            id={isEndgameDrill ? ANCHORS.learnArenaEndgame : ANCHORS.learnArenaSandbox}
-            aria-label={isEndgameDrill ? c.endgameArenaAria : c.practiceTitle}
-            className="flex flex-col gap-2"
-          >
-            <div
-              id={ANCHORS.learnArenaSandboxStatus}
-              className="rounded-xl border border-slate-700/80 bg-slate-800/85 p-2"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <p className="min-w-0 flex-1 text-[11px] font-semibold text-slate-100">
-                  {exercise.prompt[lang]}
-                </p>
+            <div className="arena-panel-subbar flex shrink-0 flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 text-[10px]">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-extrabold arena-text">{mod.title[lang]}</span>
+                <span className="arena-panel-badge shrink-0 rounded px-1.5 py-0.5 font-bold">
+                  {c.tierLabel(mod.tierCode)}
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {requiredConsecutiveClears !== null && (
+                  <span className="arena-card--purple rounded border px-1.5 py-0.5 font-bold">
+                    {c.sandboxStreakBadge(effectiveStreak, requiredConsecutiveClears)}
+                  </span>
+                )}
                 <span
-                  id={ANCHORS.learnArenaTimer}
-                  className="shrink-0 rounded-md border border-slate-600 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-200"
+                  aria-label={c.starsAria(progress.stars)}
+                  className="arena-text-star font-bold"
                 >
-                  {c.sandboxTimerLabel(displayClock, timeLimitSec !== null)}
+                  {'★'.repeat(progress.stars)}
+                  {'☆'.repeat(Math.max(0, 3 - progress.stars))}
                 </span>
               </div>
-
-              <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-bold">
-                <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-slate-200">
-                  {c.sandboxMovesBadge(
-                    sandboxState.playerMoves,
-                    exercise.sandboxConfig.parMoves,
-                    exercise.sandboxConfig.maxMovesLimit,
-                  )}
-                </span>
-
-                {exercise.sandboxConfig.engineType === 'rook_gem_maze' ? (
-                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-200">
-                    {c.sandboxGemsBadge(sandboxState.collectedGems.length, totalGems)}
-                  </span>
-                ) : (
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-sky-200">
-                    {c.sandboxBotBadge(
-                      exercise.sandboxConfig.botLevel,
-                      BOT_LEVEL_ELO_LABELS[exercise.sandboxConfig.botLevel],
-                    )}
-                  </span>
-                )}
-
-                {isEndgameDrill && (
-                  <span className="rounded bg-slate-700/90 px-1.5 py-0.5 text-slate-100">
-                    {c.endgamePlayingSideBadge(sandboxState.playerColor)}
-                  </span>
-                )}
-
-                {isEndgameDrill && setupWasRandomized && (
-                  <span className="rounded bg-violet-500/20 px-1.5 py-0.5 text-violet-200">
-                    {c.endgameRandomizedChip}
-                  </span>
-                )}
-
-                {isHoldDraw && (
-                  <span
-                    data-hold-draw-band={sandboxState.withinDrawBand ? 'in' : 'out'}
-                    className={`rounded px-1.5 py-0.5 font-mono ${
-                      sandboxState.latestPlayerEvalCp === null
-                        ? 'bg-amber-500/20 text-amber-100'
-                        : sandboxState.latestPlayerEvalCp >= -drawBandCp
-                          ? 'bg-emerald-500/20 text-emerald-200'
-                          : 'bg-rose-500/25 text-rose-200'
-                    }`}
-                  >
-                    {c.endgameDrawHoldBadge(
-                      sandboxState.playerMoves,
-                      drawSurviveTarget,
-                      formatEvalPawns(sandboxState.latestPlayerEvalCp),
-                      drawBandPawns,
-                    )}
-                  </span>
-                )}
-
-                {isEndgameDrill &&
-                  !isHoldDraw &&
-                  (exercise.sandboxConfig.winCondition === 'promotion' ||
-                    exercise.sandboxConfig.winCondition === 'checkmate') && (
-                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-indigo-200">
-                      {c.endgameWinConvertBadge(exercise.sandboxConfig.winCondition)}
-                    </span>
-                  )}
-
-                {exercise.sandboxConfig.winCondition === 'zero_hang_win' && (
-                  <span
-                    className={`rounded px-1.5 py-0.5 ${
-                      sandboxState.mistakesCount === 0
-                        ? 'bg-emerald-500/20 text-emerald-200'
-                        : 'bg-rose-500/25 text-rose-200'
-                    }`}
-                  >
-                    {c.sandboxHangsBadge(sandboxState.mistakesCount)}
-                  </span>
-                )}
-
-                {mod.moduleId === 'mg_1_4_6' && (
-                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-amber-200">
-                    {c.sandboxZeroHangTarget(sandboxState.playerMoves, ZERO_HANG_GAUNTLET_MOVES)}
-                  </span>
-                )}
-
-                {isPlaying && (
-                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-slate-200">
-                    {botThinking ? c.sandboxBotThinking : c.sandboxYourTurn}
-                  </span>
-                )}
-              </div>
-
-              {exercise.sandboxConfig.engineType === 'rook_gem_maze' && isPlaying && (
-                <p className="mt-1.5 text-[10px] text-slate-300">{c.sandboxMineBlockedNote}</p>
-              )}
-
-              {sandboxState.lastMoveBlunder && sandboxState.lastMove && isPlaying && (
-                <div
-                  role="status"
-                  className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-rose-400/70 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-100"
-                >
-                  <span>{c.sandboxBlunderWarning(sandboxState.lastMove.san)}</span>
-                  <button
-                    type="button"
-                    onClick={handleRewind}
-                    className="shrink-0 rounded border border-rose-300 bg-rose-500/30 px-2 py-0.5 text-[10px] font-extrabold text-rose-50 hover:bg-rose-500/45"
-                  >
-                    {c.sandboxRewindBtn}
-                  </button>
-                </div>
-              )}
             </div>
 
-            {!isPlaying && (
+            <div
+              id={ANCHORS.learnArenaPractice}
+              role="tabpanel"
+              aria-label={c.learnTabPractice}
+              className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
+            >
               <section
-                id={ANCHORS.learnArenaResult}
-                aria-label={
-                  sandboxState.outcome.status === 'won'
-                    ? c.sandboxResultWon
-                    : sandboxState.outcome.status === 'draw'
-                      ? c.sandboxResultDraw
-                      : c.sandboxResultLost
-                }
-                className={`rounded-xl border p-2.5 ${
-                  sandboxState.outcome.status === 'won'
-                    ? 'border-emerald-400/70 bg-emerald-500/15'
-                    : 'border-amber-400/70 bg-amber-500/15'
-                }`}
+                id={isEndgameDrill ? ANCHORS.learnArenaEndgame : ANCHORS.learnArenaSandbox}
+                aria-label={isEndgameDrill ? c.endgameArenaAria : c.practiceTitle}
+                className="flex flex-col gap-2"
               >
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <h2 className="text-xs font-extrabold text-slate-50">
-                    {sandboxState.outcome.status === 'won'
-                      ? c.sandboxResultWon
-                      : sandboxState.outcome.status === 'draw'
-                        ? c.sandboxResultDraw
-                        : c.sandboxResultLost}
-                  </h2>
-                  <span className="rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-                    {c.sandboxScoreSummary(displayedScore, displayedStars)}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-[11px] text-slate-100">
-                  {c.sandboxOutcomeReasons[sandboxState.outcome.reason]}
-                </p>
-
-                {submitting && (
-                  <p className="mt-1 text-[10px] font-semibold text-sky-200">
-                    {c.sandboxSavingResult}
-                  </p>
-                )}
-
-                {sessionResult && (
-                  <p className="mt-1 text-[10px] font-semibold text-emerald-200">
-                    {sessionResult.gateReason}
-                  </p>
-                )}
-
-                {lockedPreview && (
-                  <p className="mt-1 text-[10px] font-semibold text-amber-200">
-                    {c.sandboxLockedPreviewNote}
-                  </p>
-                )}
-
-                {submitError && (
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void submitFinishedRun(sandboxState)}
-                      className="rounded-md border border-rose-400 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-100 hover:bg-rose-500/35"
+                <div
+                  id={ANCHORS.learnArenaSandboxStatus}
+                  className="arena-surface-card p-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="min-w-0 flex-1 text-[11px] font-semibold arena-text">
+                      {exercise.prompt[lang]}
+                    </p>
+                    <span
+                      id={ANCHORS.learnArenaTimer}
+                      className="arena-code-pill shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold"
                     >
-                      {c.roadmapRetryBtn}
-                    </button>
+                      {c.sandboxTimerLabel(displayClock, timeLimitSec !== null)}
+                    </span>
                   </div>
-                )}
 
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {requiredConsecutiveClears !== null &&
-                  sandboxState.outcome.status === 'won' &&
-                  effectiveStreak < requiredConsecutiveClears ? (
-                    <button
-                      type="button"
-                      onClick={() => handleRestart(true)}
-                      className="min-h-[26px] rounded-lg border border-emerald-400 bg-emerald-500/25 px-2.5 py-1 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/35"
-                    >
-                      {c.sandboxNextRunBtn(effectiveStreak + 1, requiredConsecutiveClears)}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleRestart(false)}
-                      className="min-h-[26px] rounded-lg border border-sky-400 bg-sky-500/20 px-2.5 py-1 text-[10px] font-extrabold text-sky-50 hover:bg-sky-500/35"
-                    >
-                      {c.sandboxPlayAgainBtn}
-                    </button>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                    <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                      {c.sandboxMovesBadge(
+                        sandboxState.playerMoves,
+                        exercise.sandboxConfig.parMoves,
+                        exercise.sandboxConfig.maxMovesLimit,
+                      )}
+                    </span>
+
+                    {exercise.sandboxConfig.engineType === 'rook_gem_maze' ? (
+                      <span className="arena-card--success rounded border px-1.5 py-0.5">
+                        {c.sandboxGemsBadge(sandboxState.collectedGems.length, totalGems)}
+                      </span>
+                    ) : (
+                      <span className="arena-card--info rounded border px-1.5 py-0.5">
+                        {c.sandboxBotBadge(
+                          exercise.sandboxConfig.botLevel,
+                          BOT_LEVEL_ELO_LABELS[exercise.sandboxConfig.botLevel],
+                        )}
+                      </span>
+                    )}
+
+                    {isEndgameDrill && (
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                        {c.endgamePlayingSideBadge(sandboxState.playerColor)}
+                      </span>
+                    )}
+
+                    {isEndgameDrill && setupWasRandomized && (
+                      <span className="arena-card--purple rounded border px-1.5 py-0.5">
+                        {c.endgameRandomizedChip}
+                      </span>
+                    )}
+
+                    {isHoldDraw && (
+                      <span
+                        data-hold-draw-band={sandboxState.withinDrawBand ? 'in' : 'out'}
+                        className={`rounded border px-1.5 py-0.5 font-mono ${
+                          sandboxState.latestPlayerEvalCp === null
+                            ? 'arena-card--warning'
+                            : sandboxState.latestPlayerEvalCp >= -drawBandCp
+                              ? 'arena-card--success'
+                              : 'arena-card--danger'
+                        }`}
+                      >
+                        {c.endgameDrawHoldBadge(
+                          sandboxState.playerMoves,
+                          drawSurviveTarget,
+                          formatEvalPawns(sandboxState.latestPlayerEvalCp),
+                          drawBandPawns,
+                        )}
+                      </span>
+                    )}
+
+                    {isEndgameDrill &&
+                      !isHoldDraw &&
+                      (exercise.sandboxConfig.winCondition === 'promotion' ||
+                        exercise.sandboxConfig.winCondition === 'checkmate') && (
+                        <span className="arena-card--purple rounded border px-1.5 py-0.5">
+                          {c.endgameWinConvertBadge(exercise.sandboxConfig.winCondition)}
+                        </span>
+                      )}
+
+                    {exercise.sandboxConfig.winCondition === 'zero_hang_win' && (
+                      <span
+                        className={`rounded border px-1.5 py-0.5 ${
+                          sandboxState.mistakesCount === 0
+                            ? 'arena-card--success'
+                            : 'arena-card--danger'
+                        }`}
+                      >
+                        {c.sandboxHangsBadge(sandboxState.mistakesCount)}
+                      </span>
+                    )}
+
+                    {mod.moduleId === 'mg_1_4_6' && (
+                      <span className="arena-card--warning rounded border px-1.5 py-0.5">
+                        {c.sandboxZeroHangTarget(sandboxState.playerMoves, ZERO_HANG_GAUNTLET_MOVES)}
+                      </span>
+                    )}
+
+                    {isPlaying && (
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                        {botThinking ? c.sandboxBotThinking : c.sandboxYourTurn}
+                      </span>
+                    )}
+                  </div>
+
+                  {exercise.sandboxConfig.engineType === 'rook_gem_maze' && isPlaying && (
+                    <p className="mt-1.5 text-[10px] arena-text-muted">{c.sandboxMineBlockedNote}</p>
                   )}
 
-                  {nextUnlockedModuleId && onOpenModule && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                      className="min-h-[26px] rounded-lg border border-emerald-400 bg-emerald-500/25 px-2.5 py-1 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/35"
+                  {sandboxState.lastMoveBlunder && sandboxState.lastMove && isPlaying && (
+                    <div
+                      role="status"
+                      className="arena-card--danger mt-1.5 flex items-center justify-between gap-2 rounded-lg border px-2 py-1 text-[10px] font-bold"
                     >
-                      {c.sandboxNextModuleBtn}
-                    </button>
+                      <span>{c.sandboxBlunderWarning(sandboxState.lastMove.san)}</span>
+                      <button
+                        type="button"
+                        onClick={handleRewind}
+                        className="arena-btn--danger shrink-0 rounded px-2 py-0.5 text-[10px] font-extrabold"
+                      >
+                        {c.sandboxRewindBtn}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!isPlaying && (
+                  <section
+                    id={ANCHORS.learnArenaResult}
+                    aria-label={
+                      sandboxState.outcome.status === 'won'
+                        ? c.sandboxResultWon
+                        : sandboxState.outcome.status === 'draw'
+                          ? c.sandboxResultDraw
+                          : c.sandboxResultLost
+                    }
+                    className={`rounded-xl border p-2.5 ${
+                      sandboxState.outcome.status === 'won'
+                        ? 'arena-card--success'
+                        : 'arena-card--warning'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <h2 className="text-xs font-extrabold">
+                        {sandboxState.outcome.status === 'won'
+                          ? c.sandboxResultWon
+                          : sandboxState.outcome.status === 'draw'
+                            ? c.sandboxResultDraw
+                            : c.sandboxResultLost}
+                      </h2>
+                      <span className="arena-panel-badge arena-text-star rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                        {c.sandboxScoreSummary(displayedScore, displayedStars)}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-[11px] arena-text">
+                      {c.sandboxOutcomeReasons[sandboxState.outcome.reason]}
+                    </p>
+
+                    {submitting && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-info">
+                        {c.sandboxSavingResult}
+                      </p>
+                    )}
+
+                    {sessionResult && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-success">
+                        {sessionResult.gateReason}
+                      </p>
+                    )}
+
+                    {lockedPreview && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-warning">
+                        {c.sandboxLockedPreviewNote}
+                      </p>
+                    )}
+
+                    {submitError && (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void submitFinishedRun(sandboxState)}
+                          className="arena-btn--danger rounded-md px-2 py-0.5 text-[10px] font-bold"
+                        >
+                          {c.roadmapRetryBtn}
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {requiredConsecutiveClears !== null &&
+                      sandboxState.outcome.status === 'won' &&
+                      effectiveStreak < requiredConsecutiveClears ? (
+                        <button
+                          type="button"
+                          onClick={() => handleRestart(true)}
+                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {c.sandboxNextRunBtn(effectiveStreak + 1, requiredConsecutiveClears)}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleRestart(false)}
+                          className="arena-btn--info min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {c.sandboxPlayAgainBtn}
+                        </button>
+                      )}
+
+                      {nextUnlockedModuleId && onOpenModule && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
+                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {c.sandboxNextModuleBtn}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <div className="arena-surface-subtle p-2 text-[10px] arena-text-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span>{c.formatGateRule(mod.exitGate)}</span>
+                    <span>
+                      {c.rubricSummary(
+                        mod.exitGate.starRubric.oneStarMin,
+                        mod.exitGate.starRubric.twoStarMin,
+                        mod.exitGate.starRubric.threeStarMin,
+                      )}
+                    </span>
+                  </div>
+                  {sandboxState.moveHistory.length > 0 && (
+                    <p className="mt-1 truncate font-mono text-[10px] arena-text-soft">
+                      {sandboxState.moveHistory.slice(-10).join(' ')}
+                    </p>
                   )}
                 </div>
               </section>
-            )}
-
-            <div className="rounded-xl border border-slate-700/70 bg-slate-800/60 p-2 text-[10px] text-slate-300">
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <span>{c.formatGateRule(mod.exitGate)}</span>
-                <span>
-                  {c.rubricSummary(
-                    mod.exitGate.starRubric.oneStarMin,
-                    mod.exitGate.starRubric.twoStarMin,
-                    mod.exitGate.starRubric.threeStarMin,
-                  )}
-                </span>
-              </div>
-              {sandboxState.moveHistory.length > 0 && (
-                <p className="mt-1 truncate font-mono text-[10px] text-slate-400">
-                  {sandboxState.moveHistory.slice(-10).join(' ')}
-                </p>
-              )}
             </div>
-          </section>
-        </div>
 
-        <footer className="compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 border-t border-slate-700/60 bg-slate-800 px-2 py-1">
-          <button
-            type="button"
-            onClick={() => onChangeTab('lesson')}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            {`← ${c.learnTabLesson}`}
-          </button>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {isPlaying &&
-              undoStack.length > 0 &&
-              !mod.isDiagnosticMix &&
-              mod.exitGate.maxHintsAllowed !== 0 && (
-                <button
-                  type="button"
-                  onClick={handleRewind}
-                  className="min-h-[26px] rounded-md border border-amber-400/60 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-                >
-                  {c.sandboxRewindBtn}
-                </button>
-              )}
-            {isPlaying && mod.hintsEnabled && mod.exitGate.maxHintsAllowed !== 0 && (
+            <footer className="arena-panel-footer compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5">
               <button
                 type="button"
-                disabled={botThinking}
-                onClick={() => void handleHint()}
-                className="min-h-[26px] rounded-md border border-sky-400/60 bg-sky-500/15 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 disabled:opacity-40"
+                onClick={() => onChangeTab('lesson')}
+                className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold"
               >
-                {t.hintBtn}
+                {`← ${c.learnTabLesson}`}
               </button>
-            )}
-          </div>
-        </footer>
-      </aside>
+
+              <div className="flex shrink-0 items-center gap-1">
+                {isPlaying &&
+                  undoStack.length > 0 &&
+                  !mod.isDiagnosticMix &&
+                  mod.exitGate.maxHintsAllowed !== 0 && (
+                    <button
+                      type="button"
+                      onClick={handleRewind}
+                      className="arena-btn--active-warning min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                    >
+                      {c.sandboxRewindBtn}
+                    </button>
+                  )}
+                {isPlaying && mod.hintsEnabled && mod.exitGate.maxHintsAllowed !== 0 && (
+                  <button
+                    type="button"
+                    disabled={botThinking}
+                    onClick={() => void handleHint()}
+                    className="arena-btn--info min-h-[26px] rounded-md px-2 text-[10px] font-bold disabled:opacity-40"
+                  >
+                    {t.hintBtn}
+                  </button>
+                )}
+              </div>
+            </footer>
+          </aside>
+        </div>
+      </div>
     </main>
   );
 }
