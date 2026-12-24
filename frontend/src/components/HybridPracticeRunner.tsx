@@ -50,7 +50,7 @@ import { CurriculumGateLockedError, type ApiPort } from '../ports/apiPort';
 import type { ChessEnginePort } from '../ports/chessEnginePort';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
-import type { LearnTab, PhaseId, WoodpeckerCycleNumber } from '../shared/routes';
+import type { LearnTab, PhaseId } from '../shared/routes';
 import {
   WOODPECKER_CLOCK_ECONOMY_MODULE_ID,
   WOODPECKER_CONVERSION_SPARRING_MODULE_ID,
@@ -92,7 +92,6 @@ export interface HybridPracticeRunnerProps {
   onBackToBoard: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
   onOpenMistakeVault?: (moduleId?: string) => void;
-  onOpenWoodpeckerDashboard?: (cycle?: WoodpeckerCycleNumber) => void;
   onOpenSettings?: () => void;
   onProgressUpdated: (nextProgress: UserModuleProgress) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
@@ -203,7 +202,6 @@ export function HybridPracticeRunner({
   onBackToBoard,
   onOpenModule,
   onOpenMistakeVault,
-  onOpenWoodpeckerDashboard,
   onOpenSettings,
   onProgressUpdated,
   onBadgesUnlocked,
@@ -1351,31 +1349,16 @@ export function HybridPracticeRunner({
           </button>
         }
         rightActions={
-          (mod.phaseId === 'phase_5' && onOpenWoodpeckerDashboard) || onOpenMistakeVault ? (
-            <>
-              {mod.phaseId === 'phase_5' && onOpenWoodpeckerDashboard && (
-                <button
-                  type="button"
-                  aria-label={t.woodpecker.openDashboardBtn}
-                  onClick={() => onOpenWoodpeckerDashboard()}
-                  className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-                >
-                  <span aria-hidden="true">🪶</span>
-                  <span className="hidden md:inline">{t.woodpecker.openDashboardBtn}</span>
-                </button>
-              )}
-              {onOpenMistakeVault && (
-                <button
-                  type="button"
-                  aria-label={c.mistakeVaultBtn}
-                  onClick={() => onOpenMistakeVault(mod.moduleId)}
-                  className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-                >
-                  <span aria-hidden="true">🗂</span>
-                  <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
-                </button>
-              )}
-            </>
+          onOpenMistakeVault ? (
+            <button
+              type="button"
+              aria-label={c.mistakeVaultBtn}
+              onClick={() => onOpenMistakeVault(mod.moduleId)}
+              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+            >
+              <span aria-hidden="true">🗂</span>
+              <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
+            </button>
           ) : undefined
         }
         lang={lang}

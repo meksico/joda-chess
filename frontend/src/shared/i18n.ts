@@ -640,9 +640,8 @@ export interface CopyDictionary {
     summaryRestDaysLabel: string;
   };
   woodpecker: {
-    navWoodpecker: string;
-    dashboardAria: string;
-    dashboardTitle: string;
+    stripAria: string;
+    stripTitle: string;
     dashboardSubtitle: string;
     dashboardLoading: string;
     dashboardLoadError: string;
@@ -650,6 +649,8 @@ export interface CopyDictionary {
     dashboardRefreshBtn: string;
     cyclesRailAria: string;
     cycleLabel: (cycleNum: number) => string;
+    cycleShortLabel: (cycleNum: number) => string;
+    cycleProgressChip: (cycleNum: number, done: number, total: number) => string;
     cycleWindowTag: (duration: string, factor: number) => string;
     cycleStatusLabels: {
       not_started: string;
@@ -685,7 +686,13 @@ export interface CopyDictionary {
     bottleneckSourceCycle: (cycleNum: number) => string;
     launchBottleneck522Btn: string;
     launchOutliers533Btn: string;
-    openDashboardBtn: string;
+    cardBottleneck522Chip: (count: number) => string;
+    cardBottleneck533Chip: (count: number) => string;
+    cardRapidAuditChip: (done: number, target: number) => string;
+    cardSingleDayVerifiedChip: string;
+    cardSingleDayLockedChip: string;
+    openPracticeBtn: string;
+    previewPracticeBtn: string;
     arenaAria: string;
     boardAria: string;
     cycleBadge: (cycleNum: number, duration: string) => string;
@@ -722,22 +729,7 @@ export interface CopyDictionary {
     ) => string;
     resultSprintExemptConfirmed: string;
     resultPenaltyNote: (count: number, pts: number) => string;
-    openWoodpeckerFromRoadmapBtn: string;
-    transferSectionAria: string;
-    transferSectionTitle: string;
-    transferSectionSubtitle: string;
-    transfer542Title: string;
-    transfer542Meta: string;
-    transfer542Btn: string;
-    transfer544Title: string;
-    transfer544Meta: string;
-    transfer544Btn: string;
-    transfer545Title: string;
-    transfer545Meta: (rapidCount: number, reviewCount: number, target: number) => string;
-    transfer545Btn: string;
     transfer546Title: string;
-    transfer546Meta: string;
-    transfer546Btn: string;
     transfer546GateVerifiedBadge: string;
     transfer546GateLockedBadge: string;
     transfer546BossBannerVerified: string;
@@ -1972,9 +1964,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       summaryRestDaysLabel: 'Rest Days',
     },
     woodpecker: {
-      navWoodpecker: '🪶 Woodpecker Cycles',
-      dashboardAria: 'Woodpecker 7-Cycle Compression Dashboard',
-      dashboardTitle: 'Woodpecker Compression Hub',
+      stripAria: 'Phase 5 Woodpecker 7-cycle compression progress',
+      stripTitle: '7-Cycle Compression Progress',
       dashboardSubtitle: '700-puzzle core deck · Cycles 1–7 compression (28d → 6h)',
       dashboardLoading: 'Loading Woodpecker cycles & bottleneck telemetry…',
       dashboardLoadError: 'Could not load Woodpecker cycles from the server.',
@@ -1982,6 +1973,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       dashboardRefreshBtn: 'Refresh',
       cyclesRailAria: 'Woodpecker Cycles 1 to 7',
       cycleLabel: (cycleNum) => `Cycle ${cycleNum}`,
+      cycleShortLabel: (cycleNum) => `C${cycleNum}`,
+      cycleProgressChip: (cycleNum, done, total) => `C${cycleNum} · ${done}/${total}`,
       cycleWindowTag: (duration, factor) => `${duration} · ${factor}×`,
       cycleStatusLabels: {
         not_started: 'Not Started',
@@ -2019,7 +2012,13 @@ export const COPY: Record<Lang, CopyDictionary> = {
       bottleneckSourceCycle: (cycleNum) => `Telemetry source: Cycle ${cycleNum}`,
       launchBottleneck522Btn: 'Launch WP-5.2.2 Re-Drill →',
       launchOutliers533Btn: 'Launch WP-5.3.3 >15s Blitz →',
-      openDashboardBtn: 'Woodpecker Hub',
+      cardBottleneck522Chip: (count) => `Queue: ${count}`,
+      cardBottleneck533Chip: (count) => `>15s: ${count}`,
+      cardRapidAuditChip: (done, target) => `⏱ ${done}/${target}`,
+      cardSingleDayVerifiedChip: '✓ C6/7 >=85%',
+      cardSingleDayLockedChip: '🔒 C6/7 >=85%',
+      openPracticeBtn: 'Open Practice →',
+      previewPracticeBtn: 'Preview Practice →',
       arenaAria: 'Phase 5 Woodpecker compression sprint arena',
       boardAria: 'Phase 5 Woodpecker tactical chessboard',
       cycleBadge: (cycleNum, duration) => `Cycle ${cycleNum} · ${duration}`,
@@ -2061,24 +2060,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
         'STRK-06 Fatigue-Cap Exemption applied (sessionType="woodpecker_sprint").',
       resultPenaltyNote: (count, pts) =>
         `Anti-guessing deductions: ${count}× <1.5s miss (-${pts} pts).`,
-      openWoodpeckerFromRoadmapBtn: '🪶 Open Woodpecker Hub →',
-      transferSectionAria: 'Tier 5.4 Practical Transfer Drills & Graduation Boss',
-      transferSectionTitle: 'Tier 5.4 Practical Transfer & Phase 6 Gate',
-      transferSectionSubtitle:
-        'Convert automated tactical vision into Rapid clock economy, Lv 7 sparring wins, and the 30-puzzle graduation boss.',
-      transfer542Title: 'WP-5.4.2 · Clock Economy Segments',
-      transfer542Meta: '10 × 3:00 timed middlegame segments · >=80% · 0 hints',
-      transfer542Btn: 'Start 3-Min Segments →',
-      transfer544Title: 'WP-5.4.4 · Lv 7 Conversion Sparring',
-      transfer544Meta: '6 winning positions vs Bot Lv7 (~1650) · 5/6 (>=83.3%)',
-      transfer544Btn: 'Start Lv 7 Sparring →',
-      transfer545Title: 'WP-5.4.5 · 8-Game Rapid Audit',
-      transfer545Meta: (rapidCount, reviewCount, target) =>
-        `Rapid ${rapidCount}/${target} · Self-Reviews ${reviewCount}/${target} · 8 audit puzzles`,
-      transfer545Btn: 'Open Rapid Audit →',
       transfer546Title: 'WP-5.4.6 · Unseen Transfer Boss',
-      transfer546Meta: '30 unseen 1550–1750 puzzles · 10:00 clock · >=85% (26/30) → Phase 6',
-      transfer546Btn: 'Launch Transfer Boss →',
       transfer546GateVerifiedBadge: 'Cycle 6/7 >=85% Verified ✓',
       transfer546GateLockedBadge: 'Requires Cycle 6/7 >=85%',
       transfer546BossBannerVerified:
@@ -3413,9 +3395,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       summaryRestDaysLabel: 'Вихідні',
     },
     woodpecker: {
-      navWoodpecker: '🪶 Цикли Вудпекера',
-      dashboardAria: 'Панель 7 циклів методу Вудпекера',
-      dashboardTitle: 'Центр циклів Вудпекера',
+      stripAria: 'Прогрес стиснення 7 циклів Етапу 5',
+      stripTitle: 'Стиснення 7 циклів (700 задач)',
       dashboardSubtitle: 'Базова колода 700 задач · Цикли 1–7 стиснення (28 дн → 6 год)',
       dashboardLoading: 'Завантаження циклів Вудпекера та черги вузьких місць…',
       dashboardLoadError: 'Не вдалося завантажити цикли Вудпекера із сервера.',
@@ -3423,6 +3404,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       dashboardRefreshBtn: 'Оновити',
       cyclesRailAria: 'Цикли Вудпекера з 1 по 7',
       cycleLabel: (cycleNum) => `Цикл ${cycleNum}`,
+      cycleShortLabel: (cycleNum) => `Ц${cycleNum}`,
+      cycleProgressChip: (cycleNum, done, total) => `Ц${cycleNum} · ${done}/${total}`,
       cycleWindowTag: (duration, factor) => `${duration} · ${factor}×`,
       cycleStatusLabels: {
         not_started: 'Не розпочато',
@@ -3460,7 +3443,13 @@ export const COPY: Record<Lang, CopyDictionary> = {
       bottleneckSourceCycle: (cycleNum) => `Джерело телеметрії: Цикл ${cycleNum}`,
       launchBottleneck522Btn: 'Запустити WP-5.2.2 Повтор →',
       launchOutliers533Btn: 'Запустити WP-5.3.3 Бліц >15с →',
-      openDashboardBtn: 'Центр Вудпекера',
+      cardBottleneck522Chip: (count) => `Черга: ${count}`,
+      cardBottleneck533Chip: (count) => `>15с: ${count}`,
+      cardRapidAuditChip: (done, target) => `⏱ ${done}/${target}`,
+      cardSingleDayVerifiedChip: '✓ Ц6/7 >=85%',
+      cardSingleDayLockedChip: '🔒 Ц6/7 >=85%',
+      openPracticeBtn: 'Відкрити практику →',
+      previewPracticeBtn: 'Огляд практики →',
       arenaAria: 'Арена стиснення методу Вудпекера (Етап 5)',
       boardAria: 'Тактична дошка методу Вудпекера (Етап 5)',
       cycleBadge: (cycleNum, duration) => `Цикл ${cycleNum} · ${duration}`,
@@ -3502,24 +3491,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
         'Застосовано виняток ліміту втоми STRK-06 (sessionType="woodpecker_sprint").',
       resultPenaltyNote: (count, pts) =>
         `Штраф за вгадування: ${count}× промах <1.5с (-${pts} б.).`,
-      openWoodpeckerFromRoadmapBtn: '🪶 Центр циклів Вудпекера →',
-      transferSectionAria: 'Рівень 5.4: Практичний перенос та фінальний іспит',
-      transferSectionTitle: 'Рівень 5.4 · Практичний перенос і випуск у Етап 6',
-      transferSectionSubtitle:
-        'Перенесіть тактичну інтуїцію в економію часу, спаринг Lv 7 та 30-задачний фінальний іспит.',
-      transfer542Title: 'WP-5.4.2 · Економія годинника',
-      transfer542Meta: '10 × 3:00 міттельшпільних сегментів · >=80% · 0 підказок',
-      transfer542Btn: 'Старт 3-хв сегментів →',
-      transfer544Title: 'WP-5.4.4 · Спаринг реалізації Lv 7',
-      transfer544Meta: '6 виграшних позицій проти Lv7 (~1650) · 5/6 (>=83.3%)',
-      transfer544Btn: 'Старт спарингу Lv 7 →',
-      transfer545Title: 'WP-5.4.5 · Аудит 8 рапід-партій',
-      transfer545Meta: (rapidCount, reviewCount, target) =>
-        `Рапід ${rapidCount}/${target} · Самоаналіз ${reviewCount}/${target} · 8 задач аудиту`,
-      transfer545Btn: 'Відкрити аудит рапіду →',
       transfer546Title: 'WP-5.4.6 · Бос переносу (нові задачі)',
-      transfer546Meta: '30 нових задач 1550–1750 · 10:00 · >=85% (26/30) → Етап 6',
-      transfer546Btn: 'Запустити Боса переносу →',
       transfer546GateVerifiedBadge: 'Цикл 6/7 >=85% підтверджено ✓',
       transfer546GateLockedBadge: 'Потрібен Цикл 6/7 >=85%',
       transfer546BossBannerVerified:

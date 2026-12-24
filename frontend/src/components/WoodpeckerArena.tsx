@@ -67,9 +67,8 @@ export interface WoodpeckerArenaProps {
   batchSize?: number;
   onChangeTab: (tab: LearnTab) => void;
   onToggleLang: () => void;
-  onBackToRoadmap: (phase?: PhaseId) => void;
+  onBackToRoadmap: (phase?: PhaseId, cycle?: WoodpeckerCycleNumber) => void;
   onBackToBoard: () => void;
-  onOpenWoodpeckerDashboard?: (cycle?: WoodpeckerCycleNumber) => void;
   onStartTransferRapid?: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
   onOpenSettings?: () => void;
@@ -111,7 +110,6 @@ export function WoodpeckerArena({
   onToggleLang,
   onBackToRoadmap,
   onBackToBoard,
-  onOpenWoodpeckerDashboard,
   onStartTransferRapid,
   onOpenModule,
   onOpenSettings,
@@ -658,7 +656,7 @@ export function WoodpeckerArena({
     >
       <LearnArenaTopBar
         backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
+        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId, cycleNumber ?? undefined)}
         contextBadge={
           <>
             <span className="truncate text-sky-200">{mod.code}</span>
@@ -668,19 +666,6 @@ export function WoodpeckerArena({
               </span>
             )}
           </>
-        }
-        leftAction={
-          onOpenWoodpeckerDashboard ? (
-            <button
-              type="button"
-              aria-label={w.openDashboardBtn}
-              onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-            >
-              <span aria-hidden="true">🪶</span>
-              <span className="hidden sm:inline">{w.openDashboardBtn}</span>
-            </button>
-          ) : undefined
         }
         lang={lang}
         switchLangAria={t.switchLangAria}
@@ -842,10 +827,10 @@ export function WoodpeckerArena({
                       ? w.transfer546BossBannerVerified
                       : w.transfer546BossBannerLocked}
                   </span>
-                  {!singleDaySprintVerified && onOpenWoodpeckerDashboard && (
+                  {!singleDaySprintVerified && (
                     <button
                       type="button"
-                      onClick={() => onOpenWoodpeckerDashboard(6)}
+                      onClick={() => onBackToRoadmap('phase_5', 6)}
                       className="arena-btn--active-warning min-h-[24px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
                     >
                       {w.transfer546VerifyCycleBtn}
@@ -1032,15 +1017,13 @@ export function WoodpeckerArena({
                   )}
 
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    {onOpenWoodpeckerDashboard && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-                        className="arena-btn--primary min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
-                      >
-                        🪶 {w.openDashboardBtn}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => onBackToRoadmap('phase_5', cycleNumber ?? undefined)}
+                      className="arena-btn--primary min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                    >
+                      {c.learnBackRoadmap}
+                    </button>
                     {sessionResult?.unlockedModuleIds?.[0] && onOpenModule && (
                       <button
                         type="button"

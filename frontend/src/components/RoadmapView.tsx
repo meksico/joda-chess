@@ -9,11 +9,24 @@ import {
   YUSUPOV_GRAND_GRAD_MODULE_ID,
   YUSUPOV_TOTAL_PHASE6_MODULES,
 } from '../domain/lessonExam';
+import {
+  extractBottleneckDashboardPreview,
+  formatCountdownSec,
+  formatWindowDuration,
+  getCycleNumberForModule,
+  getModuleIdForCycle,
+  WOODPECKER_BOTTLENECK_MODULE_IDS,
+  WOODPECKER_CYCLE1_BATCHES,
+  WOODPECKER_RAPID_AUDIT_MODULE_ID,
+  WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+  WOODPECKER_TRANSFER_BOSS_MODULE_ID,
+  WOODPECKER_WINDOW_SPECS,
+} from '../domain/woodpeckerRunner';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import { DEFAULT_ACTIVE_PLAYABLE_RELEASES, isReleasePlayable } from '../shared/releases';
-import type { LearnTab, PhaseId } from '../shared/routes';
+import type { LearnTab, PhaseId, WoodpeckerCycleNumber } from '../shared/routes';
 import type {
   CurriculumPhasesResponse,
   CurriculumPhaseSummary,
@@ -22,6 +35,8 @@ import type {
   Lang,
   ModuleProgressStatus,
   ModuleWithProgress,
+  WoodpeckerCycleRecord,
+  WoodpeckerCyclesListResponse,
   YusupovColorTier,
 } from '../shared/types';
 import { FatigueBanner } from './FatigueBanner';
@@ -32,19 +47,21 @@ export interface RoadmapViewProps {
   t: CopyDictionary;
   lang: Lang;
   selectedPhase: PhaseId;
+  selectedCycle?: WoodpeckerCycleNumber;
   api: ApiPort;
   activeReleases?: readonly CurriculumReleaseTag[];
   gamificationSummary?: GamificationSummaryResponse | null;
   settingsOpen?: boolean;
-  onSelectPhase: (phase: PhaseId) => void;
+  onSelectPhase: (phase: PhaseId, cycle?: WoodpeckerCycleNumber) => void;
   onOpenModule: (moduleId: string, tab?: LearnTab) => void;
   onOpenMistakeVault?: (moduleId?: string) => void;
-  onOpenWoodpecker?: () => void;
   onOpenBadges?: () => void;
   onOpenSettings?: () => void;
   onToggleLang: () => void;
   onBackToBoard: () => void;
 }
+
+const WOODPECKER_SINGLE_DAY_GATE_MODULE_ID = 'wp_5_3_6';
 
 const STATUS_BADGE_CLASSES: Record<ModuleProgressStatus, string> = {
   mastered: 'arena-card--success',
@@ -121,10 +138,26 @@ function groupModulesByTier(modules: readonly ModuleWithProgress[]): TierGroup[]
   }));
 }
 
+function createEmptyWoodpeckerData(): WoodpeckerCyclesListResponse {
+  return {
+    cycles: [],
+    activeCycleNumber: null,
+    latestCompletedCycleNumber: null,
+    recommendedNextCycleNumber: 1,
+    totalCycles: 7,
+    targetWindows: [...WOODPECKER_WINDOW_SPECS],
+    bottleneckQueueIds: [],
+    cycle1BaselineAvgSec: null,
+    bestSpeedCompressionRatio: null,
+    singleDaySprintVerified: false,
+  };
+}
+
 export function RoadmapView({
   t,
   lang,
   selectedPhase,
+  selectedCycle,
   api,
   activeReleases,
   gamificationSummary = null,
@@ -132,7 +165,6 @@ export function RoadmapView({
   onSelectPhase,
   onOpenModule,
   onOpenMistakeVault,
-  onOpenWoodpecker,
   onOpenBadges,
   onOpenSettings,
   onToggleLang,
@@ -144,6 +176,11 @@ export function RoadmapView({
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [selectedColorTier, setSelectedColorTier] = useState<YusupovColorTier | 'all'>('all');
 
+  const [woodpeckerData, setWoodpeckerData] = useState<WoodpeckerCyclesListResponse | null>(null);
+  const [woodpeckerLoading, setWoodpeckerLoading] = useState<boolean>(false);
+  const [woodpeckerError, setWoodpeckerError] = useState<boolean>(false);
+  const [elapsedTickSec, setElapsedTickSec] = useState<number>(0);
+
   const loadPhases = useCallback(async () => {
     setLoading(true);
     setLoadError(false);
@@ -154,6 +191,24 @@ export function RoadmapView({
       setLoadError(true);
     } finally {
       setLoading(false);
+    }
+  }, [api]);
+
+  const loadWoodpeckerCycles = useCallback(async () => {
+    setWoodpeckerLoading(true);
+    setWoodpeckerError(false);
+    try {
+      if (!api.getWoodpeckerCycles) {
+        setWoodpeckerData(createEmptyWoodpeckerData());
+      } else {
+        const res = await api.getWoodpeckerCycles();
+        setWoodpeckerData(res);
+      }
+      setElapsedTickSec(0);
+    } catch {
+      setWoodpeckerError(true);
+    } finally {
+      setWoodpeckerLoading(false);
     }
   }, [api]);
 
@@ -186,12 +241,51 @@ export function RoadmapView({
     );
   }, [data, selectedPhase]);
 
+  const resolvedActiveReleases = useMemo(
+    () => activeReleases ?? data?.activeReleases ?? DEFAULT_ACTIVE_PLAYABLE_RELEASES,
+    [activeReleases, data?.activeReleases],
+  );
+
+  const isPhase5 = activePhaseSummary?.phase.phaseId === 'phase_5';
+  const isPhase5Playable = Boolean(
+    isPhase5 &&
+      activePhaseSummary &&
+      isReleasePlayable(activePhaseSummary.phase.playableInRelease, resolvedActiveReleases),
+  );
+  const isPhase6 = activePhaseSummary?.phase.phaseId === 'phase_6';
+
+  // Fetch Woodpecker cycles ONLY when Phase 5 is active and playable (0 extra reads on Phases 1–4, 6)
+  useEffect(() => {
+    if (!isPhase5Playable) {
+      return;
+    }
+    void loadWoodpeckerCycles();
+  }, [isPhase5Playable, loadWoodpeckerCycles]);
+
+  // Live 1s countdown ticker for active compression window clock while viewing Phase 5
+  useEffect(() => {
+    if (!isPhase5Playable || !woodpeckerData?.activeCycleNumber) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setElapsedTickSec((prev) => prev + 1);
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [isPhase5Playable, woodpeckerData?.activeCycleNumber]);
+
+  // Sync focused module card when Phase 5 URL cycle param changes (deep-link / Back / Forward)
+  useEffect(() => {
+    if (selectedPhase === 'phase_5' && selectedCycle !== undefined) {
+      setSelectedModuleId(getModuleIdForCycle(selectedCycle));
+    }
+  }, [selectedCycle, selectedPhase]);
+
   const tierGroups = useMemo(
     () => (activePhaseSummary ? groupModulesByTier(activePhaseSummary.modules) : []),
     [activePhaseSummary],
   );
-
-  const isPhase6 = activePhaseSummary?.phase.phaseId === 'phase_6';
 
   const phase6ColorTierGroups = useMemo(
     () => (isPhase6 && activePhaseSummary ? groupPhase6ByColorTier(activePhaseSummary.modules) : []),
@@ -249,17 +343,95 @@ export function RoadmapView({
         return found;
       }
     }
+    if (selectedPhase === 'phase_5' && selectedCycle !== undefined) {
+      const byCycle = activePhaseSummary.modules.find(
+        (entry) => entry.module.moduleId === getModuleIdForCycle(selectedCycle),
+      );
+      if (byCycle) {
+        return byCycle;
+      }
+    }
     return (
       activePhaseSummary.modules.find((entry) => entry.progress.status === 'in_progress') ??
       activePhaseSummary.modules.find((entry) => entry.progress.status === 'unlocked') ??
       activePhaseSummary.modules[0]
     );
-  }, [activePhaseSummary, selectedModuleId]);
+  }, [activePhaseSummary, selectedCycle, selectedModuleId, selectedPhase]);
 
-  const resolvedActiveReleases = useMemo(
-    () => activeReleases ?? data?.activeReleases ?? DEFAULT_ACTIVE_PLAYABLE_RELEASES,
-    [activeReleases, data?.activeReleases],
+  const cyclesByNumber = useMemo(() => {
+    const map = new Map<number, WoodpeckerCycleRecord>();
+    for (const item of woodpeckerData?.cycles ?? []) {
+      map.set(item.cycleNumber, item);
+    }
+    return map;
+  }, [woodpeckerData]);
+
+  const windowSpecs = useMemo(
+    () =>
+      woodpeckerData && woodpeckerData.targetWindows.length > 0
+        ? woodpeckerData.targetWindows
+        : WOODPECKER_WINDOW_SPECS,
+    [woodpeckerData],
   );
+
+  const activeCycleNum: WoodpeckerCycleNumber = useMemo(() => {
+    if (selectedCycle !== undefined) {
+      return selectedCycle;
+    }
+    const modCycle = inspectedModule
+      ? getCycleNumberForModule(inspectedModule.module.moduleId)
+      : null;
+    if (modCycle !== null) {
+      return modCycle;
+    }
+    const rec = woodpeckerData?.recommendedNextCycleNumber ?? 1;
+    return Math.max(1, Math.min(7, rec)) as WoodpeckerCycleNumber;
+  }, [inspectedModule, selectedCycle, woodpeckerData?.recommendedNextCycleNumber]);
+
+  const selectedWindowSpec = useMemo(
+    () => windowSpecs.find((spec) => spec.cycleNumber === activeCycleNum) ?? WOODPECKER_WINDOW_SPECS[0],
+    [activeCycleNum, windowSpecs],
+  );
+
+  const selectedCycleRecord = cyclesByNumber.get(activeCycleNum) ?? null;
+  const isSprintExemptCycle = activeCycleNum === 6 || activeCycleNum === 7;
+
+  const selectedRemainingSec = useMemo(() => {
+    if (!selectedCycleRecord || selectedCycleRecord.status !== 'in_progress') {
+      return 0;
+    }
+    const base =
+      selectedCycleRecord.windowRemainingSec ?? selectedWindowSpec.targetWindowHours * 3600;
+    return Math.max(0, base - elapsedTickSec);
+  }, [elapsedTickSec, selectedCycleRecord, selectedWindowSpec.targetWindowHours]);
+
+  const bottleneckPreview = useMemo(
+    () => extractBottleneckDashboardPreview(woodpeckerData?.cycles ?? [], 6),
+    [woodpeckerData?.cycles],
+  );
+
+  const maxSpeedRatio = useMemo(() => {
+    const ratios = (woodpeckerData?.cycles ?? [])
+      .map((item) => item.speedCompressionRatio ?? 0)
+      .filter((val) => val > 0);
+    return Math.max(4, ...ratios);
+  }, [woodpeckerData?.cycles]);
+
+  const rapidAuditDone = Math.min(
+    WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+    gamificationSummary?.streak.validRapidGamesCount ?? 0,
+  );
+
+  const inspectedCycleNum = useMemo(
+    () =>
+      isPhase5Playable && inspectedModule
+        ? getCycleNumberForModule(inspectedModule.module.moduleId)
+        : null,
+    [inspectedModule, isPhase5Playable],
+  );
+
+  const inspectedCycleRecord =
+    inspectedCycleNum !== null ? cyclesByNumber.get(inspectedCycleNum) ?? null : null;
 
   const overallStats = useMemo(() => {
     if (!data) {
@@ -281,6 +453,7 @@ export function RoadmapView({
   }, [data, resolvedActiveReleases]);
 
   const c = t.curriculum;
+  const w = t.woodpecker;
 
   return (
     <main
@@ -540,16 +713,280 @@ export function RoadmapView({
                   </p>
                 )}
 
-                {activePhaseSummary.phase.phaseId === 'phase_5' && onOpenWoodpecker && (
-                  <div className="mt-1.5 flex flex-wrap items-center justify-end">
-                    <button
-                      type="button"
-                      onClick={onOpenWoodpecker}
-                      className="arena-btn--primary min-h-[26px] shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
-                    >
-                      {t.woodpecker.openWoodpeckerFromRoadmapBtn}
-                    </button>
-                  </div>
+                {isPhase5Playable && (
+                  <section
+                    id={ANCHORS.roadmapDrawerWoodpeckerStrip}
+                    aria-label={w.stripAria}
+                    className="arena-surface-subtle mt-2 flex flex-col gap-2 p-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        <h3 className="arena-text text-[11px] font-extrabold">
+                          🪶 {w.stripTitle}
+                        </h3>
+                        <span
+                          data-testid="woodpecker-transfer-gate-badge"
+                          className={`rounded-full border px-2 py-0.5 text-[9px] font-extrabold ${
+                            woodpeckerData?.singleDaySprintVerified
+                              ? 'arena-card--success'
+                              : 'arena-card--warning'
+                          }`}
+                        >
+                          {woodpeckerData?.singleDaySprintVerified
+                            ? w.transfer546GateVerifiedBadge
+                            : w.transfer546GateLockedBadge}
+                        </span>
+                        {isSprintExemptCycle && (
+                          <span
+                            data-testid="woodpecker-strk06-badge"
+                            className="arena-card--success rounded-full border px-2 py-0.5 text-[9px] font-extrabold"
+                          >
+                            {w.strk06ExemptBadge}
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void loadWoodpeckerCycles()}
+                        className="arena-btn min-h-[24px] shrink-0 rounded-md px-2 py-0.5 text-[9px] font-bold"
+                      >
+                        {w.dashboardRefreshBtn}
+                      </button>
+                    </div>
+
+                    {(woodpeckerLoading || (!woodpeckerData && !woodpeckerError)) ? (
+                      <p className="arena-text-soft text-[10px] font-semibold">
+                        {w.dashboardLoading}
+                      </p>
+                    ) : woodpeckerError && !woodpeckerData ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                        <span className="arena-text-danger font-semibold">
+                          {w.dashboardLoadError}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void loadWoodpeckerCycles()}
+                          className="arena-btn min-h-[24px] rounded-md px-2 py-0.5 font-bold"
+                        >
+                          {w.dashboardRetryBtn}
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        {isSprintExemptCycle && (
+                          <p className="arena-card--success rounded-md border px-2 py-1 text-[9px] font-semibold">
+                            {w.strk06ExemptNote}
+                          </p>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
+                          <div className="arena-surface-card min-w-0 p-1.5">
+                            <div className="arena-text-muted truncate text-[8px] font-bold uppercase">
+                              {w.kpiCycle1Baseline}
+                            </div>
+                            <div className="arena-text mt-0.5 truncate text-[11px] font-extrabold tabular-nums">
+                              {woodpeckerData?.cycle1BaselineAvgSec !== null &&
+                              woodpeckerData?.cycle1BaselineAvgSec !== undefined
+                                ? `${woodpeckerData.cycle1BaselineAvgSec.toFixed(1)}s`
+                                : w.kpiPending}
+                            </div>
+                          </div>
+
+                          <div className="arena-surface-card min-w-0 p-1.5">
+                            <div className="arena-text-muted truncate text-[8px] font-bold uppercase">
+                              {w.kpiBestCompression}
+                            </div>
+                            <div className="arena-text-success mt-0.5 truncate text-[11px] font-extrabold tabular-nums">
+                              {woodpeckerData?.bestSpeedCompressionRatio !== null &&
+                              woodpeckerData?.bestSpeedCompressionRatio !== undefined
+                                ? w.compressionRatioValue(woodpeckerData.bestSpeedCompressionRatio)
+                                : w.kpiPending}
+                            </div>
+                          </div>
+
+                          <div className="arena-surface-card min-w-0 p-1.5">
+                            <div className="arena-text-muted truncate text-[8px] font-bold uppercase">
+                              {w.kpiSingleDayGate}
+                            </div>
+                            <div className="mt-0.5 truncate text-[11px] font-extrabold">
+                              <span
+                                className={
+                                  woodpeckerData?.singleDaySprintVerified
+                                    ? 'arena-text-success'
+                                    : 'arena-text-warning'
+                                }
+                              >
+                                {woodpeckerData?.singleDaySprintVerified
+                                  ? w.kpiVerifiedBadge
+                                  : w.kpiPendingBadge}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="arena-surface-card min-w-0 p-1.5">
+                            <div className="arena-text-muted truncate text-[8px] font-bold uppercase">
+                              {w.kpiWindowCountdown}
+                            </div>
+                            <div className="arena-panel-accent mt-0.5 truncate text-[11px] font-extrabold tabular-nums">
+                              {selectedCycleRecord?.status === 'in_progress'
+                                ? formatCountdownSec(selectedRemainingSec, lang)
+                                : formatWindowDuration(selectedWindowSpec.targetWindowHours, lang)}
+                            </div>
+                            {selectedCycleRecord && (
+                              <div className="arena-text-muted truncate text-[8px] font-semibold">
+                                {w.kpiCheckpointsLabel(selectedCycleRecord.batchCheckpointsCount)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div
+                          id={ANCHORS.roadmapDrawerWoodpeckerCycles}
+                          role="group"
+                          aria-label={w.cyclesRailAria}
+                          className="grid grid-cols-4 gap-1 sm:grid-cols-7"
+                        >
+                          {windowSpecs.map((spec) => {
+                            const cNum = spec.cycleNumber as WoodpeckerCycleNumber;
+                            const rec = cyclesByNumber.get(cNum) ?? null;
+                            const ratio = rec?.speedCompressionRatio ?? null;
+                            const statusKey = rec ? rec.status : 'not_started';
+                            const isSelected = cNum === activeCycleNum;
+                            const isExempt = cNum === 6 || cNum === 7;
+                            const barHeightPct =
+                              ratio !== null
+                                ? Math.max(
+                                    18,
+                                    Math.min(100, Math.round((ratio / maxSpeedRatio) * 100)),
+                                  )
+                                : Math.max(
+                                    12,
+                                    Math.min(
+                                      100,
+                                      Math.round(
+                                        (Math.log2(spec.windowCompressionFactor + 1) / 7) * 100,
+                                      ),
+                                    ),
+                                  );
+
+                            return (
+                              <button
+                                key={cNum}
+                                type="button"
+                                data-woodpecker-cycle={cNum}
+                                data-compression-bar={cNum}
+                                aria-current={isSelected ? 'true' : undefined}
+                                aria-pressed={isSelected}
+                                aria-label={`${w.cycleLabel(cNum)} — ${formatWindowDuration(
+                                  spec.targetWindowHours,
+                                  lang,
+                                )}`}
+                                onClick={() => {
+                                  setSelectedModuleId(getModuleIdForCycle(cNum));
+                                  onSelectPhase('phase_5', cNum);
+                                }}
+                                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border p-1 text-center transition-colors ${
+                                  isSelected ? 'arena-card--selected' : 'arena-option-card'
+                                }`}
+                              >
+                                <div className="arena-progress-track flex h-7 w-full items-end justify-center rounded p-0.5">
+                                  <div
+                                    className={`w-full max-w-[18px] rounded-t transition-all duration-300 ${
+                                      statusKey === 'completed'
+                                        ? 'arena-progress-fill--success'
+                                        : statusKey === 'expired'
+                                          ? 'arena-progress-fill--danger'
+                                          : ratio !== null
+                                            ? 'arena-progress-fill'
+                                            : 'arena-progress-fill--muted'
+                                    }`}
+                                    style={{ height: `${barHeightPct}%` }}
+                                  />
+                                </div>
+                                <span
+                                  className={`truncate text-[9px] font-extrabold ${
+                                    isSelected ? 'arena-panel-accent' : 'arena-text'
+                                  }`}
+                                >
+                                  {w.cycleShortLabel(cNum)}
+                                </span>
+                                <span className="arena-text-muted max-w-full truncate text-[8px] font-semibold tabular-nums">
+                                  {rec && rec.completedCount > 0
+                                    ? `${rec.completedCount}/${rec.deckSize}`
+                                    : formatWindowDuration(spec.targetWindowHours, lang)}
+                                </span>
+                                {isExempt && (
+                                  <span className="arena-card--success rounded border px-1 py-0 text-[7px] font-extrabold leading-tight">
+                                    STRK-06
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {activeCycleNum === 1 && (
+                          <div className="arena-surface-card flex flex-wrap items-center gap-1.5 px-2 py-1.5 text-[10px]">
+                            <span className="arena-text-soft font-bold">{w.cycle1BatchPrompt}</span>
+                            {WOODPECKER_CYCLE1_BATCHES.map((batchItem) => {
+                              const isBatchFocused =
+                                inspectedModule?.module.moduleId === batchItem.moduleId;
+                              return (
+                                <button
+                                  key={batchItem.moduleId}
+                                  type="button"
+                                  aria-pressed={isBatchFocused}
+                                  onClick={() => setSelectedModuleId(batchItem.moduleId)}
+                                  className={`min-h-[24px] rounded-md px-2 py-0.5 text-[9px] font-bold ${
+                                    isBatchFocused ? 'arena-btn--primary' : 'arena-btn--accent'
+                                  }`}
+                                >
+                                  {batchItem.code} ({batchItem.rangeLabel})
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div
+                          id={ANCHORS.roadmapDrawerWoodpeckerBottleneck}
+                          aria-label={w.bottleneckSectionAria}
+                          className="arena-surface-card flex flex-wrap items-center justify-between gap-1.5 px-2 py-1.5 text-[9px]"
+                        >
+                          <div className="flex min-w-0 flex-wrap items-center gap-1 font-bold">
+                            <span
+                              data-testid="bottleneck-522-count"
+                              className="arena-card--warning rounded border px-1.5 py-0.5"
+                            >
+                              {w.bottleneckSlowMissedLabel(bottleneckPreview.slowestAndMissedCount)}
+                            </span>
+                            <span
+                              data-testid="bottleneck-533-count"
+                              className="arena-card--danger rounded border px-1.5 py-0.5"
+                            >
+                              {w.bottleneckOutliersLabel(bottleneckPreview.outliersOver15sCount)}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 flex-wrap items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => onOpenModule('wp_5_2_2', 'practice')}
+                              className="arena-btn--active-warning min-h-[24px] rounded-md px-2 py-0.5 text-[9px] font-extrabold"
+                            >
+                              {w.launchBottleneck522Btn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onOpenModule('wp_5_3_3', 'practice')}
+                              className="arena-btn--danger min-h-[24px] rounded-md px-2 py-0.5 text-[9px] font-extrabold"
+                            >
+                              {w.launchOutliers533Btn}
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </section>
                 )}
 
                 {phase6GraduationStats && (
@@ -677,6 +1114,15 @@ export function RoadmapView({
                             )}
                           </span>
                         )}
+                      {inspectedCycleNum !== null && (
+                        <span className="arena-card--info rounded border px-1.5 py-0.5 font-bold tabular-nums">
+                          {w.cycleProgressChip(
+                            inspectedCycleNum,
+                            inspectedCycleRecord?.completedCount ?? 0,
+                            inspectedCycleRecord?.deckSize ?? 700,
+                          )}
+                        </span>
+                      )}
                       <span>{c.formatGateRule(inspectedModule.module.exitGate)}</span>
                       <span>
                         {c.rubricSummary(
@@ -697,15 +1143,53 @@ export function RoadmapView({
                       inspectedModule.module.playableInRelease,
                       resolvedActiveReleases,
                     ) ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenModule(inspectedModule.module.moduleId, 'lesson')}
-                        className="arena-btn--primary min-h-[28px] shrink-0 rounded-lg px-3 py-1 text-[11px] font-extrabold"
-                      >
-                        {inspectedModule.progress.status === 'locked'
-                          ? c.previewLessonBtn
-                          : c.openLessonBtn}
-                      </button>
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        {isPhase5Playable && inspectedCycleNum !== null && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenModule(inspectedModule.module.moduleId, 'practice')
+                            }
+                            className="arena-btn--accent min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-extrabold"
+                          >
+                            {inspectedCycleRecord?.status === 'in_progress'
+                              ? w.resumeCycleBtn(
+                                  inspectedCycleNum,
+                                  inspectedCycleRecord.completedCount,
+                                  inspectedCycleRecord.deckSize,
+                                )
+                              : inspectedCycleRecord?.status === 'expired' ||
+                                  inspectedCycleRecord?.status === 'completed'
+                                ? w.restartCycleBtn(inspectedCycleNum)
+                                : w.startCycleBtn(inspectedCycleNum)}
+                          </button>
+                        )}
+                        {isPhase5Playable &&
+                          WOODPECKER_BOTTLENECK_MODULE_IDS.has(
+                            inspectedModule.module.moduleId,
+                          ) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenModule(inspectedModule.module.moduleId, 'practice')
+                              }
+                              className="arena-btn--accent min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-extrabold"
+                            >
+                              {inspectedModule.progress.status === 'locked'
+                                ? w.previewPracticeBtn
+                                : w.openPracticeBtn}
+                            </button>
+                          )}
+                        <button
+                          type="button"
+                          onClick={() => onOpenModule(inspectedModule.module.moduleId, 'lesson')}
+                          className="arena-btn--primary min-h-[28px] shrink-0 rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                        >
+                          {inspectedModule.progress.status === 'locked'
+                            ? c.previewLessonBtn
+                            : c.openLessonBtn}
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
@@ -939,6 +1423,13 @@ export function RoadmapView({
                             mod.playableInRelease,
                             resolvedActiveReleases,
                           );
+                          const cardCycleNum = isPhase5Playable
+                            ? getCycleNumberForModule(mod.moduleId)
+                            : null;
+                          const cardCycleRec =
+                            cardCycleNum !== null ? cyclesByNumber.get(cardCycleNum) ?? null : null;
+                          const isCardSprintExempt =
+                            cardCycleNum === 6 || cardCycleNum === 7;
                           return (
                             <div
                               key={mod.moduleId}
@@ -981,6 +1472,68 @@ export function RoadmapView({
                                       {c.diagnosticNoHintsBadge}
                                     </span>
                                   )}
+                                  {isPhase5Playable && cardCycleNum !== null && (
+                                    <span className="arena-card--info rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                                      {w.cycleProgressChip(
+                                        cardCycleNum,
+                                        cardCycleRec?.completedCount ?? 0,
+                                        cardCycleRec?.deckSize ?? 700,
+                                      )}
+                                    </span>
+                                  )}
+                                  {isPhase5Playable && isCardSprintExempt && (
+                                    <span className="arena-card--success rounded border px-1.5 py-0.5 text-[9px] font-extrabold">
+                                      STRK-06
+                                    </span>
+                                  )}
+                                  {isPhase5Playable &&
+                                    mod.moduleId === 'wp_5_2_2' &&
+                                    bottleneckPreview.slowestAndMissedCount > 0 && (
+                                      <span className="arena-card--warning rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                                        {w.cardBottleneck522Chip(
+                                          bottleneckPreview.slowestAndMissedCount,
+                                        )}
+                                      </span>
+                                    )}
+                                  {isPhase5Playable &&
+                                    mod.moduleId === 'wp_5_3_3' &&
+                                    bottleneckPreview.outliersOver15sCount > 0 && (
+                                      <span className="arena-card--danger rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                                        {w.cardBottleneck533Chip(
+                                          bottleneckPreview.outliersOver15sCount,
+                                        )}
+                                      </span>
+                                    )}
+                                  {isPhase5Playable &&
+                                    mod.moduleId === WOODPECKER_SINGLE_DAY_GATE_MODULE_ID &&
+                                    woodpeckerData?.singleDaySprintVerified && (
+                                      <span className="arena-card--success rounded border px-1.5 py-0.5 text-[9px] font-extrabold">
+                                        {w.cardSingleDayVerifiedChip}
+                                      </span>
+                                    )}
+                                  {isPhase5Playable &&
+                                    mod.moduleId === WOODPECKER_RAPID_AUDIT_MODULE_ID && (
+                                      <span className="arena-card--info rounded border px-1.5 py-0.5 text-[9px] font-bold tabular-nums">
+                                        {w.cardRapidAuditChip(
+                                          rapidAuditDone,
+                                          WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                                        )}
+                                      </span>
+                                    )}
+                                  {isPhase5Playable &&
+                                    mod.moduleId === WOODPECKER_TRANSFER_BOSS_MODULE_ID && (
+                                      <span
+                                        className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold ${
+                                          woodpeckerData?.singleDaySprintVerified
+                                            ? 'arena-card--success'
+                                            : 'arena-card--warning'
+                                        }`}
+                                      >
+                                        {woodpeckerData?.singleDaySprintVerified
+                                          ? w.cardSingleDayVerifiedChip
+                                          : w.cardSingleDayLockedChip}
+                                      </span>
+                                    )}
                                 </div>
                               </button>
 

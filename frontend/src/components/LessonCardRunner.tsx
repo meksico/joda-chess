@@ -69,11 +69,10 @@ export interface LessonCardRunnerProps {
   gamificationSummary?: GamificationSummaryResponse | null;
   onChangeTab: (tab: LearnTab) => void;
   onToggleLang: () => void;
-  onBackToRoadmap: (phase?: PhaseId) => void;
+  onBackToRoadmap: (phase?: PhaseId, cycle?: WoodpeckerCycleNumber) => void;
   onBackToBoard: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
   onOpenMistakeVault?: (moduleId?: string) => void;
-  onOpenWoodpeckerDashboard?: (cycle?: WoodpeckerCycleNumber) => void;
   onStartMove12Rapid?: () => void;
   onStartTransferRapid?: () => void;
   onOpenSettings?: () => void;
@@ -171,7 +170,6 @@ export function LessonCardRunner({
   onBackToBoard,
   onOpenModule,
   onOpenMistakeVault,
-  onOpenWoodpeckerDashboard,
   onStartMove12Rapid,
   onStartTransferRapid,
   onOpenSettings,
@@ -504,7 +502,6 @@ export function LessonCardRunner({
         onToggleLang={onToggleLang}
         onBackToRoadmap={onBackToRoadmap}
         onBackToBoard={onBackToBoard}
-        onOpenWoodpeckerDashboard={onOpenWoodpeckerDashboard}
         onStartTransferRapid={onStartTransferRapid}
         onOpenModule={onOpenModule}
         onOpenSettings={onOpenSettings}
@@ -535,7 +532,6 @@ export function LessonCardRunner({
         onBackToBoard={onBackToBoard}
         onOpenModule={onOpenModule}
         onOpenMistakeVault={onOpenMistakeVault}
-        onOpenWoodpeckerDashboard={onOpenWoodpeckerDashboard}
         onOpenSettings={onOpenSettings}
         onProgressUpdated={handleProgressUpdated}
         onBadgesUnlocked={onBadgesUnlocked}
@@ -836,15 +832,13 @@ export function LessonCardRunner({
                         <p className="min-w-0 flex-1 text-[10px] font-semibold">
                           🎓 {t.woodpecker.transferBossLessonGateNote}
                         </p>
-                        {onOpenWoodpeckerDashboard && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenWoodpeckerDashboard(6)}
-                            className="arena-btn--primary min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
-                          >
-                            {t.woodpecker.transfer546VerifyCycleBtn}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => onBackToRoadmap('phase_5', 6)}
+                          className="arena-btn--primary min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {t.woodpecker.transfer546VerifyCycleBtn}
+                        </button>
                       </section>
                     )}
 

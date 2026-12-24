@@ -371,16 +371,6 @@ export function ArenaHudBar({
             type="button"
             onClick={() => {
               onCloseAccount();
-              onNavigate({ name: 'woodpecker' });
-            }}
-            className="arena-btn--active-success rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"
-          >
-            {t.woodpecker.navWoodpecker}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
               onNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' });
             }}
             className="arena-btn--active-warning rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold"

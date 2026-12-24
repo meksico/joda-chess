@@ -157,27 +157,40 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
       canonicalUrl: '/play?mode=sparring&level=2',
     });
 
-    // Phase 5 Woodpecker Dashboard (/woodpecker?cycle=1..7, #72, REQ-UX-010)
+    // Legacy /woodpecker silently canonicalizes to unified Phase 5 Roadmap (#115, REQ-UX-011)
     expect(parseRoute('/woodpecker', '')).toEqual({
-      route: { name: 'woodpecker' },
-      canonicalUrl: '/woodpecker',
+      route: { name: 'roadmap', phase: 'phase_5' },
+      canonicalUrl: '/roadmap?phase=phase_5',
     });
     expect(parseRoute('/woodpecker', '?cycle=6')).toEqual({
-      route: { name: 'woodpecker', cycle: 6 },
-      canonicalUrl: '/woodpecker?cycle=6',
+      route: { name: 'roadmap', phase: 'phase_5', cycle: 6 },
+      canonicalUrl: '/roadmap?phase=phase_5&cycle=6',
     });
     expect(parseRoute('/woodpecker', '?cycle=7&settings=open&phase=phase_5&filter=all')).toEqual({
-      route: { name: 'woodpecker', cycle: 7, settings: 'open' },
-      canonicalUrl: '/woodpecker?cycle=7&settings=open',
+      route: { name: 'roadmap', phase: 'phase_5', cycle: 7, settings: 'open' },
+      canonicalUrl: '/roadmap?phase=phase_5&cycle=7&settings=open',
     });
     expect(parseRoute('/woodpecker', '?cycle=99')).toEqual({
-      route: { name: 'woodpecker' },
-      canonicalUrl: '/woodpecker',
+      route: { name: 'roadmap', phase: 'phase_5' },
+      canonicalUrl: '/roadmap?phase=phase_5',
     });
     expect(parseRoute('/woodpecker', '?cycle=0')).toEqual({
-      route: { name: 'woodpecker' },
-      canonicalUrl: '/woodpecker',
+      route: { name: 'roadmap', phase: 'phase_5' },
+      canonicalUrl: '/roadmap?phase=phase_5',
     });
+
+    // Direct Phase 5 Roadmap cycle deep-link & strict view-scoped stripping on other phases
+    expect(parseRoute('/roadmap', '?phase=phase_5&cycle=6')).toEqual({
+      route: { name: 'roadmap', phase: 'phase_5', cycle: 6 },
+      canonicalUrl: '/roadmap?phase=phase_5&cycle=6',
+    });
+    expect(parseRoute('/roadmap', '?phase=phase_2&cycle=6')).toEqual({
+      route: { name: 'roadmap', phase: 'phase_2' },
+      canonicalUrl: '/roadmap?phase=phase_2',
+    });
+    expect(buildRouteUrl({ name: 'roadmap', phase: 'phase_2', cycle: 6 })).toBe(
+      '/roadmap?phase=phase_2',
+    );
   });
 
   it('keeps query parameters strictly view-scoped', () => {

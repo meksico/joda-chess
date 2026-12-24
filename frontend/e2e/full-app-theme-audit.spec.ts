@@ -311,7 +311,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
     const crossRoutes = [
       { path: '/learn/mg_1_1_1?tab=lesson', anchor: ANCHORS.learnArena },
       { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer },
-      { path: '/woodpecker', anchor: ANCHORS.woodpeckerDashboard },
+      { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer },
       { path: `/scorecard/${gameId}`, anchor: ANCHORS.scorecardView },
       { path: '/profile/badges', anchor: ANCHORS.badgeCabinet },
       { path: '/profile/diary', anchor: ANCHORS.annotatedDiary },

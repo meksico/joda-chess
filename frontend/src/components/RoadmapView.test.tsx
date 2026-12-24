@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
 import { COPY } from '../shared/i18n';
-import type { CurriculumPhasesResponse, ModuleWithProgress } from '../shared/types';
+import { WOODPECKER_WINDOW_SPECS } from '../domain/woodpeckerRunner';
+import type {
+  CurriculumPhasesResponse,
+  ModuleWithProgress,
+  WoodpeckerCyclesListResponse,
+} from '../shared/types';
 import { RoadmapView } from './RoadmapView';
 
 const RUBRIC = { oneStarMin: 60, twoStarMin: 75, threeStarMin: 90 } as const;
@@ -624,5 +629,160 @@ describe('RoadmapView (#38, #50)', () => {
 
     await user.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('embeds Phase 5 Woodpecker 7-cycle compression strip, KPIs, bottleneck counts & inline module chips (#115)', async () => {
+    const user = userEvent.setup();
+    const onSelectPhase = vi.fn();
+    const onOpenModule = vi.fn();
+
+    const wpCycles: WoodpeckerCyclesListResponse = {
+      cycles: [
+        {
+          id: 'u1__c1',
+          uid: 'u1',
+          cycleNumber: 1,
+          status: 'completed',
+          deckSize: 700,
+          completedCount: 700,
+          correctCount: 560,
+          accuracyPct: 80,
+          targetWindowHours: 672,
+          activeElapsedSec: 14000,
+          batchCheckpointsCount: 28,
+          bottleneckIds: ['wp_ex_1'],
+          startedAt: '2026-12-01T10:00:00Z',
+          completedAt: '2026-12-05T10:00:00Z',
+          updatedAt: '2026-12-05T10:00:00Z',
+          processedBatchIds: ['b1'],
+          missedExerciseIds: ['wp_ex_1', 'wp_ex_2'],
+          exerciseTimingsMs: { wp_ex_1: 19000, wp_ex_2: 16500, wp_ex_3: 5000 },
+          blindGuessCount: 0,
+          avgSolveTimeSec: 20,
+          speedCompressionRatio: 1,
+        },
+        {
+          id: 'u1__c6',
+          uid: 'u1',
+          cycleNumber: 6,
+          status: 'in_progress',
+          deckSize: 700,
+          completedCount: 150,
+          correctCount: 132,
+          accuracyPct: 88,
+          targetWindowHours: 24,
+          activeElapsedSec: 900,
+          batchCheckpointsCount: 6,
+          bottleneckIds: [],
+          startedAt: '2026-12-08T08:00:00Z',
+          updatedAt: '2026-12-08T09:00:00Z',
+          windowRemainingSec: 7200,
+          processedBatchIds: ['c6-b1'],
+          missedExerciseIds: [],
+          exerciseTimingsMs: {},
+          blindGuessCount: 0,
+          avgSolveTimeSec: 6,
+          speedCompressionRatio: 3.33,
+        },
+      ],
+      activeCycleNumber: 6,
+      latestCompletedCycleNumber: 1,
+      recommendedNextCycleNumber: 6,
+      totalCycles: 7,
+      targetWindows: [...WOODPECKER_WINDOW_SPECS],
+      bottleneckQueueIds: ['wp_ex_1', 'wp_ex_2'],
+      cycle1BaselineAvgSec: 20,
+      bestSpeedCompressionRatio: 3.33,
+      singleDaySprintVerified: false,
+    };
+
+    const phase5Sample: CurriculumPhasesResponse = {
+      ...SAMPLE_PHASES,
+      activeReleases: ['v0.2.0', 'v0.3.0', 'v0.4.0'],
+      phases: SAMPLE_PHASES.phases.map((item) =>
+        item.phase.phaseId !== 'phase_5'
+          ? item
+          : {
+              ...item,
+              unlocked: true,
+              totalModules: 5,
+              playableModules: 5,
+              masteredModules: 1,
+              earnedStars: 3,
+              maxStars: 15,
+              modules: [
+                makeModule('wp_5_1_3', 'WP-5.1.3', 'phase_5', '5.1', 3, 'mastered', 3, 'v0.4.0'),
+                makeModule('wp_5_2_2', 'WP-5.2.2', 'phase_5', '5.2', 8, 'unlocked', 0, 'v0.4.0'),
+                makeModule('wp_5_3_2', 'WP-5.3.2', 'phase_5', '5.3', 14, 'in_progress', 0, 'v0.4.0'),
+                makeModule('wp_5_3_3', 'WP-5.3.3', 'phase_5', '5.3', 15, 'locked', 0, 'v0.4.0'),
+                makeModule('wp_5_4_6', 'WP-5.4.6', 'phase_5', '5.4', 24, 'locked', 0, 'v0.4.0'),
+              ],
+            },
+      ),
+    };
+
+    const api = createMockApi({
+      getCurriculumPhases: vi.fn(async () => phase5Sample),
+      getWoodpeckerCycles: vi.fn(async () => wpCycles),
+    });
+
+    render(
+      <RoadmapView
+        t={COPY.en}
+        lang="en"
+        selectedPhase="phase_5"
+        selectedCycle={6}
+        api={api}
+        activeReleases={['v0.2.0', 'v0.3.0', 'v0.4.0']}
+        onSelectPhase={onSelectPhase}
+        onOpenModule={onOpenModule}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('bottleneck-522-count')).toHaveTextContent(': 2');
+    });
+
+    expect(document.getElementById(ANCHORS.roadmapDrawerWoodpeckerCycles)).not.toBeNull();
+    expect(document.getElementById(ANCHORS.roadmapDrawerWoodpeckerBottleneck)).not.toBeNull();
+    expect(screen.getByTestId('woodpecker-strk06-badge')).toBeInTheDocument();
+    expect(screen.getByTestId('woodpecker-transfer-gate-badge')).toHaveTextContent(
+      /Requires Cycle 6\/7/i,
+    );
+    expect(screen.getByTestId('bottleneck-533-count')).toHaveTextContent(': 2');
+    expect(screen.getAllByText(/C6 · 150\/700/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/3\.33×/)).toBeInTheDocument();
+
+    // Clicking Cycle 1 notifies router with ('phase_5', 1)
+    await user.click(document.querySelector('[data-woodpecker-cycle="1"]')!);
+    expect(onSelectPhase).toHaveBeenCalledWith('phase_5', 1);
+
+    // Cycle 1 batch chips appear & bottleneck launch opens practice
+    await user.click(screen.getByRole('button', { name: /Launch WP-5\.2\.2 Re-Drill/i }));
+    expect(onOpenModule).toHaveBeenCalledWith('wp_5_2_2', 'practice');
+  });
+
+  it('does not fetch woodpecker cycles when viewing Phase 1 (#115 Always-Free)', async () => {
+    const getWoodpeckerCycles = vi.fn();
+    const api = createMockApi({ getWoodpeckerCycles });
+    render(
+      <RoadmapView
+        t={COPY.en}
+        lang="en"
+        selectedPhase="phase_1"
+        api={api}
+        activeReleases={['v0.2.0', 'v0.3.0', 'v0.4.0']}
+        onSelectPhase={vi.fn()}
+        onOpenModule={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.roadmapDrawerPhaseList)).not.toBeNull();
+    });
+    expect(getWoodpeckerCycles).not.toHaveBeenCalled();
   });
 });

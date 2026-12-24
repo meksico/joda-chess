@@ -170,7 +170,7 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
     await assertZeroOverflow(page);
   });
 
-  test('morphs WoodpeckerDashboardView live across light and dark moods with unified dark topbar', async ({
+  test('redirects /woodpecker?cycle=6 to unified Phase 5 Roadmap and morphs live across light and dark moods (#115)', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -178,11 +178,12 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
     });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/woodpecker?cycle=6');
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=6$/);
 
-    const rootMain = page.locator(`#${ANCHORS.woodpeckerDashboard}`);
+    const rootMain = page.locator(`#${ANCHORS.roadmapDrawer}`);
     await expect(rootMain).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardCycles}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardMetrics}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerCycles}`)).toBeVisible();
     await expect(page.getByTestId('woodpecker-strk06-badge')).toBeVisible();
     await expect(page.locator('[data-compression-bar="6"]')).toBeVisible();
     await page.waitForTimeout(260);
@@ -200,8 +201,8 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
         };
       },
       {
-        mainId: ANCHORS.woodpeckerDashboard,
-        railId: ANCHORS.woodpeckerDashboardCycles,
+        mainId: ANCHORS.roadmapDrawer,
+        railId: ANCHORS.roadmapDrawerPhaseList,
       },
     );
 
@@ -228,8 +229,8 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
         };
       },
       {
-        mainId: ANCHORS.woodpeckerDashboard,
-        railId: ANCHORS.woodpeckerDashboardCycles,
+        mainId: ANCHORS.roadmapDrawer,
+        railId: ANCHORS.roadmapDrawerPhaseList,
       },
     );
 
@@ -244,8 +245,8 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
   }) => {
     const routes = [
       { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer },
+      { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer },
       { path: '/roadmap?phase=phase_6', anchor: ANCHORS.roadmapDrawer },
-      { path: '/woodpecker?cycle=6', anchor: ANCHORS.woodpeckerDashboard },
     ] as const;
 
     for (const theme of ['forest', 'obsidian'] as const) {

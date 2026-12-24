@@ -249,7 +249,9 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
         await assertZeroOverflowAndBounds(page);
 
         await page.goto('/woodpecker');
-        await expect(page.locator(`#${ANCHORS.woodpeckerDashboard}`)).toBeVisible();
+        await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
+        await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+        await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
         await assertZeroOverflowAndBounds(page);
 
         await page.goto('/profile/diary');

@@ -48,6 +48,9 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.roadmapDrawerPhaseList).toBe('roadmap-drawer__phase-list');
     expect(ANCHORS.roadmapDrawerTierList).toBe('roadmap-drawer__tier-list');
     expect(ANCHORS.roadmapDrawerModuleCard).toBe('roadmap-drawer__module-card');
+    expect(ANCHORS.roadmapDrawerWoodpeckerStrip).toBe('roadmap-drawer__woodpecker-strip');
+    expect(ANCHORS.roadmapDrawerWoodpeckerCycles).toBe('roadmap-drawer__woodpecker-cycles');
+    expect(ANCHORS.roadmapDrawerWoodpeckerBottleneck).toBe('roadmap-drawer__woodpecker-bottleneck');
     expect(ANCHORS.learnArena).toBe('learn-arena');
     expect(ANCHORS.learnArenaBoard).toBe('learn-arena__board');
     expect(ANCHORS.learnArenaArrows).toBe('learn-arena__arrows');
@@ -69,11 +72,6 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.learnArenaPuzzleStatus).toBe('learn-arena__puzzle-status');
     expect(ANCHORS.learnArenaTimer).toBe('learn-arena__timer');
     expect(ANCHORS.learnArenaResult).toBe('learn-arena__result');
-    expect(ANCHORS.woodpeckerDashboard).toBe('woodpecker-dashboard');
-    expect(ANCHORS.woodpeckerDashboardCycles).toBe('woodpecker-dashboard__cycles');
-    expect(ANCHORS.woodpeckerDashboardMetrics).toBe('woodpecker-dashboard__metrics');
-    expect(ANCHORS.woodpeckerDashboardBottleneck).toBe('woodpecker-dashboard__bottleneck');
-    expect(ANCHORS.woodpeckerDashboardTransfer).toBe('woodpecker-dashboard__transfer');
     expect(ANCHORS.mistakeVault).toBe('mistake-vault');
     expect(ANCHORS.mistakeVaultList).toBe('mistake-vault__list');
     expect(ANCHORS.mistakeVaultBoard).toBe('mistake-vault__board');

@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-24
+
+### Changed
+- Implemented `#115` (Milestone `v0.8.0` — Unified Single-Roadmap Hub & Phase 5 Woodpecker Consolidation, Option A): eliminated the duplicate `/woodpecker` dashboard (`WoodpeckerDashboardView.tsx` + tests), removed `navWoodpecker` from `#account-menu-popover` (`ArenaHudBar.tsx`), and removed duplicate "Woodpecker Hub" buttons from `WoodpeckerArena`, `HybridPracticeRunner`, and `LessonCardRunner` so all 6 phases live inside one consistent `RoadmapView` (`REQ-UX-011`).
+- Kept `/woodpecker` (with optional `?cycle=1..7&settings=open`) as a silent legacy alias in `frontend/src/shared/routes.ts` that canonicalizes to `/roadmap?phase=phase_5[&cycle=1..7][&settings=open]`.
+- Updated `frontend/src/shared/anchors.ts` (replaced `woodpeckerDashboard*` with `roadmapDrawerWoodpeckerStrip`, `roadmapDrawerWoodpeckerCycles`, `roadmapDrawerWoodpeckerBottleneck`), `frontend/src/shared/i18n.ts` (EN/UK unified Phase 5 keys), and `scripts/quality_check.py` (removed `WoodpeckerDashboardView.tsx` from `REQUIRED_THEME_SCREENS`).
+
+### Added
+- Embedded a lazy-loaded, theme-adaptive Phase 5 Woodpecker 7-cycle compression strip (`#roadmap-drawer__woodpecker-strip`) inside `RoadmapView.tsx` with 4 KPI tiles, interactive `C1..C7` bars, `STRK-06` badge, Cycle 1 batch chips, Bottleneck Queue counts/launchers, and inline telemetry chips across Phase 5 tier cards (`0` extra `/api/woodpecker/cycles` reads on Phases 1–4 & 6).
+- Auto-synthesized `wp_5_3_6` mastery (`>=85`, `>=2★`) and unlocked `wp_5_4_1` in `backend/src/jodachess/domain/progression_gate.py` (with `app.py` single-module fetch parity) when `wp_5_3_5` is mastered and Cycle 6/7 `>=85%` is verified in `woodpecker_cycles`, removing the redundant 700-puzzle gate duplication (`backend/tests/test_woodpecker_api.py`).
+- Updated unit and Playwright E2E suites (`RoadmapView.test.tsx`, `WoodpeckerArena.test.tsx`, `routes.test.ts`, `anchors.test.ts`, `phase5-woodpecker.spec.ts`, `curriculum-hub-theme.spec.ts`, `full-app-theme-audit.spec.ts`, `production-monolith.spec.ts`).
+
 ## [0.7.3] - 2026-12-24
 
 ### Deployed
