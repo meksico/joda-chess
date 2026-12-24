@@ -244,4 +244,63 @@ describe('/profile/diary deep-link routing & AnnotatedDiaryView (#84)', () => {
     fireEvent.click(ctaButtons[ctaButtons.length - 1]);
     expect(onStartRapidMove12).toHaveBeenCalledTimes(1);
   });
+
+  it('uses global board theme chrome, themed select input, and semantic W/D/L badges (#107)', async () => {
+    const lossGame: GameSummary = {
+      ...SECOND_PAGE_GAME,
+      gameId: 'game-0000000000a3',
+      result: 'loss',
+    };
+    const api = makeMockApi(async () => ({
+      items: [ANNOTATED_RAPID_GAME, SECOND_PAGE_GAME, lossGame],
+      total: 3,
+      qualifiedCount: 1,
+      move12Count: 1,
+      limit: 10,
+      nextCursor: null,
+      hasMore: false,
+    }));
+
+    const { container } = render(
+      <AnnotatedDiaryView
+        t={COPY.en}
+        lang="en"
+        mode="all"
+        api={api}
+        onChangeFilters={vi.fn()}
+        onOpenScorecard={vi.fn()}
+        onStartRapidMove12={vi.fn()}
+        onOpenBadges={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+
+    const main = container.querySelector(`#${ANCHORS.annotatedDiary}`);
+    expect(main).toHaveClass('arena-shell');
+    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
+    expect(main?.querySelector('.arena-hub-panel')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Move-12 Imbalance/i)).toHaveClass('arena-input');
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-game-id="game-0000000000a1"]')).toBeInTheDocument();
+    });
+    expect(container.querySelector('[data-game-id="game-0000000000a1"]')).toHaveTextContent('Win');
+    expect(
+      container
+        .querySelector('[data-game-id="game-0000000000a1"]')
+        ?.querySelector('.arena-card--success'),
+    ).toBeInTheDocument();
+    expect(
+      container
+        .querySelector('[data-game-id="game-0000000000a2"]')
+        ?.querySelector('.arena-card--warning'),
+    ).toBeInTheDocument();
+    expect(
+      container
+        .querySelector('[data-game-id="game-0000000000a3"]')
+        ?.querySelector('.arena-card--danger'),
+    ).toBeInTheDocument();
+  });
 });

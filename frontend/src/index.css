@@ -1056,6 +1056,69 @@ a:focus-visible {
   background: color-mix(in srgb, var(--panel-text-muted) 38%, transparent);
 }
 
+/* Profile & Post-Game adaptive helpers (#107) */
+.arena-progress-fill--warning {
+  background: var(--panel-warning-border);
+}
+
+.arena-surface-card--success {
+  border-radius: 12px;
+  border: 1px solid var(--panel-success-border);
+  background: var(--panel-card-bg);
+  color: var(--panel-text);
+}
+
+.arena-surface-card--accent {
+  border-radius: 12px;
+  border: 1px solid var(--theme-accent-border);
+  background: var(--panel-card-bg);
+  color: var(--panel-text);
+}
+
+.arena-rank--bronze {
+  background: var(--rank-bronze-bg);
+  border: 1px solid var(--rank-bronze-border);
+  color: var(--rank-bronze-text);
+}
+
+.arena-rank--silver {
+  background: var(--rank-silver-bg);
+  border: 1px solid var(--rank-silver-border);
+  color: var(--rank-silver-text);
+}
+
+.arena-rank--gold {
+  background: var(--rank-gold-bg);
+  border: 1px solid var(--rank-gold-border);
+  color: var(--rank-gold-text);
+}
+
+.arena-rank--master {
+  background: var(--rank-master-bg);
+  border: 1px solid var(--rank-master-border);
+  color: var(--rank-master-text);
+}
+
+.arena-scorecard-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.4vw, 16px);
+  overflow: hidden;
+}
+
+@media (min-width: 520px) {
+  .arena-scorecard-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+  }
+}
+
 .arena-toast {
   background: var(--topbar-bg);
   color: var(--topbar-text);
@@ -1534,6 +1597,9 @@ a:focus-visible {
     padding: 4px 6px;
   }
   .arena-hub-grid {
+    gap: 6px;
+  }
+  .arena-scorecard-grid {
     gap: 6px;
   }
   .arena-hub-panel {

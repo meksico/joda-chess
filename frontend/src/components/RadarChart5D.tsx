@@ -69,21 +69,21 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
       {/* Concentric pentagon grid rings */}
       <polygon
         points={buildRingPoints(1)}
-        fill="rgba(15, 23, 42, 0.45)"
-        stroke="#334155"
+        fill="var(--radar-bg)"
+        stroke="var(--radar-grid)"
         strokeWidth="1"
       />
       <polygon
         points={buildRingPoints(0.66)}
         fill="none"
-        stroke="#334155"
+        stroke="var(--radar-grid)"
         strokeWidth="0.8"
         strokeDasharray="2,2"
       />
       <polygon
         points={buildRingPoints(0.33)}
         fill="none"
-        stroke="#334155"
+        stroke="var(--radar-grid)"
         strokeWidth="0.8"
         strokeDasharray="2,2"
       />
@@ -96,7 +96,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
           y1={CY}
           x2={vertex.outer.x}
           y2={vertex.outer.y}
-          stroke="#334155"
+          stroke="var(--radar-grid)"
           strokeWidth="0.8"
         />
       ))}
@@ -105,8 +105,8 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
       <polygon
         data-testid="scorecard-radar-polygon"
         points={dataPolygonPoints}
-        fill="rgba(56, 189, 248, 0.28)"
-        stroke="#38bdf8"
+        fill="var(--radar-fill)"
+        stroke="var(--radar-stroke)"
         strokeWidth="2"
         strokeLinejoin="round"
       />
@@ -118,8 +118,8 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
           cx={vertex.point.x}
           cy={vertex.point.y}
           r="2.8"
-          fill="#34d399"
-          stroke="#0f172a"
+          fill="var(--radar-dot)"
+          stroke="var(--radar-dot-stroke)"
           strokeWidth="1"
         />
       ))}
@@ -129,7 +129,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
         x={CX}
         y={CY + 4}
         textAnchor="middle"
-        fill="#f8fafc"
+        fill="var(--radar-score-text)"
         fontSize="13"
         fontWeight="800"
       >
@@ -143,7 +143,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
           x={vertex.labelPos.x}
           y={vertex.labelPos.y + 3}
           textAnchor="middle"
-          fill="#cbd5e1"
+          fill="var(--radar-label-text)"
           fontSize="9.5"
           fontWeight="700"
         >

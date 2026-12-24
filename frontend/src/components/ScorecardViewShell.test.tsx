@@ -464,4 +464,69 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(savePayload.selfReview?.completedBeforeEngine).toBe(false);
     expect(savePayload.selfReview?.wordCount).toBe(205);
   });
+
+  it('uses global board theme chrome, CSS-var RadarChart5D, and adaptive inputs (#107)', async () => {
+    const user = userEvent.setup();
+    const api = createMockApi();
+    const onOpenSettings = vi.fn();
+
+    const { container, rerender } = render(
+      <ScorecardViewShell
+        t={COPY.en}
+        lang="en"
+        gameId={SAMPLE_GAME.gameId}
+        tab="radar"
+        api={api}
+        onToggleLang={vi.fn()}
+        onOpenSettings={onOpenSettings}
+        onPlayAgain={vi.fn()}
+        onMissingGame={vi.fn()}
+        onPulseSaved={vi.fn()}
+      />,
+    );
+
+    const radar = await screen.findByTestId('scorecard-radar-svg');
+    const main = container.querySelector('main');
+    expect(main).toHaveClass('arena-shell');
+    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
+    expect(main?.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelector('#scorecard-view__pulse-note')).toHaveClass('arena-input');
+
+    const polygons = radar.querySelectorAll('polygon');
+    expect(polygons[0]).toHaveAttribute('fill', 'var(--radar-bg)');
+    expect(polygons[0]).toHaveAttribute('stroke', 'var(--radar-grid)');
+    expect(polygons[1]).toHaveAttribute('stroke', 'var(--radar-grid)');
+    expect(radar.querySelector('line')).toHaveAttribute('stroke', 'var(--radar-grid)');
+    const dataPoly = screen.getByTestId('scorecard-radar-polygon');
+    expect(dataPoly).toHaveAttribute('fill', 'var(--radar-fill)');
+    expect(dataPoly).toHaveAttribute('stroke', 'var(--radar-stroke)');
+    const dot = radar.querySelector('circle');
+    expect(dot).toHaveAttribute('fill', 'var(--radar-dot)');
+    expect(dot).toHaveAttribute('stroke', 'var(--radar-dot-stroke)');
+    const texts = radar.querySelectorAll('text');
+    expect(texts[0]).toHaveAttribute('fill', 'var(--radar-score-text)');
+    expect(texts[1]).toHaveAttribute('fill', 'var(--radar-label-text)');
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <ScorecardViewShell
+        t={COPY.en}
+        lang="en"
+        gameId={SAMPLE_GAME.gameId}
+        tab="review"
+        api={api}
+        onToggleLang={vi.fn()}
+        onOpenSettings={onOpenSettings}
+        onPlayAgain={vi.fn()}
+        onMissingGame={vi.fn()}
+        onPulseSaved={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByLabelText(/Unassisted game notes/i)).toHaveClass('arena-input');
+    expect(screen.getByLabelText(/Candidate variation lines/i)).toHaveClass('arena-input');
+    expect(screen.getByLabelText(/Turning-point tags/i)).toHaveClass('arena-input');
+  });
 });

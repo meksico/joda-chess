@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.7.2] - 2026-12-24
+
+### Added
+- Implemented `#107` (Parent `#104`, `v0.7.0` Story 3 — Profile & Post-Game Screens Global Board Theme Alignment): extended `frontend/src/index.css` with `.arena-progress-fill--warning`, `.arena-surface-card--success|accent`, `.arena-rank--bronze|silver|gold|master`, and responsive `.arena-scorecard-grid` helpers; refactored `RadarChart5D.tsx` (CSS-var `--radar-*` SVG rings, spokes, polygon, dots, and labels), `ScorecardViewShell.tsx` (with `AppPageTopBar` and `⚙️` Settings trigger wired from `App.tsx`), `SelfReviewPanel.tsx`, `BadgeCabinetView.tsx` (dual-polarity Bronze/Silver/Gold/Master rank badges), and `AnnotatedDiaryView.tsx` (journal cards, themed `<select>`, semantic Win/Draw/Loss badges) onto `.arena-shell`, floating frosted panels, and adaptive light/dark + per-theme accent tokens with zero hardcoded Tailwind palette classes; added unit tests (`ScorecardViewShell.test.tsx`, `GamificationUi.test.tsx`, `AnnotatedDiaryView.test.tsx`) and `frontend/e2e/profile-postgame-theme.spec.ts` verifying live morphing and zero overflow across 5 landscape viewports in light & dark moods (`REQ-VIS-010`).
+
 ## [0.7.1] - 2026-12-24
 
 ### Added

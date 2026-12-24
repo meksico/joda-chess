@@ -18,6 +18,7 @@ import type {
   Lang,
 } from '../shared/types';
 import { FatigueBanner } from './FatigueBanner';
+import { AppPageTopBar } from './LearnArenaChrome';
 
 export interface AnnotatedDiaryViewProps {
   t: CopyDictionary;
@@ -45,9 +46,9 @@ const DIARY_PAGE_LIMIT = 10;
 const NOTES_PREVIEW_CHARS = 180;
 
 const RESULT_BADGE_CLASSES: Record<GameResult, string> = {
-  win: 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200',
-  draw: 'border-amber-400/70 bg-amber-500/20 text-amber-200',
-  loss: 'border-rose-400/70 bg-rose-500/20 text-rose-200',
+  win: 'arena-card--success',
+  draw: 'arena-card--warning',
+  loss: 'arena-card--danger',
 };
 
 function isSilmanImbalanceKey(value: string): value is SilmanImbalanceKey {
@@ -194,454 +195,438 @@ export function AnnotatedDiaryView({
     <main
       id={ANCHORS.annotatedDiary}
       aria-label={d.viewAria}
-      className="flex h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      <header className="flex h-[36px] shrink-0 min-w-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onBackToBoard}
-            className="min-h-[26px] shrink-0 rounded-md border border-slate-600 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {t.backBoard}
-          </button>
-          <span aria-hidden="true" className="shrink-0 text-sm">
-            📓
-          </span>
-          <h1 className="m-0 truncate text-xs font-extrabold text-slate-50 sm:text-sm">
-            {d.title}
-          </h1>
-          {diaryData && (
-            <span className="hidden shrink-0 rounded-full border border-sky-400/50 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-200 sm:inline-block">
-              {d.subtitle(diaryData.total)}
+      <AppPageTopBar
+        leftSlot={
+          <>
+            <span aria-hidden="true" className="shrink-0 text-sm">
+              📓
             </span>
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
+            <h1 className="m-0 truncate text-xs font-extrabold text-[var(--topbar-text)] sm:text-sm">
+              {d.title}
+            </h1>
+            {diaryData && (
+              <span className="arena-topbar-pill--accent hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline-block">
+                {d.subtitle(diaryData.total)}
+              </span>
+            )}
+          </>
+        }
+        rightSlot={
           <button
             type="button"
             onClick={onOpenBadges}
-            className="min-h-[26px] rounded-md border border-amber-500/50 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+            className="arena-topbar-pill--warning min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
           >
             🏅 {d.openBadgesBtn}
           </button>
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="hidden min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700 sm:inline-flex sm:items-center"
-          >
-            ⚙️ {t.gamification.openSettingsBtn}
-          </button>
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={t.switchLangAria}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {lang.toUpperCase()}
-          </button>
-        </div>
-      </header>
+        }
+        lang={lang}
+        switchLangAria={t.switchLangAria}
+        onToggleLang={onToggleLang}
+        settingsAria={t.gamification.openSettingsBtn}
+        onOpenSettings={onOpenSettings}
+        backBoardLabel={t.backBoard}
+        onBackToBoard={onBackToBoard}
+      />
 
       <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
-      <section
-        id={ANCHORS.annotatedDiarySummary}
-        aria-label={d.summaryAria}
-        className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 bg-slate-900/75 px-2.5 py-1.5 text-[10px]"
-      >
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-200">
-            <span aria-hidden="true">✓</span>
-            {d.kpiQualifiedLabel}: {d.kpiQualifiedProgress(qualifiedCount, 10)}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2 py-0.5 font-bold text-indigo-200">
-            <span aria-hidden="true">🧭</span>
-            {d.kpiMove12Label}: {d.kpiMove12Progress(move12Count, 10)}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-semibold text-slate-300">
-            {d.kpiTotalLabel}: {totalMatches}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onStartRapidMove12}
-          className="min-h-[26px] shrink-0 rounded-md border border-sky-400/70 bg-sky-600 px-2.5 text-[10px] font-bold text-white hover:bg-sky-500"
-        >
-          ⏱️ {d.startRapidCta}
-        </button>
-      </section>
-
-      <section
-        id={ANCHORS.annotatedDiaryFilters}
-        aria-label={d.filtersAria}
-        className="flex shrink-0 flex-col gap-1.5 border-b border-slate-800 bg-slate-900/40 px-2.5 py-1.5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div
-            role="group"
-            aria-label={d.modeFilterAria}
-            className="flex flex-wrap items-center gap-1"
+      <div className="arena-page-stage flex">
+        <div className="arena-hub-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <section
+            id={ANCHORS.annotatedDiarySummary}
+            aria-label={d.summaryAria}
+            className="arena-panel-header flex shrink-0 flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 text-[10px]"
           >
-            {DIARY_MODE_FILTERS.map((item) => {
-              const active = mode === item;
-              return (
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className="arena-card--success inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-bold">
+                <span aria-hidden="true">✓</span>
+                {d.kpiQualifiedLabel}: {d.kpiQualifiedProgress(qualifiedCount, 10)}
+              </span>
+              <span className="arena-card--purple inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-bold">
+                <span aria-hidden="true">🧭</span>
+                {d.kpiMove12Label}: {d.kpiMove12Progress(move12Count, 10)}
+              </span>
+              <span className="arena-panel-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold">
+                {d.kpiTotalLabel}: {totalMatches}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onStartRapidMove12}
+              className="arena-btn--primary min-h-[26px] shrink-0 rounded-md px-2.5 text-[10px] font-bold"
+            >
+              ⏱️ {d.startRapidCta}
+            </button>
+          </section>
+
+          <section
+            id={ANCHORS.annotatedDiaryFilters}
+            aria-label={d.filtersAria}
+            className="arena-divider flex shrink-0 flex-col gap-1.5 border-b px-2.5 py-1.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div
+                role="group"
+                aria-label={d.modeFilterAria}
+                className="flex flex-wrap items-center gap-1"
+              >
+                {DIARY_MODE_FILTERS.map((item) => {
+                  const active = mode === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        onChangeFilters({
+                          mode: item,
+                          imbalance,
+                          qualifiedOnly,
+                        })
+                      }
+                      className={`min-h-[26px] rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                        active ? 'arena-chip--selected' : 'arena-chip'
+                      }`}
+                    >
+                      {d.modeLabels[item]}
+                    </button>
+                  );
+                })}
                 <button
-                  key={item}
                   type="button"
-                  aria-pressed={active}
+                  aria-pressed={qualifiedOnly}
                   onClick={() =>
                     onChangeFilters({
-                      mode: item,
+                      mode,
                       imbalance,
-                      qualifiedOnly,
+                      qualifiedOnly: !qualifiedOnly,
                     })
                   }
-                  className={`min-h-[26px] rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors ${
-                    active
-                      ? 'border-sky-400 bg-sky-500/25 text-sky-100'
-                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  className={`min-h-[26px] rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                    qualifiedOnly ? 'arena-chip--active' : 'arena-chip'
                   }`}
                 >
-                  {d.modeLabels[item]}
+                  {d.qualifiedOnlyBtn}
                 </button>
-              );
-            })}
-            <button
-              type="button"
-              aria-pressed={qualifiedOnly}
-              onClick={() =>
-                onChangeFilters({
-                  mode,
-                  imbalance,
-                  qualifiedOnly: !qualifiedOnly,
-                })
-              }
-              className={`min-h-[26px] rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors ${
-                qualifiedOnly
-                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
-                  : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              {d.qualifiedOnlyBtn}
-            </button>
-          </div>
+              </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <label
-              htmlFor={imbalanceSelectId}
-              className="text-[10px] font-semibold text-slate-300"
-            >
-              {d.imbalanceFilterLabel}
-            </label>
-            <select
-              id={imbalanceSelectId}
-              value={imbalance ?? ''}
-              onChange={(event) => {
-                const raw = event.target.value;
-                onChangeFilters({
-                  mode,
-                  imbalance: isSilmanImbalanceKey(raw) ? raw : undefined,
-                  qualifiedOnly,
-                });
-              }}
-              className="min-h-[26px] max-w-[180px] rounded-md border border-slate-700 bg-slate-800 px-2 text-[10px] font-semibold text-slate-100"
-            >
-              <option value="">{d.imbalanceAllOption}</option>
-              {SILMAN_IMBALANCE_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {srCopy.imbalanceLabels[key]}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <label
+                  htmlFor={imbalanceSelectId}
+                  className="arena-text-soft text-[10px] font-semibold"
+                >
+                  {d.imbalanceFilterLabel}
+                </label>
+                <select
+                  id={imbalanceSelectId}
+                  value={imbalance ?? ''}
+                  onChange={(event) => {
+                    const raw = event.target.value;
+                    onChangeFilters({
+                      mode,
+                      imbalance: isSilmanImbalanceKey(raw) ? raw : undefined,
+                      qualifiedOnly,
+                    });
+                  }}
+                  className="arena-input min-h-[26px] max-w-[180px] rounded-md px-2 text-[10px] font-semibold"
+                >
+                  <option value="">{d.imbalanceAllOption}</option>
+                  {SILMAN_IMBALANCE_KEYS.map((key) => (
+                    <option key={key} value={key}>
+                      {srCopy.imbalanceLabels[key]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
-          <span>{d.matchesCount(items.length, totalMatches)}</span>
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={() => onChangeFilters({ mode: 'all' })}
-              className="rounded border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-200 hover:bg-slate-700"
-            >
-              {d.resetFiltersBtn}
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section
-        id={ANCHORS.annotatedDiaryList}
-        aria-label={d.listAria}
-        className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2"
-      >
-        {loading ? (
-          <div
-            role="status"
-            aria-busy="true"
-            className="flex h-full items-center justify-center text-xs font-semibold text-slate-300"
-          >
-            {d.loading}
-          </div>
-        ) : loadError && items.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-            <p className="m-0 text-xs font-semibold text-rose-300">{d.loadError}</p>
-            <button
-              type="button"
-              onClick={() => setReloadTick((prev) => prev + 1)}
-              className="min-h-[32px] rounded-lg border border-sky-400 bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-500"
-            >
-              {d.retryBtn}
-            </button>
-          </div>
-        ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-center">
-            <p className="m-0 text-xs font-extrabold text-slate-100">
-              {hasActiveFilter ? d.emptyFilteredTitle : d.emptyTitle}
-            </p>
-            {!hasActiveFilter && (
-              <p className="m-0 max-w-md text-[11px] leading-relaxed text-slate-300">
-                {d.emptyDesc}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="arena-text-muted flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <span>{d.matchesCount(items.length, totalMatches)}</span>
               {hasActiveFilter && (
                 <button
                   type="button"
                   onClick={() => onChangeFilters({ mode: 'all' })}
-                  className="min-h-[30px] rounded-lg border border-slate-600 bg-slate-800 px-3 text-xs font-bold text-slate-100 hover:bg-slate-700"
+                  className="arena-btn rounded px-2 py-0.5 text-[10px] font-bold"
                 >
                   {d.resetFiltersBtn}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onStartRapidMove12}
-                className="min-h-[30px] rounded-lg border border-sky-400 bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-500"
-              >
-                ⏱️ {d.startRapidCta}
-              </button>
             </div>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((game) => {
-                const review = game.selfReview;
-                const qualified = isPersistedSelfReviewQualified(review);
-                const notes = review?.unassistedNotes?.trim() ?? '';
-                const isLongNotes = notes.length > NOTES_PREVIEW_CHARS;
-                const isExpanded = Boolean(expandedNotesById[game.gameId]);
-                const displayedNotes =
-                  isLongNotes && !isExpanded
-                    ? `${notes.slice(0, NOTES_PREVIEW_CHARS).trimEnd()}…`
-                    : notes;
-                const move12Tags = review?.move12Imbalances ?? [];
-                const turningPoints = review?.turningPoints ?? [];
-                const scores = game.scores5d;
-                const overall5d = Math.round(
-                  (scores.material +
-                    scores.tactics +
-                    scores.calculation +
-                    scores.kingSafety +
-                    scores.tempo) /
-                    5,
-                );
+          </section>
 
-                return (
-                  <article
-                    key={game.gameId}
-                    data-game-id={game.gameId}
-                    data-qualified={qualified ? 'true' : 'false'}
-                    className={`flex min-w-0 flex-col justify-between gap-2 rounded-xl border p-2.5 ${
-                      qualified
-                        ? 'border-emerald-500/50 bg-slate-900/90'
-                        : 'border-slate-800 bg-slate-900/75'
-                    }`}
-                  >
-                    <div className="flex min-w-0 flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1">
-                          {game.result && (
-                            <span
-                              className={`rounded-full border px-1.5 py-0.5 text-[9px] font-extrabold ${RESULT_BADGE_CLASSES[game.result]}`}
-                            >
-                              {d.resultLabels[game.result]}
-                            </span>
-                          )}
-                          <span className="rounded-full border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-200">
-                            {game.mode === 'rapid_training'
-                              ? `${d.modeLabels.rapid_training}${game.timeControl ? ` · ${game.timeControl}` : ''}`
-                              : d.modeLabels.sparring}
-                          </span>
-                          <span className="text-[9px] font-semibold text-slate-400">
-                            Lv{game.level}
-                            {game.movesCount ? ` · ${d.movesCountLabel(game.movesCount)}` : ''}
-                          </span>
-                        </div>
-                        <span className="shrink-0 font-mono text-[9px] text-slate-400">
-                          {formatSavedDate(game.savedAt)}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1 text-[9px]">
-                        <span
-                          className={`rounded-full border px-1.5 py-0.5 font-bold ${
-                            qualified
-                              ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                              : 'border-amber-500/50 bg-amber-500/15 text-amber-200'
-                          }`}
-                        >
-                          {qualified ? `✓ ${d.qualifiedBadge}` : d.earlyRevealBadge}
-                        </span>
-                        {review && (
-                          <span className="rounded-full border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">
-                            {d.wordCountLabel(review.wordCount)} ·{' '}
-                            {d.variationCountLabel(review.variationCount)}
-                          </span>
-                        )}
-                        <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 font-mono font-bold text-sky-200">
-                          5D {overall5d}
-                        </span>
-                      </div>
-
-                      {move12Tags.length > 0 && (
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[9px] font-bold tracking-wide text-indigo-300 uppercase">
-                            {d.move12SectionLabel}
-                          </span>
-                          <div className="flex flex-wrap gap-1">
-                            {move12Tags.map((tag) => {
-                              const clean = tag.trim().toLowerCase();
-                              const label = isSilmanImbalanceKey(clean)
-                                ? srCopy.imbalanceLabels[clean]
-                                : tag;
-                              return (
-                                <span
-                                  key={tag}
-                                  className="rounded-md border border-indigo-400/50 bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-bold text-indigo-100"
-                                >
-                                  {label}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {(turningPoints.length > 0 || game.turningPoint) && (
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[9px] font-bold tracking-wide text-amber-300 uppercase">
-                            {d.turningPointsSectionLabel}
-                          </span>
-                          <div className="flex flex-wrap gap-1">
-                            {turningPoints.map((tp) => {
-                              const label = isPresetTurningPointKey(tp)
-                                ? srCopy.presetTurningPoints[tp]
-                                : tp;
-                              return (
-                                <span
-                                  key={tp}
-                                  className="rounded-md border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-amber-100"
-                                >
-                                  {label}
-                                </span>
-                              );
-                            })}
-                            {game.turningPoint && !turningPoints.includes(game.turningPoint) && (
-                              <span className="rounded-md border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-200">
-                                {game.turningPoint}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {notes && (
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[9px] font-bold tracking-wide text-slate-400 uppercase">
-                            {d.notesSectionLabel}
-                          </span>
-                          <p className="m-0 break-words text-[11px] leading-snug text-slate-200">
-                            {displayedNotes}
-                          </p>
-                          {isLongNotes && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedNotesById((prev) => ({
-                                  ...prev,
-                                  [game.gameId]: !prev[game.gameId],
-                                }))
-                              }
-                              className="self-start text-[10px] font-bold text-sky-300 underline hover:text-sky-200"
-                            >
-                              {isExpanded ? d.collapseNotesBtn : d.expandNotesBtn}
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {game.highlightMove && (
-                        <div className="truncate text-[10px] text-slate-400">
-                          <span className="font-bold text-slate-300">{d.highlightMoveLabel}:</span>{' '}
-                          {game.highlightMove}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800 pt-2">
-                      <div className="flex flex-wrap items-center gap-1 font-mono text-[9px] text-slate-400">
-                        <span>M:{scores.material}</span>
-                        <span>T:{scores.tactics}</span>
-                        <span>C:{scores.calculation}</span>
-                        <span>K:{scores.kingSafety}</span>
-                        <span>Tp:{scores.tempo}</span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => onOpenScorecard(game.gameId, 'review')}
-                          className="min-h-[26px] rounded-md border border-slate-600 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-                        >
-                          {d.editReviewBtn}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenScorecard(game.gameId, 'radar')}
-                          className="min-h-[26px] rounded-md border border-sky-400/70 bg-sky-500/20 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/30"
-                        >
-                          📊 {d.openScorecardBtn}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {diaryData?.hasMore && diaryData.nextCursor && (
+          <section
+            id={ANCHORS.annotatedDiaryList}
+            aria-label={d.listAria}
+            className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2"
+          >
+            {loading ? (
               <div
-                id={ANCHORS.annotatedDiaryPagination}
-                aria-label={d.paginationAria}
-                className="mt-3 flex justify-center pb-2"
+                role="status"
+                aria-busy="true"
+                className="arena-text-soft flex h-full items-center justify-center text-xs font-semibold"
               >
+                {d.loading}
+              </div>
+            ) : loadError && items.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                <p className="arena-text-danger m-0 text-xs font-semibold">{d.loadError}</p>
                 <button
                   type="button"
-                  disabled={loadingMore}
-                  onClick={() => void handleLoadMore()}
-                  className="min-h-[32px] rounded-lg border border-sky-400/70 bg-sky-600 px-4 text-xs font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+                  onClick={() => setReloadTick((prev) => prev + 1)}
+                  className="arena-btn--primary min-h-[32px] rounded-lg px-3 text-xs font-bold"
                 >
-                  {loadingMore ? d.loadingMoreBtn : d.loadMoreBtn}
+                  {d.retryBtn}
                 </button>
               </div>
+            ) : items.length === 0 ? (
+              <div className="arena-surface-subtle flex flex-col items-center justify-center gap-2 p-4 text-center">
+                <p className="arena-text m-0 text-xs font-extrabold">
+                  {hasActiveFilter ? d.emptyFilteredTitle : d.emptyTitle}
+                </p>
+                {!hasActiveFilter && (
+                  <p className="arena-text-soft m-0 max-w-md text-[11px] leading-relaxed">
+                    {d.emptyDesc}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {hasActiveFilter && (
+                    <button
+                      type="button"
+                      onClick={() => onChangeFilters({ mode: 'all' })}
+                      className="arena-btn min-h-[30px] rounded-lg px-3 text-xs font-bold"
+                    >
+                      {d.resetFiltersBtn}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onStartRapidMove12}
+                    className="arena-btn--primary min-h-[30px] rounded-lg px-3 text-xs font-bold"
+                  >
+                    ⏱️ {d.startRapidCta}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((game) => {
+                    const review = game.selfReview;
+                    const qualified = isPersistedSelfReviewQualified(review);
+                    const notes = review?.unassistedNotes?.trim() ?? '';
+                    const isLongNotes = notes.length > NOTES_PREVIEW_CHARS;
+                    const isExpanded = Boolean(expandedNotesById[game.gameId]);
+                    const displayedNotes =
+                      isLongNotes && !isExpanded
+                        ? `${notes.slice(0, NOTES_PREVIEW_CHARS).trimEnd()}…`
+                        : notes;
+                    const move12Tags = review?.move12Imbalances ?? [];
+                    const turningPoints = review?.turningPoints ?? [];
+                    const scores = game.scores5d;
+                    const overall5d = Math.round(
+                      (scores.material +
+                        scores.tactics +
+                        scores.calculation +
+                        scores.kingSafety +
+                        scores.tempo) /
+                        5,
+                    );
+
+                    return (
+                      <article
+                        key={game.gameId}
+                        data-game-id={game.gameId}
+                        data-qualified={qualified ? 'true' : 'false'}
+                        className={`flex min-w-0 flex-col justify-between gap-2 p-2.5 ${
+                          qualified ? 'arena-surface-card--success' : 'arena-surface-card'
+                        }`}
+                      >
+                        <div className="flex min-w-0 flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1">
+                              {game.result && (
+                                <span
+                                  className={`rounded-full border px-1.5 py-0.5 text-[9px] font-extrabold ${RESULT_BADGE_CLASSES[game.result]}`}
+                                >
+                                  {d.resultLabels[game.result]}
+                                </span>
+                              )}
+                              <span className="arena-panel-badge rounded-full px-1.5 py-0.5 text-[9px] font-bold">
+                                {game.mode === 'rapid_training'
+                                  ? `${d.modeLabels.rapid_training}${game.timeControl ? ` · ${game.timeControl}` : ''}`
+                                  : d.modeLabels.sparring}
+                              </span>
+                              <span className="arena-text-muted text-[9px] font-semibold">
+                                Lv{game.level}
+                                {game.movesCount ? ` · ${d.movesCountLabel(game.movesCount)}` : ''}
+                              </span>
+                            </div>
+                            <span className="arena-text-muted shrink-0 font-mono text-[9px]">
+                              {formatSavedDate(game.savedAt)}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1 text-[9px]">
+                            <span
+                              className={`rounded-full border px-1.5 py-0.5 font-bold ${
+                                qualified ? 'arena-card--success' : 'arena-card--warning'
+                              }`}
+                            >
+                              {qualified ? `✓ ${d.qualifiedBadge}` : d.earlyRevealBadge}
+                            </span>
+                            {review && (
+                              <span className="arena-panel-badge rounded-full px-1.5 py-0.5 font-mono">
+                                {d.wordCountLabel(review.wordCount)} ·{' '}
+                                {d.variationCountLabel(review.variationCount)}
+                              </span>
+                            )}
+                            <span className="arena-card--info rounded-full border px-1.5 py-0.5 font-mono font-bold">
+                              5D {overall5d}
+                            </span>
+                          </div>
+
+                          {move12Tags.length > 0 && (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="arena-text-purple text-[9px] font-bold tracking-wide uppercase">
+                                {d.move12SectionLabel}
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {move12Tags.map((tag) => {
+                                  const clean = tag.trim().toLowerCase();
+                                  const label = isSilmanImbalanceKey(clean)
+                                    ? srCopy.imbalanceLabels[clean]
+                                    : tag;
+                                  return (
+                                    <span
+                                      key={tag}
+                                      className="arena-card--purple rounded-md border px-1.5 py-0.5 text-[9px] font-bold"
+                                    >
+                                      {label}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {(turningPoints.length > 0 || game.turningPoint) && (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="arena-text-warning text-[9px] font-bold tracking-wide uppercase">
+                                {d.turningPointsSectionLabel}
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {turningPoints.map((tp) => {
+                                  const label = isPresetTurningPointKey(tp)
+                                    ? srCopy.presetTurningPoints[tp]
+                                    : tp;
+                                  return (
+                                    <span
+                                      key={tp}
+                                      className="arena-card--warning rounded-md border px-1.5 py-0.5 text-[9px] font-semibold"
+                                    >
+                                      {label}
+                                    </span>
+                                  );
+                                })}
+                                {game.turningPoint && !turningPoints.includes(game.turningPoint) && (
+                                  <span className="arena-panel-badge rounded-md px-1.5 py-0.5 text-[9px] font-semibold">
+                                    {game.turningPoint}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {notes && (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="arena-text-muted text-[9px] font-bold tracking-wide uppercase">
+                                {d.notesSectionLabel}
+                              </span>
+                              <p className="arena-text-soft m-0 break-words text-[11px] leading-snug">
+                                {displayedNotes}
+                              </p>
+                              {isLongNotes && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedNotesById((prev) => ({
+                                      ...prev,
+                                      [game.gameId]: !prev[game.gameId],
+                                    }))
+                                  }
+                                  className="arena-panel-accent self-start text-[10px] font-bold underline"
+                                >
+                                  {isExpanded ? d.collapseNotesBtn : d.expandNotesBtn}
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {game.highlightMove && (
+                            <div className="arena-text-muted truncate text-[10px]">
+                              <span className="arena-text-soft font-bold">
+                                {d.highlightMoveLabel}:
+                              </span>{' '}
+                              {game.highlightMove}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="arena-divider flex flex-wrap items-center justify-between gap-1.5 border-t pt-2">
+                          <div className="arena-text-muted flex flex-wrap items-center gap-1 font-mono text-[9px]">
+                            <span>M:{scores.material}</span>
+                            <span>T:{scores.tactics}</span>
+                            <span>C:{scores.calculation}</span>
+                            <span>K:{scores.kingSafety}</span>
+                            <span>Tp:{scores.tempo}</span>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => onOpenScorecard(game.gameId, 'review')}
+                              className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                            >
+                              {d.editReviewBtn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onOpenScorecard(game.gameId, 'radar')}
+                              className="arena-btn--accent min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                            >
+                              📊 {d.openScorecardBtn}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {diaryData?.hasMore && diaryData.nextCursor && (
+                  <div
+                    id={ANCHORS.annotatedDiaryPagination}
+                    aria-label={d.paginationAria}
+                    className="mt-3 flex justify-center pb-2"
+                  >
+                    <button
+                      type="button"
+                      disabled={loadingMore}
+                      onClick={() => void handleLoadMore()}
+                      className="arena-btn--primary min-h-[32px] rounded-lg px-4 text-xs font-bold disabled:opacity-60"
+                    >
+                      {loadingMore ? d.loadingMoreBtn : d.loadMoreBtn}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
-      </section>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
