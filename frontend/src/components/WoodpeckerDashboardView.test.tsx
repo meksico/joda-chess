@@ -182,4 +182,43 @@ describe('WoodpeckerDashboardView (#72, REQ-WP-003, REQ-UX-010)', () => {
     fireEvent.click(screen.getByRole('button', { name: /WP-5\.1\.4/i }));
     expect(onOpenModule).toHaveBeenCalledWith('wp_5_1_4', 'practice');
   });
+
+  it('aligns WoodpeckerDashboardView onto arena-shell, AppPageTopBar with Settings, floating hub panes, and theme progress tokens (#106)', async () => {
+    const api = createMockApi(buildCyclesResponse());
+    const onOpenSettings = vi.fn();
+
+    const { container } = render(
+      <WoodpeckerDashboardView
+        t={COPY.en}
+        lang="en"
+        selectedCycle={2}
+        api={api}
+        onSelectCycle={vi.fn()}
+        onOpenModule={vi.fn()}
+        onOpenRoadmap={vi.fn()}
+        onOpenSettings={onOpenSettings}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.woodpeckerDashboardCycles)).not.toBeNull();
+    });
+
+    expect(document.getElementById(ANCHORS.woodpeckerDashboard)).toHaveClass('arena-shell');
+    expect(container.querySelector('header')).toHaveClass('arena-topbar');
+    expect(document.getElementById(ANCHORS.woodpeckerDashboardCycles)).toHaveClass(
+      'arena-hub-panel',
+    );
+    expect(document.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('button', { name: /Resume Cycle 2/i })).toHaveClass(
+      'arena-btn--primary',
+    );
+    expect(container.querySelectorAll('.arena-progress-track').length).toBeGreaterThanOrEqual(14);
+    expect(container.querySelectorAll('.arena-progress-fill').length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
 });

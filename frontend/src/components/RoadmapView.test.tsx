@@ -465,4 +465,164 @@ describe('RoadmapView (#38, #50)', () => {
     expect(document.querySelector('[data-color-tier-group="Orange"]')).toBeNull();
     expect(document.querySelector('[data-color-tier-group="Green"]')).not.toBeNull();
   });
+
+  it('aligns RoadmapView onto arena-shell, AppPageTopBar with Settings, floating hub panes, and Phase 6 adaptive color-tier classes (#106)', async () => {
+    const user = userEvent.setup();
+    const onOpenSettings = vi.fn();
+    const phase6Sample: CurriculumPhasesResponse = {
+      ...SAMPLE_PHASES,
+      activeReleases: ['v0.2.0', 'v0.3.0', 'v0.4.0'],
+      phases: SAMPLE_PHASES.phases.map((item) =>
+        item.phase.phaseId !== 'phase_6'
+          ? item
+          : {
+              ...item,
+              unlocked: true,
+              totalModules: 3,
+              playableModules: 3,
+              masteredModules: 1,
+              earnedStars: 3,
+              maxStars: 9,
+              modules: [
+                {
+                  module: {
+                    moduleId: 'yu_6_1_1',
+                    code: 'YU-6.1.1',
+                    phaseId: 'phase_6',
+                    tierCode: '6.1',
+                    order: 1,
+                    title: { en: 'Mating Motifs', uk: 'Матові мотиви' },
+                    objective: { en: 'Score >=17/24.', uk: 'Наберіть >=17/24.' },
+                    subTier: 'Orange',
+                    playableInRelease: 'v0.4.0',
+                    primaryMode: 'LESSON_EXAM',
+                    isDiagnosticMix: true,
+                    hintsEnabled: false,
+                    sessionDrawCount: 12,
+                    poolSize: 12,
+                    skillWeights: { material: 0.2, tactics: 0.3, calculation: 0.2, kingSafety: 0.15, tempo: 0.15 },
+                    exitGate: { ruleType: 'exam_points', minExamPoints: 17, starRubric: { oneStarMin: 54, twoStarMin: 71, threeStarMin: 88 } },
+                  },
+                  progress: {
+                    uid: 'u',
+                    moduleId: 'yu_6_1_1',
+                    phaseId: 'phase_6',
+                    status: 'mastered',
+                    bestScore100: 92,
+                    stars: 3,
+                    currentStreak: 1,
+                    bestStreak: 1,
+                    attemptsCount: 1,
+                    updatedAt: '',
+                  },
+                },
+                {
+                  module: {
+                    moduleId: 'yu_6_2_1',
+                    code: 'YU-6.2.1',
+                    phaseId: 'phase_6',
+                    tierCode: '6.2',
+                    order: 19,
+                    title: { en: 'Blue Synthesis', uk: 'Синій синтез' },
+                    objective: { en: 'Score >=17/24.', uk: 'Наберіть >=17/24.' },
+                    subTier: 'Blue',
+                    playableInRelease: 'v0.4.0',
+                    primaryMode: 'LESSON_EXAM',
+                    isDiagnosticMix: true,
+                    hintsEnabled: false,
+                    sessionDrawCount: 12,
+                    poolSize: 12,
+                    skillWeights: { material: 0.2, tactics: 0.3, calculation: 0.2, kingSafety: 0.15, tempo: 0.15 },
+                    exitGate: { ruleType: 'exam_points', minExamPoints: 17, starRubric: { oneStarMin: 54, twoStarMin: 71, threeStarMin: 88 } },
+                  },
+                  progress: {
+                    uid: 'u',
+                    moduleId: 'yu_6_2_1',
+                    phaseId: 'phase_6',
+                    status: 'unlocked',
+                    bestScore100: 0,
+                    stars: 0,
+                    currentStreak: 0,
+                    bestStreak: 0,
+                    attemptsCount: 0,
+                    updatedAt: '',
+                  },
+                },
+                {
+                  module: {
+                    moduleId: 'yu_6_3_1',
+                    code: 'YU-6.3.1',
+                    phaseId: 'phase_6',
+                    tierCode: '6.3',
+                    order: 37,
+                    title: { en: 'Green Mastery', uk: 'Зелена майстерність' },
+                    objective: { en: 'Score >=17/24.', uk: 'Наберіть >=17/24.' },
+                    subTier: 'Green',
+                    playableInRelease: 'v0.4.0',
+                    primaryMode: 'LESSON_EXAM',
+                    isDiagnosticMix: true,
+                    hintsEnabled: false,
+                    sessionDrawCount: 12,
+                    poolSize: 12,
+                    skillWeights: { material: 0.2, tactics: 0.3, calculation: 0.2, kingSafety: 0.15, tempo: 0.15 },
+                    exitGate: { ruleType: 'exam_points', minExamPoints: 17, starRubric: { oneStarMin: 54, twoStarMin: 71, threeStarMin: 88 } },
+                  },
+                  progress: {
+                    uid: 'u',
+                    moduleId: 'yu_6_3_1',
+                    phaseId: 'phase_6',
+                    status: 'locked',
+                    bestScore100: 0,
+                    stars: 0,
+                    currentStreak: 0,
+                    bestStreak: 0,
+                    attemptsCount: 0,
+                    updatedAt: '',
+                  },
+                },
+              ],
+            },
+      ),
+    };
+    const api = createMockApi({ getCurriculumPhases: vi.fn(async () => phase6Sample) });
+
+    const { container } = render(
+      <RoadmapView
+        t={COPY.en}
+        lang="en"
+        selectedPhase="phase_6"
+        api={api}
+        activeReleases={['v0.2.0', 'v0.3.0', 'v0.4.0']}
+        onSelectPhase={vi.fn()}
+        onOpenModule={vi.fn()}
+        onOpenSettings={onOpenSettings}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.roadmapDrawerPhaseList)).not.toBeNull();
+    });
+
+    expect(document.getElementById(ANCHORS.roadmapDrawer)).toHaveClass('arena-shell');
+    expect(container.querySelector('header')).toHaveClass('arena-topbar');
+    expect(document.getElementById(ANCHORS.roadmapDrawerPhaseList)).toHaveClass('arena-hub-panel');
+    expect(document.getElementById(ANCHORS.roadmapDrawerTierList)).toHaveClass('arena-hub-panel');
+    expect(screen.getByRole('button', { name: /^Open Lesson →$/i })).toHaveClass(
+      'arena-btn--primary',
+    );
+    expect(document.querySelector('[data-color-tier-group="Orange"]')).toHaveClass(
+      'arena-card--orange',
+    );
+    expect(document.querySelector('[data-color-tier-group="Blue"]')).toHaveClass(
+      'arena-card--info',
+    );
+    expect(document.querySelector('[data-color-tier-group="Green"]')).toHaveClass(
+      'arena-card--success',
+    );
+
+    await user.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
 });
