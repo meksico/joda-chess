@@ -252,7 +252,7 @@ export function Move12CheckInModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-1.5 sm:p-2">
+    <div className="arena-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-2">
       <div
         ref={dialogRef}
         id={ANCHORS.move12CheckinModal}
@@ -266,22 +266,22 @@ export function Move12CheckInModal({
           transform: dragOffsetY > 0 ? `translate3d(0, ${dragOffsetY}px, 0)` : undefined,
           transition: isDragging ? 'none' : 'transform 160ms ease-out',
         }}
-        className="flex max-h-[calc(100dvh-0.75rem)] w-full max-w-lg flex-col gap-2 overflow-y-auto rounded-2xl border border-amber-400/70 bg-slate-900 p-2.5 text-slate-100 shadow-2xl sm:p-3"
+        className="arena-modal-card flex max-h-[calc(100dvh-0.75rem)] w-full max-w-lg flex-col gap-2 overflow-y-auto rounded-2xl p-2.5 sm:p-3"
       >
         {/* Top grab-handle & header region (supports touch/pointer swipe-down dismissal) */}
         <div
           ref={swipeHandleRef}
           data-testid="move12-swipe-header"
-          className="flex flex-col gap-1 border-b border-slate-800 pb-1.5"
+          className="arena-divider flex flex-col gap-1 border-b pb-1.5"
         >
-          <div className="mx-auto h-1 w-10 rounded-full bg-slate-600/80" aria-hidden="true" />
+          <div className="arena-drag-handle mx-auto h-1 w-10 rounded-full" aria-hidden="true" />
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <span aria-hidden="true">🧭</span>
-              <h2 className="m-0 truncate text-xs font-extrabold text-amber-200 sm:text-sm">
+              <h2 className="arena-text-warning m-0 truncate text-xs font-extrabold sm:text-sm">
                 {m.modalTitle}
               </h2>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+              <span className="arena-panel-badge rounded px-1.5 py-0.5 text-[10px] font-bold">
                 {m.moveBadge(currentMove)}
               </span>
             </div>
@@ -292,9 +292,7 @@ export function Move12CheckInModal({
                 data-testid="move12-countdown"
                 aria-label={m.countdownAria(secondsLeft)}
                 className={`rounded-full border px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                  lowTime
-                    ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                    : 'border-amber-400/70 bg-amber-500/20 text-amber-100'
+                  lowTime ? 'arena-card--danger' : 'arena-card--warning'
                 }`}
               >
                 ⏱ {m.countdownLabel(secondsLeft)}
@@ -303,19 +301,19 @@ export function Move12CheckInModal({
                 type="button"
                 onClick={() => handleDismiss('dismissed')}
                 aria-label={m.closeAria}
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-600 bg-slate-800 text-xs font-bold text-slate-100 hover:bg-slate-700"
+                className="arena-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
               >
                 ✕
               </button>
             </div>
           </div>
-          <p className="m-0 text-[10px] font-semibold text-sky-200">{m.clockPausedNotice}</p>
+          <p className="arena-panel-accent m-0 text-[10px] font-semibold">{m.clockPausedNotice}</p>
         </div>
 
         <form onSubmit={handleFormSubmit} className="flex min-w-0 flex-col gap-2">
           {/* Step 1: Top 2 Silman Imbalances */}
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-[11px] font-bold text-slate-200">
+            <span className="arena-text-soft text-[11px] font-bold">
               {m.imbalancesPrompt(selectedImbalances.length, MOVE12_MAX_IMBALANCES)}
             </span>
             <div
@@ -332,10 +330,8 @@ export function Move12CheckInModal({
                     aria-pressed={selected}
                     data-move12-imbalance={key}
                     onClick={() => handleToggleImbalance(key)}
-                    className={`min-h-[28px] rounded-lg border px-2 py-0.5 text-[10px] font-bold transition-colors ${
-                      selected
-                        ? 'border-sky-400 bg-sky-500/25 text-sky-100 ring-1 ring-sky-400/50'
-                        : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    className={`min-h-[28px] rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                      selected ? 'arena-chip--selected' : 'arena-chip'
                     }`}
                   >
                     {t.selfReview.imbalanceLabels[key]}
@@ -349,7 +345,7 @@ export function Move12CheckInModal({
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor={ANCHORS.move12CheckinPlan}
-              className="text-[11px] font-bold text-slate-200"
+              className="arena-text-soft text-[11px] font-bold"
             >
               {m.planLabel}
             </label>
@@ -360,23 +356,23 @@ export function Move12CheckInModal({
               value={plan}
               onChange={(event) => setPlan(event.target.value)}
               placeholder={m.planPlaceholder}
-              className="w-full min-w-0 resize-none rounded-lg border border-slate-600 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500"
+              className="arena-input w-full min-w-0 resize-none rounded-lg px-2.5 py-1.5 text-xs"
             />
           </div>
 
           {/* Footer Actions */}
-          <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-800 pt-1.5">
+          <div className="arena-divider flex flex-wrap items-center justify-end gap-1.5 border-t pt-1.5">
             <button
               type="button"
               onClick={() => handleDismiss('dismissed')}
-              className="min-h-[32px] rounded-lg border border-slate-600 bg-slate-800 px-3 text-[11px] font-bold text-slate-200 hover:bg-slate-700"
+              className="arena-btn min-h-[32px] rounded-lg px-3 text-[11px] font-bold"
             >
               {m.skipBtn}
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="min-h-[32px] rounded-lg border border-emerald-400 bg-emerald-500 px-3 text-[11px] font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              className="arena-btn--primary min-h-[32px] rounded-lg px-3 text-[11px] font-extrabold disabled:opacity-50"
             >
               {m.submitBtn}
             </button>

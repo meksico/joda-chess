@@ -55,6 +55,9 @@ describe('boardThemes (#92)', () => {
       expect(meta.swatches.lip).toMatch(/^#[0-9a-f]{6}$/i);
       expect(meta.moodBg).toMatch(/^#[0-9a-f]{6}$/i);
       expect(['light', 'dark']).toContain(meta.moodSurface);
+      expect(meta.accent.solid).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(meta.accent.onSolid).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(meta.accent.text).toMatch(/^#[0-9a-f]{6}$/i);
     }
 
     const darkThemes = BOARD_THEMES.filter((item) => item.moodSurface === 'dark').map(

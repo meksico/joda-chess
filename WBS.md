@@ -1,8 +1,8 @@
-# Work Breakdown Structure (WBS) — JodaChess (`v0.1.0` → `v0.6.0`)
+# Work Breakdown Structure (WBS) — JodaChess (`v0.1.0` → `v0.7.0`)
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) — **`284 SP` cumulative** (`284 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Active) — **`302 SP` cumulative** (`284 SP` Done, `18 SP` Remaining)
 
 ---
 
@@ -33,8 +33,9 @@
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target (`v0.6.0` Complete — `10/10 SP`):**
-   - None — all `v0.6.0` items (`#100`, `#101`, Feature `#99`) are `DONE` (`0.6.1`). Ready for next milestone planning.
+1. **Active Target (`v0.7.0` — Global Board-Driven Theme System Across All Modules, `Σ 18 SP`):**
+   - [`#105`](https://github.com/meksico/joda-chess/issues/105) — **Build Global Board-Palette Theme Engine, Shared App Top Bar & Align 6 Global Overlays + `SignInView`/`PortraitGuard`** (`5 SP`, `P1`, Feature `#104`, `v0.7.0` — `IN PROGRESS`)
+   - Up next (`READY` — `13 SP`): [`#106`](https://github.com/meksico/joda-chess/issues/106) (`5 SP`), [`#107`](https://github.com/meksico/joda-chess/issues/107) (`5 SP`), [`#108`](https://github.com/meksico/joda-chess/issues/108) (`3 SP`)
 2. **Last Completed (`DONE` — `10/10 SP` in `v0.6.0` · `v0.5.0` Complete `14/14 SP`):**
    - [`#101`](https://github.com/meksico/joda-chess/issues/101) — **Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas** (`5 SP`, `P1`, Feature `#99`, `v0.6.0` — shipped `v0.6.1`)
    - [`#100`](https://github.com/meksico/joda-chess/issues/100) — **Implement Board-Matched Mood Stage, Unified Dark Top Bar, 4-Side Board Breathing Room & Floating Adaptive `CoachCorner` in `PlayArena`** (`5 SP`, `P1`, Feature `#99`, `v0.6.0` — shipped `v0.6.0`)
@@ -58,6 +59,7 @@
 | `v0.4.0` | Phase 5 Woodpecker (`woodpecker_cycles`, 700-puzzle CC0 bank, 7 Cycles) + Phase 6 Yusupov (`54` mod, 24-pt exams, cooldowns) + GA | Complete `174/174` playable curriculum (`Unrated→2100+`), Annotated Diary, all 32 badges verified & Cloud Run GA | 65 | 65 |
 | `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (single board across all 9 views) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 9 views incl. 174 Lesson tabs & Settings picker | 14 | 14 |
 | `v0.6.0` | Board-Matched Mood Stage, Unified Dark Top Bar & Floating Adaptive Arena Layout | Always-on mood canvas, full-width `#0b0e14` top bar, 4-side board breathing room & floating adaptive side panel (`PlayArena` + 8 learn arenas) | 10 | 10 |
+| `v0.7.0` | Global Board-Driven Theme System Across All Modules (Option A: Full Palette Harmony) | Single board-driven theme cascade across all 17 screens & 6 global overlays + per-theme WCAG AA accents + static theme guard | 18 | 0 |
 
 ---
 
@@ -157,6 +159,11 @@
 | [`#99`](https://github.com/meksico/joda-chess/issues/99) | **[FEAT] Board-Matched Mood Stage, Unified Top Bar & Floating Adaptive Arena Layout** | Feature | P1 - High | Σ 10 | DONE | `10.98M (765k/10.04M/178k) · ~$1.43` | v0.6.0 |
 | [`#100`](https://github.com/meksico/joda-chess/issues/100) | Implement Board-Matched Mood Stage, Unified Dark Top Bar, 4-Side Board Breathing Room & Floating Adaptive CoachCorner in PlayArena *(Parent: #99)* | Story | P1 - High | 5 | DONE | `3.69M (302k/3.35M/45k) · ~$0.45` | v0.6.0 |
 | [`#101`](https://github.com/meksico/joda-chess/issues/101) | Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas *(Parent: #99)* | Story | P1 - High | 5 | DONE | `7.28M (463k/6.69M/133k) · ~$0.97` | v0.6.0 |
+| [`#104`](https://github.com/meksico/joda-chess/issues/104) | **[FEAT] Global Board-Driven Theme System Across All Modules (Full Palette Harmony)** | Feature | P1 - High | Σ 18 | IN PROGRESS | — | v0.7.0 |
+| [`#105`](https://github.com/meksico/joda-chess/issues/105) | Build Global Board-Palette Theme Engine, Shared App Top Bar & Align 6 Global Overlays + SignIn/PortraitGuard *(Parent: #104)* | Story | P1 - High | 5 | IN PROGRESS | — | v0.7.0 |
+| [`#106`](https://github.com/meksico/joda-chess/issues/106) | Align Curriculum Hub Screens (RoadmapView & WoodpeckerDashboardView) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | READY | — | v0.7.0 |
+| [`#107`](https://github.com/meksico/joda-chess/issues/107) | Align Profile & Post-Game Screens (Scorecard, SelfReview, RadarChart5D, Badges & Diary) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | READY | — | v0.7.0 |
+| [`#108`](https://github.com/meksico/joda-chess/issues/108) | Align AdminFeedbackShell, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit *(Parent: #104)* | Story | P2 - Medium | 3 | READY | — | v0.7.0 |
 
 ---
 

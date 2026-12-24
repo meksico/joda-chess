@@ -32,6 +32,12 @@ export interface BoardThemeSwatches {
   lip: string;
 }
 
+export interface BoardThemeAccent {
+  solid: string;
+  onSolid: string;
+  text: string;
+}
+
 export interface BoardThemeMeta {
   id: BoardThemeId;
   label: LocalizedText;
@@ -39,6 +45,7 @@ export interface BoardThemeMeta {
   swatches: BoardThemeSwatches;
   moodBg: string;
   moodSurface: BoardMoodSurface;
+  accent: BoardThemeAccent;
 }
 
 export interface BoardStylePreference {
@@ -54,6 +61,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#f7e6b6', dark: '#d0b67e', frame: '#5b4f39', lip: '#9c895e' },
     moodBg: '#42776f',
     moodSurface: 'dark',
+    accent: { solid: '#e3c26b', onSolid: '#18140b', text: '#f7e6b6' },
   },
   {
     id: 'forest',
@@ -62,6 +70,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#f3f1d8', dark: '#7a985c', frame: '#322d2a', lip: '#1c1b19' },
     moodBg: '#d8e6d9',
     moodSurface: 'light',
+    accent: { solid: '#2f6b3f', onSolid: '#ffffff', text: '#1f5130' },
   },
   {
     id: 'nordic',
@@ -70,6 +79,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#e7e6cf', dark: '#527a9e', frame: '#2c445c', lip: '#1c2d3e' },
     moodBg: '#d3e3f3',
     moodSurface: 'light',
+    accent: { solid: '#255885', onSolid: '#ffffff', text: '#1b4469' },
   },
   {
     id: 'lavender',
@@ -78,6 +88,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#e2e1f3', dark: '#947cb5', frame: '#4b1d78', lip: '#280944' },
     moodBg: '#e5e3f1',
     moodSurface: 'light',
+    accent: { solid: '#603294', onSolid: '#ffffff', text: '#4c2378' },
   },
   {
     id: 'walnut',
@@ -86,6 +97,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#f1d9b4', dark: '#b68a64', frame: '#5c4134', lip: '#33211b' },
     moodBg: '#e4e1da',
     moodSurface: 'light',
+    accent: { solid: '#7a4b29', onSolid: '#ffffff', text: '#5d361b' },
   },
   {
     id: 'monochrome',
@@ -94,6 +106,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#ececec', dark: '#9c9c9c', frame: '#626262', lip: '#3c3c3c' },
     moodBg: '#f0f0f0',
     moodSurface: 'light',
+    accent: { solid: '#27272a', onSolid: '#ffffff', text: '#1f2937' },
   },
   {
     id: 'ochre',
@@ -102,6 +115,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#f9edba', dark: '#ca9d38', frame: '#7a5c12', lip: '#473100' },
     moodBg: '#f6edd0',
     moodSurface: 'light',
+    accent: { solid: '#8a5e08', onSolid: '#ffffff', text: '#6e4a05' },
   },
   {
     id: 'berry',
@@ -110,6 +124,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#fae3ec', dark: '#d57f9c', frame: '#742d4d', lip: '#4a1a30' },
     moodBg: '#f3d9e4',
     moodSurface: 'light',
+    accent: { solid: '#962f5a', onSolid: '#ffffff', text: '#7a2147' },
   },
   {
     id: 'obsidian',
@@ -118,6 +133,7 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     swatches: { light: '#b4b7bc', dark: '#6a6d73', frame: '#232426', lip: '#101112' },
     moodBg: '#121212',
     moodSurface: 'dark',
+    accent: { solid: '#cbd5e1', onSolid: '#0f172a', text: '#e2e8f0' },
   },
 ] as const;
 
