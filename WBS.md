@@ -10,15 +10,15 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.7.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 09:28 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 09:30 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `█████████▌` `97.3%` (`291 / 299 SP` · `53/55` stories) | **Value Delivery Ratio (`VDR`)** | `78.9%` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `99.0%` (`296 / 299 SP` · `54/55` stories) | **Value Delivery Ratio (`VDR`)** | `78.9%` | `GREEN` |
 | **Active Speed** | `36.9 min/SP` (`1.63 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.57/SP` · Loaded TCO `~$0.60/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
 | **Total Spend (TCO)** | `427.87M` tok (`22.78M/400.94M/4.15M`) · `~$174.99` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~4.9h · ~$4.83 | **Calibration Source** | `Local (54 stories)` | `RED` |
+| **Remaining Forecast** | ~1.8h · ~$1.81 | **Calibration Source** | `Local (54 stories)` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
