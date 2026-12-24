@@ -675,7 +675,7 @@ export function WoodpeckerArena({
               type="button"
               aria-label={w.openDashboardBtn}
               onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-              className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
             >
               <span aria-hidden="true">🪶</span>
               <span className="hidden sm:inline">{w.openDashboardBtn}</span>
@@ -879,7 +879,7 @@ export function WoodpeckerArena({
                     <button
                       type="button"
                       onClick={onStartTransferRapid}
-                      className="min-h-[26px] shrink-0 rounded-md border border-sky-500 bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-sky-500"
+                      className="arena-btn--primary min-h-[26px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
                     >
                       {w.transfer545LaunchRapidBtn}
                     </button>
@@ -984,7 +984,7 @@ export function WoodpeckerArena({
                       <button
                         type="button"
                         onClick={() => onBackToRoadmap('phase_6')}
-                        className="arena-btn--active-success min-h-[26px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
+                        className="arena-btn--primary min-h-[26px] shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold"
                       >
                         {w.transferOpenPhase6Btn}
                       </button>
@@ -1036,7 +1036,7 @@ export function WoodpeckerArena({
                       <button
                         type="button"
                         onClick={() => onOpenWoodpeckerDashboard(cycleNumber ?? undefined)}
-                        className="arena-btn--active-success min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                        className="arena-btn--primary min-h-[30px] rounded-lg px-3 py-1 text-[11px] font-extrabold"
                       >
                         🪶 {w.openDashboardBtn}
                       </button>
@@ -1156,7 +1156,7 @@ export function WoodpeckerArena({
                     <button
                       type="button"
                       onClick={handleAdvance}
-                      className="arena-btn--active-success min-h-[28px] rounded-lg px-3 py-1 text-[10px] font-extrabold"
+                      className="arena-btn--primary min-h-[28px] rounded-lg px-3 py-1 text-[10px] font-extrabold"
                     >
                       {isLastItem ? w.finishRunBtn : w.nextItemBtn}
                     </button>

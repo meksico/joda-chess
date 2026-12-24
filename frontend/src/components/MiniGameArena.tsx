@@ -915,7 +915,7 @@ export function MiniGameArena({
                         <button
                           type="button"
                           onClick={() => handleRestart(true)}
-                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                         >
                           {c.sandboxNextRunBtn(effectiveStreak + 1, requiredConsecutiveClears)}
                         </button>
@@ -933,7 +933,7 @@ export function MiniGameArena({
                         <button
                           type="button"
                           onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                         >
                           {c.sandboxNextModuleBtn}
                         </button>

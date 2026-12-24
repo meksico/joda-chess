@@ -417,4 +417,40 @@ describe('AdminFeedbackShell', () => {
     expect(result.limit).toBe(10);
     expect(result.fromDate).toBe('2026-12-01T00:00:00.000000Z');
   });
+
+  it('aligns AdminFeedbackShell onto arena-shell, AppPageTopBar with Settings, theme surfaces, and zero dark-slate classes (#108)', async () => {
+    const api = createMockApi();
+    const onOpenSettings = vi.fn();
+
+    const { container } = render(
+      <AdminFeedbackShell
+        t={COPY.en}
+        lang="en"
+        filter="all"
+        api={api}
+        onChangeFilter={vi.fn()}
+        onToggleLang={vi.fn()}
+        onOpenSettings={onOpenSettings}
+        onBackToBoard={vi.fn()}
+        onOpenScorecard={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('kpi-total-events')).toHaveTextContent('4');
+    });
+
+    const mainEl = container.querySelector('main#admin-feedback');
+    expect(mainEl).toHaveClass('arena-shell');
+    expect(container.querySelector('header')).toHaveClass('arena-topbar');
+    expect(container.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(8);
+    expect(container.querySelectorAll('.arena-input').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.arena-btn--primary').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.arena-code-block').length).toBeGreaterThanOrEqual(2);
+    expect(container.innerHTML).not.toMatch(/\bbg-slate-(?:950|900|800)\b/);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
 });

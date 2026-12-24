@@ -177,6 +177,90 @@ def _check_single_chessboard_invariant(root: Path) -> list[str]:
     return errors
 
 
+REQUIRED_THEME_SCREENS: tuple[str, ...] = (
+    "SignInView.tsx",
+    "PortraitGuard.tsx",
+    "PlayArenaShell.tsx",
+    "LessonCardRunner.tsx",
+    "MiniGameArena.tsx",
+    "PuzzleArena.tsx",
+    "HybridPracticeRunner.tsx",
+    "ImbalanceTaggerArena.tsx",
+    "WoodpeckerArena.tsx",
+    "LessonExamArena.tsx",
+    "MistakeVaultView.tsx",
+    "RoadmapView.tsx",
+    "WoodpeckerDashboardView.tsx",
+    "ScorecardViewShell.tsx",
+    "BadgeCabinetView.tsx",
+    "AnnotatedDiaryView.tsx",
+    "AdminFeedbackShell.tsx",
+)
+REQUIRED_ARENA_PRIMARY_CTA_FILES: tuple[str, ...] = (
+    "CoachCorner.tsx",
+    "LessonCardRunner.tsx",
+    "MiniGameArena.tsx",
+    "PuzzleArena.tsx",
+    "HybridPracticeRunner.tsx",
+    "ImbalanceTaggerArena.tsx",
+    "WoodpeckerArena.tsx",
+    "LessonExamArena.tsx",
+    "MistakeVaultView.tsx",
+)
+HARDCODED_DARK_SHELL_RE: re.Pattern[str] = re.compile(
+    r"\bbg-slate-(?:950|900)(?:/[0-9]+)?\b"
+)
+
+
+def _check_global_theme_shell_invariant(root: Path) -> list[str]:
+    """Block hardcoded dark slate shells and enforce arena-shell/primary CTAs (#108)."""
+    components_dir = root / "frontend" / "src" / "components"
+    if not components_dir.is_dir():
+        return []
+
+    errors: list[str] = []
+    for screen_name in REQUIRED_THEME_SCREENS:
+        screen_path = components_dir / screen_name
+        if not screen_path.is_file():
+            errors.append(f"Missing expected themed screen component: {screen_name}")
+            continue
+        text = screen_path.read_text(encoding="utf-8")
+        if "arena-shell" not in text:
+            errors.append(
+                f"frontend/src/components/{screen_name}: must use .arena-shell (#108)"
+            )
+
+    for cta_name in REQUIRED_ARENA_PRIMARY_CTA_FILES:
+        cta_path = components_dir / cta_name
+        if not cta_path.is_file():
+            errors.append(f"Missing expected arena CTA component: {cta_name}")
+            continue
+        text = cta_path.read_text(encoding="utf-8")
+        if "arena-btn--primary" not in text:
+            errors.append(
+                f"frontend/src/components/{cta_name}: must use .arena-btn--primary (#108)"
+            )
+
+    scan_targets = [
+        p
+        for p in sorted(components_dir.glob("*.tsx"))
+        if not p.name.endswith(".test.tsx") and p.name != "ChessBoard.tsx"
+    ]
+    app_tsx = root / "frontend" / "src" / "App.tsx"
+    if app_tsx.is_file():
+        scan_targets.append(app_tsx)
+
+    for tsx in scan_targets:
+        text = tsx.read_text(encoding="utf-8")
+        for match in HARDCODED_DARK_SHELL_RE.finditer(text):
+            line_no = text.count("\n", 0, match.start()) + 1
+            rel = tsx.relative_to(root)
+            errors.append(
+                f"{rel}:{line_no}: forbidden hardcoded dark shell class '{match.group(0)}' (#108)"
+            )
+    return errors
+
+
 def _check_semver_parity(root: Path) -> list[str]:
     """Verify SemVer single source of truth across pyproject, init, SRS, and .env.example."""
     errors: list[str] = []
@@ -253,6 +337,7 @@ def run_quality_checks(root: Path) -> list[str]:
         errors.extend(_check_hexagonal_boundaries(py_file, tree, root))
 
     errors.extend(_check_single_chessboard_invariant(root))
+    errors.extend(_check_global_theme_shell_invariant(root))
     errors.extend(_check_semver_parity(root))
     return errors
 
@@ -269,7 +354,8 @@ def main() -> int:
         return 1
     print(
         f"QUALITY GATE PASSED: {len(py_files)} Python files checked "
-        "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, SemVer, secrets)."
+        "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, "
+        "global-theme, SemVer, secrets)."
     )
     return 0
 

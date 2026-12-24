@@ -786,7 +786,7 @@ export function LessonCardRunner({
                         <button
                           type="button"
                           onClick={onStartMove12Rapid}
-                          className="min-h-[30px] shrink-0 rounded-lg border border-amber-400 bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 hover:bg-amber-300"
+                          className="arena-btn--primary min-h-[30px] shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-extrabold"
                         >
                           {t.move12.launchRapidCtaBtn}
                         </button>
@@ -820,7 +820,7 @@ export function LessonCardRunner({
                         <button
                           type="button"
                           onClick={onStartTransferRapid}
-                          className="min-h-[30px] shrink-0 rounded-lg border border-sky-500 bg-sky-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-sky-500"
+                          className="arena-btn--primary min-h-[30px] shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-extrabold"
                         >
                           {t.woodpecker.transfer545LaunchRapidBtn}
                         </button>
@@ -840,7 +840,7 @@ export function LessonCardRunner({
                           <button
                             type="button"
                             onClick={() => onOpenWoodpeckerDashboard(6)}
-                            className="arena-btn--active-success min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                            className="arena-btn--primary min-h-[28px] shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                           >
                             {t.woodpecker.transfer546VerifyCycleBtn}
                           </button>
@@ -934,11 +934,11 @@ export function LessonCardRunner({
                             {c.microCheckTitle}
                           </h3>
                           {microStatus === 'solved' ? (
-                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] font-extrabold text-emerald-950">
+                            <span className="arena-card--success rounded-full border px-2 py-0.5 text-[9px] font-extrabold">
                               {c.microCheckSolvedBadge}
                             </span>
                           ) : microStatus === 'retry' ? (
-                            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-extrabold text-slate-950">
+                            <span className="arena-card--warning rounded-full border px-2 py-0.5 text-[9px] font-extrabold">
                               {c.microCheckRetryBadge}
                             </span>
                           ) : null}
@@ -957,7 +957,7 @@ export function LessonCardRunner({
                               <button
                                 type="button"
                                 onClick={() => onChangeTab('practice')}
-                                className="min-h-[26px] rounded-lg border border-emerald-500 bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 hover:bg-emerald-400"
+                                className="arena-btn--primary min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                               >
                                 {c.microCheckContinuePracticeBtn}
                               </button>
@@ -1067,7 +1067,7 @@ export function LessonCardRunner({
                     <button
                       type="button"
                       onClick={onBackToBoard}
-                      className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-bold"
+                      className="arena-btn--primary min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-bold"
                     >
                       {c.practiceOpenSparringBtn}
                     </button>
@@ -1097,7 +1097,7 @@ export function LessonCardRunner({
                 <button
                   type="button"
                   onClick={() => onChangeTab(tab === 'lesson' ? 'practice' : 'lesson')}
-                  className="arena-btn--active-success min-h-[26px] rounded-md px-2.5 text-[10px] font-bold"
+                  className="arena-btn--primary min-h-[26px] rounded-md px-2.5 text-[10px] font-bold"
                 >
                   {tab === 'lesson' ? `${c.learnTabPractice} →` : `← ${c.learnTabLesson}`}
                 </button>

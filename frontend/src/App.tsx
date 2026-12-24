@@ -791,6 +791,7 @@ export function App({
             })
           }
           onToggleLang={handleToggleLang}
+          onOpenSettings={handleOpenSettings}
           onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
           onOpenScorecard={(gameId) => navigate({ name: 'scorecard', gameId })}
           onNotify={(msg: string, tone: ToastTone = 'info') => showToast(msg, tone)}

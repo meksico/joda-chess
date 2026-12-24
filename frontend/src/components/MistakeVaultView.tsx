@@ -430,14 +430,14 @@ export function MistakeVaultView({
           <h1 className="min-w-0 truncate text-[11px] font-extrabold text-amber-200 sm:text-xs">
             {c.mistakeVaultTitle}
           </h1>
-          <span className="shrink-0 rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-100">
+          <span className="arena-topbar-pill--warning shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
             {c.mistakeVaultQueueCount(items.length)}
           </span>
           {moduleIdFilter && (
             <button
               type="button"
               onClick={onClearModuleFilter}
-              className="hidden shrink-0 rounded-full border border-sky-400/50 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 md:inline-block"
+              className="arena-topbar-pill--accent hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold md:inline-block"
             >
               {`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
             </button>
@@ -474,7 +474,7 @@ export function MistakeVaultView({
           <button
             type="button"
             onClick={onBackToBoard}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full border-sky-400/40 bg-sky-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25"
+            className="arena-topbar-pill--accent min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
           >
             {t.backBoard}
           </button>
@@ -523,7 +523,7 @@ export function MistakeVaultView({
               <button
                 type="button"
                 onClick={() => onBackToRoadmap('phase_2')}
-                className="arena-btn--active-success rounded-lg px-3 py-1.5 text-xs font-bold"
+                className="arena-btn--primary rounded-lg px-3 py-1.5 text-xs font-bold"
               >
                 {c.learnBackRoadmap}
               </button>
@@ -562,7 +562,7 @@ export function MistakeVaultView({
                     <button
                       type="button"
                       onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                      className="arena-btn--active-success rounded-lg px-3 py-1 text-xs font-extrabold"
+                      className="arena-btn--primary rounded-lg px-3 py-1 text-xs font-extrabold"
                     >
                       {c.mistakeVaultOpenSandboxBtn}
                     </button>
@@ -653,7 +653,7 @@ export function MistakeVaultView({
                       <button
                         type="button"
                         onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                        className="arena-btn--active-success min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold"
+                        className="arena-btn--primary min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold"
                       >
                         {c.mistakeVaultOpenModuleBtn}
                       </button>

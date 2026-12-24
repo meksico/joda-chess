@@ -562,7 +562,7 @@ export function PuzzleArena({
               type="button"
               aria-label={c.mistakeVaultBtn}
               onClick={() => onOpenMistakeVault(mod.moduleId)}
-              className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
             >
               <span aria-hidden="true">🗂</span>
               <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
@@ -791,7 +791,7 @@ export function PuzzleArena({
                         <button
                           type="button"
                           onClick={handleNextOrFinish}
-                          className="arena-btn--active-success shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
+                          className="arena-btn--primary shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
                         >
                           {isLastPuzzle ? c.puzzleFinishBtn : c.puzzleNextBtn}
                         </button>
@@ -828,7 +828,7 @@ export function PuzzleArena({
                         <button
                           type="button"
                           onClick={handleNextOrFinish}
-                          className="arena-btn--active-warning shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
+                          className="arena-btn--primary shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
                         >
                           {isLastPuzzle ? c.puzzleFinishBtn : c.puzzleNextBtn}
                         </button>
@@ -854,8 +854,8 @@ export function PuzzleArena({
                         <span
                           className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
                             displayedPassedGate
-                              ? 'bg-emerald-500 text-emerald-950'
-                              : 'bg-rose-500 text-white'
+                              ? 'arena-card--success border'
+                              : 'arena-card--danger border'
                           }`}
                         >
                           {displayedPassedGate ? c.puzzleGatePassedBadge : c.puzzleGateResetBadge}
@@ -1000,7 +1000,7 @@ export function PuzzleArena({
                         <button
                           type="button"
                           onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                         >
                           {c.sandboxNextModuleBtn}
                         </button>

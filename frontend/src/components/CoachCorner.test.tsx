@@ -250,4 +250,13 @@ describe("Coach's Corner UI", () => {
     expect(deliveryBtn).toHaveTextContent('Debrief');
     expect(screen.getByText(/debrief mode active/i)).toBeInTheDocument();
   });
+
+  it('uses .arena-btn--primary on the primary Finish CTA (#108)', () => {
+    const api = createMockApi();
+    const engine = createMockEngine();
+    render(<App api={api} engine={engine} />);
+
+    const finishBtn = screen.getByRole('button', { name: /finish/i });
+    expect(finishBtn).toHaveClass('arena-btn--primary');
+  });
 });
