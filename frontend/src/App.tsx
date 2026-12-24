@@ -27,6 +27,11 @@ import {
   type AuthState,
 } from './ports/authPort';
 import type { ChessEnginePort } from './ports/chessEnginePort';
+import {
+  applyBoardStyleToDocument,
+  hydrateBoardStylePreference,
+  subscribeBoardStylePreference,
+} from './shared/boardThemes';
 import { COPY } from './shared/i18n';
 import {
   DEFAULT_PLAY_ROUTE,
@@ -302,6 +307,12 @@ export function App({
     },
     [api, navigate, refreshGamificationSummary, route, routeHasSettingsOpen, showToast],
   );
+
+  // Hydrate board theme/frame/mood dataset attributes for live adaptive styling (#100)
+  useEffect(() => {
+    hydrateBoardStylePreference();
+    return subscribeBoardStylePreference(applyBoardStyleToDocument);
+  }, []);
 
   // Initialize AuthPort and subscribe to auth state / ID-token transitions
   useEffect(() => {

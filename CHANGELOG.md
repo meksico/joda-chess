@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-24
+
+### Added
+- Implemented `#100` (Parent `#99`, `v0.6.0`): added exact Lookbook `moodBg` and `moodSurface` (`7` light, `2` dark: `sand`, `obsidian`) metadata plus `applyBoardStyleToDocument` / `hydrateBoardStylePreference` in `frontend/src/shared/boardThemes.ts` (hydrated in `main.tsx` and `App.tsx`); added `--mood-bg`, `--topbar-*`, light/dark adaptive `--panel-*` tokens, and reusable `.arena-*` responsive layout classes in `frontend/src/index.css`; unified `ArenaHudBar.tsx` into a full-width `#0b0e14` dark top bar holding both arena and global controls; refactored `PlayArenaShell.tsx` with balanced 4-side board breathing room and `CoachCorner.tsx` / `FatigueBanner.tsx` into a floating rounded frosted card adapting surface polarity and semantic colors to the active board mood; added unit and 5-viewport Playwright E2E + visual verification (`REQ-VIS-009`).
+
 ## [0.5.2] - 2026-12-23
 
 ### Fixed

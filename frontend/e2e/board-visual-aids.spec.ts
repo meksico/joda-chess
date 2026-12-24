@@ -320,4 +320,84 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
       await assertZeroOverflow(page, true);
     }
   });
+
+  test('applies mood backdrop, unified full-width top bar, 4-side board breathing room & adaptive CoachCorner (#100)', async ({
+    page,
+  }) => {
+    const parseRgb = (rgb: string): [number, number, number] => {
+      const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : [-1, -1, -1];
+    };
+
+    const cases = [
+      { theme: 'forest', mood: 'light', bg: 'rgb(216, 230, 217)' },
+      { theme: 'nordic', mood: 'light', bg: 'rgb(211, 227, 243)' },
+      { theme: 'sand', mood: 'dark', bg: 'rgb(66, 119, 111)' },
+      { theme: 'obsidian', mood: 'dark', bg: 'rgb(18, 18, 18)' },
+    ] as const;
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/play?mode=sparring&level=1');
+
+    for (const item of cases) {
+      await page.evaluate((theme) => {
+        window.localStorage.setItem('jodachess.boardTheme', theme);
+      }, item.theme);
+      await page.reload();
+
+      const html = page.locator('html');
+      await expect(html).toHaveAttribute('data-board-theme', item.theme);
+      await expect(html).toHaveAttribute('data-board-mood', item.mood);
+
+      const snapshot = await page.evaluate(
+        ({ hudId, arenaId, boardId, coachId }) => {
+          const hud = document.getElementById(hudId);
+          const arena = document.getElementById(arenaId);
+          const board = document.getElementById(boardId);
+          const coach = document.getElementById(coachId);
+          const arenaStyle = arena ? window.getComputedStyle(arena) : null;
+          const coachStyle = coach ? window.getComputedStyle(coach) : null;
+          return {
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            hudRect: hud ? hud.getBoundingClientRect().toJSON() : null,
+            boardRect: board ? board.getBoundingClientRect().toJSON() : null,
+            coachRect: coach ? coach.getBoundingClientRect().toJSON() : null,
+            arenaBg: arenaStyle?.backgroundColor ?? '',
+            coachBg: coachStyle?.backgroundColor ?? '',
+            coachColor: coachStyle?.color ?? '',
+            coachRadius: coachStyle ? parseFloat(coachStyle.borderTopLeftRadius) : 0,
+          };
+        },
+        {
+          hudId: ANCHORS.playArenaHud,
+          arenaId: ANCHORS.playArena,
+          boardId: ANCHORS.playArenaBoard,
+          coachId: ANCHORS.coachCorner,
+        },
+      );
+
+      expect(snapshot.hudRect.width).toBeGreaterThanOrEqual(snapshot.vw - 1);
+      expect(snapshot.arenaBg).toBe(item.bg);
+
+      const [tr, tg, tb] = parseRgb(snapshot.coachColor);
+      const textLum = (tr + tg + tb) / 3;
+      if (item.mood === 'light') {
+        expect(textLum, `light mood ${item.theme} text should be dark`).toBeLessThan(90);
+      } else {
+        expect(textLum, `dark mood ${item.theme} text should be light`).toBeGreaterThan(200);
+      }
+      expect(snapshot.coachBg.length).toBeGreaterThan(0);
+
+      // Balanced 4-side breathing room & Lookbook proportions on 1280x800
+      expect(snapshot.boardRect.top - snapshot.hudRect.bottom).toBeGreaterThanOrEqual(36);
+      expect(snapshot.vh - snapshot.boardRect.bottom).toBeGreaterThanOrEqual(36);
+      expect(snapshot.boardRect.left).toBeGreaterThanOrEqual(36);
+      expect(snapshot.coachRect.left - snapshot.boardRect.right).toBeGreaterThanOrEqual(24);
+      expect(snapshot.coachRect.width).toBeLessThan(snapshot.boardRect.width);
+      expect(snapshot.coachRadius).toBeGreaterThanOrEqual(12);
+      expect(snapshot.coachRect.top).toBeGreaterThan(snapshot.hudRect.bottom + 20);
+      expect(snapshot.vh - snapshot.coachRect.bottom).toBeGreaterThan(20);
+    }
+  });
 });

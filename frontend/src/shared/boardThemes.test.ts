@@ -8,7 +8,9 @@ import {
   DEFAULT_BOARD_FRAME,
   DEFAULT_BOARD_THEME,
   LUXURY_PIECE_CODES,
+  applyBoardStyleToDocument,
   getLuxuryPieceSpriteUrl,
+  hydrateBoardStylePreference,
   isBoardFrameMode,
   isBoardThemeId,
   readBoardFrame,
@@ -22,6 +24,7 @@ afterEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.boardTheme;
   delete document.documentElement.dataset.boardFrame;
+  delete document.documentElement.dataset.boardMood;
 });
 
 describe('boardThemes (#92)', () => {
@@ -50,7 +53,22 @@ describe('boardThemes (#92)', () => {
       expect(meta.swatches.dark).toMatch(/^#[0-9a-f]{6}$/i);
       expect(meta.swatches.frame).toMatch(/^#[0-9a-f]{6}$/i);
       expect(meta.swatches.lip).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(meta.moodBg).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(['light', 'dark']).toContain(meta.moodSurface);
     }
+
+    const darkThemes = BOARD_THEMES.filter((item) => item.moodSurface === 'dark').map(
+      (item) => item.id,
+    );
+    const lightThemes = BOARD_THEMES.filter((item) => item.moodSurface === 'light').map(
+      (item) => item.id,
+    );
+    expect(darkThemes).toEqual(['sand', 'obsidian']);
+    expect(lightThemes).toHaveLength(7);
+    expect(BOARD_THEME_BY_ID.forest.moodBg).toBe('#d8e6d9');
+    expect(BOARD_THEME_BY_ID.nordic.moodBg).toBe('#d3e3f3');
+    expect(BOARD_THEME_BY_ID.sand.moodBg).toBe('#42776f');
+    expect(BOARD_THEME_BY_ID.obsidian.moodBg).toBe('#121212');
 
     expect(BOARD_THEME_BY_ID.sand.defaultFrame).toBe('slab');
     expect(BOARD_THEME_BY_ID.forest.defaultFrame).toBe('tray');
@@ -82,15 +100,41 @@ describe('boardThemes (#92)', () => {
     expect(readBoardStylePreference()).toEqual({ theme: 'nordic', frame: 'slab' });
     expect(document.documentElement.dataset.boardTheme).toBe('nordic');
     expect(document.documentElement.dataset.boardFrame).toBe('slab');
+    expect(document.documentElement.dataset.boardMood).toBe('light');
     expect(listener).toHaveBeenCalledWith({ theme: 'nordic', frame: 'slab' });
 
     const partial = saveBoardStylePreference({ theme: 'obsidian' });
     expect(partial).toEqual({ theme: 'obsidian', frame: 'slab' });
+    expect(document.documentElement.dataset.boardMood).toBe('dark');
     expect(listener).toHaveBeenCalledTimes(2);
+
+    applyBoardStyleToDocument({ theme: 'sand', frame: 'slab' });
+    expect(document.documentElement.dataset.boardTheme).toBe('sand');
+    expect(document.documentElement.dataset.boardMood).toBe('dark');
 
     unsubscribe();
     saveBoardStylePreference({ theme: 'sand', frame: 'tray' });
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('hydrates stored theme, frame, and moodSurface onto documentElement (#100)', () => {
+    window.localStorage.setItem(BOARD_THEME_STORAGE_KEY, 'berry');
+    window.localStorage.setItem(BOARD_FRAME_STORAGE_KEY, 'slab');
+
+    const hydrated = hydrateBoardStylePreference();
+    expect(hydrated).toEqual({ theme: 'berry', frame: 'slab' });
+    expect(document.documentElement.dataset.boardTheme).toBe('berry');
+    expect(document.documentElement.dataset.boardFrame).toBe('slab');
+    expect(document.documentElement.dataset.boardMood).toBe('light');
+
+    const listener = vi.fn();
+    const unsubscribe = subscribeBoardStylePreference(listener);
+    window.localStorage.setItem(BOARD_THEME_STORAGE_KEY, 'obsidian');
+    window.dispatchEvent(new StorageEvent('storage', { key: BOARD_THEME_STORAGE_KEY }));
+    expect(document.documentElement.dataset.boardTheme).toBe('obsidian');
+    expect(document.documentElement.dataset.boardMood).toBe('dark');
+    expect(listener).toHaveBeenCalledWith({ theme: 'obsidian', frame: 'slab' });
+    unsubscribe();
   });
 
   it('maps all 12 chess color/type pairs to approved luxury satin WebP paths', () => {
