@@ -5,11 +5,11 @@
   "repo_slug": "meksico/JodaChess",
   "archetype": "fullstack-web",
   "status": "ACTIVE",
-  "active_milestone": "v0.6.0",
+  "active_milestone": "v0.7.0",
   "sync_global": true,
-  "total_sp": 281,
-  "completed_sp": 281,
-  "total_stories": 51,
-  "completed_stories": 51,
-  "updated_at": "2026-12-24T07:48:42Z"
+  "total_sp": 299,
+  "completed_sp": 286,
+  "total_stories": 55,
+  "completed_stories": 52,
+  "updated_at": "2026-12-24T08:44:45Z"
 }
