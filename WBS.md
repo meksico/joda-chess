@@ -10,23 +10,23 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.7.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 09:30 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 11:55 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `99.0%` (`296 / 299 SP` · `54/55` stories) | **Value Delivery Ratio (`VDR`)** | `78.9%` | `GREEN` |
-| **Active Speed** | `36.9 min/SP` (`1.63 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.57/SP` · Loaded TCO `~$0.60/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
-| **Total Spend (TCO)** | `427.87M` tok (`22.78M/400.94M/4.15M`) · `~$174.99` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~1.8h · ~$1.81 | **Calibration Source** | `Local (54 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`299 / 299 SP` · `55/55` stories) | **Value Delivery Ratio (`VDR`)** | `79.0%` | `GREEN` |
+| **Active Speed** | `36.6 min/SP` (`1.64 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.56/SP` · Loaded TCO `~$0.60/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
+| **Total Spend (TCO)** | `434.65M` tok (`23.40M/407.05M/4.20M`) · `~$175.88` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `182.13M` | `~$69.03` | `39.4%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `139.70M` | `~$69.17` | `39.5%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `64.71M` | `~$20.97` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `41.33M` | `~$15.83` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`427.87M`** | **`~$174.99`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `185.09M` | `~$69.45` | `39.5%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `141.57M` | `~$69.48` | `39.5%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `65.97M` | `~$21.07` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `42.02M` | `~$15.89` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`434.65M`** | **`~$175.88`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
@@ -162,11 +162,11 @@
 | [`#99`](https://github.com/meksico/joda-chess/issues/99) | **[FEAT] Board-Matched Mood Stage, Unified Top Bar & Floating Adaptive Arena Layout** | Feature | P1 - High | Σ 10 | DONE | `10.98M (765k/10.04M/178k) · ~$1.43` | v0.6.0 |
 | [`#100`](https://github.com/meksico/joda-chess/issues/100) | Implement Board-Matched Mood Stage, Unified Dark Top Bar, 4-Side Board Breathing Room & Floating Adaptive CoachCorner in PlayArena *(Parent: #99)* | Story | P1 - High | 5 | DONE | `3.69M (302k/3.35M/45k) · ~$0.45` | v0.6.0 |
 | [`#101`](https://github.com/meksico/joda-chess/issues/101) | Roll Out Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel to All 8 Learn Arenas *(Parent: #99)* | Story | P1 - High | 5 | DONE | `7.28M (463k/6.69M/133k) · ~$0.97` | v0.6.0 |
-| [`#104`](https://github.com/meksico/joda-chess/issues/104) | **[FEAT] Global Board-Driven Theme System Across All Modules (Full Palette Harmony)** | Feature | P1 - High | Σ 18 | DONE | `11.77M (1.09M/10.54M/144k) · ~$1.48` | v0.7.0 |
+| [`#104`](https://github.com/meksico/joda-chess/issues/104) | **[FEAT] Global Board-Driven Theme System Across All Modules (Full Palette Harmony)** | Feature | P1 - High | Σ 18 | DONE | `18.54M (1.70M/16.65M/191k) · ~$2.37` | v0.7.0 |
 | [`#105`](https://github.com/meksico/joda-chess/issues/105) | Build Global Board-Palette Theme Engine, Shared App Top Bar & Align 6 Global Overlays + SignIn/PortraitGuard *(Parent: #104)* | Story | P1 - High | 5 | DONE | `5.84M (368k/5.43M/49k) · ~$0.64` | v0.7.0 |
 | [`#106`](https://github.com/meksico/joda-chess/issues/106) | Align Curriculum Hub Screens (RoadmapView & WoodpeckerDashboardView) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `1.96M (431k/1.49M/47k) · ~$0.36` | v0.7.0 |
 | [`#107`](https://github.com/meksico/joda-chess/issues/107) | Align Profile & Post-Game Screens (Scorecard, SelfReview, RadarChart5D, Badges & Diary) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `3.96M (288k/3.62M/49k) · ~$0.48` | v0.7.0 |
-| [`#108`](https://github.com/meksico/joda-chess/issues/108) | Align AdminFeedbackShell, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit *(Parent: #104)* | Story | P2 - Medium | 3 | DONE | — | v0.7.0 |
+| [`#108`](https://github.com/meksico/joda-chess/issues/108) | Align AdminFeedbackShell, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit *(Parent: #104)* | Story | P2 - Medium | 3 | DONE | `6.77M (615k/6.11M/47k) · ~$0.90` | v0.7.0 |
 
 ---
 
