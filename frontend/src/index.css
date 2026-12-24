@@ -1119,6 +1119,31 @@ a:focus-visible {
   }
 }
 
+/* Admin dashboard adaptive utilities (#108) */
+.arena-progress-fill--info {
+  background: var(--panel-info-border);
+}
+
+.arena-progress-fill--purple {
+  background: var(--panel-purple-border);
+}
+
+.arena-code-block {
+  background: var(--panel-card-muted-bg);
+  border: 1px solid var(--panel-card-border);
+  color: var(--panel-text-soft);
+}
+
+.arena-admin-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: clamp(8px, 1.5vh, 16px) clamp(8px, 2vw, 24px);
+}
+
 .arena-toast {
   background: var(--topbar-bg);
   color: var(--topbar-text);
@@ -1573,6 +1598,9 @@ a:focus-visible {
   .arena-page-stage {
     padding: 6px 8px;
   }
+  .arena-admin-scroll {
+    padding: 6px 8px;
+  }
   .arena-hub-panel {
     border-radius: 11px;
   }
@@ -1594,6 +1622,9 @@ a:focus-visible {
     gap: 4px;
   }
   .arena-page-stage {
+    padding: 4px 6px;
+  }
+  .arena-admin-scroll {
     padding: 4px 6px;
   }
   .arena-hub-grid {

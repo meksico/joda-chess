@@ -224,7 +224,7 @@ export function ArenaHudBar({
               type="button"
               onClick={onOpenRoadmap}
               aria-label={t.openRoadmapAria}
-              className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-1.5 sm:px-2 text-[10px] sm:text-[11px] font-bold text-sky-100 hover:bg-sky-500/25"
+              className="arena-topbar-pill--accent inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] sm:text-[11px] font-bold"
             >
               <span aria-hidden="true">🗺️</span>
               <span className="hidden lg:inline">{t.roadmapBtnShort}</span>

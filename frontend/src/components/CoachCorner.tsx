@@ -226,7 +226,7 @@ export function CoachCorner({
                 onClick={() =>
                   onNavigate({ name: 'play', mode: 'etude', id: nextEtudeId })
                 }
-                className="rounded border border-emerald-500 bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950 hover:bg-emerald-400"
+                className="arena-btn--primary rounded px-1.5 py-0.5 text-[10px] font-bold"
               >
                 {t.nextEtudeBtn}
               </button>
@@ -384,7 +384,7 @@ export function CoachCorner({
                         id: nextEtudeId,
                       })
                     }
-                    className="min-h-[28px] rounded-lg border border-emerald-500 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
+                    className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
                   >
                     {t.nextEtudeBtn}
                   </button>
@@ -398,7 +398,7 @@ export function CoachCorner({
                         level: 1,
                       })
                     }
-                    className="min-h-[28px] rounded-lg border border-sky-500 bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-500"
+                    className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
                   >
                     {t.startSparringBtn}
                   </button>
@@ -465,7 +465,7 @@ export function CoachCorner({
               <button
                 type="button"
                 onClick={onRewind}
-                className="min-h-[28px] rounded-lg border border-amber-400 bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
+                className="arena-btn--active-warning min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
               >
                 {t.rewindMoveBtn}
               </button>
@@ -575,14 +575,14 @@ export function CoachCorner({
                     disabled={isFinishingGame}
                     aria-busy={isFinishingGame}
                     onClick={onFinishGame}
-                    className="min-h-[28px] rounded-lg border border-sky-500 bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+                    className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold disabled:opacity-60"
                   >
                     {t.viewScorecardBtn}
                   </button>
                   <button
                     type="button"
                     onClick={onNewGame}
-                    className="min-h-[28px] rounded-lg border border-emerald-500 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
+                    className="arena-btn--accent min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
                   >
                     {t.newGameBtn}
                   </button>
@@ -711,7 +711,7 @@ export function CoachCorner({
               disabled={isFinishingGame}
               aria-busy={isFinishingGame}
               onClick={onFinishGame}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-500 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+              className="arena-btn--primary flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
             >
               {t.finishBtn}
             </button>
@@ -742,7 +742,7 @@ export function CoachCorner({
               onClick={onRewind}
               className={`flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50 ${
                 gameState.pendingBlunder
-                  ? 'border border-amber-400 bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  ? 'arena-btn--active-warning'
                   : 'arena-btn'
               }`}
             >
@@ -753,7 +753,7 @@ export function CoachCorner({
               disabled={isFinishingGame}
               aria-busy={isFinishingGame}
               onClick={onFinishGame}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-500 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+              className="arena-btn--primary flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
             >
               {t.finishBtn}
             </button>

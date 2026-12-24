@@ -1558,7 +1558,7 @@ export function ImbalanceTaggerArena({
               type="button"
               aria-label={c.mistakeVaultBtn}
               onClick={() => onOpenMistakeVault(mod.moduleId)}
-              className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
             >
               <span aria-hidden="true">🗂</span>
               <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
@@ -1741,8 +1741,8 @@ export function ImbalanceTaggerArena({
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                           displayedPassedGate
-                            ? 'bg-emerald-500 text-emerald-950'
-                            : 'bg-amber-400 text-slate-950'
+                            ? 'arena-card--success border'
+                            : 'arena-card--warning border'
                         }`}
                       >
                         {displayedPassedGate ? c.puzzleGatePassedBadge : c.puzzleGateResetBadge}
@@ -1808,7 +1808,7 @@ export function ImbalanceTaggerArena({
                         <button
                           type="button"
                           onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                          className="arena-btn--active-success min-h-[28px] rounded-lg px-2.5 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 text-[10px] font-extrabold"
                         >
                           {c.sandboxNextModuleBtn}
                         </button>
@@ -2070,7 +2070,7 @@ export function ImbalanceTaggerArena({
                           type="button"
                           disabled={!canCommitTagger}
                           onClick={handleCommitTaggerPlan}
-                          className="arena-btn--active-success min-h-[30px] rounded-lg px-3 text-[11px] font-extrabold disabled:cursor-not-allowed disabled:opacity-45"
+                          className="arena-btn--primary min-h-[30px] rounded-lg px-3 text-[11px] font-extrabold disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           {c.imbalanceCommitBtn}
                         </button>
@@ -2137,7 +2137,7 @@ export function ImbalanceTaggerArena({
                           <button
                             type="button"
                             onClick={handleNextOrFinish}
-                            className="arena-btn--active-success min-h-[28px] rounded-lg px-3 text-[10px] font-extrabold"
+                            className="arena-btn--primary min-h-[28px] rounded-lg px-3 text-[10px] font-extrabold"
                           >
                             {isLastItem ? c.imbalanceFinishSetBtn : c.imbalanceNextItemBtn}
                           </button>
@@ -2212,7 +2212,7 @@ export function ImbalanceTaggerArena({
                         <button
                           type="button"
                           onClick={handleNextOrFinish}
-                          className="arena-btn--active-success min-h-[28px] self-start rounded-lg px-3 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[28px] self-start rounded-lg px-3 text-[10px] font-extrabold"
                         >
                           {isLastItem ? c.imbalanceFinishSetBtn : c.imbalanceNextItemBtn}
                         </button>
@@ -2303,7 +2303,7 @@ export function ImbalanceTaggerArena({
                         <button
                           type="button"
                           onClick={handleNextOrFinish}
-                          className="arena-btn--active-success min-h-[28px] self-start rounded-lg px-3 text-[10px] font-extrabold"
+                          className="arena-btn--primary min-h-[28px] self-start rounded-lg px-3 text-[10px] font-extrabold"
                         >
                           {isLastItem ? c.imbalanceFinishSetBtn : c.imbalanceNextItemBtn}
                         </button>

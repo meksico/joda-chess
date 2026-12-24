@@ -1219,7 +1219,7 @@ export function LessonExamArena({
                       <button
                         type="button"
                         onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                        className="arena-btn--active-success min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
                       >
                         {e.nextModuleBtn}
                       </button>
@@ -1362,7 +1362,7 @@ export function LessonExamArena({
                   type="button"
                   disabled={submitting}
                   onClick={() => void submitExamForGrading(runState, false)}
-                  className="arena-btn--active-success min-h-[28px] shrink-0 rounded-md px-3 text-[10px] font-extrabold disabled:opacity-50"
+                  className="arena-btn--primary min-h-[28px] shrink-0 rounded-md px-3 text-[10px] font-extrabold disabled:opacity-50"
                 >
                   {submitting
                     ? e.submittingExamBtn
