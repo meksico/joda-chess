@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.7.3] - 2026-12-24
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00010-xqf`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.7.3`), `/api/auth/config`, and `/pieces/luxury-satin/wK.webp` (`REQ-INFRA-001`, `REQ-VIS-010`).
+
 ### Added
 - Implemented `#108` (Parent `#104`, completes `v0.7.0` — Global Board-Driven Theme System Option A): extended `frontend/src/index.css` with `.arena-progress-fill--info|purple`, `.arena-code-block`, and responsive `.arena-admin-scroll`; refactored `AdminFeedbackShell.tsx` (with `AppPageTopBar` and `⚙️` Settings wired from `App.tsx`, frosted `.arena-hub-panel` filter/KPI/distribution/feed/transcript cards, `.arena-input` controls, `.arena-code-block` FEN/PGN blocks, and zero hardcoded Tailwind palette classes); harmonized primary CTAs and topbar pills across all 9 board arenas (`CoachCorner`, `ArenaHudBar`, `LessonCardRunner`, `MiniGameArena`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena`, `MistakeVaultView`) onto `.arena-btn--primary` and `.arena-topbar-pill--accent|warning`; added static theme-shell regression guard (`_check_global_theme_shell_invariant`) to `scripts/quality_check.py` with `backend/tests/test_theme_quality_guard.py`; added unit tests (`AdminFeedbackShell.test.tsx`, `CoachCorner.test.tsx`) and `frontend/e2e/full-app-theme-audit.spec.ts` verifying all 9 themes (exact mood surface, accents, WCAG AA `>= 4.5:1` contrast) and 9 viewports (`3` portrait + `6` landscape) with zero overflow (`REQ-VIS-010`).
 
