@@ -2,40 +2,41 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · In Progress: `0/8 SP` Done) — **`310 SP` cumulative** (`302 SP` Done, `8 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done: `8/8 SP` Done) — **`310 SP` cumulative** (`310 SP` Done, `0 SP` Remaining)
 
 ---
 
 <!-- WBS-SUMMARY-CARD:START -->
 ## 0. Project Executive Summary Card
 
-> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.7.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 11:55 UTC`
+> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.8.0`  
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-24 12:56 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `100.0%` (`299 / 299 SP` · `55/55` stories) | **Value Delivery Ratio (`VDR`)** | `79.0%` | `GREEN` |
-| **Active Speed** | `36.6 min/SP` (`1.64 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.56/SP` · Loaded TCO `~$0.60/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
-| **Total Spend (TCO)** | `434.65M` tok (`23.40M/407.05M/4.20M`) · `~$175.88` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`307 / 307 SP` · `56/56` stories) | **Value Delivery Ratio (`VDR`)** | `78.9%` | `GREEN` |
+| **Active Speed** | `35.6 min/SP` (`1.68 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.2%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.55/SP` · Loaded TCO `~$0.59/SP` | **Rework Ratio (`RWR`)** | `12.8%` | `GREEN` |
+| **Total Spend (TCO)** | `445.23M` tok (`24.11M/416.84M/4.28M`) · `~$177.37` · Cache `94.5%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `185.09M` | `~$69.45` | `39.5%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `141.57M` | `~$69.48` | `39.5%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `65.97M` | `~$21.07` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `42.02M` | `~$15.89` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`434.65M`** | **`~$175.88`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `189.74M` | `~$70.00` | `39.5%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `144.07M` | `~$69.83` | `39.4%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `67.91M` | `~$21.27` | `12.0%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `43.50M` | `~$16.27` | `9.2%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`445.23M`** | **`~$177.37`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target (`v0.8.0` In Progress — Single-Roadmap Phase 5 Woodpecker Unification, `8 SP`):**
-   - [`#115`](https://github.com/meksico/joda-chess/issues/115) — **Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate `/woodpecker`** (`8 SP`, `P1`, `IN PROGRESS`, `v0.8.0`)
-2. **Last Completed (`DONE` — `18/18 SP` in `v0.7.0` · `v0.6.0` Complete `10/10 SP`):**
+1. **Active Target (`v0.8.0` Complete — Single-Roadmap Phase 5 Woodpecker Unification, `8/8 SP` Done):**
+   - No remaining `READY` or `IN PROGRESS` items in `v0.8.0` (`#115` complete, shipped `v0.8.0`).
+2. **Last Completed (`DONE` — `8/8 SP` in `v0.8.0` · `v0.7.0` Complete `18/18 SP`):**
+   - [`#115`](https://github.com/meksico/joda-chess/issues/115) — **Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate `/woodpecker`** (`8 SP`, `P1`, `v0.8.0` — shipped `v0.8.0`)
    - [`#108`](https://github.com/meksico/joda-chess/issues/108) — **Align `AdminFeedbackShell`, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit** (`3 SP`, `P2`, Feature `#104`, `v0.7.0` — shipped `v0.7.3`)
    - [`#107`](https://github.com/meksico/joda-chess/issues/107) — **Align Profile & Post-Game Screens (`Scorecard`, `SelfReview`, `RadarChart5D`, `Badges` & `Diary`) with Global Board Theme** (`5 SP`, `P1`, Feature `#104`, `v0.7.0` — shipped `v0.7.2`)
    - [`#106`](https://github.com/meksico/joda-chess/issues/106) — **Align Curriculum Hub Screens (`RoadmapView` & `WoodpeckerDashboardView`) with Global Board Theme** (`5 SP`, `P1`, Feature `#104`, `v0.7.0` — shipped `v0.7.1`)
@@ -63,7 +64,7 @@
 | `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (single board across all 9 views) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 9 views incl. 174 Lesson tabs & Settings picker | 14 | 14 |
 | `v0.6.0` | Board-Matched Mood Stage, Unified Dark Top Bar & Floating Adaptive Arena Layout | Always-on mood canvas, full-width `#0b0e14` top bar, 4-side board breathing room & floating adaptive side panel (`PlayArena` + 8 learn arenas) | 10 | 10 |
 | `v0.7.0` | Global Board-Driven Theme System Across All Modules (Option A: Full Palette Harmony) | Single board-driven theme cascade across all 17 screens & 6 global overlays + per-theme WCAG AA accents + static theme guard | 18 | 18 |
-| `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 0 |
+| `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 8 |
 
 ---
 
@@ -168,7 +169,7 @@
 | [`#106`](https://github.com/meksico/joda-chess/issues/106) | Align Curriculum Hub Screens (RoadmapView & WoodpeckerDashboardView) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `1.96M (431k/1.49M/47k) · ~$0.36` | v0.7.0 |
 | [`#107`](https://github.com/meksico/joda-chess/issues/107) | Align Profile & Post-Game Screens (Scorecard, SelfReview, RadarChart5D, Badges & Diary) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `3.96M (288k/3.62M/49k) · ~$0.48` | v0.7.0 |
 | [`#108`](https://github.com/meksico/joda-chess/issues/108) | Align AdminFeedbackShell, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit *(Parent: #104)* | Story | P2 - Medium | 3 | DONE | `6.77M (615k/6.11M/47k) · ~$0.90` | v0.7.0 |
-| [`#115`](https://github.com/meksico/joda-chess/issues/115) | Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate /woodpecker | Story | P1 - High | 8 | IN PROGRESS | — | v0.8.0 |
+| [`#115`](https://github.com/meksico/joda-chess/issues/115) | Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate /woodpecker | Story | P1 - High | 8 | DONE | `10.58M (713k/9.79M/82k) · ~$1.48` | v0.8.0 |
 
 ---
 
