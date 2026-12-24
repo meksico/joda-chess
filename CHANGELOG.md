@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.8.0] - 2026-12-24
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00011-g7g`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.8.0`), `/api/auth/config`, `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/woodpecker`, and `/roadmap?phase=phase_5` (`200 text/html`) (`REQ-INFRA-001`, `REQ-UX-011`).
+
 ### Changed
 - Implemented `#115` (Milestone `v0.8.0` — Unified Single-Roadmap Hub & Phase 5 Woodpecker Consolidation, Option A): eliminated the duplicate `/woodpecker` dashboard (`WoodpeckerDashboardView.tsx` + tests), removed `navWoodpecker` from `#account-menu-popover` (`ArenaHudBar.tsx`), and removed duplicate "Woodpecker Hub" buttons from `WoodpeckerArena`, `HybridPracticeRunner`, and `LessonCardRunner` so all 6 phases live inside one consistent `RoadmapView` (`REQ-UX-011`).
 - Kept `/woodpecker` (with optional `?cycle=1..7&settings=open`) as a silent legacy alias in `frontend/src/shared/routes.ts` that canonicalizes to `/roadmap?phase=phase_5[&cycle=1..7][&settings=open]`.
