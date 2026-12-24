@@ -1,6 +1,6 @@
 # JodaChess — The Open-Mind AI Chess Coach
 
-> **Version:** `0.5.2` (`v0.5.0` Complete — Bug `#97` single shared 3D `ChessBoard` across all 9 views incl. 174 Lesson tabs + learn Settings buttons + static guard; Story `#93` 9-swatch Board Theme & `Tray`/`Slab` picker in Settings; Story `#92` 9-theme 3D Framed Tray / Frameless Slab chessboard & 12 luxury satin WebP figurines; `v0.4.0` GA Live)  
+> **Version:** `0.6.0` (`v0.6.0` In Progress — Story `#100` board-matched mood stage, unified dark top bar, 4-side board breathing room & floating adaptive `CoachCorner` in `PlayArena`; Story `#101` ready for 8 learn arenas; `v0.5.0` Complete; `v0.4.0` GA Live)  
 > **Target Audience:** Beginners through intermediate club players (`Unrated → 1550+ Rapid` live in `v0.3.0`; `2100+` in `v0.4.0`).  
 > **Deployment Target:** Google Cloud Run (`europe-west1` Always-Free) + Firebase Auth + Firestore.
 

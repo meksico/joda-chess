@@ -16,6 +16,7 @@ export type BoardThemeId = (typeof BOARD_THEME_IDS)[number];
 
 export const BOARD_FRAME_MODES = ['tray', 'slab'] as const;
 export type BoardFrameMode = (typeof BOARD_FRAME_MODES)[number];
+export type BoardMoodSurface = 'light' | 'dark';
 
 export const DEFAULT_BOARD_THEME: BoardThemeId = 'forest';
 export const DEFAULT_BOARD_FRAME: BoardFrameMode = 'tray';
@@ -36,6 +37,8 @@ export interface BoardThemeMeta {
   label: LocalizedText;
   defaultFrame: BoardFrameMode;
   swatches: BoardThemeSwatches;
+  moodBg: string;
+  moodSurface: BoardMoodSurface;
 }
 
 export interface BoardStylePreference {
@@ -49,54 +52,72 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     label: { en: 'Classic Sand', uk: 'Класичний пісок' },
     defaultFrame: 'slab',
     swatches: { light: '#f7e6b6', dark: '#d0b67e', frame: '#5b4f39', lip: '#9c895e' },
+    moodBg: '#42776f',
+    moodSurface: 'dark',
   },
   {
     id: 'forest',
     label: { en: 'Botanical Forest', uk: 'Ботанічний ліс' },
     defaultFrame: 'tray',
     swatches: { light: '#f3f1d8', dark: '#7a985c', frame: '#322d2a', lip: '#1c1b19' },
+    moodBg: '#d8e6d9',
+    moodSurface: 'light',
   },
   {
     id: 'nordic',
     label: { en: 'Nordic Slate', uk: 'Скандинавський сланець' },
     defaultFrame: 'tray',
     swatches: { light: '#e7e6cf', dark: '#527a9e', frame: '#2c445c', lip: '#1c2d3e' },
+    moodBg: '#d3e3f3',
+    moodSurface: 'light',
   },
   {
     id: 'lavender',
     label: { en: 'Royal Lavender', uk: 'Королівська лаванда' },
     defaultFrame: 'tray',
     swatches: { light: '#e2e1f3', dark: '#947cb5', frame: '#4b1d78', lip: '#280944' },
+    moodBg: '#e5e3f1',
+    moodSurface: 'light',
   },
   {
     id: 'walnut',
     label: { en: 'Warm Walnut', uk: 'Теплий горіх' },
     defaultFrame: 'tray',
     swatches: { light: '#f1d9b4', dark: '#b68a64', frame: '#5c4134', lip: '#33211b' },
+    moodBg: '#e4e1da',
+    moodSurface: 'light',
   },
   {
     id: 'monochrome',
     label: { en: 'Monochrome', uk: 'Монохром' },
     defaultFrame: 'tray',
     swatches: { light: '#ececec', dark: '#9c9c9c', frame: '#626262', lip: '#3c3c3c' },
+    moodBg: '#f0f0f0',
+    moodSurface: 'light',
   },
   {
     id: 'ochre',
     label: { en: 'Honey Ochre', uk: 'Медова охра' },
     defaultFrame: 'tray',
     swatches: { light: '#f9edba', dark: '#ca9d38', frame: '#7a5c12', lip: '#473100' },
+    moodBg: '#f6edd0',
+    moodSurface: 'light',
   },
   {
     id: 'berry',
     label: { en: 'Rose Berry', uk: 'Рожева ягода' },
     defaultFrame: 'tray',
     swatches: { light: '#fae3ec', dark: '#d57f9c', frame: '#742d4d', lip: '#4a1a30' },
+    moodBg: '#f3d9e4',
+    moodSurface: 'light',
   },
   {
     id: 'obsidian',
     label: { en: 'Obsidian Slate', uk: 'Обсидіановий сланець' },
     defaultFrame: 'tray',
     swatches: { light: '#b4b7bc', dark: '#6a6d73', frame: '#232426', lip: '#101112' },
+    moodBg: '#121212',
+    moodSurface: 'dark',
   },
 ] as const;
 
@@ -181,6 +202,21 @@ export function readBoardStylePreference(): BoardStylePreference {
   };
 }
 
+export function applyBoardStyleToDocument(pref: BoardStylePreference): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  document.documentElement.dataset.boardTheme = pref.theme;
+  document.documentElement.dataset.boardFrame = pref.frame;
+  document.documentElement.dataset.boardMood = BOARD_THEME_BY_ID[pref.theme].moodSurface;
+}
+
+export function hydrateBoardStylePreference(): BoardStylePreference {
+  const pref = readBoardStylePreference();
+  applyBoardStyleToDocument(pref);
+  return pref;
+}
+
 export function saveBoardStylePreference(
   patch: Partial<BoardStylePreference>,
 ): BoardStylePreference {
@@ -192,11 +228,7 @@ export function saveBoardStylePreference(
 
   safeWriteStorage(BOARD_THEME_STORAGE_KEY, next.theme);
   safeWriteStorage(BOARD_FRAME_STORAGE_KEY, next.frame);
-
-  if (typeof document !== 'undefined') {
-    document.documentElement.dataset.boardTheme = next.theme;
-    document.documentElement.dataset.boardFrame = next.frame;
-  }
+  applyBoardStyleToDocument(next);
 
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(
@@ -232,7 +264,7 @@ export function subscribeBoardStylePreference(
       event.key === BOARD_THEME_STORAGE_KEY ||
       event.key === BOARD_FRAME_STORAGE_KEY
     ) {
-      listener(readBoardStylePreference());
+      listener(hydrateBoardStylePreference());
     }
   };
 

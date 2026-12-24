@@ -38,9 +38,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
       aria-live="polite"
       data-fatigue-level={level}
       className={`flex shrink-0 min-w-0 items-center justify-between gap-2 border-b px-2.5 py-1 text-[10px] leading-snug ${
-        isCap
-          ? 'border-rose-400/60 bg-rose-950/85 text-rose-100'
-          : 'border-amber-400/60 bg-amber-950/80 text-amber-100'
+        isCap ? 'arena-card--danger' : 'arena-card--warning'
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -59,7 +57,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[24px] rounded border border-current/40 bg-slate-900/50 px-1.5 py-0.5 text-[10px] font-bold hover:bg-slate-900/80"
+            className="arena-btn min-h-[24px] rounded px-1.5 py-0.5 text-[10px] font-bold"
           >
             {g.fatigueAdjustBtn}
           </button>
@@ -68,7 +66,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
           type="button"
           onClick={() => setDismissedLevel(level)}
           aria-label={g.fatigueDismissAria}
-          className="inline-flex h-6 w-6 items-center justify-center rounded border border-current/30 bg-slate-900/40 text-[10px] font-bold hover:bg-slate-900/80"
+          className="arena-btn inline-flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold"
         >
           ✕
         </button>

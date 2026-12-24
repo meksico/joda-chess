@@ -1,5 +1,3 @@
-import type { RefObject } from 'react';
-import { BOT_LEVEL_ELO_LABELS } from '../domain/calibrator';
 import {
   MOVE12_TRIGGER_MOVES,
   type Move12CheckInCapture,
@@ -15,14 +13,11 @@ import type {
   CoachDeliveryMode,
   FeedbackReaction,
   GamificationSummaryResponse,
-  Lang,
   Persona,
-  UserSession,
 } from '../shared/types';
 import { APP_VERSION } from '../shared/version';
 import type { GameFeedEntry, GameState } from '../state/gameStore';
 import { FatigueBanner } from './FatigueBanner';
-import { StreakHudPill } from './StreakHudPill';
 
 const REACTION_ORDER: readonly FeedbackReaction[] = [
   'helpful',
@@ -41,10 +36,8 @@ export interface CoachTimelineEntry {
 
 export interface CoachCornerProps {
   t: CopyDictionary;
-  lang: Lang;
   persona: Persona;
   route: Extract<AppRoute, { name: 'play' }>;
-  user: UserSession;
   gameState: GameState;
   solvedEtudes: readonly EtudeId[];
   displayLevel: BotLevel;
@@ -55,10 +48,6 @@ export interface CoachCornerProps {
   isAnalyzingHint: boolean;
   isAskingWhy: boolean;
   isFinishingGame?: boolean;
-  lastSavedGameId?: string | null;
-  accountOpen: boolean;
-  accountTriggerRef: RefObject<HTMLButtonElement | null>;
-  accountPopoverRef: RefObject<HTMLDivElement | null>;
   deliveryMode: CoachDeliveryMode;
   deferredDebriefCount: number;
   timeline: readonly CoachTimelineEntry[];
@@ -66,14 +55,8 @@ export interface CoachCornerProps {
   blunderCard: CoachCommentCard | null;
   etudeCard: CoachCommentCard | null;
   welcomeCard: CoachCommentCard;
-  onToggleAccount: () => void;
-  onCloseAccount: () => void;
-  onTogglePersona: () => void;
-  onToggleLang: () => void;
-  onCycleLevel: () => void;
   onToggleDeliveryMode: () => void;
   onNavigate: (next: AppRoute) => void;
-  onSignOut: () => void;
   onRetryEtude: () => void;
   onHint: () => void;
   onWhy: () => void;
@@ -118,10 +101,8 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
             aria-pressed={active}
             aria-label={t.reactionAriaLabels[reaction]}
             onClick={() => onReact(card, reaction)}
-            className={`min-h-[22px] rounded-full border px-1.5 py-0.5 text-[10px] leading-tight font-semibold transition-colors ${
-              active
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                : 'border-slate-600/80 bg-slate-900/70 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
+            className={`min-h-[22px] rounded-full px-1.5 py-0.5 text-[10px] leading-tight font-semibold ${
+              active ? 'arena-chip--active' : 'arena-chip'
             }`}
           >
             {t.reactionLabels[reaction]}
@@ -141,8 +122,8 @@ function ModeBadge({ t, mode }: { t: CopyDictionary; mode: CoachCommentCard['mod
     <span
       className={`rounded px-1 py-0.2 text-[9px] font-semibold ${
         mode === 'gemini'
-          ? 'bg-sky-500/20 text-sky-300'
-          : 'bg-slate-700 text-slate-300'
+          ? 'arena-card--info border'
+          : 'arena-panel-badge'
       }`}
     >
       {label}
@@ -152,10 +133,8 @@ function ModeBadge({ t, mode }: { t: CopyDictionary; mode: CoachCommentCard['mod
 
 export function CoachCorner({
   t,
-  lang,
   persona,
   route,
-  user,
   gameState,
   solvedEtudes,
   displayLevel,
@@ -166,10 +145,6 @@ export function CoachCorner({
   isAnalyzingHint,
   isAskingWhy,
   isFinishingGame = false,
-  lastSavedGameId = null,
-  accountOpen,
-  accountTriggerRef,
-  accountPopoverRef,
   deliveryMode,
   deferredDebriefCount,
   timeline,
@@ -177,14 +152,8 @@ export function CoachCorner({
   blunderCard,
   etudeCard,
   welcomeCard,
-  onToggleAccount,
-  onCloseAccount,
-  onTogglePersona,
-  onToggleLang,
-  onCycleLevel,
   onToggleDeliveryMode,
   onNavigate,
-  onSignOut,
   onRetryEtude,
   onHint,
   onWhy,
@@ -210,191 +179,35 @@ export function CoachCorner({
     <aside
       id={ANCHORS.coachCorner}
       aria-label={t.coachCornerAria}
-      className="relative flex h-full min-w-0 flex-1 flex-col bg-slate-900"
+      className="arena-panel-card"
     >
       <div
         id={ANCHORS.coachCornerHeader}
-        className="compact-coach-header flex h-[36px] shrink-0 items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800 px-2"
+        className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3"
       >
-        <div className="flex min-w-0 items-center gap-1.5 truncate text-[11px] font-bold text-slate-100">
+        <div className="flex min-w-0 items-center gap-1.5 truncate text-[12px] font-extrabold">
           <span aria-hidden="true">{persona === 'academy' ? '🎓' : '🕶️'}</span>
           <span className="truncate">{t.coachNames[persona]}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <StreakHudPill
-            t={t}
-            summary={gamificationSummary}
-            onOpenBadges={() => onNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' })}
-            onOpenSettings={() => onOpenSettings?.()}
-          />
-          <button
-            type="button"
-            onClick={onTogglePersona}
-            aria-pressed={persona === 'hustler'}
-            aria-label={t.switchPersonaAria}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            🎓/🕶️
-          </button>
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={t.switchLangAria}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            {lang.toUpperCase()}
-          </button>
-          <button
-            type="button"
-            onClick={onCycleLevel}
-            aria-label={
-              route.mode === 'rapid_training'
-                ? t.rapid.cycleRapidLevelAria(displayLevel, BOT_LEVEL_ELO_LABELS[displayLevel])
-                : t.cycleDifficultyAria
-            }
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            Lv{displayLevel}
-          </button>
-          <button
-            ref={accountTriggerRef}
-            type="button"
-            onClick={onToggleAccount}
-            aria-expanded={accountOpen}
-            aria-controls={ANCHORS.accountMenuPopover}
-            aria-label={t.accountMenuAria}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            ☰
-          </button>
-        </div>
+        <span className="arena-panel-badge shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
+          {route.mode === 'etude'
+            ? `${solvedEtudes.length}/5 ✓`
+            : route.mode === 'rapid_training'
+              ? `${route.tc} · Lv${displayLevel}`
+              : `v${APP_VERSION}`}
+        </span>
       </div>
-
-      {accountOpen && (
-        <div
-          ref={accountPopoverRef}
-          id={ANCHORS.accountMenuPopover}
-          role="dialog"
-          aria-label={t.accountMenuAria}
-          className="absolute top-10 right-2 z-30 flex w-56 max-w-[calc(100%-1rem)] flex-col gap-1.5 rounded-xl border border-sky-400 bg-slate-800 p-2.5 shadow-2xl"
-        >
-          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-100">
-            <span className="truncate">{user.email}</span>
-            <button
-              type="button"
-              onClick={onCloseAccount}
-              aria-label={t.closeAccountMenuAria}
-              className="rounded-md border border-slate-600 bg-slate-700 px-2 py-0.5 text-[10px] font-bold hover:bg-slate-600"
-            >
-              ✕
-            </button>
-          </div>
-          <div className="text-[10px] font-semibold text-slate-400">
-            JodaChess v{APP_VERSION}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              onNavigate({ name: 'roadmap', phase: 'phase_1' });
-            }}
-            className="rounded-lg bg-sky-500/20 px-2.5 py-1.5 text-left text-[11px] font-bold text-sky-100 hover:bg-sky-500/30"
-          >
-            🗺️ {t.navRoadmap}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              onNavigate({ name: 'woodpecker' });
-            }}
-            className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-100 hover:bg-emerald-500/25"
-          >
-            {t.woodpecker.navWoodpecker}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              onNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' });
-            }}
-            className="rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-amber-100 hover:bg-amber-500/25"
-          >
-            {t.gamification.navBadges}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              onNavigate({ name: 'diary', mode: 'all' });
-            }}
-            className="rounded-lg bg-indigo-500/15 px-2.5 py-1.5 text-left text-[11px] font-bold text-indigo-100 hover:bg-indigo-500/25"
-          >
-            {t.diary.navDiary}
-          </button>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={() => {
-                onCloseAccount();
-                onOpenSettings();
-              }}
-              className="rounded-lg bg-slate-700/80 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
-            >
-              {t.gamification.navSettings}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              if (lastSavedGameId) {
-                onNavigate({ name: 'scorecard', gameId: lastSavedGameId });
-              } else if (gameState.history.length > 0 || gameState.etudeAttempt !== null) {
-                onFinishGame();
-              } else {
-                onNavigate({ name: 'scorecard', gameId: 'demo-game' });
-              }
-            }}
-            className="rounded-lg bg-slate-700/80 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
-          >
-            {t.navScorecard}
-          </button>
-          {user.isAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                onCloseAccount();
-                onNavigate({ name: 'admin', filter: 'all' });
-              }}
-              className="rounded-lg bg-slate-700/80 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
-            >
-              {t.navAdmin}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onCloseAccount();
-              onSignOut();
-            }}
-            className="rounded-lg bg-slate-700/80 px-2.5 py-1.5 text-left text-[11px] font-semibold text-rose-200 hover:bg-slate-700"
-          >
-            {t.navSignout}
-          </button>
-        </div>
-      )}
 
       <div
         id={ANCHORS.coachCornerEtudeBar}
-        className="flex shrink-0 items-center justify-between gap-1.5 border-b border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[11px] text-slate-100"
+        className="arena-panel-subbar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]"
       >
-        <span className="min-w-0 flex-1 truncate">{objectiveText}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{objectiveText}</span>
         {route.mode === 'etude' ? (
           <div className="flex shrink-0 items-center gap-1">
             <span
               aria-label={t.etudeProgressAria(solvedEtudes.length, 5)}
-              className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
+              className="arena-card--success rounded border px-1.5 py-0.5 text-[10px] font-bold"
             >
               {solvedEtudes.length}/5 ✓
             </span>
@@ -402,7 +215,7 @@ export function CoachCorner({
               <button
                 type="button"
                 onClick={onRetryEtude}
-                className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+                className="arena-btn rounded px-1.5 py-0.5 text-[10px] font-bold"
               >
                 {t.retryEtudeBtn}
               </button>
@@ -413,7 +226,7 @@ export function CoachCorner({
                 onClick={() =>
                   onNavigate({ name: 'play', mode: 'etude', id: nextEtudeId })
                 }
-                className="rounded border border-emerald-400 bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950 hover:bg-emerald-400"
+                className="rounded border border-emerald-500 bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950 hover:bg-emerald-400"
               >
                 {t.nextEtudeBtn}
               </button>
@@ -428,7 +241,7 @@ export function CoachCorner({
                   type="button"
                   onClick={onToggleRapidTc}
                   aria-label={t.rapid.toggleTimeControlAria(nextTc)}
-                  className="rounded border border-emerald-500/60 bg-emerald-950/60 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200 hover:bg-emerald-900/70"
+                  className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
                 >
                   {route.tc}
                 </button>
@@ -441,10 +254,8 @@ export function CoachCorner({
                 aria-label={t.move12.toggleAria(move12Enabled)}
                 onClick={onToggleMove12}
                 data-testid="rapid-move12-toggle"
-                className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                  move12Enabled
-                    ? 'border-amber-400 bg-amber-500/25 text-amber-100'
-                    : 'border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                  move12Enabled ? 'arena-btn--active-warning' : 'arena-btn'
                 }`}
               >
                 {move12Capture
@@ -467,7 +278,7 @@ export function CoachCorner({
                       onChangeMove12TriggerMove(parsed);
                     }
                   }}
-                  className="rounded border border-amber-400/60 bg-slate-900 px-1 py-0.5 text-[10px] font-bold text-amber-200"
+                  className="arena-select-inline rounded px-1 py-0.5 text-[10px] font-bold"
                 >
                   {MOVE12_TRIGGER_MOVES.map((mNum) => (
                     <option key={mNum} value={mNum}>
@@ -483,7 +294,7 @@ export function CoachCorner({
                 onClick={onOpenMove12Modal}
                 aria-label={t.move12.modalAria}
                 data-testid="rapid-move12-reopen"
-                className="rounded border border-emerald-400/60 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-100 hover:bg-emerald-500/30"
+                className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
               >
                 🧭
               </button>
@@ -493,10 +304,8 @@ export function CoachCorner({
               aria-pressed={deliveryMode === 'debrief'}
               aria-label={t.toggleDeliveryModeAria}
               onClick={onToggleDeliveryMode}
-              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                deliveryMode === 'debrief'
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                  : 'border-slate-600 bg-slate-800 text-sky-300 hover:bg-slate-700'
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
               }`}
             >
               {t.deliveryModeLabels[deliveryMode]}
@@ -509,17 +318,12 @@ export function CoachCorner({
               aria-pressed={deliveryMode === 'debrief'}
               aria-label={t.toggleDeliveryModeAria}
               onClick={onToggleDeliveryMode}
-              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                deliveryMode === 'debrief'
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                  : 'border-slate-600 bg-slate-800 text-sky-300 hover:bg-slate-700'
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
               }`}
             >
               {t.deliveryModeLabels[deliveryMode]}
             </button>
-            <span className="hidden rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 sm:inline">
-              v{APP_VERSION}
-            </span>
           </div>
         )}
       </div>
@@ -529,19 +333,19 @@ export function CoachCorner({
       <div
         id={ANCHORS.coachCornerFeed}
         aria-live="polite"
-        className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2 py-1.5"
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
       >
         {route.mode === 'etude' && gameState.etudeAttempt && (
           <article
             id={ANCHORS.coachCornerEtudeResult}
             role="status"
             data-outcome={gameState.etudeAttempt.outcome}
-            className={`rounded-xl border border-l-4 px-2.5 py-2 text-xs leading-snug text-slate-100 ${
+            className={`rounded-xl border border-l-4 px-2.5 py-2 text-xs leading-snug ${
               gameState.etudeAttempt.outcome === 'solved'
-                ? 'border-emerald-400/80 border-l-emerald-500 bg-emerald-950/60'
+                ? 'arena-card--success'
                 : gameState.etudeAttempt.outcome === 'trap'
-                  ? 'border-rose-400/80 border-l-rose-500 bg-rose-950/70'
-                  : 'border-amber-400/80 border-l-amber-500 bg-amber-950/55'
+                  ? 'arena-card--danger'
+                  : 'arena-card--warning'
             }`}
           >
             <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold">
@@ -558,13 +362,13 @@ export function CoachCorner({
               {t.etudeFeedback[gameState.etudeAttempt.feedbackKey][persona]}
             </p>
             {etudeCard?.simplerExpanded && etudeCard.simplerText && (
-              <p className="mt-1 mb-0 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-sky-200">
+              <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
                 <strong>{t.simplerPrefix}</strong> {etudeCard.simplerText}
               </p>
             )}
             {gameState.etudeAttempt.outcome === 'solved' &&
               solvedEtudes.length >= 5 && (
-                <p className="mt-1 mb-0 text-[11px] font-semibold text-emerald-300">
+                <p className="mt-1 mb-0 text-[11px] font-bold">
                   {t.allEtudesCompletedBanner}
                 </p>
               )}
@@ -580,7 +384,7 @@ export function CoachCorner({
                         id: nextEtudeId,
                       })
                     }
-                    className="min-h-[28px] rounded-lg border border-emerald-400 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
+                    className="min-h-[28px] rounded-lg border border-emerald-500 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
                   >
                     {t.nextEtudeBtn}
                   </button>
@@ -594,7 +398,7 @@ export function CoachCorner({
                         level: 1,
                       })
                     }
-                    className="min-h-[28px] rounded-lg border border-sky-400 bg-sky-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-sky-400"
+                    className="min-h-[28px] rounded-lg border border-sky-500 bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-500"
                   >
                     {t.startSparringBtn}
                   </button>
@@ -602,7 +406,7 @@ export function CoachCorner({
               <button
                 type="button"
                 onClick={onRetryEtude}
-                className="min-h-[28px] rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+                className="arena-btn min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-semibold"
               >
                 {t.retryEtudeBtn}
               </button>
@@ -610,7 +414,7 @@ export function CoachCorner({
                 <button
                   type="button"
                   onClick={onHint}
-                  className="min-h-[28px] rounded-lg border border-emerald-400/70 bg-emerald-950/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-900"
+                  className="arena-btn--active-success min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                 >
                   {t.hintBtn}
                 </button>
@@ -626,9 +430,9 @@ export function CoachCorner({
           <article
             id={ANCHORS.coachCornerBlunderAlert}
             role="alert"
-            className="rounded-xl border border-rose-400/80 border-l-4 border-l-rose-500 bg-rose-950/75 px-2.5 py-2 text-xs leading-snug text-slate-100"
+            className="arena-card--danger rounded-xl border border-l-4 px-2.5 py-2 text-xs leading-snug"
           >
-            <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold text-rose-200">
+            <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold">
               <span>{t.blunderTitle}</span>
               <span className="flex items-center gap-1">
                 {blunderCard && <ModeBadge t={t} mode={blunderCard.mode} />}
@@ -645,12 +449,12 @@ export function CoachCorner({
                 )}
             </p>
             {blunderCard?.simplerExpanded && blunderCard.simplerText && (
-              <p className="mt-1 mb-0 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-sky-200">
+              <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
                 <strong>{t.simplerPrefix}</strong> {blunderCard.simplerText}
               </p>
             )}
             {gameState.pendingBlunder.bestMoveUci && (
-              <p className="mt-1 mb-0 text-[11px] font-semibold text-emerald-300">
+              <p className="mt-1 mb-0 text-[11px] font-semibold">
                 {t.formatBlunderSuggestion(
                   gameState.pendingBlunder.bestMoveSan,
                   gameState.pendingBlunder.bestMoveUci,
@@ -661,14 +465,14 @@ export function CoachCorner({
               <button
                 type="button"
                 onClick={onRewind}
-                className="min-h-[28px] rounded-lg border border-amber-300 bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
+                className="min-h-[28px] rounded-lg border border-amber-400 bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
               >
                 {t.rewindMoveBtn}
               </button>
               <button
                 type="button"
                 onClick={onKeepBlunder}
-                className="min-h-[28px] rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+                className="arena-btn min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-semibold"
               >
                 {t.keepMoveBtn}
               </button>
@@ -683,7 +487,7 @@ export function CoachCorner({
           <div
             role="status"
             aria-busy="true"
-            className="rounded-lg border border-sky-500/40 bg-sky-950/60 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200"
+            className="arena-card--info rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold"
           >
             {gameState.status === 'evaluating_player'
               ? t.statusEvaluating
@@ -697,7 +501,7 @@ export function CoachCorner({
           deliveryMode === 'debrief' && (
           <div
             role="status"
-            className="rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] text-amber-100"
+            className="arena-card--warning rounded-lg border px-2.5 py-1.5 text-[11px]"
           >
             {t.formatDebriefBanner(deferredDebriefCount)}
           </div>
@@ -706,12 +510,12 @@ export function CoachCorner({
         {timeline.map((item) => {
           if (item.kind === 'coach' && item.coachCard) {
             const card = item.coachCard;
-            const borderClass =
+            const variantClass =
               card.kind === 'brilliant'
-                ? 'border-emerald-400/70 border-l-emerald-500 bg-emerald-950/40'
+                ? 'arena-card--success rounded-xl border border-l-4'
                 : card.kind === 'missed'
-                  ? 'border-purple-400/70 border-l-purple-500 bg-purple-950/40'
-                  : 'border-slate-700 border-l-sky-400 bg-slate-800';
+                  ? 'arena-card--purple rounded-xl border border-l-4'
+                  : 'arena-chat-card';
             const titleKey =
               card.kind === 'brilliant' ||
               card.kind === 'missed' ||
@@ -723,9 +527,9 @@ export function CoachCorner({
               <article
                 key={card.id}
                 data-coach-kind={card.kind}
-                className={`rounded-xl border border-l-4 px-2.5 py-2 text-xs leading-snug text-slate-100 ${borderClass}`}
+                className={`px-2.5 py-2 text-xs leading-snug ${variantClass}`}
               >
-                <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-300">
+                <div className="arena-card-title mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold">
                   <span>{card.headline ?? t.coachCardTitles[titleKey]}</span>
                   <span className="flex items-center gap-1">
                     <ModeBadge t={t} mode={card.mode} />
@@ -734,7 +538,7 @@ export function CoachCorner({
                 </div>
                 <p className="m-0">{card.text}</p>
                 {card.simplerExpanded && card.simplerText && (
-                  <p className="mt-1 mb-0 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-sky-200">
+                  <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
                     <strong>{t.simplerPrefix}</strong> {card.simplerText}
                   </p>
                 )}
@@ -760,7 +564,7 @@ export function CoachCorner({
             return (
               <article
                 key={entry.id}
-                className="rounded-xl border border-emerald-500/60 bg-emerald-950/50 px-2.5 py-2 text-xs leading-snug text-slate-100"
+                className="arena-card--success rounded-xl border px-2.5 py-2 text-xs leading-snug"
               >
                 <p className="m-0 font-semibold">
                   {outcomeText}
@@ -771,14 +575,14 @@ export function CoachCorner({
                     disabled={isFinishingGame}
                     aria-busy={isFinishingGame}
                     onClick={onFinishGame}
-                    className="min-h-[28px] rounded-lg border border-sky-400 bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+                    className="min-h-[28px] rounded-lg border border-sky-500 bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
                   >
                     {t.viewScorecardBtn}
                   </button>
                   <button
                     type="button"
                     onClick={onNewGame}
-                    className="min-h-[28px] rounded-lg border border-emerald-400 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
+                    className="min-h-[28px] rounded-lg border border-emerald-500 bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
                   >
                     {t.newGameBtn}
                   </button>
@@ -793,23 +597,23 @@ export function CoachCorner({
               <article
                 key={entry.id}
                 data-coach-kind="ai_move"
-                className="rounded-xl border border-slate-700 border-l-4 border-l-sky-400 bg-slate-800 px-2.5 py-2 text-xs leading-snug text-slate-100"
+                className="arena-chat-card px-2.5 py-2 text-xs leading-snug"
               >
-                <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-400">
+                <div className="arena-card-title mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold">
                   <span>{t.coachNames[persona]}</span>
                   <span className="flex items-center gap-1">
                     {aiCard && <ModeBadge t={t} mode={aiCard.mode} />}
                     <span>Lv{entry.level}</span>
                   </span>
                 </div>
-                <p className="m-0 font-semibold text-sky-200">
+                <p className="arena-move-heading m-0 font-semibold">
                   {t.formatAiMoveFeed(entry.moveSan, entry.level)}
                 </p>
                 {aiCard && aiCard.text && (
-                  <p className="mt-1 mb-0 text-slate-100">{aiCard.text}</p>
+                  <p className="mt-1 mb-0">{aiCard.text}</p>
                 )}
                 {aiCard?.simplerExpanded && aiCard.simplerText && (
-                  <p className="mt-1 mb-0 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-sky-200">
+                  <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
                     <strong>{t.simplerPrefix}</strong> {aiCard.simplerText}
                   </p>
                 )}
@@ -824,7 +628,7 @@ export function CoachCorner({
             return (
               <article
                 key={entry.id}
-                className="rounded-xl border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] leading-snug text-amber-100"
+                className="arena-card--warning rounded-xl border px-2.5 py-1.5 text-[11px] leading-snug"
               >
                 <p className="m-0">{t.formatRewindFeed(entry.moveSan)}</p>
               </article>
@@ -838,7 +642,7 @@ export function CoachCorner({
           return (
             <article
               key={entry.id}
-              className="rounded-xl border border-rose-500/50 bg-rose-950/40 px-2.5 py-1.5 text-[11px] leading-snug text-rose-100"
+              className="arena-card--danger rounded-xl border px-2.5 py-1.5 text-[11px] leading-snug"
             >
               <p className="m-0">{entry.message}</p>
             </article>
@@ -847,9 +651,9 @@ export function CoachCorner({
 
         <article
           data-coach-kind="welcome"
-          className="rounded-xl border border-slate-700 border-l-4 border-l-sky-400 bg-slate-800 px-2.5 py-2 text-xs leading-snug text-slate-100"
+          className="arena-chat-card px-2.5 py-2 text-xs leading-snug"
         >
-          <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-slate-400">
+          <div className="arena-card-title mb-1 flex items-center justify-between text-[10px] font-bold">
             <span>{t.coachNames[persona]}</span>
             <span>
               {route.mode === 'etude'
@@ -861,7 +665,7 @@ export function CoachCorner({
           </div>
           <p className="m-0">{welcomeCard.text}</p>
           {welcomeCard.simplerExpanded && welcomeCard.simplerText && (
-            <p className="mt-1 mb-0 rounded-md bg-slate-950/70 px-2 py-1 text-[11px] text-sky-200">
+            <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
               <strong>{t.simplerPrefix}</strong> {welcomeCard.simplerText}
             </p>
           )}
@@ -871,7 +675,7 @@ export function CoachCorner({
 
       <div
         id={ANCHORS.coachCornerFooter}
-        className="compact-coach-footer grid shrink-0 grid-cols-4 gap-1 border-t border-slate-700/60 bg-slate-800 px-2 py-1.5"
+        className="arena-panel-footer compact-coach-footer grid shrink-0 grid-cols-4 gap-1.5 px-2.5 py-2"
       >
         {route.mode === 'rapid_training' ? (
           <>
@@ -880,7 +684,7 @@ export function CoachCorner({
               aria-pressed={rapidClock ? !rapidClock.running : false}
               disabled={gameState.status === 'game_over' || !rapidClock || rapidClock.flaggedSide !== null}
               onClick={onToggleRapidPause}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-slate-600 bg-slate-700 px-1 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-50"
+              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50"
             >
               {rapidClock?.running ? t.rapid.pauseBtn : t.rapid.resumeBtn}
             </button>
@@ -889,7 +693,7 @@ export function CoachCorner({
               aria-busy={isAskingWhy}
               disabled={isAskingWhy || isBusy}
               onClick={onWhy}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-slate-600 bg-slate-700 px-1 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-60"
+              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
             >
               {t.whyBtn}
             </button>
@@ -898,7 +702,7 @@ export function CoachCorner({
               aria-label={t.rapid.resignAria}
               disabled={gameState.status === 'game_over' || isFinishingGame}
               onClick={onResignRapid}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-rose-500/60 bg-rose-950/70 px-1 text-[10px] font-bold text-rose-100 hover:bg-rose-900/80 disabled:opacity-50"
+              className="arena-btn--danger flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50"
             >
               {t.rapid.resignBtn}
             </button>
@@ -907,7 +711,7 @@ export function CoachCorner({
               disabled={isFinishingGame}
               aria-busy={isFinishingGame}
               onClick={onFinishGame}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-400 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-500 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
             >
               {t.finishBtn}
             </button>
@@ -919,7 +723,7 @@ export function CoachCorner({
               aria-busy={isAnalyzingHint}
               disabled={isAnalyzingHint || isBusy}
               onClick={onHint}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-slate-600 bg-slate-700 px-1 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-60"
+              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
             >
               {t.hintBtn}
             </button>
@@ -928,7 +732,7 @@ export function CoachCorner({
               aria-busy={isAskingWhy}
               disabled={isAskingWhy || isBusy}
               onClick={onWhy}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-slate-600 bg-slate-700 px-1 text-[10px] font-bold text-slate-100 hover:bg-slate-600 disabled:opacity-60"
+              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
             >
               {t.whyBtn}
             </button>
@@ -936,10 +740,10 @@ export function CoachCorner({
               type="button"
               disabled={!gameState.canRewind}
               onClick={onRewind}
-              className={`flex min-h-[32px] items-center justify-center rounded-lg border px-1 text-[10px] font-bold disabled:opacity-50 ${
+              className={`flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50 ${
                 gameState.pendingBlunder
-                  ? 'border-amber-300 bg-amber-400 text-slate-950 hover:bg-amber-300'
-                  : 'border-slate-600 bg-slate-700 text-slate-100 hover:bg-slate-600'
+                  ? 'border border-amber-400 bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  : 'arena-btn'
               }`}
             >
               {t.rewindBtn}
@@ -949,7 +753,7 @@ export function CoachCorner({
               disabled={isFinishingGame}
               aria-busy={isFinishingGame}
               onClick={onFinishGame}
-              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-400 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
+              className="flex min-h-[32px] items-center justify-center rounded-lg border border-sky-500 bg-sky-600 px-1 text-[10px] font-bold text-white hover:bg-sky-500 disabled:opacity-60"
             >
               {t.finishBtn}
             </button>

@@ -1581,106 +1581,120 @@ export function PlayArenaShell({
     <main
       id={ANCHORS.playArena}
       aria-label={t.playArenaAria}
-      className="flex h-dvh w-full min-w-0 min-h-0 flex-row overflow-hidden bg-slate-950"
+      className="arena-shell"
     >
-      <div className="relative flex h-full min-w-0 flex-[0_0_51%] flex-col gap-1 border-r border-slate-700/60 bg-slate-950 p-1">
-        <ArenaHudBar
-          t={t}
-          currentScenarioValue={currentScenarioValue}
-          materialBalance={tacticalSummary.materialBalance}
-          capturedByWhite={captured.capturedByWhite}
-          visualAids={visualAids}
-          solvedEtudes={solvedEtudes}
-          rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
-          aidsOpen={aidsOpen}
-          onToggleAids={() => setAidsOpen((prev) => !prev)}
-          onCloseAids={closeAids}
-          onScenarioChange={handleScenarioChange}
-          onToggleVisualAid={onToggleVisualAid}
-          onOpenRoadmap={() => onNavigate({ name: 'roadmap', phase: 'phase_1' })}
-        />
-
-        <ChessBoard
-          t={t}
-          tacticalSummary={tacticalSummary}
-          selectedSquare={gameState.selectedSquare}
-          legalTargets={gameState.legalTargets}
-          lastMove={gameState.lastMove}
-          pendingBlunder={gameState.pendingBlunder}
-          arrows={activeArrows}
-          visualAids={visualAids}
-          onTapSquare={(sq) => store.tapSquare(sq)}
-          onClearSelection={() => store.clearSelection()}
-          suppressEscape={aidsOpen || accountOpen || move12ModalOpen}
-        />
-      </div>
-
-      <CoachCorner
+      <ArenaHudBar
         t={t}
         lang={lang}
         persona={persona}
         route={route}
         user={user}
-        gameState={gameState}
-        solvedEtudes={solvedEtudes}
         displayLevel={displayLevel}
+        currentScenarioValue={currentScenarioValue}
+        materialBalance={tacticalSummary.materialBalance}
+        capturedByWhite={captured.capturedByWhite}
+        visualAids={visualAids}
+        solvedEtudes={solvedEtudes}
         rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
-        nextEtudeId={nextEtudeId}
-        objectiveText={objectiveText}
-        isBusy={isBusy}
-        isAnalyzingHint={isAnalyzingHint}
-        isAskingWhy={isAskingWhy}
-        isFinishingGame={isFinishingGame}
-        lastSavedGameId={lastSavedGameId}
+        aidsOpen={aidsOpen}
         accountOpen={accountOpen}
         accountTriggerRef={accountTriggerRef}
         accountPopoverRef={accountPopoverRef}
-        deliveryMode={deliveryMode}
-        deferredDebriefCount={deferredDebriefCount}
-        timeline={timeline}
-        aiCommentByFeedId={aiCommentByFeedId}
-        blunderCard={blunderCard}
-        etudeCard={etudeCard}
-        welcomeCard={welcomeCard}
+        gamificationSummary={gamificationSummary}
+        lastSavedGameId={lastSavedGameId}
+        hasGameProgress={gameState.history.length > 0 || gameState.etudeAttempt !== null}
+        onToggleAids={() => setAidsOpen((prev) => !prev)}
+        onCloseAids={closeAids}
         onToggleAccount={() => setAccountOpen((prev) => !prev)}
         onCloseAccount={closeAccount}
+        onScenarioChange={handleScenarioChange}
+        onToggleVisualAid={onToggleVisualAid}
         onTogglePersona={onTogglePersona}
         onToggleLang={onToggleLang}
         onCycleLevel={handleCycleLevel}
-        onToggleDeliveryMode={handleToggleDeliveryMode}
         onNavigate={onNavigate}
-        onSignOut={onSignOut}
-        onRetryEtude={handleRetryEtude}
-        onHint={() => {
-          void handleHintClick();
-        }}
-        onWhy={() => {
-          void handleWhyClick();
-        }}
-        onRewind={handleRewind}
-        onKeepBlunder={() => {
-          void store.keepBlunderAndContinue();
-        }}
-        onNewGame={handleNewGame}
         onFinishGame={() => {
           void handleFinishGame();
         }}
-        onToggleRapidTc={handleToggleRapidTc}
-        onToggleRapidPause={handleToggleRapidPause}
-        onResignRapid={handleResignRapid}
-        move12Enabled={move12Enabled}
-        move12TriggerMove={move12TriggerMove}
-        move12Capture={move12Capture}
-        move12Triggered={move12Triggered}
-        onToggleMove12={handleToggleMove12}
-        onChangeMove12TriggerMove={handleChangeMove12TriggerMove}
-        onOpenMove12Modal={handleOpenMove12Modal}
-        onReact={(card, reaction) => {
-          void handleReact(card, reaction);
-        }}
-        gamificationSummary={gamificationSummary}
+        onSignOut={onSignOut}
         onOpenSettings={onOpenSettings}
+        onOpenRoadmap={() => onNavigate({ name: 'roadmap', phase: 'phase_1' })}
       />
+
+      <div className="arena-stage">
+        <div className="arena-stage__grid">
+          <section className="arena-board-zone">
+            <ChessBoard
+              t={t}
+              tacticalSummary={tacticalSummary}
+              selectedSquare={gameState.selectedSquare}
+              legalTargets={gameState.legalTargets}
+              lastMove={gameState.lastMove}
+              pendingBlunder={gameState.pendingBlunder}
+              arrows={activeArrows}
+              visualAids={visualAids}
+              onTapSquare={(sq) => store.tapSquare(sq)}
+              onClearSelection={() => store.clearSelection()}
+              suppressEscape={aidsOpen || accountOpen || move12ModalOpen}
+            />
+          </section>
+
+          <CoachCorner
+            t={t}
+            persona={persona}
+            route={route}
+            gameState={gameState}
+            solvedEtudes={solvedEtudes}
+            displayLevel={displayLevel}
+            rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
+            nextEtudeId={nextEtudeId}
+            objectiveText={objectiveText}
+            isBusy={isBusy}
+            isAnalyzingHint={isAnalyzingHint}
+            isAskingWhy={isAskingWhy}
+            isFinishingGame={isFinishingGame}
+            deliveryMode={deliveryMode}
+            deferredDebriefCount={deferredDebriefCount}
+            timeline={timeline}
+            aiCommentByFeedId={aiCommentByFeedId}
+            blunderCard={blunderCard}
+            etudeCard={etudeCard}
+            welcomeCard={welcomeCard}
+            onToggleDeliveryMode={handleToggleDeliveryMode}
+            onNavigate={onNavigate}
+            onRetryEtude={handleRetryEtude}
+            onHint={() => {
+              void handleHintClick();
+            }}
+            onWhy={() => {
+              void handleWhyClick();
+            }}
+            onRewind={handleRewind}
+            onKeepBlunder={() => {
+              void store.keepBlunderAndContinue();
+            }}
+            onNewGame={handleNewGame}
+            onFinishGame={() => {
+              void handleFinishGame();
+            }}
+            onToggleRapidTc={handleToggleRapidTc}
+            onToggleRapidPause={handleToggleRapidPause}
+            onResignRapid={handleResignRapid}
+            move12Enabled={move12Enabled}
+            move12TriggerMove={move12TriggerMove}
+            move12Capture={move12Capture}
+            move12Triggered={move12Triggered}
+            onToggleMove12={handleToggleMove12}
+            onChangeMove12TriggerMove={handleChangeMove12TriggerMove}
+            onOpenMove12Modal={handleOpenMove12Modal}
+            onReact={(card, reaction) => {
+              void handleReact(card, reaction);
+            }}
+            gamificationSummary={gamificationSummary}
+            onOpenSettings={onOpenSettings}
+          />
+        </div>
+      </div>
 
       <Move12CheckInModal
         t={t}
