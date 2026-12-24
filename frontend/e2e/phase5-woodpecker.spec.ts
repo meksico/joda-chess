@@ -61,27 +61,28 @@ async function assertZeroOverflowAndBounds(page: Page) {
   expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
 }
 
-test.describe('Phase 5 Woodpecker: /woodpecker Dashboard, WoodpeckerArena & STRK-06 (#72)', () => {
-  test('deep-links /woodpecker?cycle=6, verifies Cycles 1–7, Back/Forward, and STRK-06 sprint runner', async ({
+test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#72, #115)', () => {
+  test('redirects /woodpecker?cycle=6 to unified Roadmap, verifies Cycles 1–7, Back/Forward, and STRK-06 sprint runner', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
 
-    // 1. Cold-load /woodpecker?cycle=6 deep link
+    // 1. Cold-load legacy /woodpecker?cycle=6 -> silently canonicalizes to unified Phase 5 Roadmap
     await page.goto('/woodpecker?cycle=6');
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboard}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardCycles}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardMetrics}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardBottleneck}`)).toBeVisible();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=6$/);
+    await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerCycles}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerBottleneck}`)).toBeVisible();
     await expect(page.getByTestId('woodpecker-strk06-badge')).toBeVisible();
 
     // 2. Switch to Cycle 1 -> URL updates & Back/Forward restores Cycle 6
     await page.locator('[data-woodpecker-cycle="1"]').click();
-    await expect(page).toHaveURL(/\/woodpecker\?cycle=1$/);
-    await expect(page.getByRole('button', { name: /WP-5\.1\.3/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=1$/);
+    await expect(page.getByRole('button', { name: /WP-5\.1\.3/i }).first()).toBeVisible();
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/woodpecker\?cycle=6$/);
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=6$/);
     await expect(page.getByTestId('woodpecker-strk06-badge')).toBeVisible();
 
     // 3. Launch Cycle 6 Sprint (WP-5.3.2) -> opens WoodpeckerArena with STRK-06 exemption
@@ -102,9 +103,9 @@ test.describe('Phase 5 Woodpecker: /woodpecker Dashboard, WoodpeckerArena & STRK
     await checkpointBtn.click();
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/checkpoint saved/i);
 
-    // 5. Return to Woodpecker Hub & verify Bottleneck Queue telemetry updated
-    await page.getByRole('button', { name: /Woodpecker Hub/i }).click();
-    await expect(page).toHaveURL(/\/woodpecker\?cycle=6$/);
+    // 5. Return to Unified Roadmap & verify Bottleneck Queue telemetry updated
+    await page.getByRole('button', { name: /Roadmap/i }).click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=6$/);
     await expect(page.getByTestId('bottleneck-522-count')).not.toContainText(': 0');
 
     // 6. Launch WP-5.2.2 Bottleneck Re-Drill -> live telemetry banner visible
@@ -115,18 +116,19 @@ test.describe('Phase 5 Woodpecker: /woodpecker Dashboard, WoodpeckerArena & STRK
     );
   });
 
-  test('wires Tier 5.4 Practical Transfer: WP-5.4.2 3-min segments, WP-5.4.4 Lv 7 sparring & WP-5.4.5 8-game Rapid audit (#73)', async ({
+  test('wires Tier 5.4 Practical Transfer inside unified Phase 5 Roadmap (#73, #115)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
 
-    // 1. /woodpecker dashboard exposes Tier 5.4 Practical Transfer section
+    // 1. Legacy /woodpecker redirects to unified Phase 5 Roadmap exposing all Tier 5.4 cards & gate badge
     await page.goto('/woodpecker');
-    await expect(page.locator(`#${ANCHORS.woodpeckerDashboardTransfer}`)).toBeVisible();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
     await expect(page.getByTestId('woodpecker-transfer-gate-badge')).toBeVisible();
 
     // 2. Launch WP-5.4.2 (10 x 3:00 timed middlegame clock-economy segments, 0 hints)
-    await page.getByRole('button', { name: /Start 3-Min Segments/i }).click();
+    await page.goto('/learn/wp_5_4_2?tab=practice');
     await expect(page).toHaveURL(/\/learn\/wp_5_4_2\?tab=practice$/);
     await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
     await expect(page.getByTestId('wp542-clock-economy-banner')).toContainText(/3:00/);
@@ -355,12 +357,12 @@ test.describe('Phase 5 Woodpecker: /woodpecker Dashboard, WoodpeckerArena & STRK
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_6$/);
   });
 
-  test('passes 9-viewport bounding-box & zero-overflow audit across /woodpecker, Cycles & Tier 5.4 Transfer', async ({
+  test('passes 9-viewport bounding-box & zero-overflow audit across unified Phase 5 Roadmap, Cycles & Tier 5.4 Transfer', async ({
     page,
   }) => {
     test.setTimeout(90_000);
     for (const targetUrl of [
-      '/woodpecker?cycle=6',
+      '/roadmap?phase=phase_5&cycle=6',
       '/learn/wp_5_3_2?tab=practice',
       '/learn/wp_5_4_2?tab=practice',
       '/learn/wp_5_4_4?tab=practice',

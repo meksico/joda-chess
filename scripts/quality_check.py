@@ -190,7 +190,6 @@ REQUIRED_THEME_SCREENS: tuple[str, ...] = (
     "LessonExamArena.tsx",
     "MistakeVaultView.tsx",
     "RoadmapView.tsx",
-    "WoodpeckerDashboardView.tsx",
     "ScorecardViewShell.tsx",
     "BadgeCabinetView.tsx",
     "AnnotatedDiaryView.tsx",

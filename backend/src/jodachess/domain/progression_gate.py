@@ -810,6 +810,18 @@ def resolve_effective_module_progress(
             return stored.model_copy(
                 update={"status": "unlocked", "cooldown_until": None}
             )
+        if (
+            stored.status in {"unlocked", "in_progress"}
+            and module.module_id == PHASE_5_SINGLE_DAY_GATE_MODULE_ID
+            and woodpecker_single_day_verified
+        ):
+            return stored.model_copy(
+                update={
+                    "status": "mastered",
+                    "best_score_100": max(stored.best_score_100, 85),
+                    "stars": max(stored.stars, 2),
+                }
+            )
         return stored
 
     phase = catalog.phases_by_id[module.phase_id]
@@ -832,7 +844,46 @@ def resolve_effective_module_progress(
                     prev_progress = progress_by_module.get(prev_mod.module_id)
                     if prev_progress is not None and prev_progress.status == "mastered":
                         effective_status = "unlocked"
+                    elif (
+                        prev_mod.module_id == PHASE_5_SINGLE_DAY_GATE_MODULE_ID
+                        and woodpecker_single_day_verified
+                        and idx >= 2
+                    ):
+                        before_gate = progress_by_module.get(
+                            phase_modules[idx - 2].module_id
+                        )
+                        if (
+                            before_gate is not None
+                            and before_gate.status == "mastered"
+                        ):
+                            effective_status = "unlocked"
                     break
+
+    # #115: Auto-synthesize WP-5.3.6 mastery when wp_5_3_5 is mastered and Cycle 6/7
+    # >=85% is already verified in woodpecker_cycles (eliminates duplicate 700-puzzle gate).
+    if (
+        module.module_id == PHASE_5_SINGLE_DAY_GATE_MODULE_ID
+        and effective_status == "unlocked"
+        and woodpecker_single_day_verified
+    ):
+        base_score = stored.best_score_100 if stored is not None else 0
+        base_stars = stored.stars if stored is not None else 0
+        if stored is not None:
+            return stored.model_copy(
+                update={
+                    "status": "mastered",
+                    "best_score_100": max(base_score, 85),
+                    "stars": max(base_stars, 2),
+                }
+            )
+        return UserModuleProgress(
+            uid=uid,
+            module_id=module.module_id,
+            phase_id=module.phase_id,
+            status="mastered",
+            best_score_100=max(base_score, 85),
+            stars=max(base_stars, 2),
+        )
 
     # REQ-WP-004 (#73): WP-5.4.6 Unseen Transfer Boss requires verified Cycle 6/7 >=85%.
     if (

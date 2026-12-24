@@ -223,6 +223,7 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
 
     const mod = makeModule('wp_5_3_2', 'WP-5.3.2');
     const onNotify = vi.fn();
+    const onBackToRoadmap = vi.fn();
 
     render(
       <WoodpeckerArena
@@ -237,9 +238,8 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
         batchSize={2}
         onChangeTab={vi.fn()}
         onToggleLang={vi.fn()}
-        onBackToRoadmap={vi.fn()}
+        onBackToRoadmap={onBackToRoadmap}
         onBackToBoard={vi.fn()}
-        onOpenWoodpeckerDashboard={vi.fn()}
         onProgressUpdated={vi.fn()}
         onNotify={onNotify}
       />,
@@ -281,6 +281,14 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
     });
     expect(submittedSessions[0]?.sessionType).toBe('woodpecker_sprint');
     expect(screen.getByTestId('woodpecker-result-strk06')).toBeInTheDocument();
+
+    // Verify Roadmap back button passes ('phase_5', 6) (both topbar & result CTA)
+    const roadmapBtns = screen.getAllByRole('button', {
+      name: COPY.en.curriculum.learnBackRoadmap,
+    });
+    expect(roadmapBtns).toHaveLength(2);
+    fireEvent.click(roadmapBtns[1]!);
+    expect(onBackToRoadmap).toHaveBeenCalledWith('phase_5', 6);
   });
 
   it('dynamically assembles WP-5.3.3 (>15s outliers) Bottleneck Queue from live telemetry', async () => {
@@ -439,7 +447,6 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
         onToggleLang={vi.fn()}
         onBackToRoadmap={onBackToRoadmap}
         onBackToBoard={vi.fn()}
-        onOpenWoodpeckerDashboard={vi.fn()}
         onProgressUpdated={vi.fn()}
         onBadgesUnlocked={onBadgesUnlocked}
         onNotify={vi.fn()}

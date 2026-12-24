@@ -947,3 +947,101 @@ def test_tier54_practical_transfer_gates_ach_ph06_ach_ph07_and_phase6_unlock() -
     assert p6["unlocked"] is True
     assert p6["modules"][0]["module"]["moduleId"] == "yu_6_1_1"
     assert p6["modules"][0]["progress"]["status"] == "unlocked"
+
+
+def test_wp_536_auto_mastered_and_wp_541_unlocked_when_cycle6_verified() -> None:
+    """Completing Cycle 6 >=85% auto-synthesizes wp_5_3_6 mastery and unlocks wp_5_4_1 (#115)."""
+    storage = InMemoryStorageAdapter()
+    catalog_adapter = StaticJsonCatalogAdapter()
+    settings = Settings(
+        auth_provider="dev",
+        storage_provider="memory",
+        coach_provider="deterministic",
+        active_playable_releases=frozenset({"v0.2.0", "v0.3.0", "v0.4.0"}),
+    )
+    container = AppContainer(
+        settings=settings,
+        auth=DevAuthAdapter(),
+        storage=storage,
+        coach=DeterministicCoachAdapter(),
+        catalog=catalog_adapter,
+    )
+    client = TestClient(create_app(settings=settings, container=container))
+    headers = {"Authorization": "Bearer dev:autosync@jodachess.org"}
+    uid = client.get("/api/me", headers=headers).json()["uid"]
+    catalog = catalog_adapter.get_catalog()
+
+    # Unlock Phase 5 and master up to wp_5_3_5 WITHOUT mastering wp_5_3_6 directly
+    storage.upsert_module_progress(
+        UserModuleProgress(
+            uid=uid,
+            module_id="im_4_4_6",
+            phase_id="phase_4",
+            status="mastered",
+            best_score_100=90,
+            stars=3,
+        )
+    )
+    storage.upsert_achievements(
+        [
+            UserAchievementRecord(
+                uid=uid,
+                badge_id="ACH-PH-04",
+                progress_value=10.0,
+                target_threshold=10.0,
+                unlocked=True,
+                unlocked_at="2026-12-08T10:00:00Z",
+            )
+        ]
+    )
+    for mod in catalog.modules_by_phase["phase_5"]:
+        if mod.module_id == "wp_5_3_6":
+            break
+        storage.upsert_module_progress(
+            UserModuleProgress(
+                uid=uid,
+                module_id=mod.module_id,
+                phase_id="phase_5",
+                status="mastered",
+                best_score_100=90,
+                stars=3,
+            )
+        )
+
+    # Complete Cycle 6 >=85% via woodpecker_cycles batch API
+    batch_res = client.post(
+        "/api/woodpecker/cycles/6/batch",
+        headers=headers,
+        json={
+            "batchId": "wp-c6-autosync-01",
+            "deckSize": 10,
+            "activeElapsedSec": 120,
+            "attempts": _build_attempts(1, 10, time_ms=10_000, miss_every=10),
+        },
+    )
+    assert batch_res.status_code == 200
+    assert batch_res.json()["cycle"]["status"] == "completed"
+    assert batch_res.json()["cycle"]["accuracyPct"] == 90.0
+
+    # Phases response shows wp_5_3_6 mastered (>=85, >=2★) and wp_5_4_1 unlocked
+    p5_res = client.get("/api/curriculum/phases?phaseId=phase_5", headers=headers)
+    assert p5_res.status_code == 200
+    modules_by_id = {
+        item["module"]["moduleId"]: item
+        for item in p5_res.json()["phases"][0]["modules"]
+    }
+    assert modules_by_id["wp_5_3_6"]["progress"]["status"] == "mastered"
+    assert modules_by_id["wp_5_3_6"]["progress"]["bestScore100"] >= 85
+    assert modules_by_id["wp_5_3_6"]["progress"]["stars"] >= 2
+    assert modules_by_id["wp_5_4_1"]["progress"]["status"] == "unlocked"
+
+    # Single module endpoints also reflect synthesized state
+    m536 = client.get("/api/curriculum/modules/wp_5_3_6", headers=headers)
+    assert m536.status_code == 200
+    assert m536.json()["progress"]["status"] == "mastered"
+    assert m536.json()["progress"]["bestScore100"] >= 85
+    assert m536.json()["progress"]["stars"] >= 2
+
+    m541 = client.get("/api/curriculum/modules/wp_5_4_1", headers=headers)
+    assert m541.status_code == 200
+    assert m541.json()["progress"]["status"] == "unlocked"

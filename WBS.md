@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done: `18/18 SP` Done) — **`302 SP` cumulative** (`302 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · In Progress: `0/8 SP` Done) — **`310 SP` cumulative** (`302 SP` Done, `8 SP` Remaining)
 
 ---
 
@@ -33,8 +33,8 @@
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target (`v0.7.0` Complete — Global Board-Driven Theme System Across All Modules, `18/18 SP` Done):**
-   - No remaining `READY` or `IN PROGRESS` items in `v0.7.0` (`#104`–`#108` complete, shipped `v0.7.3`).
+1. **Active Target (`v0.8.0` In Progress — Single-Roadmap Phase 5 Woodpecker Unification, `8 SP`):**
+   - [`#115`](https://github.com/meksico/joda-chess/issues/115) — **Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate `/woodpecker`** (`8 SP`, `P1`, `IN PROGRESS`, `v0.8.0`)
 2. **Last Completed (`DONE` — `18/18 SP` in `v0.7.0` · `v0.6.0` Complete `10/10 SP`):**
    - [`#108`](https://github.com/meksico/joda-chess/issues/108) — **Align `AdminFeedbackShell`, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit** (`3 SP`, `P2`, Feature `#104`, `v0.7.0` — shipped `v0.7.3`)
    - [`#107`](https://github.com/meksico/joda-chess/issues/107) — **Align Profile & Post-Game Screens (`Scorecard`, `SelfReview`, `RadarChart5D`, `Badges` & `Diary`) with Global Board Theme** (`5 SP`, `P1`, Feature `#104`, `v0.7.0` — shipped `v0.7.2`)
@@ -63,6 +63,7 @@
 | `v0.5.0` | Luxury 3D Satin Chessboard & 9-Theme Style System (single board across all 9 views) | 12 satin WebP figurines, 9 themes (`Tray` + `Slab`) across all 9 views incl. 174 Lesson tabs & Settings picker | 14 | 14 |
 | `v0.6.0` | Board-Matched Mood Stage, Unified Dark Top Bar & Floating Adaptive Arena Layout | Always-on mood canvas, full-width `#0b0e14` top bar, 4-side board breathing room & floating adaptive side panel (`PlayArena` + 8 learn arenas) | 10 | 10 |
 | `v0.7.0` | Global Board-Driven Theme System Across All Modules (Option A: Full Palette Harmony) | Single board-driven theme cascade across all 17 screens & 6 global overlays + per-theme WCAG AA accents + static theme guard | 18 | 18 |
+| `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 0 |
 
 ---
 
@@ -167,6 +168,7 @@
 | [`#106`](https://github.com/meksico/joda-chess/issues/106) | Align Curriculum Hub Screens (RoadmapView & WoodpeckerDashboardView) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `1.96M (431k/1.49M/47k) · ~$0.36` | v0.7.0 |
 | [`#107`](https://github.com/meksico/joda-chess/issues/107) | Align Profile & Post-Game Screens (Scorecard, SelfReview, RadarChart5D, Badges & Diary) with Global Board Theme *(Parent: #104)* | Story | P1 - High | 5 | DONE | `3.96M (288k/3.62M/49k) · ~$0.48` | v0.7.0 |
 | [`#108`](https://github.com/meksico/joda-chess/issues/108) | Align AdminFeedbackShell, Harmonize Arena CTAs, Add Static Theme Guard & Full-App 9-Theme E2E Audit *(Parent: #104)* | Story | P2 - Medium | 3 | DONE | `6.77M (615k/6.11M/47k) · ~$0.90` | v0.7.0 |
+| [`#115`](https://github.com/meksico/joda-chess/issues/115) | Unify Phase 5 Woodpecker Method into Single Curriculum Roadmap & Deprecate /woodpecker | Story | P1 - High | 8 | IN PROGRESS | — | v0.8.0 |
 
 ---
 

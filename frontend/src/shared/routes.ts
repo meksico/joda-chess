@@ -35,10 +35,14 @@ export type AppRoute =
   | { name: 'play'; mode: 'etude'; id: EtudeId; settings?: 'open' }
   | { name: 'scorecard'; gameId: string; tab?: ScorecardTab }
   | { name: 'admin'; filter: AdminFilter; fromDate?: string; limit?: number }
-  | { name: 'roadmap'; phase: PhaseId; settings?: 'open' }
+  | {
+      name: 'roadmap';
+      phase: PhaseId;
+      cycle?: WoodpeckerCycleNumber;
+      settings?: 'open';
+    }
   | { name: 'learn'; moduleId: string; tab: LearnTab }
   | { name: 'mistakeVault'; moduleId?: string }
-  | { name: 'woodpecker'; cycle?: WoodpeckerCycleNumber; settings?: 'open' }
   | {
       name: 'badges';
       family: BadgeFamilyFilter;
@@ -153,10 +157,6 @@ export const DEFAULT_BADGES_ROUTE: AppRoute = {
 export const WOODPECKER_CYCLE_NUMBERS: readonly WoodpeckerCycleNumber[] = [
   1, 2, 3, 4, 5, 6, 7,
 ] as const;
-
-export const DEFAULT_WOODPECKER_ROUTE: AppRoute = {
-  name: 'woodpecker',
-};
 
 export const DIARY_MODE_FILTERS: readonly DiaryModeFilter[] = [
   'all',
@@ -380,6 +380,9 @@ export function buildRouteUrl(route: AppRoute): string {
     case 'roadmap': {
       const params = new URLSearchParams();
       params.set(QUERY_KEYS.phase, route.phase);
+      if (route.phase === 'phase_5' && route.cycle !== undefined) {
+        params.set(QUERY_KEYS.cycle, String(route.cycle));
+      }
       if (route.settings === 'open') {
         params.set(QUERY_KEYS.settings, 'open');
       }
@@ -398,17 +401,6 @@ export function buildRouteUrl(route: AppRoute): string {
       const params = new URLSearchParams();
       params.set(QUERY_KEYS.moduleId, moduleId);
       return `${ROUTE_PATHS.mistakeVault}?${params.toString()}`;
-    }
-    case 'woodpecker': {
-      const params = new URLSearchParams();
-      if (route.cycle !== undefined) {
-        params.set(QUERY_KEYS.cycle, String(route.cycle));
-      }
-      if (route.settings === 'open') {
-        params.set(QUERY_KEYS.settings, 'open');
-      }
-      const qs = params.toString();
-      return qs ? `${ROUTE_PATHS.woodpecker}?${qs}` : ROUTE_PATHS.woodpecker;
     }
     case 'badges': {
       const params = new URLSearchParams();
@@ -552,10 +544,13 @@ export function parseRoute(
   }
 
   if (path === ROUTE_PATHS.roadmap) {
+    const phase = parsePhaseId(params.get(QUERY_KEYS.phase));
+    const cycle = phase === 'phase_5' ? parseWoodpeckerCycle(params.get(QUERY_KEYS.cycle)) : undefined;
     const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     const route: AppRoute = {
       name: 'roadmap',
-      phase: parsePhaseId(params.get(QUERY_KEYS.phase)),
+      phase,
+      ...(cycle !== undefined ? { cycle } : {}),
       ...(settings ? { settings } : {}),
     };
     return { route, canonicalUrl: buildRouteUrl(route) };
@@ -619,11 +614,13 @@ export function parseRoute(
     return { route, canonicalUrl: buildRouteUrl(route) };
   }
 
+  // Legacy alias (#115): silently redirect /woodpecker to unified Phase 5 Roadmap.
   if (path === ROUTE_PATHS.woodpecker) {
     const cycle = parseWoodpeckerCycle(params.get(QUERY_KEYS.cycle));
     const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     const route: AppRoute = {
-      name: 'woodpecker',
+      name: 'roadmap',
+      phase: 'phase_5',
       ...(cycle !== undefined ? { cycle } : {}),
       ...(settings ? { settings } : {}),
     };

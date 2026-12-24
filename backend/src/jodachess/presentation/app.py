@@ -800,7 +800,12 @@ def _register_api_routes(app: FastAPI) -> None:
         stored_cycles = None
         if (
             module.module_id in WOODPECKER_BOTTLENECK_MODULE_IDS
-            or module.module_id == PHASE_5_TRANSFER_BOSS_MODULE_ID
+            or module.module_id
+            in {
+                PHASE_5_SINGLE_DAY_GATE_MODULE_ID,
+                "wp_5_4_1",
+                PHASE_5_TRANSFER_BOSS_MODULE_ID,
+            }
             or module.phase_id == "phase_6"
         ):
             stored_cycles = container.storage.list_woodpecker_cycles(user.uid)
