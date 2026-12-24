@@ -72,6 +72,7 @@ import {
   type VisualAidsState,
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
+import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
 
 export interface HybridPracticeRunnerProps {
   t: CopyDictionary;
@@ -1323,738 +1324,702 @@ export function HybridPracticeRunner({
     <main
       id={ANCHORS.learnArena}
       aria-label={c.endgameArenaAria}
-      className="flex h-[100dvh] w-full flex-row overflow-hidden bg-slate-950 text-slate-100"
+      className="arena-shell"
     >
-      <section className="flex h-full w-[min(50%,100dvh)] min-w-0 shrink-0 flex-col gap-1 border-r border-slate-800 p-1.5">
-        <header className="compact-arena-hud flex h-[34px] shrink-0 min-w-0 items-center justify-between gap-1">
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap(phase.phaseId)}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
-          >
-            {c.learnBackRoadmap}
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-            <span className="truncate">{mod.code}</span>
-            <span className="text-slate-400">·</span>
+      <LearnArenaTopBar
+        backRoadmapLabel={c.learnBackRoadmap}
+        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
+        contextBadge={
+          <>
+            <span className="truncate text-emerald-200">{mod.code}</span>
+            <span className="text-white/40">·</span>
             <span className="shrink-0 text-slate-200">
               {c.endgameHybridProgressBadge(
                 Math.min(currentIndex + 1, Math.max(1, totalItems)),
                 totalItems,
               )}
             </span>
-          </div>
-
+          </>
+        }
+        leftAction={
           <button
             type="button"
             onClick={handleRestartSet}
-            className="min-h-[28px] shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"
+            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
           >
             {c.sandboxRestartBtn}
           </button>
-        </header>
+        }
+        rightActions={
+          (mod.phaseId === 'phase_5' && onOpenWoodpeckerDashboard) || onOpenMistakeVault ? (
+            <>
+              {mod.phaseId === 'phase_5' && onOpenWoodpeckerDashboard && (
+                <button
+                  type="button"
+                  aria-label={t.woodpecker.openDashboardBtn}
+                  onClick={() => onOpenWoodpeckerDashboard()}
+                  className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+                >
+                  <span aria-hidden="true">🪶</span>
+                  <span className="hidden md:inline">{t.woodpecker.openDashboardBtn}</span>
+                </button>
+              )}
+              {onOpenMistakeVault && (
+                <button
+                  type="button"
+                  aria-label={c.mistakeVaultBtn}
+                  onClick={() => onOpenMistakeVault(mod.moduleId)}
+                  className="inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 sm:px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
+                >
+                  <span aria-hidden="true">🗂</span>
+                  <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
+                </button>
+              )}
+            </>
+          ) : undefined
+        }
+        lang={lang}
+        switchLangAria={t.switchLangAria}
+        onToggleLang={onToggleLang}
+        backBoardLabel={t.backBoard}
+        onBackToBoard={onBackToBoard}
+        settingsAria={t.gamification.openSettingsBtn}
+        onOpenSettings={onOpenSettings}
+      />
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-          <ChessBoard
-            t={t}
-            tacticalSummary={tacticalSummary}
-            selectedSquare={selectedSquare}
-            legalTargets={legalTargets}
-            lastMove={lastBoardMove}
-            pendingBlunder={null}
-            arrows={boardArrows}
-            visualAids={boardVisualAids}
-            onTapSquare={handleTapSquare}
-            onClearSelection={() => setSelectedSquare(null)}
-            boardId={ANCHORS.learnArenaBoard}
-            arrowsId={ANCHORS.learnArenaArrows}
-            ariaLabel={c.endgameBoardAria}
-            visibleFiles={boardVisibleFiles}
-            visibleRanks={boardVisibleRanks}
-          />
-        </div>
-      </section>
+      <div className="arena-stage">
+        <div className="arena-stage__grid">
+          <section className="arena-board-zone">
+            <ChessBoard
+              t={t}
+              tacticalSummary={tacticalSummary}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={lastBoardMove}
+              pendingBlunder={null}
+              arrows={boardArrows}
+              visualAids={boardVisualAids}
+              onTapSquare={handleTapSquare}
+              onClearSelection={() => setSelectedSquare(null)}
+              boardId={ANCHORS.learnArenaBoard}
+              arrowsId={ANCHORS.learnArenaArrows}
+              ariaLabel={c.endgameBoardAria}
+              visibleFiles={boardVisibleFiles}
+              visibleRanks={boardVisibleRanks}
+            />
+          </section>
 
-      <aside className="flex h-full min-w-0 flex-1 flex-col bg-slate-900">
-        <header className="compact-coach-header flex h-[36px] shrink-0 items-center justify-between gap-1 border-b border-slate-700/60 bg-slate-800 px-2">
-          <div
-            role="tablist"
-            aria-label={c.learnTabsAria}
-            className="flex min-w-0 items-center gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={false}
-              aria-controls={ANCHORS.learnArenaLesson}
-              onClick={() => onChangeTab('lesson')}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-600"
-            >
-              {c.learnTabLesson}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={true}
-              aria-controls={ANCHORS.learnArenaPractice}
-              onClick={() => onChangeTab('practice')}
-              className="min-h-[26px] rounded-md border border-emerald-400 bg-emerald-500/20 px-2 text-[10px] font-bold text-emerald-100"
-            >
-              {c.learnTabPractice}
-            </button>
-          </div>
+          <aside className="arena-panel-card">
+            <LearnArenaPanelTabs
+              activeTab="practice"
+              tabsAriaLabel={c.learnTabsAria}
+              lessonLabel={c.learnTabLesson}
+              practiceLabel={c.learnTabPractice}
+              lessonControlsId={ANCHORS.learnArenaLesson}
+              practiceControlsId={ANCHORS.learnArenaPractice}
+              onChangeTab={onChangeTab}
+            />
 
-          <div className="flex shrink-0 items-center gap-1">
-            {mod.phaseId === 'phase_5' && onOpenWoodpeckerDashboard && (
-              <button
-                type="button"
-                aria-label={t.woodpecker.openDashboardBtn}
-                onClick={() => onOpenWoodpeckerDashboard()}
-                className="inline-flex min-h-[26px] items-center gap-1 rounded-md border border-amber-400/50 bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-              >
-                <span aria-hidden="true">🪶</span>
-                <span className="hidden md:inline">{t.woodpecker.openDashboardBtn}</span>
-              </button>
-            )}
-            {onOpenMistakeVault && (
-              <button
-                type="button"
-                aria-label={c.mistakeVaultBtn}
-                onClick={() => onOpenMistakeVault(mod.moduleId)}
-                className="inline-flex min-h-[26px] items-center gap-1 rounded-md border border-amber-400/50 bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-              >
-                <span aria-hidden="true">🗂</span>
-                <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
-              </button>
-            )}
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label={t.gamification.openSettingsBtn}
-                title={t.gamification.openSettingsBtn}
-                className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-              >
-                <span aria-hidden="true">⚙️</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-label={t.switchLangAria}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-            >
-              {lang.toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={onBackToBoard}
-              className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-1.5 text-[10px] font-bold text-slate-100 hover:bg-slate-600 sm:px-2"
-            >
-              {t.backBoard}
-            </button>
-          </div>
-        </header>
-
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px]">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-extrabold text-slate-100">{mod.title[lang]}</span>
-            {!completed && (
-              <span
-                className={`shrink-0 rounded px-1.5 py-0.5 font-extrabold ${
-                  isHoldDrawStep
-                    ? 'bg-amber-500/25 text-amber-100'
-                    : isSandboxStep
-                      ? 'bg-emerald-500/25 text-emerald-100'
-                      : 'bg-sky-500/25 text-sky-100'
-                }`}
-              >
-                {activeKindLabel}
-              </span>
-            )}
-          </div>
-
-          <div
-            id={ANCHORS.learnArenaTimer}
-            className="flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold"
-          >
-            <span
-              className={`rounded border px-1.5 py-0.5 ${
-                moduleTimeLimitSec !== null && moduleTimeLimitSec - moduleElapsedSec <= 60
-                  ? 'border-rose-400 bg-rose-500/20 text-rose-100'
-                  : 'border-sky-500/60 bg-slate-900 text-sky-200'
-              }`}
-            >
-              {c.puzzleModuleTimerLabel(moduleClockText)}
-            </span>
-            {!completed && itemTimeLimitSec !== null && (
-              <span
-                className={`rounded border px-1.5 py-0.5 ${
-                  itemTimeLimitSec - itemElapsedSec <= 10
-                    ? 'border-amber-400 bg-amber-500/20 text-amber-100'
-                    : 'border-slate-600 bg-slate-900 text-slate-200'
-                }`}
-              >
-                {c.puzzleItemTimerLabel(itemClockText)}
-              </span>
-            )}
-            <span
-              aria-label={c.starsAria(progress.stars)}
-              className="hidden font-sans font-bold text-amber-400 sm:inline"
-            >
-              {'★'.repeat(progress.stars)}
-              {'☆'.repeat(Math.max(0, 3 - progress.stars))}
-            </span>
-          </div>
-        </div>
-
-        <div
-          id={ANCHORS.learnArenaPractice}
-          role="tabpanel"
-          aria-label={c.learnTabPractice}
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2"
-        >
-          <section
-            id={ANCHORS.learnArenaEndgame}
-            aria-label={c.endgameArenaAria}
-            className="flex flex-col gap-2"
-          >
-            {/* EG-3.3.6 Multi-round Streak HUD & EG-3.4.6 Boss Mix HUD (#59) */}
-            {(requiredStreak !== null || isBossMixed) && (
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-                {requiredStreak !== null && (
+            <div className="arena-panel-subbar flex shrink-0 flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 text-[10px]">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-extrabold arena-text">{mod.title[lang]}</span>
+                {!completed && (
                   <span
-                    data-streak-current={liveStreakCount}
-                    data-streak-target={requiredStreak}
-                    data-streak-broken={streakBrokenAt !== null ? 'true' : 'false'}
+                    className={`shrink-0 rounded border px-1.5 py-0.5 font-extrabold ${
+                      isHoldDrawStep
+                        ? 'arena-card--warning'
+                        : isSandboxStep
+                          ? 'arena-card--success'
+                          : 'arena-card--info'
+                    }`}
+                  >
+                    {activeKindLabel}
+                  </span>
+                )}
+              </div>
+
+              <div
+                id={ANCHORS.learnArenaTimer}
+                className="flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold"
+              >
+                <span
+                  className={`rounded border px-1.5 py-0.5 ${
+                    moduleTimeLimitSec !== null && moduleTimeLimitSec - moduleElapsedSec <= 60
+                      ? 'arena-card--danger'
+                      : 'arena-card--info'
+                  }`}
+                >
+                  {c.puzzleModuleTimerLabel(moduleClockText)}
+                </span>
+                {!completed && itemTimeLimitSec !== null && (
+                  <span
                     className={`rounded border px-1.5 py-0.5 ${
-                      streakBrokenAt !== null
-                        ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
-                        : liveStreakCount >= requiredStreak
-                          ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100'
-                          : 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100'
+                      itemTimeLimitSec - itemElapsedSec <= 10
+                        ? 'arena-card--warning'
+                        : 'arena-panel-badge'
                     }`}
                   >
-                    {isStrictStreakTrial
-                      ? c.endgameStreakHudBadge(liveStreakCount, requiredStreak)
-                      : c.sandboxStreakBadge(liveStreakCount, requiredStreak)}
+                    {c.puzzleItemTimerLabel(itemClockText)}
                   </span>
                 )}
-                {isStrictStreakTrial && lucenaTotal > 0 && philidorTotal > 0 && (
-                  <span className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-slate-200">
-                    {c.endgameStreakBreakdown(
-                      lucenaCleared,
-                      lucenaTotal,
-                      philidorCleared,
-                      philidorTotal,
-                    )}
-                  </span>
-                )}
-                {isBossMixed && (
-                  <span
-                    data-boss-mix="true"
-                    className="rounded border border-amber-400/60 bg-amber-500/15 px-1.5 py-0.5 text-amber-100"
-                  >
-                    {c.endgameBossMixBadge(puzzleDone, puzzleTotal, sparringDone, sparringTotal)}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {isStrictStreakTrial && streakBrokenAt === null && !completed && (
-              <p className="rounded-md border border-indigo-400/40 bg-indigo-500/10 px-2 py-1 text-[10px] font-semibold text-indigo-100">
-                {c.endgameStreakZeroHintBanner}
-              </p>
-            )}
-
-            {isClockEconomyModule && (
-              <p
-                data-testid="wp542-clock-economy-banner"
-                className="rounded-md border border-sky-400/45 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-100 tabular-nums"
-              >
-                {t.woodpecker.transfer542Banner(`+${formatClock(bankedClockSec)}`)}
-              </p>
-            )}
-
-            {isConversionSparringModule && (
-              <p
-                data-testid="wp544-conversion-sprint-banner"
-                className="rounded-md border border-emerald-400/45 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-100"
-              >
-                {t.woodpecker.transfer544Banner}
-              </p>
-            )}
-
-            {/* Unified hybrid sequence pill strip */}
-            <div className="flex flex-wrap items-center gap-1">
-              {records.map((rec, idx) => {
-                const isCurrent = !completed && idx === currentIndex;
-                let pillClass = 'border-slate-700 bg-slate-800 text-slate-400';
-                if (rec.status === 'solved') {
-                  pillClass = 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100';
-                } else if (rec.status === 'failed' || rec.status === 'timed_out') {
-                  pillClass = 'border-rose-400/70 bg-rose-500/20 text-rose-100';
-                } else if (isCurrent) {
-                  pillClass = 'border-sky-400 bg-sky-500/25 text-sky-50';
-                }
-                const kindGlyph = rec.isHoldDraw ? '🛡' : rec.kind === 'sparring' ? '⚔' : '🧩';
-                return (
-                  <span
-                    key={rec.exerciseId}
-                    data-hybrid-pill={rec.status}
-                    data-hybrid-kind={rec.kind}
-                    className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold ${pillClass}`}
-                  >
-                    <span aria-hidden="true">{kindGlyph}</span> #{idx + 1}
-                    {rec.status === 'solved'
-                      ? ' ✓'
-                      : rec.status === 'failed' || rec.status === 'timed_out'
-                        ? ' ✕'
-                        : ''}
-                  </span>
-                );
-              })}
-            </div>
-
-            {!completed && activeExercise && isPuzzleStep && activePuzzleItem && (
-              <div
-                id={ANCHORS.learnArenaPuzzleStatus}
-                className="rounded-xl border border-slate-700/80 bg-slate-800/85 p-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <p className="min-w-0 flex-1 text-[11px] font-semibold text-slate-100">
-                    {activePuzzleItem.exercise.prompt[lang]}
-                  </p>
-                  <span className="shrink-0 rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-slate-300">
-                    {c.endgamePlayingSideBadge(activePuzzleItem.exercise.playerColor)}
-                  </span>
-                </div>
-
-                {!slot.puzzleSession?.isDiagnosticMix &&
-                  activePuzzleItem.exercise.themeTags.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                      {activePuzzleItem.exercise.themeTags.map((tag) => (
-                        <span
-                          key={tag}
-                          data-theme-tag={tag}
-                          className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold text-indigo-200"
-                        >
-                          {formatThemeTag(tag, lang)}
-                        </span>
-                      ))}
-                      {vaultPrioritySet.has(activePuzzleItem.exercise.exerciseId) && (
-                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-200">
-                          {c.puzzleVaultPriorityBadge}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                {slot.puzzleSession?.isDiagnosticMix && (
-                  <p className="mt-1.5 rounded-md border border-rose-400/40 bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-100">
-                    {c.puzzleDiagnosticBlindBanner}
-                  </p>
-                )}
-
-                {!slot.puzzleSession?.isDiagnosticMix &&
-                  activePuzzleItem.hintRevealed &&
-                  activePuzzleItem.exercise.hintText && (
-                    <p
-                      role="status"
-                      className="mt-1.5 rounded-lg border border-sky-400/50 bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-100"
-                    >
-                      {activePuzzleItem.exercise.hintText[lang]}
-                    </p>
-                  )}
-
-                {stepBanner && activePuzzleItem.status === 'active' && (
-                  <p
-                    role="status"
-                    className="mt-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-100"
-                  >
-                    {c.puzzleStepBanner(stepBanner.playerSan, stepBanner.replySan)}
-                  </p>
-                )}
-
-                {activePuzzleItem.status === 'active' && activePuzzleItem.lastWrongMoveSan && (
-                  <p
-                    role="status"
-                    className="mt-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-100"
-                  >
-                    {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
-                  </p>
-                )}
-
-                {activePuzzleItem.status === 'solved' && (
-                  <div
-                    role="status"
-                    className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/70 bg-emerald-500/15 px-2 py-1.5 text-[10px] font-bold text-emerald-100"
-                  >
-                    <span>
-                      {c.puzzleSolvedBanner(
-                        activePuzzleItem.lastMove?.san ?? '',
-                        activePuzzleItem.matchedAltMove,
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleNextOrFinish}
-                      className="min-h-[26px] shrink-0 rounded-md border border-emerald-400 bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/40"
-                    >
-                      {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
-                    </button>
-                  </div>
-                )}
-
-                {(activePuzzleItem.status === 'failed' ||
-                  activePuzzleItem.status === 'timed_out') && (
-                  <div
-                    role="status"
-                    className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-400/70 bg-rose-500/15 px-2 py-1.5 text-[10px] font-bold text-rose-100"
-                  >
-                    <span>
-                      {activePuzzleItem.status === 'timed_out'
-                        ? c.puzzleTimedOutBanner(expectedFirstUci)
-                        : c.puzzleDiagnosticMissedBanner(
-                            activePuzzleItem.lastWrongMoveSan ?? '—',
-                            expectedFirstUci,
-                          )}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleNextOrFinish}
-                      className="min-h-[26px] shrink-0 rounded-md border border-rose-300 bg-rose-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-50 hover:bg-rose-500/40"
-                    >
-                      {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {!completed && activeExercise && isSandboxStep && activeSandbox && slot.sandboxExercise && (
-              <div
-                id={ANCHORS.learnArenaSandboxStatus}
-                className="rounded-xl border border-slate-700/80 bg-slate-800/85 p-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <p className="min-w-0 flex-1 text-[11px] font-semibold text-slate-100">
-                    {slot.sandboxExercise.prompt[lang]}
-                  </p>
-                  <span className="shrink-0 rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-slate-200">
-                    {c.endgamePlayingSideBadge(activeSandbox.playerColor)}
-                  </span>
-                </div>
-
-                <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-bold">
-                  <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-slate-200">
-                    {c.sandboxMovesBadge(
-                      activeSandbox.playerMoves,
-                      activeSandbox.config.parMoves,
-                      activeSandbox.config.maxMovesLimit,
-                    )}
-                  </span>
-
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-sky-200">
-                    {c.sandboxBotBadge(
-                      activeSandbox.config.botLevel,
-                      BOT_LEVEL_ELO_LABELS[activeSandbox.config.botLevel],
-                    )}
-                  </span>
-
-                  {setupWasRandomized && (
-                    <span className="rounded bg-violet-500/20 px-1.5 py-0.5 text-violet-200">
-                      {c.endgameRandomizedChip}
-                    </span>
-                  )}
-
-                  {isHoldDrawStep ? (
-                    <span
-                      data-hold-draw-band={activeSandbox.withinDrawBand ? 'in' : 'out'}
-                      className={`rounded px-1.5 py-0.5 font-mono ${
-                        activeSandbox.latestPlayerEvalCp === null
-                          ? 'bg-amber-500/20 text-amber-100'
-                          : activeSandbox.latestPlayerEvalCp >= -drawBandCp
-                            ? 'bg-emerald-500/20 text-emerald-200'
-                            : 'bg-rose-500/25 text-rose-200'
-                      }`}
-                    >
-                      {c.endgameDrawHoldBadge(
-                        activeSandbox.playerMoves,
-                        drawSurviveTarget,
-                        formatEvalPawns(activeSandbox.latestPlayerEvalCp),
-                        drawBandPawns,
-                      )}
-                    </span>
-                  ) : (
-                    (activeSandbox.config.winCondition === 'promotion' ||
-                      activeSandbox.config.winCondition === 'checkmate') && (
-                      <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-indigo-200">
-                        {c.endgameWinConvertBadge(activeSandbox.config.winCondition)}
-                      </span>
-                    )
-                  )}
-
-                  {activeSandbox.outcome.status === 'playing' && (
-                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-slate-200">
-                      {botThinking ? c.sandboxBotThinking : c.sandboxYourTurn}
-                    </span>
-                  )}
-                </div>
-
-                {activeSandbox.lastMoveBlunder &&
-                  activeSandbox.lastMove &&
-                  activeSandbox.outcome.status === 'playing' && (
-                    <div
-                      role="status"
-                      className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-rose-400/70 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-100"
-                    >
-                      <span>{c.sandboxBlunderWarning(activeSandbox.lastMove.san)}</span>
-                      {allowSandboxRewind && (
-                        <button
-                          type="button"
-                          onClick={handleSandboxRewind}
-                          className="shrink-0 rounded border border-rose-300 bg-rose-500/30 px-2 py-0.5 text-[10px] font-extrabold text-rose-50 hover:bg-rose-500/45"
-                        >
-                          {c.sandboxRewindBtn}
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                {activeSandbox.outcome.status !== 'playing' && (
-                  <div
-                    role="status"
-                    className={`mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-[10px] font-bold ${
-                      activeSandbox.outcome.status === 'won'
-                        ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-100'
-                        : 'border-rose-400/70 bg-rose-500/15 text-rose-100'
-                    }`}
-                  >
-                    <span>
-                      {isStrictStreakTrial &&
-                      activeSandbox.outcome.status !== 'won' &&
-                      streakBrokenAt !== null
-                        ? `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${c.endgameStreakBrokenBanner(streakBrokenAt, requiredStreak ?? totalItems)}`
-                        : `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${
-                            activeSandbox.outcome.status === 'won'
-                              ? c.endgameItemClearedBanner
-                              : c.endgameItemMissedBanner
-                          }`}
-                    </span>
-                    {isStrictStreakTrial && activeSandbox.outcome.status !== 'won' ? (
-                      <button
-                        type="button"
-                        onClick={handleRestartSet}
-                        className="min-h-[26px] shrink-0 rounded-md border border-rose-300 bg-rose-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-50 hover:bg-rose-500/40"
-                      >
-                        {c.endgameStreakRestartBtn(requiredStreak ?? totalItems)}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleNextOrFinish}
-                        className={`min-h-[26px] shrink-0 rounded-md border px-2.5 py-0.5 text-[10px] font-extrabold ${
-                          activeSandbox.outcome.status === 'won'
-                            ? 'border-emerald-400 bg-emerald-500/25 text-emerald-50 hover:bg-emerald-500/40'
-                            : 'border-rose-300 bg-rose-500/25 text-rose-50 hover:bg-rose-500/40'
-                        }`}
-                      >
-                        {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {completed && (
-              <section
-                id={ANCHORS.learnArenaResult}
-                aria-label={
-                  displayedPassedGate
-                    ? c.endgameHybridResultTitlePassed
-                    : c.endgameHybridResultTitleRetry
-                }
-                className={`rounded-xl border p-2.5 ${
-                  displayedPassedGate
-                    ? 'border-emerald-400/70 bg-emerald-500/15'
-                    : 'border-amber-400/70 bg-amber-500/15'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <h2 className="text-xs font-extrabold text-slate-50">
-                    {displayedPassedGate
-                      ? c.endgameHybridResultTitlePassed
-                      : c.endgameHybridResultTitleRetry}
-                  </h2>
-                  <span className="rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-                    {c.sandboxScoreSummary(displayedScore, displayedStars)}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-[11px] font-semibold text-slate-100">
-                  {c.endgameHybridSummaryLine(
-                    localSummary.solvedCount,
-                    localSummary.totalCount,
-                    displayedAccuracy,
-                  )}
-                </p>
-
-                {submitting && (
-                  <p className="mt-1 text-[10px] font-semibold text-sky-200">
-                    {c.sandboxSavingResult}
-                  </p>
-                )}
-
-                {sessionResult && (
-                  <p className="mt-1 text-[10px] font-semibold text-emerald-200">
-                    {sessionResult.gateReason}
-                  </p>
-                )}
-
-                {phase4Unlocked && (
-                  <p
-                    role="status"
-                    data-phase-unlocked="phase_4"
-                    className="mt-1 inline-block rounded-md border border-emerald-400/70 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-100"
-                  >
-                    {c.endgamePhase4UnlockedBanner}
-                  </p>
-                )}
-
-                {lockedPreview && (
-                  <p className="mt-1 text-[10px] font-semibold text-amber-200">
-                    {c.sandboxLockedPreviewNote}
-                  </p>
-                )}
-
-                {submitError && (
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void submitFinishedSession(finalizedAttempts)}
-                      className="rounded-md border border-rose-400 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-100 hover:bg-rose-500/35"
-                    >
-                      {c.roadmapRetryBtn}
-                    </button>
-                  </div>
-                )}
-
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleRestartSet}
-                    className="min-h-[26px] rounded-lg border border-sky-400 bg-sky-500/20 px-2.5 py-1 text-[10px] font-extrabold text-sky-50 hover:bg-sky-500/35"
-                  >
-                    {c.puzzleRestartBtn}
-                  </button>
-                  {onOpenMistakeVault && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenMistakeVault(mod.moduleId)}
-                      className="min-h-[26px] rounded-lg border border-amber-400/70 bg-amber-500/20 px-2.5 py-1 text-[10px] font-extrabold text-amber-50 hover:bg-amber-500/35"
-                    >
-                      {c.puzzleOpenVaultBtn}
-                    </button>
-                  )}
-                  {nextUnlockedModuleId && onOpenModule && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
-                      className="min-h-[26px] rounded-lg border border-emerald-400 bg-emerald-500/25 px-2.5 py-1 text-[10px] font-extrabold text-emerald-50 hover:bg-emerald-500/35"
-                    >
-                      {c.sandboxNextModuleBtn}
-                    </button>
-                  )}
-                </div>
-              </section>
-            )}
-
-            <div className="rounded-xl border border-slate-700/70 bg-slate-800/60 p-2 text-[10px] text-slate-300">
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <span>{c.formatGateRule(mod.exitGate)}</span>
-                <span>
-                  {c.rubricSummary(
-                    mod.exitGate.starRubric.oneStarMin,
-                    mod.exitGate.starRubric.twoStarMin,
-                    mod.exitGate.starRubric.threeStarMin,
-                  )}
+                <span
+                  aria-label={c.starsAria(progress.stars)}
+                  className="arena-text-star hidden font-sans font-bold sm:inline"
+                >
+                  {'★'.repeat(progress.stars)}
+                  {'☆'.repeat(Math.max(0, 3 - progress.stars))}
                 </span>
               </div>
             </div>
-          </section>
+
+            <div
+              id={ANCHORS.learnArenaPractice}
+              role="tabpanel"
+              aria-label={c.learnTabPractice}
+              className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
+            >
+              <section
+                id={ANCHORS.learnArenaEndgame}
+                aria-label={c.endgameArenaAria}
+                className="flex flex-col gap-2"
+              >
+                {/* EG-3.3.6 Multi-round Streak HUD & EG-3.4.6 Boss Mix HUD (#59) */}
+                {(requiredStreak !== null || isBossMixed) && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                    {requiredStreak !== null && (
+                      <span
+                        data-streak-current={liveStreakCount}
+                        data-streak-target={requiredStreak}
+                        data-streak-broken={streakBrokenAt !== null ? 'true' : 'false'}
+                        className={`rounded border px-1.5 py-0.5 ${
+                          streakBrokenAt !== null
+                            ? 'arena-card--danger'
+                            : liveStreakCount >= requiredStreak
+                              ? 'arena-card--success'
+                              : 'arena-card--purple'
+                        }`}
+                      >
+                        {isStrictStreakTrial
+                          ? c.endgameStreakHudBadge(liveStreakCount, requiredStreak)
+                          : c.sandboxStreakBadge(liveStreakCount, requiredStreak)}
+                      </span>
+                    )}
+                    {isStrictStreakTrial && lucenaTotal > 0 && philidorTotal > 0 && (
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                        {c.endgameStreakBreakdown(
+                          lucenaCleared,
+                          lucenaTotal,
+                          philidorCleared,
+                          philidorTotal,
+                        )}
+                      </span>
+                    )}
+                    {isBossMixed && (
+                      <span
+                        data-boss-mix="true"
+                        className="arena-card--warning rounded border px-1.5 py-0.5"
+                      >
+                        {c.endgameBossMixBadge(puzzleDone, puzzleTotal, sparringDone, sparringTotal)}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {isStrictStreakTrial && streakBrokenAt === null && !completed && (
+                  <p className="arena-card--purple rounded-md border px-2 py-1 text-[10px] font-semibold">
+                    {c.endgameStreakZeroHintBanner}
+                  </p>
+                )}
+
+                {isClockEconomyModule && (
+                  <p
+                    data-testid="wp542-clock-economy-banner"
+                    className="arena-card--info rounded-md border px-2 py-1 text-[10px] font-semibold tabular-nums"
+                  >
+                    {t.woodpecker.transfer542Banner(`+${formatClock(bankedClockSec)}`)}
+                  </p>
+                )}
+
+                {isConversionSparringModule && (
+                  <p
+                    data-testid="wp544-conversion-sprint-banner"
+                    className="arena-card--success rounded-md border px-2 py-1 text-[10px] font-semibold"
+                  >
+                    {t.woodpecker.transfer544Banner}
+                  </p>
+                )}
+
+                {/* Unified hybrid sequence pill strip */}
+                <div className="flex flex-wrap items-center gap-1">
+                  {records.map((rec, idx) => {
+                    const isCurrent = !completed && idx === currentIndex;
+                    let pillClass = 'arena-panel-badge';
+                    if (rec.status === 'solved') {
+                      pillClass = 'arena-card--success border';
+                    } else if (rec.status === 'failed' || rec.status === 'timed_out') {
+                      pillClass = 'arena-card--danger border';
+                    } else if (isCurrent) {
+                      pillClass = 'arena-card--info border';
+                    }
+                    const kindGlyph = rec.isHoldDraw ? '🛡' : rec.kind === 'sparring' ? '⚔' : '🧩';
+                    return (
+                      <span
+                        key={rec.exerciseId}
+                        data-hybrid-pill={rec.status}
+                        data-hybrid-kind={rec.kind}
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${pillClass}`}
+                      >
+                        <span aria-hidden="true">{kindGlyph}</span> #{idx + 1}
+                        {rec.status === 'solved'
+                          ? ' ✓'
+                          : rec.status === 'failed' || rec.status === 'timed_out'
+                            ? ' ✕'
+                            : ''}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {!completed && activeExercise && isPuzzleStep && activePuzzleItem && (
+                  <div
+                    id={ANCHORS.learnArenaPuzzleStatus}
+                    className="arena-surface-card p-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <p className="min-w-0 flex-1 text-[11px] font-semibold arena-text">
+                        {activePuzzleItem.exercise.prompt[lang]}
+                      </p>
+                      <span className="arena-panel-badge shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold">
+                        {c.endgamePlayingSideBadge(activePuzzleItem.exercise.playerColor)}
+                      </span>
+                    </div>
+
+                    {!slot.puzzleSession?.isDiagnosticMix &&
+                      activePuzzleItem.exercise.themeTags.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                          {activePuzzleItem.exercise.themeTags.map((tag) => (
+                            <span
+                              key={tag}
+                              data-theme-tag={tag}
+                              className="arena-card--purple rounded border px-1.5 py-0.5 text-[9px] font-bold"
+                            >
+                              {formatThemeTag(tag, lang)}
+                            </span>
+                          ))}
+                          {vaultPrioritySet.has(activePuzzleItem.exercise.exerciseId) && (
+                            <span className="arena-card--warning rounded border px-1.5 py-0.5 text-[9px] font-extrabold">
+                              {c.puzzleVaultPriorityBadge}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                    {slot.puzzleSession?.isDiagnosticMix && (
+                      <p className="arena-card--danger mt-1.5 rounded-md border px-2 py-1 text-[10px] font-semibold">
+                        {c.puzzleDiagnosticBlindBanner}
+                      </p>
+                    )}
+
+                    {!slot.puzzleSession?.isDiagnosticMix &&
+                      activePuzzleItem.hintRevealed &&
+                      activePuzzleItem.exercise.hintText && (
+                        <p
+                          role="status"
+                          className="arena-card--info mt-1.5 rounded-lg border px-2 py-1 text-[10px] font-semibold"
+                        >
+                          {activePuzzleItem.exercise.hintText[lang]}
+                        </p>
+                      )}
+
+                    {stepBanner && activePuzzleItem.status === 'active' && (
+                      <p
+                        role="status"
+                        className="arena-card--success mt-1.5 rounded-lg border px-2 py-1 text-[10px] font-bold"
+                      >
+                        {c.puzzleStepBanner(stepBanner.playerSan, stepBanner.replySan)}
+                      </p>
+                    )}
+
+                    {activePuzzleItem.status === 'active' && activePuzzleItem.lastWrongMoveSan && (
+                      <p
+                        role="status"
+                        className="arena-card--warning mt-1.5 rounded-lg border px-2 py-1 text-[10px] font-bold"
+                      >
+                        {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
+                      </p>
+                    )}
+
+                    {activePuzzleItem.status === 'solved' && (
+                      <div
+                        role="status"
+                        className="arena-card--success mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-[10px] font-bold"
+                      >
+                        <span>
+                          {c.puzzleSolvedBanner(
+                            activePuzzleItem.lastMove?.san ?? '',
+                            activePuzzleItem.matchedAltMove,
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleNextOrFinish}
+                          className="arena-btn--active-success min-h-[26px] shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
+                        >
+                          {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
+                        </button>
+                      </div>
+                    )}
+
+                    {(activePuzzleItem.status === 'failed' ||
+                      activePuzzleItem.status === 'timed_out') && (
+                      <div
+                        role="status"
+                        className="arena-card--danger mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-[10px] font-bold"
+                      >
+                        <span>
+                          {activePuzzleItem.status === 'timed_out'
+                            ? c.puzzleTimedOutBanner(expectedFirstUci)
+                            : c.puzzleDiagnosticMissedBanner(
+                                activePuzzleItem.lastWrongMoveSan ?? '—',
+                                expectedFirstUci,
+                              )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleNextOrFinish}
+                          className="arena-btn--danger min-h-[26px] shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
+                        >
+                          {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!completed && activeExercise && isSandboxStep && activeSandbox && slot.sandboxExercise && (
+                  <div
+                    id={ANCHORS.learnArenaSandboxStatus}
+                    className="arena-surface-card p-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <p className="min-w-0 flex-1 text-[11px] font-semibold arena-text">
+                        {slot.sandboxExercise.prompt[lang]}
+                      </p>
+                      <span className="arena-panel-badge shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold">
+                        {c.endgamePlayingSideBadge(activeSandbox.playerColor)}
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                      <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                        {c.sandboxMovesBadge(
+                          activeSandbox.playerMoves,
+                          activeSandbox.config.parMoves,
+                          activeSandbox.config.maxMovesLimit,
+                        )}
+                      </span>
+
+                      <span className="arena-card--info rounded border px-1.5 py-0.5">
+                        {c.sandboxBotBadge(
+                          activeSandbox.config.botLevel,
+                          BOT_LEVEL_ELO_LABELS[activeSandbox.config.botLevel],
+                        )}
+                      </span>
+
+                      {setupWasRandomized && (
+                        <span className="arena-card--purple rounded border px-1.5 py-0.5">
+                          {c.endgameRandomizedChip}
+                        </span>
+                      )}
+
+                      {isHoldDrawStep ? (
+                        <span
+                          data-hold-draw-band={activeSandbox.withinDrawBand ? 'in' : 'out'}
+                          className={`rounded border px-1.5 py-0.5 font-mono ${
+                            activeSandbox.latestPlayerEvalCp === null
+                              ? 'arena-card--warning'
+                              : activeSandbox.latestPlayerEvalCp >= -drawBandCp
+                                ? 'arena-card--success'
+                                : 'arena-card--danger'
+                          }`}
+                        >
+                          {c.endgameDrawHoldBadge(
+                            activeSandbox.playerMoves,
+                            drawSurviveTarget,
+                            formatEvalPawns(activeSandbox.latestPlayerEvalCp),
+                            drawBandPawns,
+                          )}
+                        </span>
+                      ) : (
+                        (activeSandbox.config.winCondition === 'promotion' ||
+                          activeSandbox.config.winCondition === 'checkmate') && (
+                          <span className="arena-card--purple rounded border px-1.5 py-0.5">
+                            {c.endgameWinConvertBadge(activeSandbox.config.winCondition)}
+                          </span>
+                        )
+                      )}
+
+                      {activeSandbox.outcome.status === 'playing' && (
+                        <span className="arena-panel-badge rounded px-1.5 py-0.5">
+                          {botThinking ? c.sandboxBotThinking : c.sandboxYourTurn}
+                        </span>
+                      )}
+                    </div>
+
+                    {activeSandbox.lastMoveBlunder &&
+                      activeSandbox.lastMove &&
+                      activeSandbox.outcome.status === 'playing' && (
+                        <div
+                          role="status"
+                          className="arena-card--danger mt-1.5 flex items-center justify-between gap-2 rounded-lg border px-2 py-1 text-[10px] font-bold"
+                        >
+                          <span>{c.sandboxBlunderWarning(activeSandbox.lastMove.san)}</span>
+                          {allowSandboxRewind && (
+                            <button
+                              type="button"
+                              onClick={handleSandboxRewind}
+                              className="arena-btn--danger shrink-0 rounded px-2 py-0.5 text-[10px] font-extrabold"
+                            >
+                              {c.sandboxRewindBtn}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                    {activeSandbox.outcome.status !== 'playing' && (
+                      <div
+                        role="status"
+                        className={`mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-[10px] font-bold ${
+                          activeSandbox.outcome.status === 'won'
+                            ? 'arena-card--success'
+                            : 'arena-card--danger'
+                        }`}
+                      >
+                        <span>
+                          {isStrictStreakTrial &&
+                          activeSandbox.outcome.status !== 'won' &&
+                          streakBrokenAt !== null
+                            ? `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${c.endgameStreakBrokenBanner(streakBrokenAt, requiredStreak ?? totalItems)}`
+                            : `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${
+                                activeSandbox.outcome.status === 'won'
+                                  ? c.endgameItemClearedBanner
+                                  : c.endgameItemMissedBanner
+                              }`}
+                        </span>
+                        {isStrictStreakTrial && activeSandbox.outcome.status !== 'won' ? (
+                          <button
+                            type="button"
+                            onClick={handleRestartSet}
+                            className="arena-btn--danger min-h-[26px] shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold"
+                          >
+                            {c.endgameStreakRestartBtn(requiredStreak ?? totalItems)}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleNextOrFinish}
+                            className={`min-h-[26px] shrink-0 rounded-md px-2.5 py-0.5 text-[10px] font-extrabold ${
+                              activeSandbox.outcome.status === 'won'
+                                ? 'arena-btn--active-success'
+                                : 'arena-btn--danger'
+                            }`}
+                          >
+                            {isLastItem ? c.endgameFinishSetBtn : c.endgameNextItemBtn}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {completed && (
+                  <section
+                    id={ANCHORS.learnArenaResult}
+                    aria-label={
+                      displayedPassedGate
+                        ? c.endgameHybridResultTitlePassed
+                        : c.endgameHybridResultTitleRetry
+                    }
+                    className={`rounded-xl border p-2.5 ${
+                      displayedPassedGate
+                        ? 'arena-card--success'
+                        : 'arena-card--warning'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <h2 className="text-xs font-extrabold">
+                        {displayedPassedGate
+                          ? c.endgameHybridResultTitlePassed
+                          : c.endgameHybridResultTitleRetry}
+                      </h2>
+                      <span className="arena-panel-badge arena-text-star rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                        {c.sandboxScoreSummary(displayedScore, displayedStars)}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-[11px] font-semibold arena-text">
+                      {c.endgameHybridSummaryLine(
+                        localSummary.solvedCount,
+                        localSummary.totalCount,
+                        displayedAccuracy,
+                      )}
+                    </p>
+
+                    {submitting && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-info">
+                        {c.sandboxSavingResult}
+                      </p>
+                    )}
+
+                    {sessionResult && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-success">
+                        {sessionResult.gateReason}
+                      </p>
+                    )}
+
+                    {phase4Unlocked && (
+                      <p
+                        role="status"
+                        data-phase-unlocked="phase_4"
+                        className="arena-card--success mt-1 inline-block rounded-md border px-2 py-0.5 text-[10px] font-extrabold"
+                      >
+                        {c.endgamePhase4UnlockedBanner}
+                      </p>
+                    )}
+
+                    {lockedPreview && (
+                      <p className="mt-1 text-[10px] font-semibold arena-text-warning">
+                        {c.sandboxLockedPreviewNote}
+                      </p>
+                    )}
+
+                    {submitError && (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void submitFinishedSession(finalizedAttempts)}
+                          className="arena-btn--danger rounded-md px-2 py-0.5 text-[10px] font-bold"
+                        >
+                          {c.roadmapRetryBtn}
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleRestartSet}
+                        className="arena-btn--info min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                      >
+                        {c.puzzleRestartBtn}
+                      </button>
+                      {onOpenMistakeVault && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMistakeVault(mod.moduleId)}
+                          className="arena-btn--active-warning min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {c.puzzleOpenVaultBtn}
+                        </button>
+                      )}
+                      {nextUnlockedModuleId && onOpenModule && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenModule(nextUnlockedModuleId, 'lesson')}
+                          className="arena-btn--active-success min-h-[26px] rounded-lg px-2.5 py-1 text-[10px] font-extrabold"
+                        >
+                          {c.sandboxNextModuleBtn}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <div className="arena-surface-subtle p-2 text-[10px] arena-text-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span>{c.formatGateRule(mod.exitGate)}</span>
+                    <span>
+                      {c.rubricSummary(
+                        mod.exitGate.starRubric.oneStarMin,
+                        mod.exitGate.starRubric.twoStarMin,
+                        mod.exitGate.starRubric.threeStarMin,
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <footer className="arena-panel-footer compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5">
+              <button
+                type="button"
+                onClick={() => onChangeTab('lesson')}
+                className="arena-btn min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+              >
+                {`← ${c.learnTabLesson}`}
+              </button>
+
+              <div className="flex shrink-0 items-center gap-1">
+                {!completed && isPuzzleStep && activePuzzleItem && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleToggleVaultFlag}
+                      className="arena-btn--active-warning min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                    >
+                      {activePuzzleItem.flaggedForVault
+                        ? c.puzzleFlaggedVaultBtn
+                        : c.puzzleFlagVaultBtn}
+                    </button>
+                    {activePuzzleItem.status === 'active' && puzzleHintAvailable && (
+                      <button
+                        type="button"
+                        onClick={handlePuzzleHint}
+                        className="arena-btn--info min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                      >
+                        {t.hintBtn}
+                      </button>
+                    )}
+                    {activePuzzleItem.status === 'active' && (
+                      <button
+                        type="button"
+                        onClick={handlePuzzleSkip}
+                        className="arena-btn--danger min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                      >
+                        {c.puzzleSkipBtn}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {!completed && isSandboxStep && activeSandbox && activeSandbox.outcome.status === 'playing' && (
+                  <>
+                    {allowSandboxRewind && undoStack.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleSandboxRewind}
+                        className="arena-btn--active-warning min-h-[26px] rounded-md px-2 text-[10px] font-bold"
+                      >
+                        {c.sandboxRewindBtn}
+                      </button>
+                    )}
+                    {!isZeroHintGate && (
+                      <button
+                        type="button"
+                        disabled={botThinking}
+                        onClick={() => void handleSandboxHint()}
+                        className="arena-btn--info min-h-[26px] rounded-md px-2 text-[10px] font-bold disabled:opacity-40"
+                      >
+                        {t.hintBtn}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </footer>
+          </aside>
         </div>
-
-        <footer className="compact-coach-footer flex shrink-0 items-center justify-between gap-1.5 border-t border-slate-700/60 bg-slate-800 px-2 py-1">
-          <button
-            type="button"
-            onClick={() => onChangeTab('lesson')}
-            className="min-h-[26px] rounded-md border border-slate-600 bg-slate-700 px-2 text-[10px] font-bold text-slate-100 hover:bg-slate-600"
-          >
-            {`← ${c.learnTabLesson}`}
-          </button>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {!completed && isPuzzleStep && activePuzzleItem && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleToggleVaultFlag}
-                  className="min-h-[26px] rounded-md border border-amber-400/60 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-                >
-                  {activePuzzleItem.flaggedForVault
-                    ? c.puzzleFlaggedVaultBtn
-                    : c.puzzleFlagVaultBtn}
-                </button>
-                {activePuzzleItem.status === 'active' && puzzleHintAvailable && (
-                  <button
-                    type="button"
-                    onClick={handlePuzzleHint}
-                    className="min-h-[26px] rounded-md border border-sky-400/60 bg-sky-500/15 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25"
-                  >
-                    {t.hintBtn}
-                  </button>
-                )}
-                {activePuzzleItem.status === 'active' && (
-                  <button
-                    type="button"
-                    onClick={handlePuzzleSkip}
-                    className="min-h-[26px] rounded-md border border-rose-400/60 bg-rose-500/15 px-2 text-[10px] font-bold text-rose-100 hover:bg-rose-500/25"
-                  >
-                    {c.puzzleSkipBtn}
-                  </button>
-                )}
-              </>
-            )}
-
-            {!completed && isSandboxStep && activeSandbox && activeSandbox.outcome.status === 'playing' && (
-              <>
-                {allowSandboxRewind && undoStack.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleSandboxRewind}
-                    className="min-h-[26px] rounded-md border border-amber-400/60 bg-amber-500/15 px-2 text-[10px] font-bold text-amber-100 hover:bg-amber-500/25"
-                  >
-                    {c.sandboxRewindBtn}
-                  </button>
-                )}
-                {!isZeroHintGate && (
-                  <button
-                    type="button"
-                    disabled={botThinking}
-                    onClick={() => void handleSandboxHint()}
-                    className="min-h-[26px] rounded-md border border-sky-400/60 bg-sky-500/15 px-2 text-[10px] font-bold text-sky-100 hover:bg-sky-500/25 disabled:opacity-40"
-                  >
-                    {t.hintBtn}
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        </footer>
-      </aside>
+      </div>
     </main>
   );
 }

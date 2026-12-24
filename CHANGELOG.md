@@ -2,6 +2,11 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-24
+
+### Added
+- Implemented `#101` (Parent `#99`, completes `v0.6.0`): extended `frontend/src/index.css` with adaptive `--panel-orange-*`, `--panel-star-text`, and reusable `.arena-surface-*`, `.arena-panel-card--centered`, `.arena-tab*`, `.arena-btn--info/purple`, `.arena-option-card*`, `.arena-code-pill`, `.arena-divider`, and `.arena-text*` tokens/helpers; added shared `frontend/src/components/LearnArenaChrome.tsx` (`LearnArenaTopBar` + `LearnArenaPanelTabs`) with unit tests (`LearnArenaChrome.test.tsx`); migrated all 8 learn arenas (`LessonCardRunner`, `MiniGameArena`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena`, `MistakeVaultView`) onto `.arena-shell`, full-width `#0b0e14` `.arena-topbar`, `.arena-stage`/`.arena-stage__grid`/`.arena-board-zone` with direct `<ChessBoard>` mounting, and floating rounded frosted adaptive `.arena-panel-card` surfaces across all 7 light and 2 dark moods; added `frontend/e2e/learn-mood-layout.spec.ts` verifying Lookbook proportions, mood polarity parity, empty + populated Mistake Vault, and 9-viewport zero overflow (`REQ-VIS-009`).
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
