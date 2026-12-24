@@ -595,6 +595,7 @@ export function App({
             navigate({ name: 'scorecard', gameId: route.gameId, tab: nextTab })
           }
           onToggleLang={handleToggleLang}
+          onOpenSettings={handleOpenSettings}
           onPlayAgain={() => navigate(DEFAULT_PLAY_ROUTE)}
           onMissingGame={handleMissingGame}
           onPulseSaved={handlePulseSaved}

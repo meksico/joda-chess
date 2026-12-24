@@ -591,4 +591,31 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       'true',
     );
   });
+
+  it('uses global board theme chrome and dual-polarity rank badges in BadgeCabinetView (#107)', () => {
+    const summary = buildRichSummary();
+    const { container } = render(
+      <BadgeCabinetView
+        t={COPY.en}
+        lang="en"
+        family="ALL"
+        rank="ALL"
+        summary={summary}
+        onChangeFilters={vi.fn()}
+        onRefresh={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToBoard={vi.fn()}
+      />,
+    );
+
+    const main = container.querySelector(`#${ANCHORS.badgeCabinet}`);
+    expect(main).toHaveClass('arena-shell');
+    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
+    expect(main?.querySelector('.arena-hub-panel')).toBeInTheDocument();
+    expect(container.querySelector('.arena-rank--bronze')).toBeInTheDocument();
+    expect(container.querySelector('.arena-rank--silver')).toBeInTheDocument();
+    expect(container.querySelector('.arena-rank--gold')).toBeInTheDocument();
+    expect(container.querySelector('.arena-rank--master')).toBeInTheDocument();
+  });
 });
