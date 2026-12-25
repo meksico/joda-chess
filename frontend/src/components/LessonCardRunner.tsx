@@ -48,12 +48,13 @@ import {
   type UserModuleProgress,
   type VisualAidsState,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
 import { HybridPracticeRunner } from './HybridPracticeRunner';
 import { ImbalanceTaggerArena } from './ImbalanceTaggerArena';
 import { LessonExamArena } from './LessonExamArena';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 import { MiniGameArena } from './MiniGameArena';
 import { PuzzleArena } from './PuzzleArena';
@@ -413,6 +414,27 @@ export function LessonCardRunner({
         aria-label={c.learnArenaAria}
         className="arena-shell"
       >
+        <AppTopBar
+          t={t}
+          lang={lang}
+          gamificationSummary={gamificationSummary}
+          onToggleLang={onToggleLang}
+          onOpenSettings={onOpenSettings}
+          leftSlot={
+            <>
+              <button
+                type="button"
+                onClick={() => onBackToRoadmap('phase_1')}
+                className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+              >
+                {c.learnBackRoadmap}
+              </button>
+              <span className="truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-200">
+                {c.learnLoading}
+              </span>
+            </>
+          }
+        />
         <div className="arena-stage">
           <div className="arena-panel-card arena-panel-card--centered items-center justify-center p-4 text-xs font-semibold arena-text-soft">
             {c.learnLoading}
@@ -472,6 +494,7 @@ export function LessonCardRunner({
         visualAids={visualAids}
         api={api}
         engine={engine}
+        gamificationSummary={gamificationSummary}
         onChangeTab={onChangeTab}
         onToggleLang={onToggleLang}
         onBackToRoadmap={onBackToRoadmap}
@@ -527,6 +550,7 @@ export function LessonCardRunner({
         visualAids={visualAids}
         api={api}
         engine={engine}
+        gamificationSummary={gamificationSummary}
         onChangeTab={onChangeTab}
         onToggleLang={onToggleLang}
         onBackToRoadmap={onBackToRoadmap}
@@ -554,6 +578,7 @@ export function LessonCardRunner({
         visualAids={visualAids}
         api={api}
         engine={engine}
+        gamificationSummary={gamificationSummary}
         onChangeTab={onChangeTab}
         onToggleLang={onToggleLang}
         onBackToRoadmap={onBackToRoadmap}
@@ -580,6 +605,7 @@ export function LessonCardRunner({
         mistakeVaultExerciseIds={mistakeVaultExerciseIds}
         visualAids={visualAids}
         api={api}
+        gamificationSummary={gamificationSummary}
         onChangeTab={onChangeTab}
         onToggleLang={onToggleLang}
         onBackToRoadmap={onBackToRoadmap}
@@ -601,34 +627,38 @@ export function LessonCardRunner({
       aria-label={c.learnArenaAria}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-sky-200">{mod.code}</span>
-            <span className="hidden text-white/40 sm:inline">·</span>
-            <span className="hidden truncate text-slate-200 sm:inline">
-              {c.turnToMoveLabel(parsedBoard.turn)}
-            </span>
+            <button
+              type="button"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {c.learnBackRoadmap}
+            </button>
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-sky-200">{mod.code}</span>
+              <span className="hidden text-white/40 sm:inline">·</span>
+              <span className="hidden truncate text-slate-200 sm:inline">
+                {c.turnToMoveLabel(parsedBoard.turn)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetBoard}
+              aria-label={c.learnResetBoard}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {t.unifiedRestartBtn}
+            </button>
           </>
         }
-        leftAction={
-          <button
-            type="button"
-            onClick={handleResetBoard}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.learnResetBoard}
-          </button>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

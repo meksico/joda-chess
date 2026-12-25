@@ -17,8 +17,8 @@ import type {
   GamificationSummaryResponse,
   Lang,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { FatigueBanner } from './FatigueBanner';
-import { AppPageTopBar } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface AnnotatedDiaryViewProps {
@@ -79,11 +79,12 @@ export function AnnotatedDiaryView({
   onChangeFilters,
   onOpenScorecard,
   onStartRapidMove12,
-  onOpenBadges,
+  onOpenBadges: _onOpenBadges,
   onOpenSettings,
   onToggleLang,
   onBackToBoard,
 }: AnnotatedDiaryViewProps) {
+  void _onOpenBadges;
   const imbalanceSelectId = useId();
   const [diaryData, setDiaryData] = useState<AnnotatedDiaryResponse | null>(null);
   const [items, setItems] = useState<GameSummary[]>([]);
@@ -98,9 +99,17 @@ export function AnnotatedDiaryView({
       return undefined;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onBackToBoard();
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
       }
+      if (
+        document.getElementById(ANCHORS.accountMenuPopover) ||
+        document.getElementById(ANCHORS.streakHudPopover) ||
+        document.getElementById(ANCHORS.settingsModal)
+      ) {
+        return;
+      }
+      onBackToBoard();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -198,7 +207,12 @@ export function AnnotatedDiaryView({
       aria-label={d.viewAria}
       className="arena-shell"
     >
-      <AppPageTopBar
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
         leftSlot={
           <>
             <span aria-hidden="true" className="shrink-0 text-sm">
@@ -214,22 +228,6 @@ export function AnnotatedDiaryView({
             )}
           </>
         }
-        rightSlot={
-          <button
-            type="button"
-            onClick={onOpenBadges}
-            className="arena-topbar-pill--warning min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            🏅 {d.openBadgesBtn}
-          </button>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={() => onOpenSettings('board')}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
       />
 
       <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />

@@ -38,27 +38,27 @@ describe('JodaChess PWA Shell', () => {
     expect(screen.getByRole('main', { name: /play arena/i })).toBeInTheDocument();
   });
 
-  it('opens Visual Aids popover and dismisses via Escape and click-outside', async () => {
+  it('opens Streak and Account Menu popovers and dismisses via Escape and click-outside', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const aidsButton = screen.getByRole('button', { name: /visual aids settings/i });
-    await user.click(aidsButton);
-    expect(screen.getByRole('dialog', { name: /beginner visual aids/i })).toBeInTheDocument();
+    const streakButton = screen.getByRole('button', { name: /daily streak/i });
+    await user.click(streakButton);
+    expect(screen.getByRole('dialog', { name: /streak/i })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog', { name: /beginner visual aids/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /streak/i })).not.toBeInTheDocument();
 
-    await user.click(aidsButton);
-    expect(screen.getByRole('dialog', { name: /beginner visual aids/i })).toBeInTheDocument();
+    await user.click(streakButton);
+    expect(screen.getByRole('dialog', { name: /streak/i })).toBeInTheDocument();
 
     fireEvent.pointerDown(document.body);
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: /beginner visual aids/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: /streak/i })).not.toBeInTheDocument();
     });
   });
 
-  it('opens Account Menu, navigates to Admin Feedback, and dismisses toast banner', async () => {
+  it('opens Account Menu, navigates to Admin Feedback, switches language inline, and dismisses toast banner', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -71,10 +71,12 @@ describe('JodaChess PWA Shell', () => {
     expect(window.location.search).toBe('?filter=all');
     expect(screen.getByRole('main', { name: /admin feedback dashboard/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /back to board/i }));
+    await user.click(screen.getByRole('button', { name: /account menu/i }));
+    await user.click(screen.getByRole('button', { name: /♟️ play/i }));
     expect(window.location.pathname).toBe('/play');
 
-    await user.click(screen.getByRole('button', { name: /switch language/i }));
+    await user.click(screen.getByRole('button', { name: /account menu/i }));
+    await user.click(screen.getByRole('button', { name: 'UK' }));
     const toast = screen.getByRole('status');
     expect(toast).toHaveTextContent(/українську/i);
 

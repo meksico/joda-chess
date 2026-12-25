@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -177,7 +177,7 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
     await page.getByRole('button', { name: 'All' }).click();
     await expect(page).toHaveURL(/\/admin\/feedback\?filter=all$/);
 
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByRole('heading', { name: /відгуки тестерів/i })).toBeVisible();
     await expect(page.locator(`#${ANCHORS.adminFeedbackDistributions}`)).toContainText(
       /розподіл 5-секундного пульсу/i,
@@ -186,7 +186,7 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
       /транскрипти партій/i,
     );
 
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
     await expect(
       page.getByRole('heading', { name: /tester feedback & transcript review/i }),
     ).toBeVisible();
@@ -223,7 +223,7 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
     await expect(alert).toContainText(/admin access required \(403\)/i);
     await expect(page.getByTestId('admin-feedback-item')).toHaveCount(0);
 
-    await alert.getByRole('button', { name: /back to board/i }).click();
+    await alert.getByRole('button', { name: /back/i }).click();
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
   });
 

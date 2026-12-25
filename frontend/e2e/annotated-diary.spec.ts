@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -131,9 +131,9 @@ test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
     await expect(card).toBeVisible();
 
     // Switch language to Ukrainian and verify localized chrome
-    await page.getByRole('button', { name: /Switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByRole('heading', { name: /Щоденник партій/i })).toBeVisible();
-    await page.getByRole('button', { name: /Змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
 
     // Click 5D Scorecard link and verify deep-link + browser Back restoration
     await card.getByRole('button', { name: /5D Scorecard/i }).click();

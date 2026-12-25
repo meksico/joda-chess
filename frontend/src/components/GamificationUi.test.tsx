@@ -348,6 +348,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       expect(screen.getByText(/Showing 32 of 32 badges/i)).toBeInTheDocument();
     });
 
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
     await user.click(screen.getByRole('button', { name: /Settings/i }));
     await user.click(screen.getByRole('tab', { name: COPY.en.gamification.settingsTabSchedule }));
     await user.selectOptions(screen.getByLabelText(/Local Timezone/i), 'Europe/Kyiv');

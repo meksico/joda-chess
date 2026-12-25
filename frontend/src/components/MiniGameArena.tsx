@@ -37,6 +37,7 @@ import type {
   CurriculumPhaseSpec,
   CurriculumSessionCreateRequest,
   CurriculumSessionResponse,
+  GamificationSummaryResponse,
   Lang,
   ModuleSpec,
   NewlyUnlockedBadge,
@@ -45,8 +46,10 @@ import type {
   UserModuleProgress,
   VisualAidsState,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { FatigueBanner } from './FatigueBanner';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface MiniGameArenaProps {
@@ -59,6 +62,7 @@ export interface MiniGameArenaProps {
   visualAids: VisualAidsState;
   api: ApiPort;
   engine?: ChessEnginePort;
+  gamificationSummary?: GamificationSummaryResponse | null;
   randomizationSeed?: string | number;
   onChangeTab: (tab: LearnTab) => void;
   onToggleLang: () => void;
@@ -94,11 +98,12 @@ export function MiniGameArena({
   visualAids,
   api,
   engine: injectedEngine,
+  gamificationSummary = null,
   randomizationSeed,
   onChangeTab,
   onToggleLang,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onOpenModule,
   onOpenSettings,
   onProgressUpdated,
@@ -106,6 +111,7 @@ export function MiniGameArena({
   onRefreshGamification,
   onNotify,
 }: MiniGameArenaProps) {
+  void _onBackToBoard;
   const [runCounter, setRunCounter] = useState<number>(1);
   const initialPrepared = useMemo(
     () =>
@@ -622,34 +628,38 @@ export function MiniGameArena({
       aria-label={c.learnArenaAria}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-emerald-200">{mod.code}</span>
-            <span className="hidden text-white/40 sm:inline">·</span>
-            <span className="hidden truncate text-slate-200 sm:inline">
-              {c.sandboxEngineLabels[exercise.sandboxConfig.engineType]}
-            </span>
+            <button
+              type="button"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {c.learnBackRoadmap}
+            </button>
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-emerald-200">{mod.code}</span>
+              <span className="hidden text-white/40 sm:inline">·</span>
+              <span className="hidden truncate text-slate-200 sm:inline">
+                {c.sandboxEngineLabels[exercise.sandboxConfig.engineType]}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleRestart(false)}
+              aria-label={c.sandboxRestartBtn}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {t.unifiedRestartBtn}
+            </button>
           </>
         }
-        leftAction={
-          <button
-            type="button"
-            onClick={() => handleRestart(false)}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.sandboxRestartBtn}
-          </button>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">
@@ -709,6 +719,8 @@ export function MiniGameArena({
                 </span>
               </div>
             </div>
+
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
             <div
               id={ANCHORS.learnArenaPractice}

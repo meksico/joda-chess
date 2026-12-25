@@ -50,9 +50,10 @@ import type {
   WoodpeckerCycleRecord,
   WoodpeckerPuzzleExerciseSpec,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface WoodpeckerArenaProps {
@@ -110,7 +111,7 @@ export function WoodpeckerArena({
   onChangeTab,
   onToggleLang,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onStartTransferRapid,
   onOpenModule,
   onOpenSettings,
@@ -119,6 +120,7 @@ export function WoodpeckerArena({
   onRefreshGamification,
   onNotify,
 }: WoodpeckerArenaProps) {
+  void _onBackToBoard;
   const cycleNumber = useMemo(() => getCycleNumberForModule(mod.moduleId), [mod.moduleId]);
   const bottleneckMode = useMemo(() => getBottleneckModeForModule(mod.moduleId), [mod.moduleId]);
 
@@ -655,26 +657,31 @@ export function WoodpeckerArena({
       aria-label={w.arenaAria}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId, cycleNumber ?? undefined)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-sky-200">{mod.code}</span>
-            {windowSpec && (
-              <span className="hidden truncate text-emerald-300 sm:inline">
-                · {w.cycleBadge(windowSpec.cycleNumber, formatWindowDuration(windowSpec.targetWindowHours, lang))}
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={() => onBackToRoadmap(phase.phaseId, cycleNumber ?? undefined)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {c.learnBackRoadmap}
+            </button>
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-sky-200">{mod.code}</span>
+              {windowSpec && (
+                <span className="hidden truncate text-emerald-300 sm:inline">
+                  · {w.cycleBadge(windowSpec.cycleNumber, formatWindowDuration(windowSpec.targetWindowHours, lang))}
+                </span>
+              )}
+            </div>
           </>
         }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

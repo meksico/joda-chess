@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 const NINE_VIEWPORTS = [
   { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
@@ -118,11 +118,11 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await expect(page.getByTestId('scorecard-best-move')).toContainText('1. e4');
 
     // Toggle EN -> UK on scorecard and verify Ukrainian labels
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(
       page.getByRole('heading', { name: /післяматчева 5d-картка навичок/i }),
     ).toBeVisible();
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
     await expect(
       page.getByRole('heading', { name: /post-game 5d skill scorecard/i }),
     ).toBeVisible();
@@ -324,7 +324,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
 
     // Verify bilingual UK copy on Self-Review tab
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByRole('tab', { name: /самоаналіз/i })).toBeVisible();
     await expect(page.getByTestId('self-review-lock-banner')).toContainText(
       /STRK-08 підтверджено/i,

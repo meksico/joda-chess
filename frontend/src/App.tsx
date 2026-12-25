@@ -3,6 +3,7 @@ import { defaultAuthAdapter } from './adapters/firebaseAuthAdapter';
 import { defaultApiAdapter } from './adapters/httpApiAdapter';
 import { AdminFeedbackShell } from './components/AdminFeedbackShell';
 import { AnnotatedDiaryView } from './components/AnnotatedDiaryView';
+import { AppChromeProvider } from './components/AppTopBar';
 import { BadgeCabinetView } from './components/BadgeCabinetView';
 import { LessonCardRunner } from './components/LessonCardRunner';
 import { MistakeVaultView } from './components/MistakeVaultView';
@@ -143,9 +144,11 @@ export function App({
   const { route, navigate } = useAppRouter(handleRouteNotice);
 
   // Track last active play route (mode/level/tc/checkin, stripped of ?settings)
+  // and clear stale Scorecard return ref when entering /play (#120).
   useEffect(() => {
     if (route.name === 'play') {
       lastPlayRouteRef.current = stripSettingsParam(route) as Extract<AppRoute, { name: 'play' }>;
+      scorecardReturnRouteRef.current = null;
     }
   }, [route]);
 
@@ -553,6 +556,22 @@ export function App({
     route.name === 'learn' &&
     (route.moduleId.startsWith('yu_') || route.moduleId === 'st_2_4_6');
 
+  const isAuthenticatedView =
+    !isPortraitBlocked && !requiresFirebaseGate && route.name !== 'signin';
+
+  const appChromeValue = {
+    t,
+    lang,
+    route,
+    user,
+    gamificationSummary,
+    lastPlayRoute: lastPlayRouteRef.current,
+    onNavigate: (next: AppRoute) => navigate(next),
+    onSelectLang: handleSelectLang,
+    onOpenSettings: handleOpenSettings,
+    onSignOut: handleSignOut,
+  };
+
   return (
     <>
       {isPortraitBlocked ? (
@@ -569,7 +588,9 @@ export function App({
           onToggleLang={handleToggleLang}
           onSignIn={() => void handleSignIn()}
         />
-      ) : route.name === 'play' ? (
+      ) : (
+        <AppChromeProvider value={appChromeValue}>
+          {route.name === 'play' ? (
         <PlayArenaShell
           t={t}
           lang={lang}
@@ -607,6 +628,37 @@ export function App({
           onToggleLang={handleToggleLang}
           onOpenSettings={handleOpenSettings}
           onPlayAgain={() => navigate(scorecardReturnRouteRef.current ?? lastPlayRouteRef.current)}
+          onBack={(loadedSummary) => {
+            if (scorecardReturnRouteRef.current) {
+              const target = scorecardReturnRouteRef.current;
+              scorecardReturnRouteRef.current = null;
+              navigate(target);
+              return;
+            }
+            if (loadedSummary?.mode === 'rapid_training') {
+              const tc = loadedSummary.timeControl === '10+5' ? '10+5' : '15+10';
+              navigate({
+                name: 'play',
+                mode: 'rapid_training',
+                tc,
+                level: loadedSummary.level,
+              });
+              return;
+            }
+            if (loadedSummary?.mode === 'sparring') {
+              const sparringLevel =
+                loadedSummary.level === 2 || loadedSummary.level === 3
+                  ? loadedSummary.level
+                  : 1;
+              navigate({
+                name: 'play',
+                mode: 'sparring',
+                level: sparringLevel,
+              });
+              return;
+            }
+            navigate(lastPlayRouteRef.current);
+          }}
           onMissingGame={handleMissingGame}
           onPulseSaved={handlePulseSaved}
           onPulseError={handlePulseError}
@@ -697,6 +749,7 @@ export function App({
           moduleIdFilter={route.moduleId}
           visualAids={visualAids}
           api={api}
+          gamificationSummary={gamificationSummary}
           onClearModuleFilter={() => navigate({ name: 'mistakeVault' })}
           onOpenModule={(nextModuleId, nextTab = 'practice') =>
             navigate({ name: 'learn', moduleId: nextModuleId, tab: nextTab })
@@ -802,7 +855,9 @@ export function App({
           onNotify={(msg: string, tone: ToastTone = 'info') => showToast(msg, tone)}
         />
       )}
-      {!isPortraitBlocked && !requiresFirebaseGate && route.name !== 'signin' && (
+        </AppChromeProvider>
+      )}
+      {isAuthenticatedView && (
         <SettingsModal
           t={t}
           isOpen={isSettingsOpen}

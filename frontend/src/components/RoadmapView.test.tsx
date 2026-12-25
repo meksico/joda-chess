@@ -627,8 +627,9 @@ describe('RoadmapView (#38, #50)', () => {
       'arena-card--success',
     );
 
-    await user.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: COPY.en.gamification.navSettings }));
+    expect(onOpenSettings).toHaveBeenCalledWith('board');
   });
 
   it('embeds Phase 5 Woodpecker 7-cycle compression strip, KPIs, bottleneck counts & inline module chips (#115)', async () => {

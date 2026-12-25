@@ -241,8 +241,10 @@ describe('Live Rapid Training Mode (#52)', () => {
     const clock = document.getElementById(ANCHORS.playArenaClock);
     expect(clock?.querySelector('[data-clock-side="w"]')?.textContent).toMatch(/15:(09|10)/);
 
-    // Switch to UK and verify Ukrainian Rapid copy & Resign button
-    await user.click(screen.getByRole('button', { name: /switch language/i }));
+    // Switch to UK via Account Menu inline toggle and verify Ukrainian Rapid copy & Resign button
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: 'UK' }));
+    await user.keyboard('{Escape}');
     const resignBtn = screen.getByRole('button', { name: /здатися в поточній партії рапіду/i });
     await user.click(resignBtn);
 

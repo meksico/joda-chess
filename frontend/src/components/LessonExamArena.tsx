@@ -44,9 +44,10 @@ import type {
   VisualAidsState,
   YusupovColorTier,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface LessonExamArenaProps {
@@ -120,7 +121,7 @@ export function LessonExamArena({
   onChangeTab,
   onToggleLang,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onOpenModule,
   onOpenSettings,
   onProgressUpdated,
@@ -128,6 +129,7 @@ export function LessonExamArena({
   onRefreshGamification,
   onNotify,
 }: LessonExamArenaProps) {
+  void _onBackToBoard;
   const examConfig = useMemo(
     () => getYusupovExamConfig(mod, exercises.length),
     [exercises.length, mod],
@@ -775,38 +777,41 @@ export function LessonExamArena({
       data-exam-status={isLockedByCooldown ? 'cooldown' : runState.runStatus}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-sky-200">{mod.code}</span>
-            <span
-              className={`hidden shrink-0 rounded border px-1 py-0 text-[9px] font-extrabold sm:inline ${EXAM_COLOR_TIER_PILL[bookInfo.colorTier]}`}
+            <button
+              type="button"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
             >
-              {e.bookTierBadge(bookInfo.bookNumber, e.colorTierLabels[bookInfo.colorTier])}
-            </span>
+              {c.learnBackRoadmap}
+            </button>
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-sky-200">{mod.code}</span>
+              <span
+                className={`hidden shrink-0 rounded border px-1 py-0 text-[9px] font-extrabold sm:inline ${EXAM_COLOR_TIER_PILL[bookInfo.colorTier]}`}
+              >
+                {e.bookTierBadge(bookInfo.bookNumber, e.colorTierLabels[bookInfo.colorTier])}
+              </span>
+            </div>
+            <div
+              id={ANCHORS.learnArenaTimer}
+              className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums ${
+                isLowClock
+                  ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
+                  : 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100'
+              }`}
+            >
+              {e.clockLabel(formatExamClock(runState.remainingSec))}
+            </div>
           </>
         }
-        leftAction={
-          <div
-            id={ANCHORS.learnArenaTimer}
-            className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums ${
-              isLowClock
-                ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
-                : 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100'
-            }`}
-          >
-            {e.clockLabel(formatExamClock(runState.remainingSec))}
-          </div>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

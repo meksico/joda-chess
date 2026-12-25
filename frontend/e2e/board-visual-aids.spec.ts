@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { openSettingsFromMenu, resetDevProfilePrefs } from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -50,7 +51,15 @@ async function assertZeroOverflow(page: Page, checkVertical = false) {
 }
 
 test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill E2E', () => {
-  test('toggles piece values, danger halos, SVG arrows, and A/D pill live via Visual Aids popover', async ({
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test('toggles piece values, danger halos, SVG arrows, and A/D pill live via SettingsModal Board & Play tab', async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -75,22 +84,22 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
     await expect(adPill).toBeVisible();
     await expect(adPill).toContainText(/e2:\s*0A vs 4D/i);
 
-    await page.getByRole('button', { name: /visual aids settings/i }).click();
-    const popover = page.locator(`#${ANCHORS.visualAidsPopover}`);
-    await expect(popover).toBeVisible();
+    const modal = await openSettingsFromMenu(page);
+    const visualAidsSection = modal.locator(`#${ANCHORS.settingsModalVisualAids}`);
+    await expect(visualAidsSection).toBeVisible();
 
-    await popover.getByRole('button', { name: /piece values/i }).click();
+    await visualAidsSection.getByRole('button', { name: /piece values/i }).click();
     await expect(board.locator('[data-piece-value]')).toHaveCount(0);
 
-    await popover.getByRole('button', { name: /danger halos/i }).click();
-    await popover.getByRole('button', { name: /coach tactical arrows/i }).click();
+    await visualAidsSection.getByRole('button', { name: /danger halos/i }).click();
+    await visualAidsSection.getByRole('button', { name: /coach tactical arrows/i }).click();
     await expect(page.locator(`#${ANCHORS.playArenaArrows}`)).toHaveCount(0);
 
-    await popover.getByRole('button', { name: /attacker vs defender pill/i }).click();
+    await visualAidsSection.getByRole('button', { name: /attacker vs defender pill/i }).click();
     await expect(adPill).toHaveCount(0);
 
     await page.keyboard.press('Escape');
-    await expect(popover).toHaveCount(0);
+    await expect(modal).toHaveCount(0);
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);

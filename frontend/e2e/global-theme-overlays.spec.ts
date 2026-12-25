@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -66,6 +67,14 @@ async function assertZeroOverflow(page: Page): Promise<void> {
 }
 
 test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('morphs SettingsModal surface, accent, and mood live across light and dark themes', async ({
     page,
   }) => {
@@ -112,7 +121,7 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
     }
   });
 
-  test('adapts visual aids, account menu, and streak popovers to active light/dark mood with zero overflow', async ({
+  test('adapts account menu and streak popovers to active light/dark mood with zero overflow', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -122,20 +131,10 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
     await page.goto('/play?mode=sparring&level=1');
 
     // Light mood popovers
-    await page.getByRole('button', { name: /visual aids/i }).click();
-    const aidsPopover = page.locator(`#${ANCHORS.visualAidsPopover}`);
-    await expect(aidsPopover).toBeVisible();
-    await page.waitForTimeout(260);
-    const aidsLightBg = await aidsPopover.evaluate(
-      (el) => window.getComputedStyle(el).backgroundColor,
-    );
-    expect(relativeLuminance(aidsLightBg)).toBeGreaterThan(0.6);
-    await assertZeroOverflow(page);
-    await page.keyboard.press('Escape');
-
     await page.getByRole('button', { name: /account menu/i }).click();
     const accountPopover = page.locator(`#${ANCHORS.accountMenuPopover}`);
     await expect(accountPopover).toBeVisible();
+    await page.waitForTimeout(260);
     const accountLightBg = await accountPopover.evaluate(
       (el) => window.getComputedStyle(el).backgroundColor,
     );

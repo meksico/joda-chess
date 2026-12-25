@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import {
+  openSettingsFromMenu,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -93,20 +97,26 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
     expect(whyJson.text.length).toBeGreaterThan(5);
     await expect(feed).toContainText(whyJson.text);
 
-    // Switch persona to Park Hustler and confirm live re-narration
+    // Switch persona to Park Hustler via SettingsModal Board & Play tab
     const hustlerRefreshPromise = page.waitForResponse(
       (res) => res.url().includes('/api/coach/comment') && res.request().method() === 'POST',
     );
-    await page.getByRole('button', { name: /switch coach persona/i }).click();
+    const settingsModal = await openSettingsFromMenu(page);
+    await settingsModal
+      .locator(`#${ANCHORS.settingsModalPersona}`)
+      .getByRole('button', { name: /Park Hustler/i })
+      .click();
     const hustlerRes = await hustlerRefreshPromise;
     expect(hustlerRes.status()).toBe(200);
+    await page.keyboard.press('Escape');
+    await expect(settingsModal).toHaveCount(0);
     await expect(header).toContainText('Park Hustler');
 
-    // Switch language to UK and confirm live Ukrainian UI + coach narration
+    // Switch language to UK via inline segmented switcher in Account Menu
     const ukRefreshPromise = page.waitForResponse(
       (res) => res.url().includes('/api/coach/comment') && res.request().method() === 'POST',
     );
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     const ukRes = await ukRefreshPromise;
     expect(ukRes.status()).toBe(200);
     const ukJson = (await ukRes.json()) as { text: string };

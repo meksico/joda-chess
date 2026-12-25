@@ -20,8 +20,8 @@ import type {
   GamificationSummaryResponse,
   Lang,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { FatigueBanner } from './FatigueBanner';
-import { AppPageTopBar } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface BadgeCabinetViewProps {
@@ -59,19 +59,28 @@ export function BadgeCabinetView({
   settingsOpen = false,
   onChangeFilters,
   onRefresh,
-  onOpenDiary,
+  onOpenDiary: _onOpenDiary,
   onOpenSettings,
   onToggleLang,
   onBackToBoard,
 }: BadgeCabinetViewProps) {
+  void _onOpenDiary;
   useEffect(() => {
     if (settingsOpen) {
       return undefined;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onBackToBoard();
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
       }
+      if (
+        document.getElementById(ANCHORS.accountMenuPopover) ||
+        document.getElementById(ANCHORS.streakHudPopover) ||
+        document.getElementById(ANCHORS.settingsModal)
+      ) {
+        return;
+      }
+      onBackToBoard();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -98,7 +107,12 @@ export function BadgeCabinetView({
       aria-label={g.badgeCabinetAria}
       className="arena-shell"
     >
-      <AppPageTopBar
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={summary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
         leftSlot={
           <>
             <span aria-hidden="true" className="shrink-0 text-sm">
@@ -114,24 +128,6 @@ export function BadgeCabinetView({
             )}
           </>
         }
-        rightSlot={
-          onOpenDiary ? (
-            <button
-              type="button"
-              onClick={onOpenDiary}
-              className="arena-topbar-pill--accent min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-            >
-              {t.diary.navDiary}
-            </button>
-          ) : undefined
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        settingsAria={g.openSettingsBtn}
-        onOpenSettings={() => onOpenSettings('board')}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
       />
 
       <FatigueBanner t={t} summary={summary} onOpenSettings={onOpenSettings} />

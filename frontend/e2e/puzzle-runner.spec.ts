@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { navigateViaMenu, resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -128,18 +128,18 @@ test.describe('Phase 2 Guided & Unlabeled Mix Diagnostic Puzzle Runner & Mistake
     await expect(page.getByRole('button', { name: /Hint/i })).toHaveCount(0);
 
     // Switch to UK and verify bilingual parity
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByText(/Діагностичний мікс без підказок/i)).toBeVisible();
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
 
     // Solve puzzle 1 (pawn promotion d7->d8)
     await page.getByRole('button', { name: 'd7', exact: true }).click();
     await page.getByRole('button', { name: 'd8', exact: true }).click();
     await expect(page.getByText(/Solved cleanly/i)).toBeVisible();
 
-    // Navigate to Mistake Vault deep link and test Back/Forward parity
-    await page.getByRole('button', { name: /Mistake Vault/i }).click();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=st_2_4_6/);
+    // Navigate to Mistake Vault via global ☰ menu and test Back/Forward parity
+    await navigateViaMenu(page, /mistake vault/i);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
 
     await page.goBack();
@@ -147,7 +147,7 @@ test.describe('Phase 2 Guided & Unlabeled Mix Diagnostic Puzzle Runner & Mistake
     await expect(page.locator(`#${ANCHORS.learnArenaPuzzle}`)).toBeVisible();
 
     await page.goForward();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=st_2_4_6/);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
   });
 

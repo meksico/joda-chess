@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import {
+  openSettingsFromMenu,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -94,11 +98,11 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await page.keyboard.press('Escape');
     await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toHaveCount(0);
 
-    // Open SettingsModal from popover
+    // Open SettingsModal (Tab 2 Schedule) from StreakHudPill popover
     await streakPill.click();
     await page
       .locator(`#${ANCHORS.streakHudPopover}`)
-      .getByRole('button', { name: /Settings/i })
+      .getByRole('button', { name: /Schedule/i })
       .click();
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
     await expect(page).toHaveURL(/settings=open/);
@@ -117,7 +121,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await streakPill.click();
     await page
       .locator(`#${ANCHORS.streakHudPopover}`)
-      .getByRole('button', { name: /Settings/i })
+      .getByRole('button', { name: /Schedule/i })
       .click();
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
 
@@ -193,11 +197,11 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await assertZeroOverflowAndBounds(page);
 
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Switch Language' }).click();
+    await switchMenuLanguage(page, 'uk');
     await page.locator(`#${ANCHORS.streakHudPill}`).click();
     await page
       .locator(`#${ANCHORS.streakHudPopover}`)
-      .getByRole('button', { name: /Налаштування/i })
+      .getByRole('button', { name: /Розклад/i })
       .click();
     await page.getByRole('tab', { name: /Дошка та гра/i }).click();
     await expect(styleSection.getByText('Стиль дошки')).toBeVisible();
@@ -312,7 +316,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await expect(cards).toHaveCount(3);
 
     // Switch to Ukrainian (EN/UK parity)
-    await page.getByRole('button', { name: /Switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toContainText('Кабінет відзнак');
     await expect(page.locator(`#${ANCHORS.badgeCabinetGrid}`)).toContainText(
       'Здоровий відпочинок і відновлення',
@@ -394,7 +398,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
         await assertZeroOverflowAndBounds(page);
 
         // Also check SettingsModal open on /profile/badges
-        await page.locator(`#${ANCHORS.badgeCabinet}`).getByRole('button', { name: /Settings/i }).click();
+        await openSettingsFromMenu(page);
         await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
         await assertZeroOverflowAndBounds(page);
         await page.keyboard.press('Escape');

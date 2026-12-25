@@ -123,11 +123,16 @@ describe("Coach's Corner UI", () => {
     expect(screen.getAllByText('Academy Coach').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Welcome to the board!/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /switch coach persona/i }));
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /settings/i }));
+    await user.click(screen.getByRole('button', { name: /park hustler/i }));
+    await user.keyboard('{Escape}');
     expect(screen.getAllByText('Park Hustler').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Alright rookie, eyes on the board/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /switch language/i }));
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: 'UK' }));
+    await user.keyboard('{Escape}');
     expect(screen.getAllByText('Парковий Майстер').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Ну що, новачку/i)).toBeInTheDocument();
   });
@@ -151,7 +156,10 @@ describe("Coach's Corner UI", () => {
     });
     expect(screen.getByText('Grounded academy note for Start.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /switch coach persona/i }));
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /settings/i }));
+    await user.click(screen.getByRole('button', { name: /park hustler/i }));
+    await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(api.requestCoachComment).toHaveBeenCalledWith(
         expect.objectContaining({

@@ -22,7 +22,7 @@ import type {
   PulseRating,
   ToastTone,
 } from '../shared/types';
-import { AppPageTopBar } from './LearnArenaChrome';
+import { AppTopBar } from './AppTopBar';
 import type { SettingsTab } from './SettingsModal';
 
 const PAGE_SIZE_PRESETS = [10, 25, 50, 100] as const;
@@ -355,7 +355,11 @@ export function AdminFeedbackShell({
       aria-label={t.adminAria}
       className="arena-shell"
     >
-      <AppPageTopBar
+      <AppTopBar
+        t={t}
+        lang={lang}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
         leftSlot={
           <>
             <span aria-hidden="true" className="shrink-0 text-sm">
@@ -369,25 +373,16 @@ export function AdminFeedbackShell({
                 {t.adminSavedGamesCount(data?.kpis.totalGames ?? games.length)}
               </span>
             )}
+            <button
+              type="button"
+              onClick={handleRefresh}
+              aria-label={t.adminRefreshAria}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+            >
+              ↻ <span className="hidden sm:inline">{t.adminRefreshBtn}</span>
+            </button>
           </>
         }
-        rightSlot={
-          <button
-            type="button"
-            onClick={handleRefresh}
-            aria-label={t.adminRefreshAria}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-          >
-            ↻ <span className="hidden sm:inline">{t.adminRefreshBtn}</span>
-          </button>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
       />
 
       <div className="arena-admin-scroll">
@@ -471,7 +466,7 @@ export function AdminFeedbackShell({
                 onClick={onBackToBoard}
                 className="arena-btn--primary mt-1 min-h-8 rounded-lg px-3 text-xs font-bold"
               >
-                {t.backBoard}
+                {t.backBtn}
               </button>
             </section>
           ) : loadState === 'error' ? (

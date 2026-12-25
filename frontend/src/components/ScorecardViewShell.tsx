@@ -23,7 +23,7 @@ import type {
   SelfReviewPayload,
   ToastTone,
 } from '../shared/types';
-import { AppPageTopBar } from './LearnArenaChrome';
+import { AppTopBar } from './AppTopBar';
 import type { SettingsTab } from './SettingsModal';
 import { RadarChart5D } from './RadarChart5D';
 import { SelfReviewPanel } from './SelfReviewPanel';
@@ -40,6 +40,7 @@ interface ScorecardViewShellProps {
   onToggleLang: () => void;
   onOpenSettings?: (tab?: SettingsTab) => void;
   onPlayAgain: () => void;
+  onBack?: (summary: GameSummary | null) => void;
   onMissingGame: () => void;
   onPulseSaved: () => void;
   onPulseError?: () => void;
@@ -60,6 +61,7 @@ export function ScorecardViewShell({
   onToggleLang,
   onOpenSettings,
   onPlayAgain,
+  onBack,
   onMissingGame,
   onPulseSaved,
   onPulseError,
@@ -230,9 +232,20 @@ export function ScorecardViewShell({
       aria-label={t.scorecardAria}
       className="arena-shell"
     >
-      <AppPageTopBar
+      <AppTopBar
+        t={t}
+        lang={lang}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
         leftSlot={
           <>
+            <button
+              type="button"
+              onClick={() => (onBack ? onBack(summary) : onPlayAgain())}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {t.backBtn}
+            </button>
             <span aria-hidden="true" className="shrink-0 text-sm">
               📊
             </span>
@@ -254,13 +267,6 @@ export function ScorecardViewShell({
             )}
           </>
         }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
-        backBoardLabel={t.playAgainBtn}
-        onBackToBoard={onPlayAgain}
       />
 
       <div className="arena-page-stage flex">

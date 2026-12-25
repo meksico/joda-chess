@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { navigateViaMenu, resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -131,11 +131,11 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await expect(page.getByText(/Tactical safety penalty \(-20 pts\)/i)).toBeVisible();
 
     // 5. Switch to UK and verify bilingual chips & labels
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.locator('[data-imbalance="superior_minor_piece"]')).toHaveText('Легкі фігури');
     await expect(page.locator('[data-imbalance="pawn_structure"]')).toHaveText('Пішакова структура');
     await expect(page.getByText(/Штраф тактичної безпеки \(-20 б\.\)/i)).toBeVisible();
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
   });
 
   test('enforces zero hints on IM-4.1.6/4.2.6/4.3.6/4.4.6, clears IM-4.4.6 Boss & verifies history parity', async ({
@@ -249,9 +249,9 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await expect(page.getByText(/IM-4\.4\.6 Phase 4 Synthesis Boss Mastered!/i)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/IM-4\.4\.6 Phase 4 Boss mastered/i);
 
-    // Verify Mistake Vault deep-link & Back/Forward history parity
-    await page.getByRole('button', { name: /Mistake Vault/i }).click();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=im_4_4_6/);
+    // Verify Mistake Vault navigation via global ☰ menu & Back/Forward history parity
+    await navigateViaMenu(page, /mistake vault/i);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
 
     await page.goBack();
@@ -259,7 +259,7 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await expect(page.locator(`#${ANCHORS.learnArenaImbalance}`)).toBeVisible();
 
     await page.goForward();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=im_4_4_6/);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
   });
 

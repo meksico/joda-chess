@@ -81,3 +81,51 @@ def test_global_theme_guard_flags_missing_primary_cta(tmp_path: Path) -> None:
 
     errors: list[str] = module._check_global_theme_shell_invariant(tmp_path)
     assert any("CoachCorner.tsx" in item and ".arena-btn--primary" in item for item in errors)
+
+
+def _seed_valid_topbar_fixture(root: Path, module: ModuleType) -> Path:
+    """Populate a minimal valid frontend tree passing the single-topbar guard."""
+    comp_dir = root / "frontend" / "src" / "components"
+    comp_dir.mkdir(parents=True)
+    for name in module.REQUIRED_TOPBAR_SCREENS:
+        (comp_dir / name).write_text(
+            "import { AppTopBar } from './AppTopBar';\n"
+            "<AppTopBar leftSlot={null} />\n",
+            encoding="utf-8",
+        )
+    (comp_dir / "AppTopBar.tsx").write_text(
+        '<header className="arena-topbar compact-arena-hud" />', encoding="utf-8"
+    )
+    (comp_dir / "ToastBanner.tsx").write_text(
+        '<button className="arena-topbar-pill" />', encoding="utf-8"
+    )
+    return comp_dir
+
+
+def test_single_topbar_guard_passes_on_repo() -> None:
+    """Repository satisfies single-topbar invariant across all 14 authenticated screens."""
+    module = _load_quality_check_module()
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    assert module._check_single_topbar_invariant(repo_root) == []
+
+
+def test_single_topbar_guard_flags_missing_import_and_legacy_headers(tmp_path: Path) -> None:
+    """Guard flags dropped AppTopBar import, legacy symbols, and raw arena-topbar class."""
+    module = _load_quality_check_module()
+    comp_dir = _seed_valid_topbar_fixture(tmp_path, module)
+    (comp_dir / "RoadmapView.tsx").write_text(
+        '<header className="arena-topbar compact-arena-hud" />', encoding="utf-8"
+    )
+    (comp_dir / "RogueHeader.tsx").write_text(
+        "import { LearnArenaTopBar, AppPageTopBar } from './LearnArenaChrome';\n"
+        "<ArenaHudBar />\n",
+        encoding="utf-8",
+    )
+
+    errors: list[str] = module._check_single_topbar_invariant(tmp_path)
+    assert any("RoadmapView.tsx" in item and "AppTopBar" in item for item in errors)
+    assert any("RoadmapView.tsx" in item and "raw 'arena-topbar'" in item for item in errors)
+    assert any("RogueHeader.tsx" in item and "LearnArenaTopBar" in item for item in errors)
+    assert any("RogueHeader.tsx" in item and "AppPageTopBar" in item for item in errors)
+    assert any("RogueHeader.tsx" in item and "ArenaHudBar" in item for item in errors)
+    assert not any("ToastBanner.tsx" in item for item in errors)

@@ -186,8 +186,9 @@ describe('LessonCardRunner (#38)', () => {
     expect(board.querySelectorAll('img.piece-img')).toHaveLength(8);
     expect(board.textContent ?? '').not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
 
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /Settings/i }));
+    expect(onOpenSettings).toHaveBeenCalledWith('board');
 
     // Bold markdown rendered properly
     expect(screen.getByText('Goal:').tagName).toBe('STRONG');
