@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('cold-loads /profile/diary, displays annotated Move-12 Rapid game, filters, navigates to 5D Scorecard & supports Back/Forward + UK toggle', async ({
     page,
     request,

@@ -1,7 +1,6 @@
 import type { BlunderReason } from '../domain/calibrator';
 import { BOARD_THEMES, type BoardFrameMode, type BoardThemeId } from './boardThemes';
 import type { TradeOutcome } from '../domain/chessTypes';
-import { CURATED_ETUDES, type EtudeFeedbackKey } from '../domain/etudes';
 import type { PresetTurningPointKey, SilmanImbalanceKey } from '../domain/selfReview';
 import type {
   BadgeFamilyFilter,
@@ -40,14 +39,6 @@ function buildBoardThemeLabels(lang: Lang): Record<BoardThemeId, string> {
     },
     {} as Record<BoardThemeId, string>,
   );
-}
-
-export interface EtudeMeta {
-  id: EtudeId;
-  title: string;
-  objective: string;
-  fen: string;
-  intro: Record<Persona, string>;
 }
 
 export interface CopyDictionary {
@@ -321,16 +312,8 @@ export interface CopyDictionary {
   kpiConfused: string;
   kpiGames: string;
   dismissNotification: string;
-  etudeSolvedTitle: string;
-  etudeTrapTitle: string;
-  etudeTryAgainTitle: string;
-  retryEtudeBtn: string;
-  nextEtudeBtn: string;
   startSparringBtn: string;
-  etudeProgressAria: (solved: number, total: number) => string;
-  allEtudesCompletedBanner: string;
-  etudeFeedback: Record<EtudeFeedbackKey, Record<Persona, string>>;
-  etudes: Record<EtudeId, EtudeMeta>;
+  legacyEtudeTitles: Record<EtudeId, string>;
   curriculum: {
     roadmapAria: string;
     roadmapTitle: string;
@@ -612,6 +595,13 @@ export interface CopyDictionary {
     settingsBoardFrameLabel: string;
     settingsBoardFrameLabels: Record<BoardFrameMode, string>;
     settingsBoardThemeLabels: Record<BoardThemeId, string>;
+    settingsTabsAria: string;
+    settingsTabBoard: string;
+    settingsTabSchedule: string;
+    settingsVisualAidsTitle: string;
+    settingsVisualAidsZeroHintNote: string;
+    settingsPersonaTitle: string;
+    settingsPersonaHint: string;
     weekdayShortNames: readonly [string, string, string, string, string, string, string];
     weekdayFullNames: readonly [string, string, string, string, string, string, string];
     badgeCabinetAria: string;
@@ -848,10 +838,6 @@ export interface CopyDictionary {
     rewindUnavailable: string;
     newGameStarted: string;
     aiError: string;
-    etudeSolved: (moveSan: string) => string;
-    etudeTrap: (moveSan: string) => string;
-    etudeTryAgain: (moveSan: string) => string;
-    etudeReset: string;
     lessonMicroCheckSolved: (moveSan: string) => string;
     lessonMicroCheckRetry: (moveSan: string) => string;
     lessonBoardReset: string;
@@ -1002,28 +988,28 @@ export const COPY: Record<Lang, CopyDictionary> = {
     signinSub:
       'Learn piece values, safe captures, and real street intuition with an AI mentor that thinks out loud.',
     signinBullets: [
-      'Live piece values (1/3/3/5/9) & hanging-piece danger halos',
-      'Plain-language commentary + visual tactical arrows',
-      '5 beginner micro-etudes + gentle Street Sparring',
+      '6-phase, 174-module roadmap from basics to 2100+ mastery',
+      'Live Rapid & Street Sparring with an AI mentor that thinks out loud',
+      '5D Skill Radar, Annotated Diary, streaks & 32 unlockable badges',
     ],
-    signinCardTitle: 'Tester Sign-In (v0.1 POC)',
+    signinCardTitle: 'Sign In',
     googleLabel: 'Continue with Google',
     signinSubmitting: 'Signing in with Google…',
     signinLoading: 'Restoring your Google session…',
     signinConfigMissing:
       'Firebase Web App config is missing. Set FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID.',
     signinNotAllowed:
-      'This Google account is not on the POC allowlist (ALLOWED_EMAILS). Please try another account.',
+      'This Google account is not on the allowlist (ALLOWED_EMAILS). Please try another account.',
     signinFailed: 'Google Sign-In failed. Please try again.',
     signinCancelled: 'Google Sign-In was cancelled.',
-    signinQuota: 'Free POC access · Saves your 5D progress & feedback',
+    signinQuota: 'Free access · Saves your 5D progress, diary & streaks',
     signinModeBadge: {
       dev: 'Offline Dev Mode',
       firebase: 'Google Auth · Cloud Firestore',
     },
     playArenaAria: 'Play Arena',
-    scenarioAria: 'Select Mode or Etude',
-    sparringOption: 'Mode B: Street Sparring (Standard)',
+    scenarioAria: 'Select Game Mode',
+    sparringOption: 'Street Sparring',
     rapidOption: (tc) => `Rapid Training (${tc})`,
     materialLabel: 'Even (0)',
     formatMaterialBalance: (balance) => {
@@ -1366,137 +1352,13 @@ export const COPY: Record<Lang, CopyDictionary> = {
     kpiConfused: 'Confusing Flags',
     kpiGames: 'Saved Games',
     dismissNotification: 'Dismiss notification',
-    etudeSolvedTitle: 'Etude Solved!',
-    etudeTrapTitle: 'Trap Alert!',
-    etudeTryAgainTitle: 'Not Quite — Try Again',
-    retryEtudeBtn: 'Retry Etude',
-    nextEtudeBtn: 'Next Etude →',
     startSparringBtn: 'Street Sparring →',
-    etudeProgressAria: (solved, total) => `Academy progress: ${solved} of ${total} etudes solved`,
-    allEtudesCompletedBanner: 'All 5 Academy Etudes mastered! Ready for Street Sparring.',
-    etudeFeedback: {
-      solved_etude_1: {
-        academy: 'Brilliant! Nxe5 wins an undefended 5-point Rook with your 3-point Knight — clean free lunch.',
-        hustler: 'Boom! Free 5-point Rook on e5. Always grab hanging heavy pieces before they run away!',
-      },
-      solved_etude_2: {
-        academy: 'Great counting! Since c6 and e6 guarded d5, you skipped the trap and won the undefended Bishop on g4 (+3).',
-        hustler: 'Sharp eyes! You saw the c6/e6 pawns guarding d5 and sniped the free Bishop on g4 instead.',
-      },
-      solved_etude_3: {
-        academy: 'Well done! Moving your Queen off the g7–a1 diagonal saves all 9 points from the Bishop.',
-        hustler: 'Smart dodge! Never park a 9-point Queen on an open enemy Bishop diagonal.',
-      },
-      solved_etude_4: {
-        academy: 'Checkmate on e8! Black’s King had no breathing hole behind f7, g7, h7 — classic back-rank rescue.',
-        hustler: 'Lights out on e8! No luft behind f7–g7–h7 means instant back-rank checkmate.',
-      },
-      solved_etude_5: {
-        academy: 'Textbook Knight fork! Nc7+ attacks both the Black King on e8 and the Rook on a8 at once.',
-        hustler: 'Two birds, one L-jump! Nc7+ checks the King on e8 and pockets the a8 Rook next.',
-      },
-      trap_etude_2_queen: {
-        academy: 'Careful! That Rook on d5 is guarded by TWO pawns (c6 and e6). Trading a 9-point Queen for a 5-point Rook loses 4 points.',
-        hustler: 'Whoa, slow down! Pawns on c6 and e6 protect d5 — trading your 9-point Queen there is a gift.',
-      },
-      trap_etude_2_knight: {
-        academy: 'Watch out! Pawns on c6 and e6 guard d5, so Nxd5 loses material. Tap d5 to verify 2A vs 2D, then look at g4!',
-        hustler: 'Trap sprung! c6 and e6 cover d5. Count defenders first — there is an undefended Bishop waiting on g4.',
-      },
-      trap_etude_3_diagonal: {
-        academy: 'Danger! Your Queen is still under attack on that square (watch the g7–a1 diagonal and King on g8). Pick a safe square!',
-        hustler: 'Still in the crosshairs! That square stays under fire — move the Queen completely out of danger.',
-      },
-      trap_etude_3_ignored: {
-        academy: 'Your 9-point Queen on d4 is hanging to the Bishop on g7! Rescue the Queen first before pushing pawns.',
-        hustler: 'Hey, your 9-point Queen is sitting in front of Bishop g7! Save her right now.',
-      },
-      trap_etude_4_missed_mate: {
-        academy: 'Safe move, but you missed an instant checkmate! Look all the way down the e-file to e8.',
-        hustler: 'Too gentle! Black’s King is boxed in by f7–g7–h7 — slam that Rook onto e8 for mate.',
-      },
-      trap_etude_5_king_takes: {
-        academy: 'Watch the Black King on e8 — it protects e7 and takes your Knight for free! Find the L-jump that hits e8 and a8.',
-        hustler: 'Ouch! The King on e8 eats that Knight on e7. Look to the left for the royal fork square.',
-      },
-      trap_etude_5_pawn_takes: {
-        academy: 'Careful! The pawn on g7 guards f6 and captures your Knight. Find the safe square that forks e8 and a8.',
-        hustler: 'Pawn on g7 says thanks for the free Knight on f6! Try the other fork square on the c-file.',
-      },
-      try_again_etude_1: {
-        academy: 'Good legal move, but the 5-point Black Rook on e5 is still completely undefended. Try capturing it!',
-        hustler: 'Nice warm-up, but why walk past a free 5-point Rook on e5? Go take it!',
-      },
-      try_again_etude_2: {
-        academy: 'Safe move, though there is a free 3-point Bishop on g4 waiting to be captured. Spot it with your Knight!',
-        hustler: 'Quiet move! Look right — the Bishop on g4 has zero defenders.',
-      },
-      try_again_etude_5: {
-        academy: 'Not quite a fork yet. Find the square where your Knight attacks BOTH King e8 and Rook a8 simultaneously.',
-        hustler: 'Close, but no double attack yet. Aim your Knight at the square hitting both e8 and a8.',
-      },
-    },
-    etudes: {
-      'etude-1': {
-        id: 'etude-1',
-        title: 'Etude 1: Free Lunch',
-        objective: 'Spot and capture the undefended Black Rook (+5).',
-        fen: CURATED_ETUDES['etude-1'].fen,
-        intro: {
-          academy:
-            'See that red danger halo on e5? Black’s Rook has 0 defenders! Your Knight (3) captures the Rook (5) for free.',
-          hustler:
-            'Whoops, someone left a 5-point Rook hanging on e5 with zero backup. Free lunch — go grab it!',
-        },
-      },
-      'etude-2': {
-        id: 'etude-2',
-        title: 'Etude 2: Count Before You Bite',
-        objective: 'Check attackers vs defenders on d5 before capturing.',
-        fen: CURATED_ETUDES['etude-2'].fen,
-        intro: {
-          academy:
-            'Black’s Rook on d5 is guarded by TWO pawns (c6 & e6). Tap d5 to count defenders, then find the truly undefended piece!',
-          hustler:
-            'Go ahead, grab the Rook on d5... or are you sharp enough to spot the free piece hiding on g4?',
-        },
-      },
-      'etude-3': {
-        id: 'etude-3',
-        title: 'Etude 3: Save Your Queen',
-        objective: 'Move your Queen off the g7 Bishop diagonal to safety.',
-        fen: CURATED_ETUDES['etude-3'].fen,
-        intro: {
-          academy:
-            'Alarm bell! Black’s Bishop on g7 aims straight at your 9-point Queen on d4. Rescue your Queen to a safe square!',
-          hustler:
-            'Sneaky diagonal from g7! Leave that Queen on d4 (or stay on the diagonal) and she’s toast.',
-        },
-      },
-      'etude-4': {
-        id: 'etude-4',
-        title: 'Etude 4: Back-Rank Rescue',
-        objective: 'Spot the back-rank mate threat on e8.',
-        fen: CURATED_ETUDES['etude-4'].fen,
-        intro: {
-          academy:
-            'Black’s King has zero escape squares because f7, g7, h7 block the exit. Slide your Rook to the back rank!',
-          hustler:
-            'No breathing hole for that King behind f7–g7–h7. Punish the back rank right now!',
-        },
-      },
-      'etude-5': {
-        id: 'etude-5',
-        title: 'Etude 5: Your First Fork',
-        objective: 'Fork King and Rook with your Knight from c7.',
-        fen: CURATED_ETUDES['etude-5'].fen,
-        intro: {
-          academy:
-            'Knights jump in L-shapes to attack two targets at once. Find the square that hits both e8 AND a8!',
-          hustler:
-            'Two juicy targets, one sneaky Knight. Hit the King on e8 and Rook on a8 together!',
-        },
-      },
+    legacyEtudeTitles: {
+      'etude-1': 'Etude 1: Free Lunch',
+      'etude-2': 'Etude 2: Count Before You Bite',
+      'etude-3': 'Etude 3: Save Your Queen',
+      'etude-4': 'Etude 4: Back-Rank Rescue',
+      'etude-5': 'Etude 5: Your First Fork',
     },
     curriculum: {
       roadmapAria: 'Curriculum Roadmap Drawer',
@@ -1871,7 +1733,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       openBadgesBtn: (unlocked, total) => `Badges (${unlocked}/${total}) →`,
       openSettingsBtn: 'Settings',
       navBadges: '🏅 Trophy Cabinet',
-      navSettings: '⚙️ Training Settings',
+      navSettings: '⚙️ Settings',
       fatigueWarningTitle: '60-Min Focus Check',
       fatigueWarningBody: (minutes, cap) =>
         `${minutes}m logged today. Take a short breather — daily credit pauses at ${cap}m to prevent burnout.`,
@@ -1880,8 +1742,16 @@ export const COPY: Record<Lang, CopyDictionary> = {
         `${minutes}m / ${cap}m logged today. New streak & badge credit pauses until 04:00 local time — great work!`,
       fatigueAdjustBtn: 'Schedule',
       fatigueDismissAria: 'Dismiss fatigue notice',
-      settingsModalTitle: 'Training Schedule & Recovery',
-      settingsModalAria: 'Training schedule and recovery settings',
+      settingsModalTitle: 'Settings',
+      settingsModalAria: 'App and training settings',
+      settingsTabsAria: 'Settings categories',
+      settingsTabBoard: '🎨 Board & Play',
+      settingsTabSchedule: '📅 Schedule',
+      settingsVisualAidsTitle: 'Visual Aids & Sound',
+      settingsVisualAidsZeroHintNote:
+        'Visual hints are disabled automatically during exams and diagnostic tests; sound always stays active.',
+      settingsPersonaTitle: 'AI Coach Style',
+      settingsPersonaHint: 'Applies to live sparring and rapid coaching.',
       closeSettingsAria: 'Close settings modal',
       settingsTimezoneLabel: 'Local Timezone (03:59 day cutoff)',
       settingsTimezoneHint: 'Late-night sessions before 04:00 count toward the prior training day.',
@@ -2212,10 +2082,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       rewindUnavailable: 'Nothing to rewind yet.',
       newGameStarted: 'Started a fresh Street Sparring game.',
       aiError: 'Coach engine hit an error — tap Rewind or try again.',
-      etudeSolved: (moveSan) => `Etude solved with ${moveSan}!`,
-      etudeTrap: (moveSan) => `Trap alert on ${moveSan} — tap Retry Etude to try again.`,
-      etudeTryAgain: (moveSan) => `${moveSan} is safe, but try finding the main tactic!`,
-      etudeReset: 'Etude reset to starting position.',
       lessonMicroCheckSolved: (moveSan) => `Micro-check solved with ${moveSan}!`,
       lessonMicroCheckRetry: (moveSan) => `${moveSan} missed the target — check the hint arrow and retry.`,
       lessonBoardReset: 'Lesson board reset to starting position.',
@@ -2361,7 +2227,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
         'Exam scored locally in preview — unlock prior Phase 6 modules for official mastery.',
       examSubmitError: 'Could not grade exam — retry submission to save your score.',
       routeNotices: {
-        invalidEtude: 'Unknown etude ID — loaded Etude 1 instead.',
         missingGame: 'Scorecard game was not found — returned to Play Arena.',
         missingModule: 'Curriculum module was not found — returned to Roadmap.',
         unknownRoute: 'Route not found — returned to Play Arena.',
@@ -2433,11 +2298,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
     signinSub:
       'Вивчайте цінність фігур, безпечні взяття та тактичну інтуїцію з наставником, який пояснює кожен крок.',
     signinBullets: [
-      'Підказки цінності фігур (1/3/3/5/9) і ореоли небезпеки',
-      'Прості пояснення + стрілки тактики на дошці',
-      '5 навчальних етюдів + спокійна тренувальна партія',
+      '6-етапна програма (174 модулі) від основ до рівня 2100+',
+      'Живий рапід і спаринг з AI-тренером, який пояснює кожен крок',
+      '5D-радар, щоденник партій, серії та 32 відзнаки',
     ],
-    signinCardTitle: 'Вхід тестера (v0.1 POC)',
+    signinCardTitle: 'Вхід',
     googleLabel: 'Продовжити з Google',
     signinSubmitting: 'Вхід через Google…',
     signinLoading: 'Відновлення сесії Google…',
@@ -2447,14 +2312,14 @@ export const COPY: Record<Lang, CopyDictionary> = {
       'Цей Google-акаунт не входить до списку доступу (ALLOWED_EMAILS). Спробуйте інший акаунт.',
     signinFailed: 'Не вдалося увійти через Google. Спробуйте ще раз.',
     signinCancelled: 'Вхід через Google скасовано.',
-    signinQuota: 'Безкоштовний POC-доступ · Зберігає 5D прогрес і відгуки',
+    signinQuota: 'Безкоштовний доступ · Зберігає 5D прогрес, щоденник і серії',
     signinModeBadge: {
       dev: 'Локальний офлайн-режим',
       firebase: 'Google Auth · Cloud Firestore',
     },
     playArenaAria: 'Ігрова арена',
-    scenarioAria: 'Обрати режим або етюд',
-    sparringOption: 'Режим B: Вуличний спаринг (Стандарт)',
+    scenarioAria: 'Обрати режим гри',
+    sparringOption: 'Вуличний спаринг',
     rapidOption: (tc) => `Рапід-тренування (${tc})`,
     materialLabel: 'Рівно (0)',
     formatMaterialBalance: (balance) => {
@@ -2797,137 +2662,13 @@ export const COPY: Record<Lang, CopyDictionary> = {
     kpiConfused: 'Прапорців «Незрозуміло»',
     kpiGames: 'Збережені партії',
     dismissNotification: 'Закрити сповіщення',
-    etudeSolvedTitle: 'Етюд виконано!',
-    etudeTrapTitle: 'Обережно: пастка!',
-    etudeTryAgainTitle: 'Майже — спробуй ще',
-    retryEtudeBtn: 'Повторити',
-    nextEtudeBtn: 'Далі →',
     startSparringBtn: 'У спаринг →',
-    etudeProgressAria: (solved, total) => `Прогрес академії: виконано ${solved} з ${total} етюдів`,
-    allEtudesCompletedBanner: 'Усі 5 етюдів академії пройдено! Готові до вуличного спарингу.',
-    etudeFeedback: {
-      solved_etude_1: {
-        academy: 'Блискуче! Nxe5 забирає незахищену туру (5) вашим конем (3) — чистий безкоштовний обід.',
-        hustler: 'Є! Безкоштовна тура на e5 за 5 очок. Завжди забирай висячі фігури, поки не втекли!',
-      },
-      solved_etude_2: {
-        academy: 'Чудовий підрахунок! Пішаки c6 і e6 захищали d5, тому ви уникнули пастки й забрали вільного слона на g4 (+3).',
-        hustler: 'Гостре око! Ти помітив захист c6/e6 на d5 і спокійно забрав вільного слона на g4.',
-      },
-      solved_etude_3: {
-        academy: 'Чудово! Відвівши ферзя з діагоналі слона g7–a1, ви врятували всі 9 очок.',
-        hustler: 'Чіткий ухил! Ніколи не лишай 9-очкового ферзя на відкритій діагоналі ворожого слона.',
-      },
-      solved_etude_4: {
-        academy: 'Мат на e8! Король чорних замурований пішаками f7, g7, h7 — класичний удар по 8-й горизонталі.',
-        hustler: 'Мат на e8! Без кватирки за f7–g7–h7 король миттєво отримує мат.',
-      },
-      solved_etude_5: {
-        academy: 'Класична вилка конем! Nc7+ одночасно атакує короля чорних на e8 і туру на a8.',
-        hustler: 'Двох зайців одним стрибком! Nc7+ дає шах на e8 і забирає туру на a8.',
-      },
-      trap_etude_2_queen: {
-        academy: 'Обережно! Туру на d5 захищають ДВА пішаки (c6 і e6). Віддати ферзя (9) за туру (5) — втрата 4 очок.',
-        hustler: 'Пригальмуй! На d5 стоїть захист з c6 та e6 — віддавати туди ферзя за 9 очок це подарунок.',
-      },
-      trap_etude_2_knight: {
-        academy: 'Пастка! Пішаки c6 і e6 захищають d5, тож Nxd5 програє. Натисни d5 для перевірки 2А vs 2З і глянь на g4!',
-        hustler: 'Упіймався! c6 і e6 тримають d5. Спочатку рахуй захист — на g4 стоїть вільний слон.',
-      },
-      trap_etude_3_diagonal: {
-        academy: 'Небезпека! На цьому полі ферзь усе ще під боєм (стеж за діагоналлю g7–a1 і королем на g8). Обери безпечне поле!',
-        hustler: 'Все ще під прицілом! Зійди з цієї діагоналі в дійсно безпечне місце.',
-      },
-      trap_etude_3_ignored: {
-        academy: 'Ваш ферзь (9) на d4 під прямим боєм слона g7! Спершу врятуйте ферзя.',
-        hustler: 'Агов, твій ферзь на d4 під боєм слона g7! Рятуй його негайно.',
-      },
-      trap_etude_4_missed_mate: {
-        academy: 'Безпечний хід, але ви пропустили миттєвий мат! Подивіться до кінця вертикалі «e» на e8.',
-        hustler: 'Занадто м’яко! Король заблокований пішаками f7–g7–h7 — став туру на e8 і це мат.',
-      },
-      trap_etude_5_king_takes: {
-        academy: 'Стережіться короля чорних на e8 — він захищає e7 і забере коня безкоштовно! Шукайте вилку на e8 та a8.',
-        hustler: 'Ой! Король з e8 з’їдає коня на e7. Глянь лівіше на поле королівської вилки.',
-      },
-      trap_etude_5_pawn_takes: {
-        academy: 'Обережно! Пішак g7 захищає f6 і забере вашого коня. Знайдіть безпечне поле для вилки на e8 та a8.',
-        hustler: 'Пішак g7 дякує за безкоштовного коня на f6! Шукай інше поле вилки на вертикалі «c».',
-      },
-      try_again_etude_1: {
-        academy: 'Легальний хід, але чорна тура на e5 (5 очок) досі без захисту. Спробуйте забрати її!',
-        hustler: 'Непогано, але навіщо проходити повз безкоштовну туру на e5? Забирай її!',
-      },
-      try_again_etude_2: {
-        academy: 'Безпечний хід, але на g4 стоїть вільний слон (3 очки). Знайдіть удар конем!',
-        hustler: 'Спокійно, але праворуч на g4 слон без жодного захисника.',
-      },
-      try_again_etude_5: {
-        academy: 'Ще не вилка. Знайдіть поле, з якого кінь одночасно атакує короля e8 і туру a8.',
-        hustler: 'Близько, але подвійної атаки ще нема. Ціль у поле, що б’є і e8, і a8.',
-      },
-    },
-    etudes: {
-      'etude-1': {
-        id: 'etude-1',
-        title: 'Етюд 1: Безкоштовний обід',
-        objective: 'Знайдіть і заберіть незахищену туру чорних (+5).',
-        fen: CURATED_ETUDES['etude-1'].fen,
-        intro: {
-          academy:
-            'Бачите червоне кільце на e5? Чорна тура без жодного захисника! Ваш кінь (3) забирає туру (5) безкоштовно.',
-          hustler:
-            'Ой, хтось забув 5-очкову туру на e5 без прикриття. Безкоштовний обід — забирай!',
-        },
-      },
-      'etude-2': {
-        id: 'etude-2',
-        title: 'Етюд 2: Рахуй перед взяттям',
-        objective: 'Перевірте баланс атак і захисту на d5 перед взяттям.',
-        fen: CURATED_ETUDES['etude-2'].fen,
-        intro: {
-          academy:
-            'Туру на d5 захищають ДВА пішаки (c6 і e6). Натисніть d5, щоб порахувати захист, і знайдіть вільну фігуру!',
-          hustler:
-            'Ну ж бо, бий туру на d5... чи помітиш справді безкоштовну фігуру на g4?',
-        },
-      },
-      'etude-3': {
-        id: 'etude-3',
-        title: 'Етюд 3: Врятуй ферзя',
-        objective: 'Відведіть ферзя з небезпечної діагоналі слона g7.',
-        fen: CURATED_ETUDES['etude-3'].fen,
-        intro: {
-          academy:
-            'Тривога! Слон на g7 націлився прямо на вашого ферзя (9) на d4. Відведіть його на безпечне поле!',
-          hustler:
-            'Хитра діагональ з g7! Залиш ферзя на d4 (або на цій лінії) — і він пропав.',
-        },
-      },
-      'etude-4': {
-        id: 'etude-4',
-        title: 'Етюд 4: Удар по 8-й горизонталі',
-        objective: 'Знайдіть матову загрозу по останній горизонталі на e8.',
-        fen: CURATED_ETUDES['etude-4'].fen,
-        intro: {
-          academy:
-            'Король замурований пішаками f7, g7, h7. Веди туру прямо на 8-му лінію!',
-          hustler:
-            'Король без кватирки за пішаками f7–g7–h7. Покарай 8-му лінію просто зараз!',
-        },
-      },
-      'etude-5': {
-        id: 'etude-5',
-        title: 'Етюд 5: Перша вилка конем',
-        objective: 'Поставте вилку королю та турі конем з c7.',
-        fen: CURATED_ETUDES['etude-5'].fen,
-        intro: {
-          academy:
-            'Коні стрибають літерою «Г» і б’ють дві фігури одночасно. Знайдіть поле, що атакує e8 і a8!',
-          hustler:
-            'Дві жирні цілі, один хитрий кінь. Вдар короля на e8 і туру на a8 разом!',
-        },
-      },
+    legacyEtudeTitles: {
+      'etude-1': 'Етюд 1: Безкоштовний обід',
+      'etude-2': 'Етюд 2: Рахуй перед взяттям',
+      'etude-3': 'Етюд 3: Врятуй ферзя',
+      'etude-4': 'Етюд 4: Удар по 8-й горизонталі',
+      'etude-5': 'Етюд 5: Перша вилка конем',
     },
     curriculum: {
       roadmapAria: 'Панель дорожньої карти навчання',
@@ -3302,7 +3043,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       openBadgesBtn: (unlocked, total) => `Відзнаки (${unlocked}/${total}) →`,
       openSettingsBtn: 'Налаштування',
       navBadges: '🏅 Кабінет відзнак',
-      navSettings: '⚙️ Графік тренувань',
+      navSettings: '⚙️ Налаштування',
       fatigueWarningTitle: 'Перевірка фокусу (60 хв)',
       fatigueWarningBody: (minutes, cap) =>
         `Сьогодні вже ${minutes} хв тренувань. Зробіть паузу — денний ліміт заліку настає на ${cap} хв.`,
@@ -3311,8 +3052,16 @@ export const COPY: Record<Lang, CopyDictionary> = {
         `${minutes} / ${cap} хв сьогодні. Зарахування серії та відзнак на паузі до 04:00 — чудова робота!`,
       fatigueAdjustBtn: 'Графік',
       fatigueDismissAria: 'Приховати попередження про втому',
-      settingsModalTitle: 'Графік тренувань і відпочинку',
-      settingsModalAria: 'Налаштування графіка тренувань і відпочинку',
+      settingsModalTitle: 'Налаштування',
+      settingsModalAria: 'Налаштування додатку і графіка тренувань',
+      settingsTabsAria: 'Категорії налаштувань',
+      settingsTabBoard: '🎨 Дошка та гра',
+      settingsTabSchedule: '📅 Графік',
+      settingsVisualAidsTitle: 'Підказки та звук',
+      settingsVisualAidsZeroHintNote:
+        'Візуальні підказки автоматично вимкнені під час іспитів і діагностики; звук працює завжди.',
+      settingsPersonaTitle: 'Стиль ШІ-тренера',
+      settingsPersonaHint: 'Застосовується у спарингу та рапід-тренуванні.',
       closeSettingsAria: 'Закрити вікно налаштувань',
       settingsTimezoneLabel: 'Часовий пояс (межа дня 03:59)',
       settingsTimezoneHint: 'Вечірні сесії до 04:00 зараховуються до попереднього навчального дня.',
@@ -3643,10 +3392,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       rewindUnavailable: 'Поки що нічого скасовувати.',
       newGameStarted: 'Розпочато нову партію вуличного спарингу.',
       aiError: 'Збій рушія тренера — натисніть «Назад» або спробуйте знову.',
-      etudeSolved: (moveSan) => `Етюд виконано ходом ${moveSan}!`,
-      etudeTrap: (moveSan) => `Пастка на ході ${moveSan} — натисніть «Повторити».`,
-      etudeTryAgain: (moveSan) => `Хід ${moveSan} безпечний, але знайдіть головну тактику!`,
-      etudeReset: 'Етюд скинуто до початкової позиції.',
       lessonMicroCheckSolved: (moveSan) => `Мікро-перевірку виконано ходом ${moveSan}!`,
       lessonMicroCheckRetry: (moveSan) =>
         `Хід ${moveSan} не збігається з ціллю — перегляньте стрілку підказки та спробуйте ще.`,
@@ -3793,7 +3538,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
         'Іспит оцінено локально — відкрийте попередні модулі Етапу 6 для офіційного заліку.',
       examSubmitError: 'Не вдалося перевірити іспит — повторіть відправку.',
       routeNotices: {
-        invalidEtude: 'Невідомий номер етюду — відкрито Етюд 1.',
         missingGame: 'Партію не знайдено — повернення на ігрову арену.',
         missingModule: 'Навчальний модуль не знайдено — повернення до дорожньої карти.',
         unknownRoute: 'Сторінку не знайдено — повернення на ігрову арену.',

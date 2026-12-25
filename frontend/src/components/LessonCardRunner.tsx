@@ -54,6 +54,7 @@ import { HybridPracticeRunner } from './HybridPracticeRunner';
 import { ImbalanceTaggerArena } from './ImbalanceTaggerArena';
 import { LessonExamArena } from './LessonExamArena';
 import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 import { MiniGameArena } from './MiniGameArena';
 import { PuzzleArena } from './PuzzleArena';
 import { WoodpeckerArena } from './WoodpeckerArena';
@@ -75,7 +76,7 @@ export interface LessonCardRunnerProps {
   onOpenMistakeVault?: (moduleId?: string) => void;
   onStartMove12Rapid?: () => void;
   onStartTransferRapid?: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
   onMissingModule: () => void;
@@ -627,7 +628,7 @@ export function LessonCardRunner({
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

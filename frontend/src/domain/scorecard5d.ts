@@ -1,16 +1,14 @@
-import type { EtudeId, PlayMode } from '../shared/routes';
+import type { PlayMode } from '../shared/routes';
 import type { BotLevel, Lang, Scores5D } from '../shared/types';
 import type {
-  EtudeAttemptState,
   GameFeedEntry,
   MoveHistoryRecord,
 } from '../state/gameStore';
-import { getEtudeDefinition } from './etudes';
 import { STANDARD_START_FEN } from './tacticalFacts';
 
 export type ScorecardDimensionKey = keyof Scores5D;
 
-export type MatchOutcome = 'white_win' | 'black_win' | 'draw' | 'in_progress' | 'etude_solved';
+export type MatchOutcome = 'white_win' | 'black_win' | 'draw' | 'in_progress';
 
 export interface ScorecardTelemetry {
   blundersNotRewound: number;
@@ -30,11 +28,9 @@ export interface ScorecardTelemetry {
 export interface ScorecardExtractionInput {
   mode: PlayMode;
   level: BotLevel;
-  etudeId: EtudeId | null;
   history: readonly MoveHistoryRecord[];
   blundersRewound: number;
   blundersNotRewound: number;
-  etudeAttempt?: EtudeAttemptState | null;
   feed?: readonly GameFeedEntry[];
   lang?: Lang;
 }
@@ -159,7 +155,7 @@ function formatMoveTag(record: MoveHistoryRecord): string {
 
 export function buildPgnFromHistory(
   history: readonly MoveHistoryRecord[],
-  options?: { startFen?: string; etudeAttempt?: EtudeAttemptState | null },
+  options?: { startFen?: string },
 ): string {
   const headers: string[] = [];
   if (options?.startFen && options.startFen !== STANDARD_START_FEN) {
@@ -168,10 +164,6 @@ export function buildPgnFromHistory(
   }
 
   if (history.length === 0) {
-    if (options?.etudeAttempt) {
-      const movetext = `1. ${options.etudeAttempt.playedMoveSan}`;
-      return headers.length > 0 ? `${headers.join('\n')}\n\n${movetext}` : movetext;
-    }
     return headers.length > 0 ? headers.join('\n') : '*';
   }
 
@@ -337,99 +329,13 @@ function formatTurningPoint(
   return lang === 'uk' ? 'Спокійна партія без різких зламів' : 'Steady game with no sharp swings';
 }
 
-function extractEtudeScorecard(input: ScorecardExtractionInput): ComputedScorecard {
-  const lang: Lang = input.lang ?? 'en';
-  const etudeId = input.etudeId ?? 'etude-1';
-  const etudeDef = getEtudeDefinition(etudeId);
-  const feed = input.feed ?? [];
-  const attempt = input.etudeAttempt ?? null;
-
-  const etudeEntries = feed.filter(
-    (entry): entry is Extract<GameFeedEntry, { kind: 'etude_feedback' }> =>
-      entry.kind === 'etude_feedback',
-  );
-  const trapCount = etudeEntries.filter((e) => e.outcome === 'trap').length;
-  const tryAgainCount = etudeEntries.filter((e) => e.outcome === 'try_again').length;
-  const solvedCount =
-    etudeEntries.filter((e) => e.outcome === 'solved').length > 0 ||
-    attempt?.outcome === 'solved'
-      ? 1
-      : 0;
-  const rewindCount = feed.filter((e) => e.kind === 'rewind').length;
-
-  const multiStepSolved =
-    solvedCount > 0 && (etudeId === 'etude-4' || etudeId === 'etude-5') ? 1 : 0;
-  const safeCaptures =
-    solvedCount > 0 && (etudeId === 'etude-1' || etudeId === 'etude-2') ? 1 : 0;
-
-  const telemetry: ScorecardTelemetry = {
-    blundersNotRewound: attempt?.outcome === 'trap' ? 1 : 0,
-    blundersRewound: Math.max(input.blundersRewound, rewindCount),
-    safeCaptures,
-    tacticsFound: solvedCount,
-    tacticsMissed: trapCount + tryAgainCount,
-    multiStepSequencesSolved: multiStepSolved,
-    twoMoveTrapsFellInto: trapCount,
-    castledBeforeMove12: false,
-    backRankOrMateBlunders:
-      etudeId === 'etude-4' && trapCount > 0 ? 1 : 0,
-    kingExposureWarnings: 0,
-    developingOrForcingMoves: solvedCount > 0 ? 2 : 0,
-    passiveRepeatedPieceMoves: 0,
-  };
-
-  const scores5d = computeScores5D(telemetry);
-  const overallScore = computeOverallScore(scores5d);
-  const { strongestDimension, focusDimension } = findStrongestAndFocusDimensions(scores5d);
-
-  const solvedEntry = etudeEntries.find((e) => e.outcome === 'solved');
-  const trapEntry = etudeEntries.find((e) => e.outcome === 'trap');
-
-  const highlightMove = solvedEntry
-    ? `1. ${solvedEntry.moveSan} (${lang === 'uk' ? 'Етюд вирішено!' : 'Etude solved!'})`
-    : attempt
-      ? `1. ${attempt.playedMoveSan}`
-      : lang === 'uk'
-        ? 'Спроба ще не завершена'
-        : 'No attempt submitted yet';
-
-  const turningPoint = trapEntry
-    ? lang === 'uk'
-      ? `1. ${trapEntry.moveSan} (Пастка — вчасний урок)`
-      : `1. ${trapEntry.moveSan} (Trap avoided on retry)`
-    : solvedEntry
-      ? lang === 'uk'
-        ? `1. ${solvedEntry.moveSan} (Чисте рішення з першої ідеї)`
-        : `1. ${solvedEntry.moveSan} (Clean tactical find)`
-      : lang === 'uk'
-        ? 'Оберіть цільовий хід етюду'
-        : 'Find the key tactical move';
-
-  return {
-    scores5d,
-    overallScore,
-    strongestDimension,
-    focusDimension,
-    telemetry,
-    highlightMove,
-    turningPoint,
-    pgn: buildPgnFromHistory([], { startFen: etudeDef.fen, etudeAttempt: attempt }),
-    totalMoves: Math.max(etudeEntries.length, attempt ? 1 : 0),
-    outcome: solvedCount > 0 ? 'etude_solved' : 'in_progress',
-  };
-}
-
 /**
  * Extracts deterministic match telemetry, 5D scores, Best Move, Turning Point,
- * and PGN from either a Street Sparring game or a Curated Academy Etude session.
+ * and PGN from a Street Sparring or Rapid Training game.
  */
 export function extractScorecardFromGame(
   input: ScorecardExtractionInput,
 ): ComputedScorecard {
-  if (input.mode === 'etude') {
-    return extractEtudeScorecard(input);
-  }
-
   const lang: Lang = input.lang ?? 'en';
   const history = input.history;
   const playerMoves = history.filter((m) => m.playedBy === 'player');

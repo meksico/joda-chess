@@ -276,17 +276,18 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     });
   });
 
-  it('finishes an etude from PlayArena, persists via saveGame, and opens the deep-linked scorecard', async () => {
+  it('finishes a Street Sparring game from PlayArena, persists via saveGame, and opens the deep-linked scorecard', async () => {
     const user = userEvent.setup();
     const api = createMockApi();
     const engine = createMockEngine();
-    window.history.replaceState(null, '', '/play?mode=etude&id=etude-1');
+    window.history.replaceState(null, '', '/play?mode=sparring&level=1');
 
     render(<App api={api} engine={engine} />);
 
-    // Solve Etude 1: Nc4xe5
-    await user.click(screen.getByRole('button', { name: /c4/i }));
-    await user.click(screen.getByRole('button', { name: /e5/i }));
+    // Play 1. e4 and wait for engine reply before finishing
+    await user.click(screen.getByRole('button', { name: 'e2' }));
+    await user.click(screen.getByRole('button', { name: 'e4' }));
+    await screen.findByText(/Coach played/i);
 
     await user.click(screen.getByRole('button', { name: /^finish$/i }));
 
@@ -297,13 +298,12 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
 
     const savedPayload = (api.saveGame as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as GameCreateRequest;
-    expect(savedPayload.mode).toBe('etude');
-    expect(savedPayload.etudeId).toBe('etude-1');
-    expect(savedPayload.scores5d.tactics).toBe(100);
-    expect(savedPayload.highlightMove).toContain('Nxe5');
+    expect(savedPayload.mode).toBe('sparring');
+    expect(savedPayload.etudeId).toBeNull();
+    expect(savedPayload.highlightMove).toContain('1. e4');
 
     await screen.findByTestId('scorecard-radar-svg');
-    expect(screen.getByTestId('scorecard-best-move')).toHaveTextContent('Nxe5');
+    expect(screen.getByTestId('scorecard-best-move')).toHaveTextContent('1. e4');
 
     // Toggle language to UK directly on Scorecard view
     await user.click(screen.getByRole('button', { name: /switch language/i }));

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { GamificationSummaryResponse } from '../shared/types';
+import type { SettingsTab } from './SettingsModal';
 
 export interface FatigueBannerProps {
   t: CopyDictionary;
   summary: GamificationSummaryResponse | null;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
 }
 
 export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps) {
@@ -56,7 +57,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
         {onOpenSettings && (
           <button
             type="button"
-            onClick={onOpenSettings}
+            onClick={() => onOpenSettings('schedule')}
             className="arena-btn min-h-[24px] rounded px-1.5 py-0.5 text-[10px] font-bold"
           >
             {g.fatigueAdjustBtn}

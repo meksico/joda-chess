@@ -73,7 +73,6 @@ export interface ResolveArrowsInput {
   pendingBlunder: PendingBlunderState | null;
   coachArrows?: readonly ArrowHint[];
   hintArrows: readonly ArrowHint[];
-  etudeArrows?: readonly ArrowHint[];
   tacticalSummary: PositionTacticalSummary;
   lastAiMove: { from: SquareCoord; to: SquareCoord } | null;
   inspectedControl: SquareControlInfo | null;
@@ -204,7 +203,6 @@ export function resolveActiveBoardArrows(params: ResolveArrowsInput): ArrowHint[
     pendingBlunder,
     coachArrows,
     hintArrows,
-    etudeArrows,
     tacticalSummary,
     lastAiMove,
     inspectedControl,
@@ -217,10 +215,6 @@ export function resolveActiveBoardArrows(params: ResolveArrowsInput): ArrowHint[
 
   if (coachArrows && coachArrows.length > 0) {
     return dedupeArrowsByPair([...coachArrows, ...hintArrows]);
-  }
-
-  if (etudeArrows && etudeArrows.length > 0) {
-    return dedupeArrowsByPair([...hintArrows, ...etudeArrows]);
   }
 
   const combined: ArrowHint[] = [...hintArrows, ...tacticalSummary.arrows];

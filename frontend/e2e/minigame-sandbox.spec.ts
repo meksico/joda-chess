@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Phase 1 Mini-Games Dual-Rule Sandbox Engine (#39)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('solves Rook Gem Maze (MG-1.1.3) around mines, collects all 4 gems, and shows result + toast', async ({
     page,
   }) => {

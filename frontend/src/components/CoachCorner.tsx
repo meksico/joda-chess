@@ -6,7 +6,7 @@ import {
 import type { RapidClockState } from '../domain/rapidClock';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
-import type { AppRoute, EtudeId, RapidTimeControl } from '../shared/routes';
+import type { AppRoute, RapidTimeControl } from '../shared/routes';
 import type {
   BotLevel,
   CoachCommentCard,
@@ -18,6 +18,7 @@ import type {
 import { APP_VERSION } from '../shared/version';
 import type { GameFeedEntry, GameState } from '../state/gameStore';
 import { FatigueBanner } from './FatigueBanner';
+import type { SettingsTab } from './SettingsModal';
 
 const REACTION_ORDER: readonly FeedbackReaction[] = [
   'helpful',
@@ -39,10 +40,8 @@ export interface CoachCornerProps {
   persona: Persona;
   route: Extract<AppRoute, { name: 'play' }>;
   gameState: GameState;
-  solvedEtudes: readonly EtudeId[];
   displayLevel: BotLevel;
   rapidClock?: RapidClockState | null;
-  nextEtudeId: EtudeId | null;
   objectiveText: string;
   isBusy: boolean;
   isAnalyzingHint: boolean;
@@ -53,11 +52,8 @@ export interface CoachCornerProps {
   timeline: readonly CoachTimelineEntry[];
   aiCommentByFeedId: Readonly<Record<string, CoachCommentCard>>;
   blunderCard: CoachCommentCard | null;
-  etudeCard: CoachCommentCard | null;
   welcomeCard: CoachCommentCard;
   onToggleDeliveryMode: () => void;
-  onNavigate: (next: AppRoute) => void;
-  onRetryEtude: () => void;
   onHint: () => void;
   onWhy: () => void;
   onRewind: () => void;
@@ -76,7 +72,7 @@ export interface CoachCornerProps {
   onOpenMove12Modal?: () => void;
   onReact: (card: CoachCommentCard, reaction: FeedbackReaction) => void;
   gamificationSummary?: GamificationSummaryResponse | null;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
 }
 
 interface ReactionChipsBarProps {
@@ -136,10 +132,8 @@ export function CoachCorner({
   persona,
   route,
   gameState,
-  solvedEtudes,
   displayLevel,
   rapidClock = null,
-  nextEtudeId,
   objectiveText,
   isBusy,
   isAnalyzingHint,
@@ -150,11 +144,8 @@ export function CoachCorner({
   timeline,
   aiCommentByFeedId,
   blunderCard,
-  etudeCard,
   welcomeCard,
   onToggleDeliveryMode,
-  onNavigate,
-  onRetryEtude,
   onHint,
   onWhy,
   onRewind,
@@ -190,11 +181,9 @@ export function CoachCorner({
           <span className="truncate">{t.coachNames[persona]}</span>
         </div>
         <span className="arena-panel-badge shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
-          {route.mode === 'etude'
-            ? `${solvedEtudes.length}/5 ✓`
-            : route.mode === 'rapid_training'
-              ? `${route.tc} · Lv${displayLevel}`
-              : `v${APP_VERSION}`}
+          {route.mode === 'rapid_training'
+            ? `${route.tc} · Lv${displayLevel}`
+            : `v${APP_VERSION}`}
         </span>
       </div>
 
@@ -203,36 +192,7 @@ export function CoachCorner({
         className="arena-panel-subbar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]"
       >
         <span className="min-w-0 flex-1 truncate font-medium">{objectiveText}</span>
-        {route.mode === 'etude' ? (
-          <div className="flex shrink-0 items-center gap-1">
-            <span
-              aria-label={t.etudeProgressAria(solvedEtudes.length, 5)}
-              className="arena-card--success rounded border px-1.5 py-0.5 text-[10px] font-bold"
-            >
-              {solvedEtudes.length}/5 ✓
-            </span>
-            {gameState.etudeAttempt !== null && (
-              <button
-                type="button"
-                onClick={onRetryEtude}
-                className="arena-btn rounded px-1.5 py-0.5 text-[10px] font-bold"
-              >
-                {t.retryEtudeBtn}
-              </button>
-            )}
-            {gameState.status === 'etude_solved' && nextEtudeId !== null && (
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigate({ name: 'play', mode: 'etude', id: nextEtudeId })
-                }
-                className="arena-btn--primary rounded px-1.5 py-0.5 text-[10px] font-bold"
-              >
-                {t.nextEtudeBtn}
-              </button>
-            )}
-          </div>
-        ) : route.mode === 'rapid_training' ? (
+        {route.mode === 'rapid_training' ? (
           <div className="flex shrink-0 items-center gap-1">
             {(() => {
               const nextTc: RapidTimeControl = route.tc === '15+10' ? '10+5' : '15+10';
@@ -335,97 +295,6 @@ export function CoachCorner({
         aria-live="polite"
         className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
       >
-        {route.mode === 'etude' && gameState.etudeAttempt && (
-          <article
-            id={ANCHORS.coachCornerEtudeResult}
-            role="status"
-            data-outcome={gameState.etudeAttempt.outcome}
-            className={`rounded-xl border border-l-4 px-2.5 py-2 text-xs leading-snug ${
-              gameState.etudeAttempt.outcome === 'solved'
-                ? 'arena-card--success'
-                : gameState.etudeAttempt.outcome === 'trap'
-                  ? 'arena-card--danger'
-                  : 'arena-card--warning'
-            }`}
-          >
-            <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold">
-              <span>
-                {gameState.etudeAttempt.outcome === 'solved'
-                  ? t.etudeSolvedTitle
-                  : gameState.etudeAttempt.outcome === 'trap'
-                    ? t.etudeTrapTitle
-                    : t.etudeTryAgainTitle}
-              </span>
-              <span>{gameState.etudeAttempt.playedMoveSan}</span>
-            </div>
-            <p className="m-0">
-              {t.etudeFeedback[gameState.etudeAttempt.feedbackKey][persona]}
-            </p>
-            {etudeCard?.simplerExpanded && etudeCard.simplerText && (
-              <p className="arena-simpler-box mt-1 mb-0 rounded-md px-2 py-1 text-[11px]">
-                <strong>{t.simplerPrefix}</strong> {etudeCard.simplerText}
-              </p>
-            )}
-            {gameState.etudeAttempt.outcome === 'solved' &&
-              solvedEtudes.length >= 5 && (
-                <p className="mt-1 mb-0 text-[11px] font-bold">
-                  {t.allEtudesCompletedBanner}
-                </p>
-              )}
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {gameState.etudeAttempt.outcome === 'solved' &&
-                (nextEtudeId !== null ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigate({
-                        name: 'play',
-                        mode: 'etude',
-                        id: nextEtudeId,
-                      })
-                    }
-                    className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
-                  >
-                    {t.nextEtudeBtn}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigate({
-                        name: 'play',
-                        mode: 'sparring',
-                        level: 1,
-                      })
-                    }
-                    className="arena-btn--primary min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
-                  >
-                    {t.startSparringBtn}
-                  </button>
-                ))}
-              <button
-                type="button"
-                onClick={onRetryEtude}
-                className="arena-btn min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-semibold"
-              >
-                {t.retryEtudeBtn}
-              </button>
-              {gameState.etudeAttempt.outcome !== 'solved' && (
-                <button
-                  type="button"
-                  onClick={onHint}
-                  className="arena-btn--active-success min-h-[28px] rounded-lg px-2.5 py-1 text-[11px] font-semibold"
-                >
-                  {t.hintBtn}
-                </button>
-              )}
-            </div>
-            {etudeCard && (
-              <ReactionChipsBar t={t} card={etudeCard} onReact={onReact} />
-            )}
-          </article>
-        )}
-
         {gameState.pendingBlunder && (
           <article
             id={ANCHORS.coachCornerBlunderAlert}
@@ -635,10 +504,6 @@ export function CoachCorner({
             );
           }
 
-          if (entry.kind === 'etude_feedback') {
-            return null;
-          }
-
           return (
             <article
               key={entry.id}
@@ -656,11 +521,9 @@ export function CoachCorner({
           <div className="arena-card-title mb-1 flex items-center justify-between text-[10px] font-bold">
             <span>{t.coachNames[persona]}</span>
             <span>
-              {route.mode === 'etude'
-                ? route.id
-                : route.mode === 'rapid_training'
-                  ? `${route.tc} · Lv${displayLevel}`
-                  : `Lv${displayLevel}`}
+              {route.mode === 'rapid_training'
+                ? `${route.tc} · Lv${displayLevel}`
+                : `Lv${displayLevel}`}
             </span>
           </div>
           <p className="m-0">{welcomeCard.text}</p>

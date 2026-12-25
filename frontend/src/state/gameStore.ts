@@ -13,19 +13,13 @@ import type {
   TacticalMotif,
 } from '../domain/chessTypes';
 import {
-  evaluateEtudeMove,
-  getEtudeDefinition,
-  type EtudeAttemptOutcome,
-  type EtudeFeedbackKey,
-} from '../domain/etudes';
-import {
   analyzeMoveTacticalFacts,
   getLegalMovesForSquare,
   STANDARD_START_FEN,
   validateAndApplyMove,
 } from '../domain/tacticalFacts';
 import type { ChessEnginePort } from '../ports/chessEnginePort';
-import type { AppRoute, EtudeId, PlayMode, RapidTimeControl } from '../shared/routes';
+import type { AppRoute, PlayMode, RapidTimeControl } from '../shared/routes';
 import type { BotLevel } from '../shared/types';
 
 export type GameStatus =
@@ -33,18 +27,7 @@ export type GameStatus =
   | 'evaluating_player'
   | 'blunder_alert'
   | 'ai_thinking'
-  | 'game_over'
-  | 'etude_solved'
-  | 'etude_retry';
-
-export interface EtudeAttemptState {
-  etudeId: EtudeId;
-  outcome: EtudeAttemptOutcome;
-  feedbackKey: EtudeFeedbackKey;
-  playedMoveSan: string;
-  playedMoveUci: string;
-  arrows: ArrowHint[];
-}
+  | 'game_over';
 
 export interface MoveHistoryRecord {
   ply: number;
@@ -98,21 +81,12 @@ export type GameFeedEntry =
       id: string;
       kind: 'error';
       message: string;
-    }
-  | {
-      id: string;
-      kind: 'etude_feedback';
-      etudeId: EtudeId;
-      outcome: EtudeAttemptOutcome;
-      feedbackKey: EtudeFeedbackKey;
-      moveSan: string;
     };
 
 export interface GameState {
   mode: PlayMode;
   level: BotLevel;
   timeControl: RapidTimeControl | null;
-  etudeId: EtudeId | null;
   fen: string;
   status: GameStatus;
   selectedSquare: SquareCoord | null;
@@ -120,7 +94,6 @@ export interface GameState {
   lastMove: { from: SquareCoord; to: SquareCoord } | null;
   history: MoveHistoryRecord[];
   pendingBlunder: PendingBlunderState | null;
-  etudeAttempt: EtudeAttemptState | null;
   feed: GameFeedEntry[];
   blundersDetected: number;
   blundersRewound: number;
@@ -152,20 +125,11 @@ export type GameStoreEvent =
       record: MoveHistoryRecord;
       level: BotLevel;
       feedEntryId?: string;
-    }
-  | { type: 'etude_solved'; etudeId: EtudeId; moveSan: string }
-  | { type: 'etude_trap'; etudeId: EtudeId; moveSan: string }
-  | {
-      type: 'etude_try_again';
-      etudeId: EtudeId;
-      moveSan: string;
-      captured: boolean;
     };
 
 export interface GameStoreOptions {
   engine: ChessEnginePort;
   initialRoute: Extract<AppRoute, { name: 'play' }>;
-  initialEtudeFen?: string;
   rng?: () => number;
   evalDepth?: number;
   onEvent?: (event: GameStoreEvent) => void;
@@ -179,13 +143,9 @@ function computeCanRewind(
   status: GameStatus,
   historyLength: number,
   pendingBlunder: PendingBlunderState | null,
-  etudeAttempt: EtudeAttemptState | null,
 ): boolean {
   if (mode === 'rapid_training') {
     return false;
-  }
-  if (mode === 'etude') {
-    return etudeAttempt !== null;
   }
   if (status === 'evaluating_player' || status === 'ai_thinking') {
     return false;
@@ -193,34 +153,23 @@ function computeCanRewind(
   return pendingBlunder !== null || historyLength > 0;
 }
 
-function createInitialState(
-  route: Extract<AppRoute, { name: 'play' }>,
-  etudeFen?: string,
-): GameState {
+function createInitialState(route: Extract<AppRoute, { name: 'play' }>): GameState {
   const mode: PlayMode = route.mode;
-  const level: BotLevel =
-    route.mode === 'sparring' || route.mode === 'rapid_training' ? route.level : 1;
+  const level: BotLevel = route.level;
   const timeControl: RapidTimeControl | null =
     route.mode === 'rapid_training' ? route.tc : null;
-  const etudeId: EtudeId | null = route.mode === 'etude' ? route.id : null;
-  const fen =
-    route.mode === 'etude'
-      ? (etudeFen ?? getEtudeDefinition(route.id).fen)
-      : STANDARD_START_FEN;
 
   return {
     mode,
     level,
     timeControl,
-    etudeId,
-    fen,
+    fen: STANDARD_START_FEN,
     status: 'idle',
     selectedSquare: null,
     legalTargets: [],
     lastMove: null,
     history: [],
     pendingBlunder: null,
-    etudeAttempt: null,
     feed: [],
     blundersDetected: 0,
     blundersRewound: 0,
@@ -258,7 +207,7 @@ export class GameStore {
     this.rng = options.rng ?? Math.random;
     this.evalDepth = options.evalDepth ?? DEFAULT_EVAL_DEPTH;
     this.onEvent = options.onEvent;
-    this.state = createInitialState(options.initialRoute, options.initialEtudeFen);
+    this.state = createInitialState(options.initialRoute);
   }
 
   setEventListener(listener: ((event: GameStoreEvent) => void) | undefined): void {
@@ -290,7 +239,6 @@ export class GameStore {
       next.status,
       next.history.length,
       next.pendingBlunder,
-      next.etudeAttempt,
     );
     this.state = next;
     this.emitChange();
@@ -347,10 +295,7 @@ export class GameStore {
     }
   }
 
-  syncRoute(
-    route: Extract<AppRoute, { name: 'play' }>,
-    etudeFen?: string,
-  ): void {
+  syncRoute(route: Extract<AppRoute, { name: 'play' }>): void {
     if (route.mode === 'sparring' && this.state.mode === 'sparring') {
       if (this.state.level !== route.level) {
         this.updateState({ level: route.level });
@@ -369,37 +314,12 @@ export class GameStore {
       return;
     }
 
-    if (
-      route.mode === 'etude' &&
-      this.state.mode === 'etude' &&
-      this.state.etudeId === route.id
-    ) {
-      return;
-    }
-
     this.cancelInFlightWork();
-    this.state = createInitialState(route, etudeFen);
-    this.emitChange();
-  }
-
-  resetEtude(): void {
-    if (this.state.mode !== 'etude' || !this.state.etudeId) {
-      return;
-    }
-    this.cancelInFlightWork();
-    const etude = getEtudeDefinition(this.state.etudeId);
-    this.state = createInitialState(
-      { name: 'play', mode: 'etude', id: this.state.etudeId },
-      etude.fen,
-    );
+    this.state = createInitialState(route);
     this.emitChange();
   }
 
   resetGame(): void {
-    if (this.state.mode === 'etude') {
-      this.resetEtude();
-      return;
-    }
     this.cancelInFlightWork();
     if (this.state.mode === 'rapid_training') {
       this.state = createInitialState({
@@ -492,50 +412,6 @@ export class GameStore {
   }
 
   tapSquare(square: SquareCoord): void {
-    if (this.state.mode === 'etude') {
-      if (this.state.status !== 'idle') {
-        const nextSelected =
-          this.state.selectedSquare === square ? null : square;
-        this.updateState({
-          selectedSquare: nextSelected,
-          legalTargets: [],
-        });
-        return;
-      }
-
-      const { selectedSquare, legalTargets, fen } = this.state;
-      if (selectedSquare && legalTargets.includes(square)) {
-        this.submitEtudeMove(selectedSquare, square);
-        return;
-      }
-
-      const chess = new Chess(fen);
-      const occupant = chess.get(square as Square);
-      if (occupant && occupant.color === 'w' && chess.turn() === 'w') {
-        if (selectedSquare === square) {
-          this.updateState({
-            selectedSquare: null,
-            legalTargets: [],
-          });
-          return;
-        }
-        const moves = getLegalMovesForSquare(fen, square);
-        const targets = [...new Set(moves.map((m) => m.to))];
-        this.updateState({
-          selectedSquare: square,
-          legalTargets: targets,
-        });
-        return;
-      }
-
-      const nextSelected = selectedSquare === square ? null : square;
-      this.updateState({
-        selectedSquare: nextSelected,
-        legalTargets: [],
-      });
-      return;
-    }
-
     if (this.state.status !== 'idle') {
       return;
     }
@@ -570,85 +446,6 @@ export class GameStore {
       selectedSquare: nextSelected,
       legalTargets: [],
     });
-  }
-
-  submitEtudeMove(
-    from: SquareCoord,
-    to: SquareCoord,
-    promotion?: 'q' | 'r' | 'b' | 'n',
-  ): boolean {
-    if (
-      this.state.mode !== 'etude' ||
-      this.state.status !== 'idle' ||
-      !this.state.etudeId
-    ) {
-      return false;
-    }
-
-    const preChess = new Chess(this.state.fen);
-    const movingPiece = preChess.get(from as Square);
-    const effectivePromotion =
-      promotion ??
-      (movingPiece?.type === 'p' && to[1] === '8' ? 'q' : undefined);
-    const uciCandidate = `${from}${to}${effectivePromotion ?? ''}`;
-
-    const evaluated = evaluateEtudeMove(this.state.etudeId, uciCandidate);
-    if (!evaluated) {
-      return false;
-    }
-
-    const etudeAttempt: EtudeAttemptState = {
-      etudeId: evaluated.etudeId,
-      outcome: evaluated.outcome,
-      feedbackKey: evaluated.feedbackKey,
-      playedMoveSan: evaluated.playedMoveSan,
-      playedMoveUci: evaluated.playedMoveUci,
-      arrows: evaluated.arrows,
-    };
-
-    this.updateState({
-      fen: evaluated.afterFen,
-      status: evaluated.isSolved ? 'etude_solved' : 'etude_retry',
-      selectedSquare: null,
-      legalTargets: [],
-      lastMove: { from: evaluated.from, to: evaluated.to },
-      etudeAttempt,
-      errorMessage: null,
-      feed: [
-        {
-          id: this.nextFeedId('etude'),
-          kind: 'etude_feedback',
-          etudeId: evaluated.etudeId,
-          outcome: evaluated.outcome,
-          feedbackKey: evaluated.feedbackKey,
-          moveSan: evaluated.playedMoveSan,
-        },
-        ...this.state.feed,
-      ],
-    });
-
-    if (evaluated.outcome === 'solved') {
-      this.onEvent?.({
-        type: 'etude_solved',
-        etudeId: evaluated.etudeId,
-        moveSan: evaluated.playedMoveSan,
-      });
-    } else if (evaluated.outcome === 'trap') {
-      this.onEvent?.({
-        type: 'etude_trap',
-        etudeId: evaluated.etudeId,
-        moveSan: evaluated.playedMoveSan,
-      });
-    } else {
-      this.onEvent?.({
-        type: 'etude_try_again',
-        etudeId: evaluated.etudeId,
-        moveSan: evaluated.playedMoveSan,
-        captured: evaluated.captured !== null,
-      });
-    }
-
-    return true;
   }
 
   async submitPlayerMove(
@@ -876,32 +673,6 @@ export class GameStore {
     if (this.state.mode === 'rapid_training') {
       return false;
     }
-    if (this.state.mode === 'etude') {
-      if (!this.state.etudeAttempt || !this.state.etudeId) {
-        return false;
-      }
-      const etude = getEtudeDefinition(this.state.etudeId);
-      const rewoundSan = this.state.etudeAttempt.playedMoveSan;
-      this.updateState({
-        fen: etude.fen,
-        status: 'idle',
-        selectedSquare: null,
-        legalTargets: [],
-        lastMove: null,
-        etudeAttempt: null,
-        errorMessage: null,
-        feed: [
-          {
-            id: this.nextFeedId('rewind'),
-            kind: 'rewind',
-            moveSan: rewoundSan,
-            restoredPly: 0,
-          },
-          ...this.state.feed,
-        ],
-      });
-      return true;
-    }
     if (
       this.state.status === 'evaluating_player' ||
       this.state.status === 'ai_thinking'
@@ -1114,7 +885,6 @@ export class GameStore {
 export function useGameStore(
   engine: ChessEnginePort,
   route: Extract<AppRoute, { name: 'play' }>,
-  etudeFen?: string,
   onEvent?: (event: GameStoreEvent) => void,
 ): { state: GameState; store: GameStore } {
   const storeRef = useRef<GameStore | null>(null);
@@ -1122,7 +892,6 @@ export function useGameStore(
     storeRef.current = new GameStore({
       engine,
       initialRoute: route,
-      initialEtudeFen: etudeFen,
       onEvent,
     });
   }
@@ -1134,8 +903,8 @@ export function useGameStore(
   }, [store, onEvent]);
 
   useEffect(() => {
-    store.syncRoute(route, etudeFen);
-  }, [store, route, etudeFen]);
+    store.syncRoute(route);
+  }, [store, route]);
 
   const state = useSyncExternalStore(
     store.subscribe,

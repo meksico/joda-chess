@@ -42,6 +42,7 @@ import type {
 import { FatigueBanner } from './FatigueBanner';
 import { AppPageTopBar } from './LearnArenaChrome';
 import { StreakHudPill } from './StreakHudPill';
+import type { SettingsTab } from './SettingsModal';
 
 export interface RoadmapViewProps {
   t: CopyDictionary;
@@ -56,7 +57,7 @@ export interface RoadmapViewProps {
   onOpenModule: (moduleId: string, tab?: LearnTab) => void;
   onOpenMistakeVault?: (moduleId?: string) => void;
   onOpenBadges?: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onToggleLang: () => void;
   onBackToBoard: () => void;
 }
@@ -489,7 +490,7 @@ export function RoadmapView({
                 t={t}
                 summary={gamificationSummary}
                 onOpenBadges={onOpenBadges}
-                onOpenSettings={onOpenSettings}
+                onOpenSettings={() => onOpenSettings('schedule')}
               />
             )}
             {onOpenMistakeVault && (
@@ -507,7 +508,7 @@ export function RoadmapView({
         switchLangAria={t.switchLangAria}
         onToggleLang={onToggleLang}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
       />

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate -> Mistake Vault (#59)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('walks Roadmap -> EG-3.1.1 Lesson micro-check -> Hybrid Practice and EG-3.3.4 Philidor Draw-Hold with UK parity', async ({
     page,
   }) => {

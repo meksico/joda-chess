@@ -321,6 +321,8 @@ export class HttpApiAdapter implements ApiPort {
   private readonly localExamSessions = new Map<string, UserExamSession>();
   private localSettings: UserSettings = { ...DEFAULT_USER_SETTINGS };
   private localSettingsConfigured = false;
+  private localPreferredLang: Lang = 'en';
+  private localPreferredPersona: Persona = 'academy';
 
   constructor(devEmail = 'player@jodachess.local', auth?: AuthPort) {
     this.devEmail = devEmail;
@@ -400,6 +402,8 @@ export class HttpApiAdapter implements ApiPort {
       email: this.devEmail,
       displayName: 'Local Tester',
       isAdmin: true,
+      preferredLang: this.localPreferredLang,
+      preferredPersona: this.localPreferredPersona,
       settings: { ...this.localSettings },
     };
   }
@@ -435,6 +439,12 @@ export class HttpApiAdapter implements ApiPort {
         throw err;
       }
       // Offline preview fallback (dev mode only when backend is unreachable)
+      if (outboundPayload.preferredLang) {
+        this.localPreferredLang = outboundPayload.preferredLang;
+      }
+      if (outboundPayload.preferredPersona) {
+        this.localPreferredPersona = outboundPayload.preferredPersona;
+      }
       if (outboundPayload.settings) {
         this.localSettings = {
           timezone: outboundPayload.settings.timezone ?? this.localSettings.timezone,
@@ -454,12 +464,20 @@ export class HttpApiAdapter implements ApiPort {
         email: this.devEmail,
         displayName: 'Local Tester',
         isAdmin: true,
+        preferredLang: this.localPreferredLang,
+        preferredPersona: this.localPreferredPersona,
         settings: { ...this.localSettings },
       };
     }
 
     if (response.ok) {
       const updated = (await response.json()) as UserSession;
+      if (updated.preferredLang) {
+        this.localPreferredLang = updated.preferredLang;
+      }
+      if (updated.preferredPersona) {
+        this.localPreferredPersona = updated.preferredPersona;
+      }
       if (updated.settings) {
         this.localSettings = { ...updated.settings };
         this.localSettingsConfigured = true;

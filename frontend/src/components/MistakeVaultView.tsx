@@ -30,6 +30,7 @@ import {
   type VisualAidsState,
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
+import type { SettingsTab } from './SettingsModal';
 
 export interface MistakeVaultViewProps {
   t: CopyDictionary;
@@ -42,7 +43,7 @@ export interface MistakeVaultViewProps {
   onBackToRoadmap: (phase?: PhaseId) => void;
   onBackToBoard: () => void;
   onToggleLang: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
   onNotify: (message: string, tone?: ToastTone) => void;
@@ -455,7 +456,7 @@ export function MistakeVaultView({
           {onOpenSettings && (
             <button
               type="button"
-              onClick={onOpenSettings}
+              onClick={() => onOpenSettings('board')}
               aria-label={t.gamification.openSettingsBtn}
               title={t.gamification.openSettingsBtn}
               className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 text-[10px] font-bold"

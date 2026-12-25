@@ -10,7 +10,7 @@ import { PlayArenaShell } from './components/PlayArenaShell';
 import { PortraitGuard } from './components/PortraitGuard';
 import { RoadmapView } from './components/RoadmapView';
 import { ScorecardViewShell } from './components/ScorecardViewShell';
-import { SettingsModal } from './components/SettingsModal';
+import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { SignInView } from './components/SignInView';
 import { ToastBanner } from './components/ToastBanner';
 import { DEFAULT_USER_SETTINGS, getBadgeLocalizedTitle } from './domain/gamification';
@@ -36,12 +36,10 @@ import {
   DEFAULT_PLAY_ROUTE,
   DEFAULT_ROADMAP_ROUTE,
   type AppRoute,
-  type EtudeId,
   type RouteNoticeKey,
   type ScorecardTab,
 } from './shared/routes';
 import {
-  DEFAULT_VISUAL_AIDS,
   type DebriefNote,
   type GamificationSummaryResponse,
   type Lang,
@@ -54,6 +52,11 @@ import {
   type UserSettingsPatch,
   type VisualAidsState,
 } from './shared/types';
+import {
+  readVisualAidsPreference,
+  saveVisualAidsPreference,
+  subscribeVisualAidsPreference,
+} from './shared/visualAidsStorage';
 
 interface AppProps {
   api?: ApiPort;
@@ -70,78 +73,19 @@ const DEFAULT_USER: UserSession = {
 };
 
 function stripSettingsParam(route: AppRoute): AppRoute {
-  if (route.name === 'play') {
-    if (route.mode === 'etude') {
-      return { name: 'play', mode: 'etude', id: route.id };
-    }
-    if (route.mode === 'rapid_training') {
-      return {
-        name: 'play',
-        mode: 'rapid_training',
-        tc: route.tc,
-        level: route.level,
-        ...(route.checkin ? { checkin: route.checkin } : {}),
-      };
-    }
-    return { name: 'play', mode: 'sparring', level: route.level };
+  if (route.name === 'signin') {
+    return route;
   }
-  if (route.name === 'roadmap') {
-    return route.cycle !== undefined
-      ? { name: 'roadmap', phase: route.phase, cycle: route.cycle }
-      : { name: 'roadmap', phase: route.phase };
-  }
-  if (route.name === 'badges') {
-    return { name: 'badges', family: route.family, rank: route.rank };
-  }
-  if (route.name === 'diary') {
-    return {
-      name: 'diary',
-      mode: route.mode,
-      ...(route.imbalance ? { imbalance: route.imbalance } : {}),
-      ...(route.qualifiedOnly ? { qualifiedOnly: true } : {}),
-    };
-  }
-  return route;
+  const rest = { ...route };
+  delete rest.settings;
+  return rest;
 }
 
 function withSettingsOpen(route: AppRoute): AppRoute | null {
-  if (route.name === 'play') {
-    if (route.mode === 'etude') {
-      return { name: 'play', mode: 'etude', id: route.id, settings: 'open' };
-    }
-    if (route.mode === 'rapid_training') {
-      return {
-        name: 'play',
-        mode: 'rapid_training',
-        tc: route.tc,
-        level: route.level,
-        ...(route.checkin ? { checkin: route.checkin } : {}),
-        settings: 'open',
-      };
-    }
-    return { name: 'play', mode: 'sparring', level: route.level, settings: 'open' };
+  if (route.name === 'signin') {
+    return null;
   }
-  if (route.name === 'roadmap') {
-    return {
-      name: 'roadmap',
-      phase: route.phase,
-      ...(route.phase === 'phase_5' && route.cycle !== undefined ? { cycle: route.cycle } : {}),
-      settings: 'open',
-    };
-  }
-  if (route.name === 'badges') {
-    return { name: 'badges', family: route.family, rank: route.rank, settings: 'open' };
-  }
-  if (route.name === 'diary') {
-    return {
-      name: 'diary',
-      mode: route.mode,
-      ...(route.imbalance ? { imbalance: route.imbalance } : {}),
-      ...(route.qualifiedOnly ? { qualifiedOnly: true } : {}),
-      settings: 'open',
-    };
-  }
-  return null;
+  return { ...route, settings: 'open' };
 }
 
 export function App({
@@ -151,13 +95,14 @@ export function App({
 }: AppProps) {
   const [lang, setLang] = useState<Lang>('en');
   const [persona, setPersona] = useState<Persona>('academy');
-  const [visualAids, setVisualAids] = useState<VisualAidsState>(DEFAULT_VISUAL_AIDS);
+  const [visualAids, setVisualAids] = useState<VisualAidsState>(() =>
+    readVisualAidsPreference(),
+  );
   const [user, setUser] = useState<UserSession>(DEFAULT_USER);
   const [authState, setAuthState] = useState<AuthState>(() => auth.getState());
   const [authInitialized, setAuthInitialized] = useState<boolean>(false);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [solvedEtudes, setSolvedEtudes] = useState<EtudeId[]>([]);
   const [lastSavedGameId, setLastSavedGameId] = useState<string | null>(null);
   const [debriefNotesByGameId, setDebriefNotesByGameId] = useState<
     Record<string, readonly DebriefNote[]>
@@ -169,39 +114,42 @@ export function App({
     useState<GamificationSummaryResponse | null>(null);
   const [gamificationLoading, setGamificationLoading] = useState<boolean>(false);
   const [gamificationError, setGamificationError] = useState<boolean>(false);
-  const [localSettingsOpen, setLocalSettingsOpen] = useState<boolean>(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab>('board');
   const [settingsSaving, setSettingsSaving] = useState<boolean>(false);
   const [settingsSaveError, setSettingsSaveError] = useState<string | null>(null);
 
   const pendingRouteRef = useRef<AppRoute | null>(null);
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
+  const userToggledLangRef = useRef<boolean>(false);
+  const userToggledPersonaRef = useRef<boolean>(false);
+  const lastPlayRouteRef = useRef<Extract<AppRoute, { name: 'play' }>>(
+    DEFAULT_PLAY_ROUTE as Extract<AppRoute, { name: 'play' }>,
+  );
+  const scorecardReturnRouteRef = useRef<AppRoute | null>(null);
   const gamificationSummaryRef = useRef<GamificationSummaryResponse | null>(gamificationSummary);
   gamificationSummaryRef.current = gamificationSummary;
   const isPortraitBlocked = useLandscapeGuard();
   const { toast, showToast, dismissToast } = useToast();
   const t = COPY[lang];
 
-  const handleEtudeSolved = useCallback((id: EtudeId) => {
-    setSolvedEtudes((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  }, []);
-
   const handleRouteNotice = useCallback(
     (notice: RouteNoticeKey) => {
-      showToast(COPY[lang].toasts.routeNotices[notice], 'warning');
+      showToast(COPY[langRef.current].toasts.routeNotices[notice], 'warning');
     },
-    [lang, showToast],
+    [showToast],
   );
 
   const { route, navigate } = useAppRouter(handleRouteNotice);
 
-  const routeHasSettingsOpen =
-    (route.name === 'play' ||
-      route.name === 'roadmap' ||
-      route.name === 'badges' ||
-      route.name === 'diary') &&
-    route.settings === 'open';
-  const isSettingsOpen = routeHasSettingsOpen || localSettingsOpen;
+  // Track last active play route (mode/level/tc/checkin, stripped of ?settings)
+  useEffect(() => {
+    if (route.name === 'play') {
+      lastPlayRouteRef.current = stripSettingsParam(route) as Extract<AppRoute, { name: 'play' }>;
+    }
+  }, [route]);
+
+  const isSettingsOpen = route.name !== 'signin' && route.settings === 'open';
 
   const refreshGamificationSummary = useCallback(async () => {
     setGamificationLoading(true);
@@ -236,23 +184,24 @@ export function App({
     [refreshGamificationSummary, showToast],
   );
 
-  const handleOpenSettings = useCallback(() => {
-    setSettingsSaveError(null);
-    const nextRoute = withSettingsOpen(route);
-    if (nextRoute) {
-      navigate(nextRoute);
-    } else {
-      setLocalSettingsOpen(true);
-    }
-  }, [navigate, route]);
+  const handleOpenSettings = useCallback(
+    (tab: SettingsTab = 'board') => {
+      setSettingsInitialTab(tab);
+      setSettingsSaveError(null);
+      const nextRoute = withSettingsOpen(route);
+      if (nextRoute) {
+        navigate(nextRoute);
+      }
+    },
+    [navigate, route],
+  );
 
   const handleCloseSettings = useCallback(() => {
-    setLocalSettingsOpen(false);
     setSettingsSaveError(null);
-    if (routeHasSettingsOpen) {
+    if (isSettingsOpen) {
       navigate(stripSettingsParam(route), { replace: true });
     }
-  }, [navigate, route, routeHasSettingsOpen]);
+  }, [isSettingsOpen, navigate, route]);
 
   const handleSaveSettings = useCallback(
     async (patch: Required<UserSettingsPatch>) => {
@@ -282,8 +231,7 @@ export function App({
         } else {
           showToast(activeCopy.toasts.settingsSaved, 'success');
         }
-        setLocalSettingsOpen(false);
-        if (routeHasSettingsOpen) {
+        if (isSettingsOpen) {
           navigate(stripSettingsParam(route), { replace: true });
         }
       } catch (err: unknown) {
@@ -298,13 +246,19 @@ export function App({
         setSettingsSaving(false);
       }
     },
-    [api, navigate, refreshGamificationSummary, route, routeHasSettingsOpen, showToast],
+    [api, isSettingsOpen, navigate, refreshGamificationSummary, route, showToast],
   );
 
   // Hydrate board theme/frame/mood dataset attributes for live adaptive styling (#100)
   useEffect(() => {
     hydrateBoardStylePreference();
     return subscribeBoardStylePreference(applyBoardStyleToDocument);
+  }, []);
+
+  // Hydrate and subscribe to persisted visual aids & sound preferences (#119)
+  useEffect(() => {
+    setVisualAids(readVisualAidsPreference());
+    return subscribeVisualAidsPreference(setVisualAids);
   }, []);
 
   // Initialize AuthPort and subscribe to auth state / ID-token transitions
@@ -356,7 +310,8 @@ export function App({
     }
   }, [authState.provider, authState.status, navigate, route]);
 
-  // Sync user profile via /api/me & gamification summary whenever authenticated
+  // Sync user profile via /api/me & gamification summary whenever authenticated.
+  // Keep `lang` out of deps so toggling language never triggers a stale getMe() overwrite (#119).
   useEffect(() => {
     if (!authInitialized) {
       return;
@@ -372,6 +327,12 @@ export function App({
           return;
         }
         setUser(loadedUser);
+        if (loadedUser.preferredLang && !userToggledLangRef.current) {
+          setLang(loadedUser.preferredLang);
+        }
+        if (loadedUser.preferredPersona && !userToggledPersonaRef.current) {
+          setPersona(loadedUser.preferredPersona);
+        }
         setAuthError(null);
         void refreshGamificationSummary();
         if (authState.provider === 'firebase' && route.name === 'signin' && !isSigningIn) {
@@ -385,7 +346,7 @@ export function App({
           return;
         }
         if (err instanceof AuthForbiddenError) {
-          setAuthError(COPY[lang].signinNotAllowed);
+          setAuthError(COPY[langRef.current].signinNotAllowed);
           void auth.signOut();
           navigate({ name: 'signin' }, { replace: true });
           return;
@@ -406,31 +367,73 @@ export function App({
     authState.provider,
     authState.status,
     isSigningIn,
-    lang,
     navigate,
     refreshGamificationSummary,
     route.name,
   ]);
 
-  const handleToggleLang = () => {
-    const nextLang: Lang = lang === 'en' ? 'uk' : 'en';
-    setLang(nextLang);
-    showToast(COPY[nextLang].toasts.langSwitched, 'info');
-  };
+  const handleSelectLang = useCallback(
+    (nextLang: Lang) => {
+      userToggledLangRef.current = true;
+      setLang(nextLang);
+      showToast(COPY[nextLang].toasts.langSwitched, 'info');
+      if (!requiresFirebaseGate && route.name !== 'signin') {
+        void Promise.resolve(api.patchMe({ preferredLang: nextLang }))
+          .then((updated) => {
+            if (updated) {
+              setUser(updated);
+            }
+          })
+          .catch(() => {
+            // Keep optimistic language choice if backend patch is unreachable.
+          });
+      }
+    },
+    [api, requiresFirebaseGate, route.name, showToast],
+  );
 
-  const handleTogglePersona = () => {
-    const nextPersona: Persona = persona === 'academy' ? 'hustler' : 'academy';
-    setPersona(nextPersona);
-    showToast(t.toasts.personaSwitched(t.coachNames[nextPersona]), 'info');
-  };
+  const handleToggleLang = useCallback(() => {
+    const nextLang: Lang = langRef.current === 'en' ? 'uk' : 'en';
+    handleSelectLang(nextLang);
+  }, [handleSelectLang]);
 
-  const handleToggleVisualAid = (key: keyof VisualAidsState) => {
-    setVisualAids((prev) => {
-      const nextValue = !prev[key];
-      showToast(t.toasts.aidToggled(t.aidLabels[key], nextValue), 'info');
-      return { ...prev, [key]: nextValue };
-    });
-  };
+  const handleSelectPersona = useCallback(
+    (nextPersona: Persona) => {
+      userToggledPersonaRef.current = true;
+      setPersona(nextPersona);
+      const activeCopy = COPY[langRef.current];
+      showToast(activeCopy.toasts.personaSwitched(activeCopy.coachNames[nextPersona]), 'info');
+      if (!requiresFirebaseGate && route.name !== 'signin') {
+        void Promise.resolve(api.patchMe({ preferredPersona: nextPersona }))
+          .then((updated) => {
+            if (updated) {
+              setUser(updated);
+            }
+          })
+          .catch(() => {
+            // Keep optimistic persona choice if backend patch is unreachable.
+          });
+      }
+    },
+    [api, requiresFirebaseGate, route.name, showToast],
+  );
+
+  const handleTogglePersona = useCallback(() => {
+    handleSelectPersona(persona === 'academy' ? 'hustler' : 'academy');
+  }, [handleSelectPersona, persona]);
+
+  const handleToggleVisualAid = useCallback(
+    (key: keyof VisualAidsState) => {
+      setVisualAids((prev) => {
+        const nextValue = !prev[key];
+        const persisted = saveVisualAidsPreference({ [key]: nextValue });
+        const activeCopy = COPY[langRef.current];
+        showToast(activeCopy.toasts.aidToggled(activeCopy.aidLabels[key], nextValue), 'info');
+        return persisted;
+      });
+    },
+    [showToast],
+  );
 
   const handleSignIn = async () => {
     setAuthError(null);
@@ -439,6 +442,12 @@ export function App({
       await auth.signInWithGoogle();
       const loadedUser = await api.getMe();
       setUser(loadedUser);
+      if (loadedUser.preferredLang && !userToggledLangRef.current) {
+        setLang(loadedUser.preferredLang);
+      }
+      if (loadedUser.preferredPersona && !userToggledPersonaRef.current) {
+        setPersona(loadedUser.preferredPersona);
+      }
       void refreshGamificationSummary();
       const toastMsg =
         auth.provider === 'firebase'
@@ -470,18 +479,20 @@ export function App({
   const handleSignOut = () => {
     setAuthError(null);
     pendingRouteRef.current = null;
+    scorecardReturnRouteRef.current = null;
+    userToggledLangRef.current = false;
+    userToggledPersonaRef.current = false;
     void auth.signOut();
     setUser(DEFAULT_USER);
     setGamificationSummary(null);
-    setLocalSettingsOpen(false);
     showToast(t.toasts.signedOut, 'info');
     navigate({ name: 'signin' });
   };
 
   const handleMissingGame = useCallback(() => {
-    showToast(COPY[lang].toasts.routeNotices.missingGame, 'warning');
-    navigate(DEFAULT_PLAY_ROUTE, { replace: true });
-  }, [lang, navigate, showToast]);
+    showToast(COPY[langRef.current].toasts.routeNotices.missingGame, 'warning');
+    navigate(lastPlayRouteRef.current, { replace: true });
+  }, [navigate, showToast]);
 
   const handleMissingModule = useCallback(() => {
     showToast(COPY[langRef.current].toasts.routeNotices.missingModule, 'warning');
@@ -490,7 +501,7 @@ export function App({
 
   const handlePulseSaved = () => {
     showToast(t.toasts.pulseSubmitted, 'success');
-    navigate(DEFAULT_PLAY_ROUTE);
+    navigate(lastPlayRouteRef.current);
   };
 
   const handlePulseError = () => {
@@ -506,6 +517,7 @@ export function App({
       initialTab?: ScorecardTab,
       move12Capture?: Move12CheckInCapture | null,
     ) => {
+      scorecardReturnRouteRef.current = null;
       setLastSavedGameId(gameId);
       setUser((prev) => ({ ...prev, latestScores5d: scores5d }));
       if (debriefNotes.length > 0) {
@@ -514,14 +526,17 @@ export function App({
       if (move12Capture) {
         setMove12CaptureByGameId((prev) => ({ ...prev, [gameId]: move12Capture }));
       }
-      showToast(customToast?.message ?? COPY[lang].toasts.gameSaved, customToast?.tone ?? 'success');
+      showToast(
+        customToast?.message ?? COPY[langRef.current].toasts.gameSaved,
+        customToast?.tone ?? 'success',
+      );
       navigate(
         initialTab
           ? { name: 'scorecard', gameId, tab: initialTab }
           : { name: 'scorecard', gameId },
       );
     },
-    [lang, navigate, showToast],
+    [navigate, showToast],
   );
 
   const effectiveSettings: UserSettings = user.settings ??
@@ -533,6 +548,10 @@ export function App({
           fatigueCapMin: gamificationSummary.fatigueCapMin,
         }
       : DEFAULT_USER_SETTINGS);
+
+  const isZeroHintContext =
+    route.name === 'learn' &&
+    (route.moduleId.startsWith('yu_') || route.moduleId === 'st_2_4_6');
 
   return (
     <>
@@ -560,10 +579,8 @@ export function App({
           user={user}
           api={api}
           engine={engine}
-          solvedEtudes={solvedEtudes}
           lastSavedGameId={lastSavedGameId}
           gamificationSummary={gamificationSummary}
-          onEtudeSolved={handleEtudeSolved}
           onGameSaved={handleGameSaved}
           onNavigate={(next) => navigate(next)}
           onToggleLang={handleToggleLang}
@@ -589,7 +606,7 @@ export function App({
           }
           onToggleLang={handleToggleLang}
           onOpenSettings={handleOpenSettings}
-          onPlayAgain={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onPlayAgain={() => navigate(scorecardReturnRouteRef.current ?? lastPlayRouteRef.current)}
           onMissingGame={handleMissingGame}
           onPulseSaved={handlePulseSaved}
           onPulseError={handlePulseError}
@@ -622,7 +639,7 @@ export function App({
           onOpenBadges={() => navigate({ name: 'badges', family: 'ALL', rank: 'ALL' })}
           onOpenSettings={handleOpenSettings}
           onToggleLang={handleToggleLang}
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
         />
       ) : route.name === 'learn' ? (
         <LessonCardRunner
@@ -643,7 +660,7 @@ export function App({
                 : { name: 'roadmap', phase },
             )
           }
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
           onOpenModule={(nextModuleId, nextTab = 'lesson') =>
             navigate({ name: 'learn', moduleId: nextModuleId, tab: nextTab })
           }
@@ -685,7 +702,7 @@ export function App({
             navigate({ name: 'learn', moduleId: nextModuleId, tab: nextTab })
           }
           onBackToRoadmap={(phase = 'phase_2') => navigate({ name: 'roadmap', phase })}
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
           onToggleLang={handleToggleLang}
           onOpenSettings={handleOpenSettings}
           onBadgesUnlocked={handleBadgesUnlocked}
@@ -713,7 +730,7 @@ export function App({
           onOpenDiary={() => navigate({ name: 'diary', mode: 'all' })}
           onOpenSettings={handleOpenSettings}
           onToggleLang={handleToggleLang}
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
         />
       ) : route.name === 'diary' ? (
         <AnnotatedDiaryView
@@ -733,9 +750,10 @@ export function App({
               ...(next.qualifiedOnly ? { qualifiedOnly: true } : {}),
             })
           }
-          onOpenScorecard={(gameId, tab) =>
-            navigate(tab ? { name: 'scorecard', gameId, tab } : { name: 'scorecard', gameId })
-          }
+          onOpenScorecard={(gameId, tab) => {
+            scorecardReturnRouteRef.current = stripSettingsParam(route);
+            navigate(tab ? { name: 'scorecard', gameId, tab } : { name: 'scorecard', gameId });
+          }}
           onStartRapidMove12={() =>
             navigate({
               name: 'play',
@@ -748,7 +766,7 @@ export function App({
           onOpenBadges={() => navigate({ name: 'badges', family: 'ALL', rank: 'ALL' })}
           onOpenSettings={handleOpenSettings}
           onToggleLang={handleToggleLang}
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
         />
       ) : (
         <AdminFeedbackShell
@@ -776,8 +794,11 @@ export function App({
           }
           onToggleLang={handleToggleLang}
           onOpenSettings={handleOpenSettings}
-          onBackToBoard={() => navigate(DEFAULT_PLAY_ROUTE)}
-          onOpenScorecard={(gameId) => navigate({ name: 'scorecard', gameId })}
+          onBackToBoard={() => navigate(lastPlayRouteRef.current)}
+          onOpenScorecard={(gameId) => {
+            scorecardReturnRouteRef.current = stripSettingsParam(route);
+            navigate({ name: 'scorecard', gameId });
+          }}
           onNotify={(msg: string, tone: ToastTone = 'info') => showToast(msg, tone)}
         />
       )}
@@ -785,11 +806,17 @@ export function App({
         <SettingsModal
           t={t}
           isOpen={isSettingsOpen}
+          initialTab={settingsInitialTab}
           initialSettings={effectiveSettings}
+          visualAids={visualAids}
+          persona={persona}
+          isZeroHintContext={isZeroHintContext}
           isSaving={settingsSaving}
           saveError={settingsSaveError}
           onClose={handleCloseSettings}
           onSave={handleSaveSettings}
+          onToggleVisualAid={handleToggleVisualAid}
+          onSelectPersona={handleSelectPersona}
         />
       )}
       <ToastBanner toast={toast} t={t} onDismiss={dismissToast} />

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson Cards (#38)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('navigates /roadmap phases, verifies 6 phases & 4 tiers + Phase 5 playable at v0.4.0 GA, and supports Back/Forward + Escape', async ({
     page,
   }) => {

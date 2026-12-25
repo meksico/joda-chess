@@ -140,23 +140,5 @@ describe('boardGeometry', () => {
       showInspectionArrows: true,
     });
     expect(g4InspectArrows).toContainEqual({ from: 'e3', to: 'g4', color: 'green' });
-
-    const etudePostMoveArrows = resolveActiveBoardArrows({
-      pendingBlunder: null,
-      hintArrows: [{ from: 'e3', to: 'g4', color: 'green' }],
-      etudeArrows: [
-        { from: 'c6', to: 'd5', color: 'red' },
-        { from: 'e6', to: 'd5', color: 'red' },
-      ],
-      tacticalSummary: etude2Summary,
-      lastAiMove: { from: 'e7', to: 'e5' },
-      inspectedControl: etude2Summary.attackerDefenderMap.d5,
-      showInspectionArrows: true,
-    });
-    expect(etudePostMoveArrows).toEqual([
-      { from: 'e3', to: 'g4', color: 'green' },
-      { from: 'c6', to: 'd5', color: 'red' },
-      { from: 'e6', to: 'd5', color: 'red' },
-    ]);
   });
 });
