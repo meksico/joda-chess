@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.10.1] - 2026-12-25
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00013-trd`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.10.1`), `/api/auth/config`, `/manifest.webmanifest` (`orientation: "any"`), `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/play`, `/roadmap`, `/mistake-vault`, `/profile/diary`, `/profile/badges`, `/admin/feedback`, and `/scorecard/demo-game` (`200 text/html`) (`REQ-INFRA-001`, `REQ-UX-013`, `REQ-UX-014`).
+
 ### Added
 - Implemented `#126` (Closes Feature `#124`, Milestone `v0.10.0`): portrait hub layouts for `RoadmapView`, `ScorecardViewShell`, `BadgeCabinetView`, `AnnotatedDiaryView`, `AdminFeedbackShell`, and `SignInView` on `orientation: portrait` & `<= 1024px` (`REQ-UX-014`).
 - Added shared `NINE_VIEWPORTS` and scroll-strip-aware `assertZeroOverflow` helper in `frontend/e2e/navHelpers.ts` (skips descendants inside active horizontal `[data-scroll-x="true"]` strips while enforcing bounds on the strip itself and on landscape/desktop).
