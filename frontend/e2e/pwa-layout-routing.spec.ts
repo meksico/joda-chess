@@ -72,7 +72,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await resetDevProfilePrefs(request);
   });
 
-  test('serves PWA manifest with orientation: landscape', async ({ request }) => {
+  test('serves PWA manifest with orientation: any', async ({ request }) => {
     const res = await request.get('/manifest.webmanifest');
     expect(res.status()).toBe(200);
     const manifest = (await res.json()) as {
@@ -81,20 +81,52 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       start_url: string;
     };
     expect(manifest.display).toBe('standalone');
-    expect(manifest.orientation).toBe('landscape');
+    expect(manifest.orientation).toBe('any');
     expect(manifest.start_url).toBe('/play?mode=sparring&level=1');
   });
 
   for (const vp of PORTRAIT_VIEWPORTS) {
-    test(`renders Portrait Guard cleanly at ${vp.name} (${vp.width}x${vp.height})`, async ({
+    test(`renders 2-part portrait arena cleanly with zero overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/play?mode=sparring&level=1');
 
-      await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-      await expect(page.getByRole('heading', { name: /rotate your phone/i })).toBeVisible();
-      await expect(page.locator(`#${ANCHORS.playArena}`)).toHaveCount(0);
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.coachCorner}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.playArenaBoard}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.playArenaBoardBar}`)).toBeVisible();
+
+      const geometry = await page.evaluate(
+        ({ coachId, boardId, barId }) => {
+          const coach = document.getElementById(coachId)?.getBoundingClientRect();
+          const board = document.getElementById(boardId)?.getBoundingClientRect();
+          const bar = document.getElementById(barId)?.getBoundingClientRect();
+          return {
+            coachBottom: coach?.bottom ?? -1,
+            coachHeight: coach?.height ?? 0,
+            boardTop: board?.top ?? -1,
+            boardWidth: board?.width ?? 0,
+            boardHeight: board?.height ?? 0,
+            barBottom: bar?.bottom ?? -1,
+            scrollHeight: document.documentElement.scrollHeight,
+            clientHeight: document.documentElement.clientHeight,
+          };
+        },
+        {
+          coachId: ANCHORS.coachCorner,
+          boardId: ANCHORS.playArenaBoard,
+          barId: ANCHORS.playArenaBoardBar,
+        },
+      );
+
+      expect(geometry.coachHeight).toBeGreaterThanOrEqual(140);
+      expect(geometry.boardWidth).toBeGreaterThanOrEqual(200);
+      expect(geometry.boardHeight).toBeGreaterThanOrEqual(200);
+      expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.barBottom + 1);
+      expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+      expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
       await assertZeroHorizontalOverflow(page);
     });
   }
@@ -113,7 +145,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
         '/admin/feedback?filter=all',
       ]) {
         await page.goto(path);
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toHaveCount(0);
+        await expect(page.locator('#portrait-guard')).toHaveCount(0);
         await assertZeroHorizontalOverflow(page);
       }
 

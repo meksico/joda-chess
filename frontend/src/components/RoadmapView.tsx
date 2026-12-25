@@ -564,7 +564,7 @@ export function RoadmapView({
                         {summary.phase.title[lang]}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[9px] font-bold">
+                    <div className="roadmap-phase-meta flex flex-wrap items-center justify-between gap-1 text-[9px] font-bold">
                       <span className="arena-text-muted">
                         {c.eloBandLabel(
                           summary.phase.targetEloBand.min,
@@ -954,7 +954,7 @@ export function RoadmapView({
                               {w.bottleneckOutliersLabel(bottleneckPreview.outliersOver15sCount)}
                             </span>
                           </div>
-                          <div className="flex shrink-0 flex-wrap items-center gap-1">
+                          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
                             <button
                               type="button"
                               onClick={() => onOpenModule('wp_5_2_2', 'practice')}

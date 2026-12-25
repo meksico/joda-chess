@@ -3,18 +3,18 @@ import { ANCHORS } from '../src/shared/anchors';
 import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 const NINE_VIEWPORTS = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ] as const;
 
-const LANDSCAPE_VIEWPORTS = NINE_VIEWPORTS.filter((vp) => !vp.expectPortraitGuard);
+const LANDSCAPE_VIEWPORTS = NINE_VIEWPORTS.filter((vp) => !vp.isPortrait);
 
 async function assertZeroHorizontalOverflow(page: Page) {
   const layout = await page.evaluate(() => {
@@ -341,13 +341,10 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/scorecard/demo-game?tab=review');
 
-      if (vp.expectPortraitGuard) {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-      } else {
-        await expect(page.locator(`#${ANCHORS.scorecardView}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.scorecardViewPulse}`)).toBeVisible();
-      }
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.scorecardView}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.scorecardViewPulse}`)).toBeVisible();
 
       await assertZeroHorizontalOverflow(page);
     }

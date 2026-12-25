@@ -6,7 +6,6 @@
 export const ANCHORS = {
   signinView: 'signin-view',
   signinViewCard: 'signin-view__card',
-  portraitGuard: 'portrait-guard',
   playArena: 'play-arena',
   appTopbar: 'app-topbar',
   playArenaHud: 'play-arena__hud',
@@ -15,6 +14,7 @@ export const ANCHORS = {
   playArenaMove12Trigger: 'play-arena__move12-trigger',
   playArenaMaterialBar: 'play-arena__material-bar',
   playArenaCapturedStrip: 'play-arena__captured-strip',
+  playArenaBoardBar: 'play-arena__board-bar',
   playArenaBoard: 'play-arena__board',
   playArenaArrows: 'play-arena__arrows',
   playArenaAdPill: 'play-arena__ad-pill',

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
@@ -172,7 +172,7 @@ describe("Coach's Corner UI", () => {
     expect(screen.getByText('Grounded hustler note for Start.')).toBeInTheDocument();
   });
 
-  it('submits all 5 micro-feedback chips, expands Simpler, draws arrows, and surfaces error toast on failure', async () => {
+  it('supports Facebook-style unified reaction trigger, chevron tray, long-press tray, Simpler, arrows, active badges & error toast', async () => {
     const user = userEvent.setup();
     const submitMock = vi.fn(async (req: FeedbackReactionRequest) => {
       if (req.reaction === 'confusing') {
@@ -192,6 +192,7 @@ describe("Coach's Corner UI", () => {
     const groups = screen.getAllByRole('group', { name: /coach comment feedback/i });
     const whyGroup = groups[0];
 
+    // Quick-tap 👍 toggles Helpful immediately
     const helpfulBtn = whyGroup.querySelector('button[aria-label="Helpful"]') as HTMLButtonElement;
     await user.click(helpfulBtn);
     await waitFor(() => {
@@ -208,34 +209,67 @@ describe("Coach's Corner UI", () => {
     expect(helpfulBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('status')).toHaveTextContent(/helpful/i);
 
-    const simplerBtn = whyGroup.querySelector('button[aria-label="Simpler"]') as HTMLButtonElement;
-    await user.click(simplerBtn);
-    expect(screen.getByText('Simple idea for Start.')).toBeInTheDocument();
-    expect(simplerBtn).toHaveAttribute('aria-pressed', 'true');
-
-    const arrowsBtn = whyGroup.querySelector(
-      'button[aria-label="Show arrows"]',
+    // Open tray via chevron button and pick Simpler
+    const toggleBtn = whyGroup.querySelector(
+      'button[data-reaction-tray-toggle="true"]',
     ) as HTMLButtonElement;
-    await user.click(arrowsBtn);
+    await user.click(toggleBtn);
+    const tray = document.querySelector('[data-reaction-tray="true"]') as HTMLElement;
+    expect(tray).not.toBeNull();
+    expect(tray.querySelectorAll('button[data-reaction-option]')).toHaveLength(5);
+
+    await user.click(tray.querySelector('button[data-reaction-option="simpler"]') as HTMLButtonElement);
+    expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
+    expect(screen.getByText('Simple idea for Start.')).toBeInTheDocument();
+    expect(whyGroup.querySelector('button[data-active-reaction="simpler"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // Escape closes tray cleanly
+    await user.click(toggleBtn);
+    expect(document.querySelector('[data-reaction-tray="true"]')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
+
+    // Long-press on 👍 opens tray without toggling Helpful off
+    vi.useFakeTimers();
+    fireEvent.pointerDown(helpfulBtn);
+    act(() => {
+      vi.advanceTimersByTime(360);
+    });
+    vi.useRealTimers();
+    fireEvent.pointerUp(helpfulBtn);
+    fireEvent.click(helpfulBtn);
+    expect(helpfulBtn).toHaveAttribute('aria-pressed', 'true');
+    const longPressTray = document.querySelector('[data-reaction-tray="true"]') as HTMLElement;
+    expect(longPressTray).not.toBeNull();
+
+    // Pick Show arrows from long-press tray
+    await user.click(
+      longPressTray.querySelector('button[data-reaction-option="arrows"]') as HTMLButtonElement,
+    );
     await waitFor(() => {
       const arrowsSvg = document.getElementById('play-arena__arrows');
       expect(arrowsSvg?.querySelector('[data-arrow-from="e2"][data-arrow-to="e4"]')).not.toBeNull();
     });
 
-    const harderBtn = whyGroup.querySelector(
-      'button[aria-label="Challenge me harder"]',
-    ) as HTMLButtonElement;
-    await user.click(harderBtn);
+    // Open tray and pick Harder
+    await user.click(toggleBtn);
+    await user.click(
+      document.querySelector('button[data-reaction-option="harder"]') as HTMLButtonElement,
+    );
     await waitFor(() => {
       expect(submitMock).toHaveBeenCalledWith(
         expect.objectContaining({ reaction: 'harder' }),
       );
     });
 
-    const confusingBtn = whyGroup.querySelector(
-      'button[aria-label="Confusing"]',
-    ) as HTMLButtonElement;
-    await user.click(confusingBtn);
+    // Open tray and pick Confusing -> error toast
+    await user.click(toggleBtn);
+    await user.click(
+      document.querySelector('button[data-reaction-option="confusing"]') as HTMLButtonElement,
+    );
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(/could not save feedback/i);
     });

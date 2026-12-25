@@ -1,9 +1,13 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   MOVE12_TRIGGER_MOVES,
   type Move12CheckInCapture,
   type Move12TriggerMove,
 } from '../domain/move12CheckIn';
 import type { RapidClockState } from '../domain/rapidClock';
+import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
+import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { AppRoute, RapidTimeControl } from '../shared/routes';
@@ -27,6 +31,26 @@ const REACTION_ORDER: readonly FeedbackReaction[] = [
   'harder',
   'confusing',
 ];
+
+const REACTION_ICONS: Record<FeedbackReaction, string> = {
+  helpful: '👍',
+  simpler: '✨',
+  arrows: '🎯',
+  harder: '🔥',
+  confusing: '❓',
+};
+
+const SECONDARY_REACTIONS: readonly FeedbackReaction[] = [
+  'simpler',
+  'arrows',
+  'harder',
+  'confusing',
+];
+
+const TRAY_ESTIMATED_WIDTH = 196;
+const LONG_PRESS_MS = 350;
+const HOVER_OPEN_DELAY_MS = 120;
+const HOVER_CLOSE_DELAY_MS = 180;
 
 export interface CoachTimelineEntry {
   seq: number;
@@ -82,29 +106,246 @@ interface ReactionChipsBarProps {
 }
 
 function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [trayCoords, setTrayCoords] = useState<{ top: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
+  const triggerWrapRef = useRef<HTMLDivElement | null>(null);
+  const trayRef = useRef<HTMLDivElement | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const hoverOpenTimerRef = useRef<number | null>(null);
+  const hoverCloseTimerRef = useRef<number | null>(null);
+  const longPressFiredRef = useRef(false);
+
+  const clearTimers = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (hoverOpenTimerRef.current !== null) {
+      window.clearTimeout(hoverOpenTimerRef.current);
+      hoverOpenTimerRef.current = null;
+    }
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const positionAndOpenTray = useCallback(() => {
+    const el = triggerWrapRef.current;
+    if (!el) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - TRAY_ESTIMATED_WIDTH - 8));
+    const top = rect.top >= 56 ? rect.top - 44 : rect.bottom + 6;
+    setTrayCoords({ top, left });
+    setTrayOpen(true);
+  }, []);
+
+  const closeTray = useCallback(() => {
+    setTrayOpen(false);
+  }, []);
+
+  useDismissibleOverlay({
+    isOpen: trayOpen,
+    onClose: closeTray,
+    containerRef: trayRef,
+    triggerRef: triggerWrapRef,
+  });
+
+  useEffect(() => {
+    if (!trayOpen) {
+      return;
+    }
+    const handleScrollOrResize = () => {
+      setTrayOpen(false);
+    };
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [trayOpen]);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const scheduleHoverOpen = (pointerType: string) => {
+    if (pointerType !== 'mouse') {
+      return;
+    }
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+    if (!trayOpen && hoverOpenTimerRef.current === null) {
+      hoverOpenTimerRef.current = window.setTimeout(() => {
+        hoverOpenTimerRef.current = null;
+        positionAndOpenTray();
+      }, HOVER_OPEN_DELAY_MS);
+    }
+  };
+
+  const scheduleHoverClose = (pointerType: string) => {
+    if (pointerType !== 'mouse') {
+      return;
+    }
+    if (hoverOpenTimerRef.current !== null) {
+      window.clearTimeout(hoverOpenTimerRef.current);
+      hoverOpenTimerRef.current = null;
+    }
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+    }
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      hoverCloseTimerRef.current = null;
+      setTrayOpen(false);
+    }, HOVER_CLOSE_DELAY_MS);
+  };
+
+  const cancelLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const helpfulActive = Boolean(card.reactions.helpful);
+
   return (
     <div
       role="group"
       aria-label={t.reactionBarAria}
-      className="mt-1.5 flex flex-wrap gap-1"
+      className="mt-1.5 flex flex-wrap items-center gap-1"
     >
-      {REACTION_ORDER.map((reaction) => {
-        const active = Boolean(card.reactions[reaction]);
-        return (
+      <div
+        ref={triggerWrapRef}
+        onPointerEnter={(event) => scheduleHoverOpen(event.pointerType)}
+        onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
+        className="inline-flex items-center"
+      >
+        <button
+          type="button"
+          data-reaction-trigger="true"
+          aria-pressed={helpfulActive}
+          aria-label={t.reactionAriaLabels.helpful}
+          title={t.reactionLabels.helpful}
+          onPointerDown={() => {
+            longPressFiredRef.current = false;
+            cancelLongPress();
+            longPressTimerRef.current = window.setTimeout(() => {
+              longPressTimerRef.current = null;
+              longPressFiredRef.current = true;
+              positionAndOpenTray();
+            }, LONG_PRESS_MS);
+          }}
+          onPointerUp={cancelLongPress}
+          onPointerCancel={cancelLongPress}
+          onPointerLeave={cancelLongPress}
+          onContextMenu={(event) => event.preventDefault()}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+              event.preventDefault();
+              positionAndOpenTray();
+            }
+          }}
+          onClick={() => {
+            if (longPressFiredRef.current) {
+              longPressFiredRef.current = false;
+              return;
+            }
+            onReact(card, 'helpful');
+          }}
+          className={`min-h-[22px] select-none touch-manipulation rounded-l-full border-r-0 px-2 py-0.5 text-[11px] leading-tight font-semibold ${
+            helpfulActive ? 'arena-chip--active' : 'arena-chip'
+          }`}
+        >
+          {REACTION_ICONS.helpful}
+        </button>
+        <button
+          type="button"
+          data-reaction-tray-toggle="true"
+          aria-label={t.reactionMoreAria}
+          aria-expanded={trayOpen}
+          aria-haspopup="true"
+          onClick={() => {
+            if (trayOpen) {
+              closeTray();
+            } else {
+              positionAndOpenTray();
+            }
+          }}
+          className={`min-h-[22px] select-none touch-manipulation rounded-r-full px-1 py-0.5 text-[10px] leading-tight font-semibold ${
+            trayOpen || helpfulActive ? 'arena-chip--active' : 'arena-chip'
+          }`}
+        >
+          ▾
+        </button>
+      </div>
+
+      {SECONDARY_REACTIONS.filter((reaction) => Boolean(card.reactions[reaction])).map(
+        (reaction) => (
           <button
             key={reaction}
             type="button"
-            aria-pressed={active}
+            data-active-reaction={reaction}
+            aria-pressed="true"
             aria-label={t.reactionAriaLabels[reaction]}
+            title={t.reactionLabels[reaction]}
             onClick={() => onReact(card, reaction)}
-            className={`min-h-[22px] rounded-full px-1.5 py-0.5 text-[10px] leading-tight font-semibold ${
-              active ? 'arena-chip--active' : 'arena-chip'
-            }`}
+            className="arena-chip--active min-h-[22px] rounded-full px-1.5 py-0.5 text-[10px] leading-tight font-semibold"
           >
-            {t.reactionLabels[reaction]}
+            {REACTION_ICONS[reaction]}
           </button>
-        );
-      })}
+        ),
+      )}
+
+      {trayOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={trayRef}
+            data-reaction-tray="true"
+            role="toolbar"
+            aria-label={t.reactionTrayAria}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse' && hoverCloseTimerRef.current !== null) {
+                window.clearTimeout(hoverCloseTimerRef.current);
+                hoverCloseTimerRef.current = null;
+              }
+            }}
+            onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
+            style={{ top: trayCoords.top, left: trayCoords.left }}
+            className="coach-reaction-tray fixed z-50 flex items-center gap-1 rounded-full px-1.5 py-1"
+          >
+            {REACTION_ORDER.map((reaction) => {
+              const active = Boolean(card.reactions[reaction]);
+              return (
+                <button
+                  key={reaction}
+                  type="button"
+                  data-reaction-option={reaction}
+                  aria-pressed={active}
+                  aria-label={t.reactionAriaLabels[reaction]}
+                  title={t.reactionLabels[reaction]}
+                  onClick={() => {
+                    onReact(card, reaction);
+                    setTrayOpen(false);
+                  }}
+                  className={`flex min-h-[30px] min-w-[30px] items-center justify-center rounded-full text-sm leading-none transition-transform hover:scale-110 ${
+                    active ? 'arena-chip--active' : 'arena-chip'
+                  }`}
+                >
+                  {REACTION_ICONS[reaction]}
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -166,126 +407,141 @@ export function CoachCorner({
   gamificationSummary = null,
   onOpenSettings,
 }: CoachCornerProps) {
+  const isPortrait = usePortraitLayout();
+  const rapidMovesPlayed = Math.ceil(gameState.history.length / 2);
+
   return (
     <aside
       id={ANCHORS.coachCorner}
       aria-label={t.coachCornerAria}
       className="arena-panel-card"
     >
-      <div
-        id={ANCHORS.coachCornerHeader}
-        className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3"
-      >
-        <div className="flex min-w-0 items-center gap-1.5 truncate text-[12px] font-extrabold">
-          <span aria-hidden="true">{persona === 'academy' ? '🎓' : '🕶️'}</span>
-          <span className="truncate">{t.coachNames[persona]}</span>
+      <div className="coach-top-chrome">
+        <div
+          id={ANCHORS.coachCornerHeader}
+          className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3"
+        >
+          <div className="flex min-w-0 items-center gap-1.5 truncate text-[12px] font-extrabold">
+            <span aria-hidden="true">{persona === 'academy' ? '🎓' : '🕶️'}</span>
+            <span className="truncate">{t.coachNames[persona]}</span>
+          </div>
+          <span className="coach-header-version arena-panel-badge shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
+            {route.mode === 'rapid_training'
+              ? `${route.tc} · Lv${displayLevel}`
+              : `v${APP_VERSION}`}
+          </span>
         </div>
-        <span className="arena-panel-badge shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
-          {route.mode === 'rapid_training'
-            ? `${route.tc} · Lv${displayLevel}`
-            : `v${APP_VERSION}`}
-        </span>
-      </div>
 
-      <div
-        id={ANCHORS.coachCornerEtudeBar}
-        className="arena-panel-subbar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]"
-      >
-        <span className="min-w-0 flex-1 truncate font-medium">{objectiveText}</span>
-        {route.mode === 'rapid_training' ? (
-          <div className="flex shrink-0 items-center gap-1">
-            {(() => {
-              const nextTc: RapidTimeControl = route.tc === '15+10' ? '10+5' : '15+10';
-              return (
+        <div
+          id={ANCHORS.coachCornerEtudeBar}
+          className="arena-panel-subbar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]"
+        >
+          <span
+            className={
+              route.mode === 'rapid_training'
+                ? 'coach-objective-text--rapid min-w-0 flex-1 truncate font-medium'
+                : 'coach-objective-text--sparring min-w-0 flex-1 truncate font-medium'
+            }
+          >
+            {route.mode === 'rapid_training' && isPortrait
+              ? `M${rapidMovesPlayed}/30`
+              : objectiveText}
+          </span>
+          {route.mode === 'rapid_training' ? (
+            <div className="flex shrink-0 items-center gap-1">
+              {(() => {
+                const nextTc: RapidTimeControl = route.tc === '15+10' ? '10+5' : '15+10';
+                return (
+                  <button
+                    type="button"
+                    onClick={onToggleRapidTc}
+                    aria-label={t.rapid.toggleTimeControlAria(nextTc)}
+                    className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
+                  >
+                    {route.tc}
+                  </button>
+                );
+              })()}
+              {onToggleMove12 && (
                 <button
                   type="button"
-                  onClick={onToggleRapidTc}
-                  aria-label={t.rapid.toggleTimeControlAria(nextTc)}
+                  aria-pressed={move12Enabled}
+                  aria-label={t.move12.toggleAria(move12Enabled)}
+                  onClick={onToggleMove12}
+                  data-testid="rapid-move12-toggle"
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                    move12Enabled ? 'arena-btn--active-warning' : 'arena-btn'
+                  }`}
+                >
+                  {move12Capture
+                    ? t.move12.loggedBadge(move12Capture.capturedAtMove)
+                    : t.move12.toggleBtnShort}
+                </button>
+              )}
+              {move12Enabled && onChangeMove12TriggerMove && !move12Capture && (
+                <>
+                  <label htmlFor={ANCHORS.playArenaMove12Trigger} className="sr-only">
+                    {t.move12.triggerMoveLabel}
+                  </label>
+                  <select
+                    id={ANCHORS.playArenaMove12Trigger}
+                    aria-label={t.move12.triggerMoveAria}
+                    value={move12TriggerMove}
+                    onChange={(event) => {
+                      const parsed = Number.parseInt(event.target.value, 10);
+                      if (parsed === 10 || parsed === 11 || parsed === 12) {
+                        onChangeMove12TriggerMove(parsed);
+                      }
+                    }}
+                    className="arena-select-inline rounded px-1 py-0.5 text-[10px] font-bold"
+                  >
+                    {MOVE12_TRIGGER_MOVES.map((mNum) => (
+                      <option key={mNum} value={mNum}>
+                        {t.move12.triggerOption(mNum)}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+              {move12Enabled && (move12Capture || move12Triggered) && onOpenMove12Modal && (
+                <button
+                  type="button"
+                  onClick={onOpenMove12Modal}
+                  aria-label={t.move12.modalAria}
+                  data-testid="rapid-move12-reopen"
                   className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
                 >
-                  {route.tc}
+                  🧭
                 </button>
-              );
-            })()}
-            {onToggleMove12 && (
+              )}
               <button
                 type="button"
-                aria-pressed={move12Enabled}
-                aria-label={t.move12.toggleAria(move12Enabled)}
-                onClick={onToggleMove12}
-                data-testid="rapid-move12-toggle"
+                aria-pressed={deliveryMode === 'debrief'}
+                aria-label={t.toggleDeliveryModeAria}
+                onClick={onToggleDeliveryMode}
                 className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                  move12Enabled ? 'arena-btn--active-warning' : 'arena-btn'
+                  deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
                 }`}
               >
-                {move12Capture
-                  ? t.move12.loggedBadge(move12Capture.capturedAtMove)
-                  : t.move12.toggleBtnShort}
+                {t.deliveryModeLabels[deliveryMode]}
               </button>
-            )}
-            {move12Enabled && onChangeMove12TriggerMove && !move12Capture && (
-              <>
-                <label htmlFor={ANCHORS.playArenaMove12Trigger} className="sr-only">
-                  {t.move12.triggerMoveLabel}
-                </label>
-                <select
-                  id={ANCHORS.playArenaMove12Trigger}
-                  aria-label={t.move12.triggerMoveAria}
-                  value={move12TriggerMove}
-                  onChange={(event) => {
-                    const parsed = Number.parseInt(event.target.value, 10);
-                    if (parsed === 10 || parsed === 11 || parsed === 12) {
-                      onChangeMove12TriggerMove(parsed);
-                    }
-                  }}
-                  className="arena-select-inline rounded px-1 py-0.5 text-[10px] font-bold"
-                >
-                  {MOVE12_TRIGGER_MOVES.map((mNum) => (
-                    <option key={mNum} value={mNum}>
-                      {t.move12.triggerOption(mNum)}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-            {move12Enabled && (move12Capture || move12Triggered) && onOpenMove12Modal && (
+            </div>
+          ) : (
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                onClick={onOpenMove12Modal}
-                aria-label={t.move12.modalAria}
-                data-testid="rapid-move12-reopen"
-                className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
+                aria-pressed={deliveryMode === 'debrief'}
+                aria-label={t.toggleDeliveryModeAria}
+                onClick={onToggleDeliveryMode}
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                  deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
+                }`}
               >
-                🧭
+                {t.deliveryModeLabels[deliveryMode]}
               </button>
-            )}
-            <button
-              type="button"
-              aria-pressed={deliveryMode === 'debrief'}
-              aria-label={t.toggleDeliveryModeAria}
-              onClick={onToggleDeliveryMode}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
-              }`}
-            >
-              {t.deliveryModeLabels[deliveryMode]}
-            </button>
-          </div>
-        ) : (
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              aria-pressed={deliveryMode === 'debrief'}
-              aria-label={t.toggleDeliveryModeAria}
-              onClick={onToggleDeliveryMode}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
-              }`}
-            >
-              {t.deliveryModeLabels[deliveryMode]}
-            </button>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
 
       <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />

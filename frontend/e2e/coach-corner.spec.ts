@@ -6,12 +6,16 @@ import {
   switchMenuLanguage,
 } from './navHelpers';
 
-const LANDSCAPE_VIEWPORTS = [
-  { name: 'SE Landscape', width: 568, height: 320 },
-  { name: 'Phone Landscape 667', width: 667, height: 375 },
-  { name: 'Phone Landscape 844', width: 844, height: 390 },
-  { name: 'Tablet Landscape', width: 1024, height: 768 },
-  { name: 'Desktop', width: 1280, height: 800 },
+const ALL_VIEWPORTS = [
+  { name: 'SE Portrait', width: 320, height: 568, checkVertical: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, checkVertical: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, checkVertical: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, checkVertical: true },
+  { name: 'SE Landscape', width: 568, height: 320, checkVertical: true },
+  { name: 'Phone Landscape 667', width: 667, height: 375, checkVertical: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, checkVertical: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, checkVertical: false },
+  { name: 'Desktop', width: 1280, height: 800, checkVertical: false },
 ] as const;
 
 async function assertZeroOverflow(page: Page, checkVertical = false) {
@@ -168,15 +172,27 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
     const hintCard = page.locator('[data-coach-kind="hint"]').first();
     await expect(hintCard).toBeVisible();
 
-    // Tap "Simpler" chip and verify POST /api/feedback/reaction + inline simpler callout
+    // Quick-tap 👍 toggles Helpful immediately
+    const helpfulResPromise = page.waitForResponse(
+      (res) => res.url().includes('/api/feedback/reaction') && res.request().method() === 'POST',
+    );
+    const helpfulBtn = hintCard.locator('[data-reaction-trigger="true"]');
+    await helpfulBtn.click();
+    expect((await helpfulResPromise).status()).toBe(201);
+    await expect(helpfulBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Open Facebook-style reaction tray and pick "Simpler"
     const simplerReqPromise = page.waitForRequest(
       (req) => req.url().includes('/api/feedback/reaction') && req.method() === 'POST',
     );
     const simplerResPromise = page.waitForResponse(
       (res) => res.url().includes('/api/feedback/reaction') && res.request().method() === 'POST',
     );
-    const simplerChip = hintCard.getByRole('button', { name: 'Simpler' });
-    await simplerChip.click();
+    const trayToggle = hintCard.locator('[data-reaction-tray-toggle="true"]');
+    await trayToggle.click();
+    const tray = page.locator('[data-reaction-tray="true"]');
+    await expect(tray).toBeVisible();
+    await tray.locator('[data-reaction-option="simpler"]').click();
 
     const simplerReq = await simplerReqPromise;
     const simplerPayload = simplerReq.postDataJSON() as {
@@ -194,23 +210,28 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
     expect(simplerPayload.lang).toBe('en');
     expect((await simplerResPromise).status()).toBe(201);
 
-    await expect(simplerChip).toHaveAttribute('aria-pressed', 'true');
+    await expect(hintCard.locator('[data-active-reaction="simpler"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(hintCard).toContainText(/Simpler:/i);
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Feedback saved/i);
 
-    // Tap "Show arrows" and verify board arrows + reaction persistence
+    // Open tray and pick "Show arrows"
     const arrowsResPromise = page.waitForResponse(
       (res) => res.url().includes('/api/feedback/reaction') && res.request().method() === 'POST',
     );
-    await hintCard.getByRole('button', { name: 'Show arrows' }).click();
+    await trayToggle.click();
+    await page.locator('[data-reaction-tray="true"] [data-reaction-option="arrows"]').click();
     expect((await arrowsResPromise).status()).toBe(201);
     await expect(page.locator(`#${ANCHORS.playArenaArrows}`)).toBeVisible();
 
-    // Tap "Confusing" and verify it appears in /api/admin/feedback?filter=confusing
+    // Open tray and pick "Confusing" -> verify Admin Feedback logging
     const confusingResPromise = page.waitForResponse(
       (res) => res.url().includes('/api/feedback/reaction') && res.request().method() === 'POST',
     );
-    await hintCard.getByRole('button', { name: 'Confusing' }).click();
+    await trayToggle.click();
+    await page.locator('[data-reaction-tray="true"] [data-reaction-option="confusing"]').click();
     expect((await confusingResPromise).status()).toBe(201);
 
     const adminRes = await request.get('/api/admin/feedback?filter=confusing', {
@@ -255,8 +276,8 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
     await expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
-  for (const vp of LANDSCAPE_VIEWPORTS) {
-    test(`keeps zero bounding-box overflow with Coach cards and reaction chips at ${vp.name} (${vp.width}x${vp.height})`, async ({
+  for (const vp of ALL_VIEWPORTS) {
+    test(`keeps zero bounding-box overflow with Coach cards and unified reaction tray at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -268,8 +289,17 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
       await page.getByRole('button', { name: /^why\?$/i }).click();
       await whyResPromise;
 
-      await expect(page.locator('[data-coach-kind="why"]')).toBeVisible();
-      await assertZeroOverflow(page, vp.width === 568 && vp.height === 320);
+      const whyCard = page.locator('[data-coach-kind="why"]');
+      await expect(whyCard).toBeVisible();
+      await assertZeroOverflow(page, vp.checkVertical);
+
+      if (vp.width <= 390 && vp.height > vp.width) {
+        await whyCard.locator('[data-reaction-tray-toggle="true"]').click();
+        await expect(page.locator('[data-reaction-tray="true"]')).toBeVisible();
+        await assertZeroOverflow(page, vp.checkVertical);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('[data-reaction-tray="true"]')).toHaveCount(0);
+      }
     });
   }
 });

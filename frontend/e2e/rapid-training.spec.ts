@@ -5,19 +5,19 @@ interface ViewportAuditSpec {
   name: string;
   width: number;
   height: number;
-  expectPortraitGuard: boolean;
+  isPortrait: boolean;
 }
 
 const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ];
 
 async function assertZeroOverflowAndBounds(page: Page) {
@@ -169,17 +169,14 @@ test.describe('Live Rapid Training Mode (#52, REQ-RAPID-001, REQ-UX-009)', () =>
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/play?mode=rapid_training&tc=15+10&level=4');
 
-      if (vp.expectPortraitGuard) {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-      } else {
-        await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
-        if (vp.width === 568 && vp.height === 320) {
-          const vOverflow = await page.evaluate(
-            () => document.documentElement.scrollHeight > document.documentElement.clientHeight,
-          );
-          expect(vOverflow, 'Vertical overflow at 568x320').toBe(false);
-        }
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
+      if (vp.isPortrait || (vp.width === 568 && vp.height === 320)) {
+        const vOverflow = await page.evaluate(
+          () => document.documentElement.scrollHeight > document.documentElement.clientHeight,
+        );
+        expect(vOverflow, `Vertical overflow at ${vp.name}`).toBe(false);
       }
 
       await assertZeroOverflowAndBounds(page);

@@ -1,11 +1,11 @@
 {
   "name": "JodaChess — The Open-Mind AI Chess Coach",
   "short_name": "JodaChess",
-  "description": "Learn piece values, safe captures, and chess intuition in a landscape-first AI sparring arena.",
+  "description": "Learn piece values, safe captures, and chess intuition in a responsive AI sparring and chess training arena.",
   "start_url": "/play?mode=sparring&level=1",
   "scope": "/",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [

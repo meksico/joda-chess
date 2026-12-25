@@ -10,19 +10,19 @@ interface ViewportAuditSpec {
   name: string;
   width: number;
   height: number;
-  expectPortraitGuard: boolean;
+  isPortrait: boolean;
 }
 
 const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ];
 
 async function assertZeroOverflowAndBounds(page: Page) {
@@ -390,27 +390,23 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/profile/badges');
 
-      if (vp.expectPortraitGuard) {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
-      } else {
-        await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        // Also check SettingsModal open on /profile/badges
-        await openSettingsFromMenu(page);
-        await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
-        await page.keyboard.press('Escape');
+      // Also check SettingsModal open on /profile/badges
+      await openSettingsFromMenu(page);
+      await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
+      await page.keyboard.press('Escape');
 
-        // Also check Play Arena header with StreakHudPill & popover at this viewport
-        await page.goto('/play?mode=sparring&level=1');
-        await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
-        await page.locator(`#${ANCHORS.streakHudPill}`).click();
-        await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
-      }
+      // Also check Play Arena header with StreakHudPill & popover at this viewport
+      await page.goto('/play?mode=sparring&level=1');
+      await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
+      await page.locator(`#${ANCHORS.streakHudPill}`).click();
+      await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
       expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);

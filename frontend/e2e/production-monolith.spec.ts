@@ -6,19 +6,19 @@ interface ViewportAuditSpec {
   name: string;
   width: number;
   height: number;
-  expectPortraitGuard: boolean;
+  isPortrait: boolean;
 }
 
 const ALL_REQUIRED_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ];
 
 async function assertZeroOverflowAndBounds(page: Page) {
@@ -217,47 +217,41 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/play?mode=rapid_training&tc=15%2B10&level=4');
 
-      if (vp.expectPortraitGuard) {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.playArena}`)).toHaveCount(0);
-        await assertZeroOverflowAndBounds(page);
-      } else {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toHaveCount(0);
-        await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.coachCorner}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.coachCorner}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/roadmap?phase=phase_4');
-        await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/roadmap?phase=phase_4');
+      await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/learn/eg_3_1_1?tab=practice');
-        await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/learn/eg_3_1_1?tab=practice');
+      await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/learn/im_4_1_1?tab=practice');
-        await expect(page.locator(`#${ANCHORS.learnArenaImbalance}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/learn/im_4_1_1?tab=practice');
+      await expect(page.locator(`#${ANCHORS.learnArenaImbalance}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/profile/badges');
-        await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/profile/badges');
+      await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/roadmap?phase=phase_6');
-        await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/roadmap?phase=phase_6');
+      await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/woodpecker');
-        await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
-        await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-        await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
+      await page.goto('/woodpecker');
+      await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
+      await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
-        await page.goto('/profile/diary');
-        await expect(page.locator(`#${ANCHORS.annotatedDiary}`)).toBeVisible();
-        await assertZeroOverflowAndBounds(page);
-      }
+      await page.goto('/profile/diary');
+      await expect(page.locator(`#${ANCHORS.annotatedDiary}`)).toBeVisible();
+      await assertZeroOverflowAndBounds(page);
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
       expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);

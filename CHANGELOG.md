@@ -2,6 +2,22 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-25
+
+### Added
+- Implemented `#125` (Parent Feature `#124`, Milestone `v0.10.0`): responsive 2-part portrait layout across all 9 board arenas (`PlayArenaShell`, `LessonCardRunner`, `MiniGameArena`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena`, `MistakeVaultView`) on `orientation: portrait` & `<= 1024px` (`frontend/src/hooks/usePortraitLayout.ts`, `frontend/src/index.css`) with zero `100dvh` page scroll and definite bottom track height so `.cboard-stage` (`container-type: size`) never collapses (`REQ-UX-013`).
+- Added portrait board-top status strip (`#play-arena__board-bar`) in `PlayArenaShell` hosting Material/Captured or Rapid Clocks alongside an inline `BoardAdPill` (`#play-arena__ad-pill`, `hideAdPill` prop on `ChessBoard.tsx`) so `AppTopBar` stays uncrowded at `320–430px` and rank 1 is never covered (`REQ-VIS-004`, `REQ-UX-013`).
+- Added unit tests (`usePortraitLayout.test.ts`, `ChessBoard.test.tsx` `hideAdPill`, `App.test.tsx` portrait arena check) and expanded 11 Playwright E2E specs (`pwa-layout-routing`, `coach-corner`, `board-visual-aids`, `learn-mood-layout`, `rapid-training`, `minigame-sandbox`, `puzzle-runner`, `phase3-endgames`, `phase4-imbalances`, `phase5-woodpecker`, `phase6-yusupov`) to audit portrait layouts with zero overflow (`REQ-QA-002`).
+
+### Changed
+- Set PWA `manifest.webmanifest` `"orientation": "any"` and updated description (`REQ-UX-001`).
+- Compacted `CoachCorner` top chrome on portrait viewports (`.coach-top-chrome` merges `#coach-corner__header` and `#coach-corner__etude-bar` into 1 slim row while keeping the 4 thumb-reachable action buttons above the board).
+- Replaced the 5 inline feedback chips in `CoachCorner` across **all viewports** with a Facebook-style unified reaction control: quick tap toggles `👍 Helpful`, while `350ms` touch long-press, mouse hover, or compact chevron opens a portaled 5-icon multi-toggle tray (`👍`, `✨`, `🎯`, `🔥`, `❓`) with active icon badges (`REQ-FDBK-001`, `REQ-UX-013`).
+- Updated `backend/tests/test_container_and_deploy.py` and `scripts/quality_check.py` (`REQUIRED_THEME_SCREENS`) for `PortraitGuard` removal.
+
+### Removed
+- Deleted `frontend/src/components/PortraitGuard.tsx`, `frontend/src/hooks/useLandscapeGuard.ts`, `ANCHORS.portraitGuard`, and `guardAria`/`guardTitle`/`guardDesc` i18n keys.
+
 ## [0.9.1] - 2026-12-25
 
 ### Deployed

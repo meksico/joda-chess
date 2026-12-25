@@ -37,6 +37,7 @@ import {
   uciToSan,
 } from '../domain/tacticalFacts';
 import { createStockfishEngine } from '../engine/stockfishWorker';
+import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import type { ApiPort } from '../ports/apiPort';
 import type { ChessEnginePort } from '../ports/chessEnginePort';
 import { ANCHORS } from '../shared/anchors';
@@ -70,7 +71,7 @@ import type {
 } from '../shared/types';
 import { useGameStore, type GameStoreEvent, type MoveHistoryRecord } from '../state/gameStore';
 import { AppTopBar } from './AppTopBar';
-import { ChessBoard } from './ChessBoard';
+import { BoardAdPill, ChessBoard } from './ChessBoard';
 import { CoachCorner, type CoachTimelineEntry } from './CoachCorner';
 import { Move12CheckInModal, type Move12DismissReason } from './Move12CheckInModal';
 import type { SettingsTab } from './SettingsModal';
@@ -1051,14 +1052,23 @@ export function PlayArenaShell({
   );
 
   const handleReact = async (card: CoachCommentCard, reaction: FeedbackReaction) => {
+    const nextActive = !card.reactions[reaction];
     updateCardById(card.id, (current) => ({
       ...current,
-      simplerExpanded: reaction === 'simpler' ? true : current.simplerExpanded,
+      simplerExpanded: reaction === 'simpler' ? nextActive : current.simplerExpanded,
       reactions: {
         ...current.reactions,
-        [reaction]: true,
+        [reaction]: nextActive,
       },
     }));
+
+    if (reaction === 'arrows' && !nextActive) {
+      setCoachArrows([]);
+      return;
+    }
+    if (!nextActive) {
+      return;
+    }
 
     if (reaction === 'simpler' && !card.simplerText && card.tacticalFacts) {
       try {
@@ -1420,12 +1430,124 @@ export function PlayArenaShell({
     reactions: welcomeState.reactions,
   };
 
+  const isPortrait = usePortraitLayout();
   const materialText = t.formatMaterialBalance(tacticalSummary.materialBalance);
   const materialRatioPct = Math.max(
     8,
     Math.min(92, 50 + tacticalSummary.materialBalance * 5),
   );
   const activeRapidClock = route.mode === 'rapid_training' ? rapidClock : null;
+  const showInlineAdPill =
+    visualAids.ad &&
+    inspectedControl !== null &&
+    (inspectedControl.occupant !== null ||
+      inspectedControl.attackers > 0 ||
+      inspectedControl.defenders > 0);
+
+  const renderStatusIndicator = (variant: 'topbar' | 'strip') => {
+    if (activeRapidClock) {
+      const containerCls =
+        variant === 'strip'
+          ? 'arena-panel-badge flex min-w-0 shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums'
+          : 'flex min-w-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-100';
+      const whiteCls =
+        activeRapidClock.flaggedSide === 'w'
+          ? variant === 'strip'
+            ? 'arena-btn--danger rounded-full px-1.5'
+            : 'bg-rose-600 text-white rounded-full px-1.5 py-0.2'
+          : isClockTrouble(activeRapidClock.whiteRemainingMs)
+            ? variant === 'strip'
+              ? 'arena-btn--active-warning rounded-full px-1.5'
+              : 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/70 rounded-full px-1.5 py-0.2'
+            : activeRapidClock.activeTurn === 'w' && activeRapidClock.running
+              ? variant === 'strip'
+                ? 'arena-btn--active-success rounded-full px-1.5'
+                : 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/70 rounded-full px-1.5 py-0.2'
+              : variant === 'strip'
+                ? 'arena-text rounded-full px-1'
+                : 'text-slate-100 rounded-full px-1.5 py-0.2';
+      const blackCls =
+        activeRapidClock.flaggedSide === 'b'
+          ? variant === 'strip'
+            ? 'arena-btn--danger rounded-full px-1.5'
+            : 'bg-rose-600 text-white rounded-full px-1.5 py-0.2'
+          : activeRapidClock.activeTurn === 'b' && activeRapidClock.running
+            ? variant === 'strip'
+              ? 'arena-card--info rounded-full border px-1.5'
+              : 'bg-sky-500/25 text-sky-200 ring-1 ring-sky-400/70 rounded-full px-1.5 py-0.2'
+            : variant === 'strip'
+              ? 'arena-text-soft rounded-full px-1'
+              : 'text-slate-300 rounded-full px-1.5 py-0.2';
+      const sepCls = variant === 'strip' ? 'arena-text-muted' : 'text-white/35';
+
+      return (
+        <div
+          id={ANCHORS.playArenaClock}
+          role="timer"
+          aria-label={t.rapid.clockAria(
+            formatClockMs(activeRapidClock.whiteRemainingMs),
+            formatClockMs(activeRapidClock.blackRemainingMs),
+            activeRapidClock.timeControl,
+          )}
+          data-time-control={activeRapidClock.timeControl}
+          data-active-turn={activeRapidClock.activeTurn}
+          data-running={String(activeRapidClock.running)}
+          data-flagged={activeRapidClock.flaggedSide ?? 'none'}
+          data-clock-trouble={String(isClockTrouble(activeRapidClock.whiteRemainingMs))}
+          className={containerCls}
+        >
+          <span data-clock-side="w" className={whiteCls}>
+            <span aria-hidden="true">♔</span> {formatClockMs(activeRapidClock.whiteRemainingMs)}
+          </span>
+          <span aria-hidden="true" className={sepCls}>
+            |
+          </span>
+          <span data-clock-side="b" className={blackCls}>
+            <span aria-hidden="true">♚</span> {formatClockMs(activeRapidClock.blackRemainingMs)}
+          </span>
+        </div>
+      );
+    }
+
+    const materialContainerCls =
+      variant === 'strip'
+        ? 'arena-panel-badge flex min-w-0 shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold'
+        : 'flex min-w-0 items-center gap-1 sm:gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-1.5 sm:px-2 py-0.5 text-[10px] font-bold text-slate-100';
+    const trackCls =
+      variant === 'strip'
+        ? 'arena-progress-track inline-block h-1.5 w-5 shrink-0 overflow-hidden rounded-full'
+        : 'inline-block h-1.5 w-5 sm:w-6 shrink-0 overflow-hidden rounded-full bg-black/50';
+    const fillCls =
+      variant === 'strip'
+        ? 'arena-progress-fill--success block h-full transition-[width] duration-200'
+        : 'block h-full bg-emerald-400 transition-[width] duration-200';
+    const stripCls =
+      variant === 'strip'
+        ? 'arena-text-soft max-w-[44px] truncate text-[10px] tracking-tighter'
+        : 'max-w-[28px] sm:max-w-[54px] truncate text-[10px] tracking-tighter text-slate-300';
+
+    return (
+      <div
+        id={ANCHORS.playArenaMaterialBar}
+        aria-label={materialText}
+        className={materialContainerCls}
+      >
+        <span aria-hidden="true" className={trackCls}>
+          <span className={fillCls} style={{ width: `${materialRatioPct}%` }} />
+        </span>
+        <span className="truncate">{materialText}</span>
+        {captured.capturedByWhite.length > 0 && (
+          <span
+            id={ANCHORS.playArenaCapturedStrip}
+            aria-label={t.capturedPiecesAria}
+            className={stripCls}
+          >
+            {captured.capturedByWhite.map((piece) => CAPTURE_GLYPHS_BLACK[piece]).join('')}
+          </span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <main
@@ -1477,86 +1599,29 @@ export function PlayArenaShell({
               Lv{displayLevel}
             </button>
 
-            {activeRapidClock ? (
-              <div
-                id={ANCHORS.playArenaClock}
-                role="timer"
-                aria-label={t.rapid.clockAria(
-                  formatClockMs(activeRapidClock.whiteRemainingMs),
-                  formatClockMs(activeRapidClock.blackRemainingMs),
-                  activeRapidClock.timeControl,
-                )}
-                data-time-control={activeRapidClock.timeControl}
-                data-active-turn={activeRapidClock.activeTurn}
-                data-running={String(activeRapidClock.running)}
-                data-flagged={activeRapidClock.flaggedSide ?? 'none'}
-                data-clock-trouble={String(isClockTrouble(activeRapidClock.whiteRemainingMs))}
-                className="flex min-w-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-100"
-              >
-                <span
-                  data-clock-side="w"
-                  className={`rounded-full px-1.5 py-0.2 ${
-                    activeRapidClock.flaggedSide === 'w'
-                      ? 'bg-rose-600 text-white'
-                      : isClockTrouble(activeRapidClock.whiteRemainingMs)
-                        ? 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/70'
-                        : activeRapidClock.activeTurn === 'w' && activeRapidClock.running
-                          ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/70'
-                          : 'text-slate-100'
-                  }`}
-                >
-                  <span aria-hidden="true">♔</span> {formatClockMs(activeRapidClock.whiteRemainingMs)}
-                </span>
-                <span aria-hidden="true" className="text-white/35">
-                  |
-                </span>
-                <span
-                  data-clock-side="b"
-                  className={`rounded-full px-1.5 py-0.2 ${
-                    activeRapidClock.flaggedSide === 'b'
-                      ? 'bg-rose-600 text-white'
-                      : activeRapidClock.activeTurn === 'b' && activeRapidClock.running
-                        ? 'bg-sky-500/25 text-sky-200 ring-1 ring-sky-400/70'
-                        : 'text-slate-300'
-                  }`}
-                >
-                  <span aria-hidden="true">♚</span> {formatClockMs(activeRapidClock.blackRemainingMs)}
-                </span>
-              </div>
-            ) : (
-              <div
-                id={ANCHORS.playArenaMaterialBar}
-                aria-label={materialText}
-                className="flex min-w-0 items-center gap-1 sm:gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-1.5 sm:px-2 py-0.5 text-[10px] font-bold text-slate-100"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-1.5 w-5 sm:w-6 shrink-0 overflow-hidden rounded-full bg-black/50"
-                >
-                  <span
-                    className="block h-full bg-emerald-400 transition-[width] duration-200"
-                    style={{ width: `${materialRatioPct}%` }}
-                  />
-                </span>
-                <span className="truncate">{materialText}</span>
-                {captured.capturedByWhite.length > 0 && (
-                  <span
-                    id={ANCHORS.playArenaCapturedStrip}
-                    aria-label={t.capturedPiecesAria}
-                    className="max-w-[28px] sm:max-w-[54px] truncate text-[10px] tracking-tighter text-slate-300"
-                  >
-                    {captured.capturedByWhite.map((piece) => CAPTURE_GLYPHS_BLACK[piece]).join('')}
-                  </span>
-                )}
-              </div>
-            )}
+            {!isPortrait && renderStatusIndicator('topbar')}
           </>
         }
       />
 
       <div className="arena-stage">
-        <div className="arena-stage__grid">
+        <div
+          className={`arena-stage__grid${isPortrait ? ' arena-stage__grid--with-strip' : ''}`}
+        >
           <section className="arena-board-zone">
+            {isPortrait && (
+              <div id={ANCHORS.playArenaBoardBar} className="arena-board-strip">
+                {renderStatusIndicator('strip')}
+                {showInlineAdPill && inspectedControl && (
+                  <BoardAdPill
+                    t={t}
+                    control={inspectedControl}
+                    onClearSelection={() => store.clearSelection()}
+                    className="min-w-0 max-w-[58%] shrink"
+                  />
+                )}
+              </div>
+            )}
             <ChessBoard
               t={t}
               tacticalSummary={tacticalSummary}
@@ -1569,6 +1634,7 @@ export function PlayArenaShell({
               onTapSquare={(sq) => store.tapSquare(sq)}
               onClearSelection={() => store.clearSelection()}
               suppressEscape={move12ModalOpen}
+              hideAdPill={isPortrait}
             />
           </section>
 
