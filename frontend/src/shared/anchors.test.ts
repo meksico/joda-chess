@@ -19,6 +19,7 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.signinViewCard).toBe('signin-view__card');
     expect(ANCHORS.portraitGuard).toBe('portrait-guard');
     expect(ANCHORS.playArena).toBe('play-arena');
+    expect(ANCHORS.appTopbar).toBe('app-topbar');
     expect(ANCHORS.playArenaHud).toBe('play-arena__hud');
     expect(ANCHORS.playArenaMaterialBar).toBe('play-arena__material-bar');
     expect(ANCHORS.playArenaCapturedStrip).toBe('play-arena__captured-strip');
@@ -28,7 +29,6 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.playArenaMove12Trigger).toBe('play-arena__move12-trigger');
     expect(ANCHORS.move12CheckinModal).toBe('move12-checkin-modal');
     expect(ANCHORS.move12CheckinPlan).toBe('move12-checkin-modal__plan');
-    expect(ANCHORS.visualAidsPopover).toBe('visual-aids-popover');
     expect(ANCHORS.accountMenuPopover).toBe('account-menu-popover');
     expect(ANCHORS.coachCorner).toBe('coach-corner');
     expect(ANCHORS.coachCornerHeader).toBe('coach-corner__header');

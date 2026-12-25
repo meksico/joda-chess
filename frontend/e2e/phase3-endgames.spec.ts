@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { navigateViaMenu, resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -112,9 +112,9 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Hold Draw 0\/20/);
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Lv7/);
 
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Нічия 0\/20/);
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
   });
 
   test('enforces EG-3.3.6 6-round zero-hint Streak HUD, instant reset-on-failure, restart & ACH-PH-05 unlock toast', async ({
@@ -134,10 +134,10 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page.getByRole('button', { name: /Rewind/i })).toHaveCount(0);
 
     // Switch to UK and confirm Streak HUD parity
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByText(/Серія 0\/6 · 0 підказок/i)).toBeVisible();
     await expect(page.getByText(/Луцена 0\/3 · Філідор 0\/3/i)).toBeVisible();
-    await page.getByRole('button', { name: /змінити мову/i }).click();
+    await switchMenuLanguage(page, 'en');
 
     // Now test the full interactive Streak Reset -> Restart -> 6/6 Pass -> ACH-PH-05 toast flow
     await page.route('**/api/curriculum/modules/eg_3_3_6', async (route) => {
@@ -285,9 +285,9 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await page.getByRole('button', { name: 'a6', exact: true }).click();
     await expect(page.locator('[data-boss-mix="true"]')).toContainText(/Boss Mix: 1\/8 Diag · 0\/4 Spar/);
 
-    // Navigate to Mistake Vault and assert Back/Forward history parity
-    await page.getByRole('button', { name: /Mistake Vault/i }).click();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=eg_3_4_6/);
+    // Navigate to Mistake Vault via global ☰ menu and assert Back/Forward history parity
+    await navigateViaMenu(page, /mistake vault/i);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
 
     await page.goBack();
@@ -295,7 +295,7 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
 
     await page.goForward();
-    await expect(page).toHaveURL(/\/mistake-vault\?moduleId=eg_3_4_6/);
+    await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
   });
 

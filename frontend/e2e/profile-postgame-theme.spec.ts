@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { openSettingsFromMenu } from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -144,9 +145,8 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     expect(relativeLuminance(lightState.panelBg)).toBeGreaterThan(0.6);
     expect(lightState.radarStroke).toBe('rgb(47, 107, 63)');
 
-    // Switch live via topbar Settings to obsidian and sand dark themes
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const modal = page.locator(`#${ANCHORS.settingsModal}`);
+    // Switch live via Account Menu -> Settings to obsidian and sand dark themes
+    const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
 
     for (const item of [
@@ -191,7 +191,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     expect(relativeLuminance(reviewDarkPanel)).toBeLessThan(0.35);
     await assertZeroOverflow(page);
 
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettingsFromMenu(page);
     await modal.locator('[data-board-theme-option="lavender"]').click();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);
@@ -244,8 +244,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     expect(badgesLight.topbarBg).toBe('rgb(11, 14, 20)');
     expect(relativeLuminance(badgesLight.panelBg)).toBeGreaterThan(0.6);
 
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const modal = page.locator(`#${ANCHORS.settingsModal}`);
+    const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
     await modal.locator('[data-board-theme-option="obsidian"]').click();
     await page.keyboard.press('Escape');
@@ -280,7 +279,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     await expect(diaryMain).toBeVisible();
     await expect(diaryMain.locator('article').first()).toBeVisible();
 
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettingsFromMenu(page);
     await modal.locator('[data-board-theme-option="nordic"]').click();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);
@@ -309,7 +308,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     expect(relativeLuminance(diaryLight.selectBg)).toBeGreaterThan(0.6);
     await expect(diaryMain.locator('article .arena-card--success').first()).toBeVisible();
 
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettingsFromMenu(page);
     await modal.locator('[data-board-theme-option="obsidian"]').click();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);

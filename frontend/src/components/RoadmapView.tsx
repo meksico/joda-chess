@@ -39,9 +39,8 @@ import type {
   WoodpeckerCyclesListResponse,
   YusupovColorTier,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { FatigueBanner } from './FatigueBanner';
-import { AppPageTopBar } from './LearnArenaChrome';
-import { StreakHudPill } from './StreakHudPill';
 import type { SettingsTab } from './SettingsModal';
 
 export interface RoadmapViewProps {
@@ -165,12 +164,14 @@ export function RoadmapView({
   settingsOpen = false,
   onSelectPhase,
   onOpenModule,
-  onOpenMistakeVault,
-  onOpenBadges,
+  onOpenMistakeVault: _onOpenMistakeVault,
+  onOpenBadges: _onOpenBadges,
   onOpenSettings,
   onToggleLang,
   onBackToBoard,
 }: RoadmapViewProps) {
+  void _onOpenMistakeVault;
+  void _onOpenBadges;
   const [data, setData] = useState<CurriculumPhasesResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
@@ -223,9 +224,17 @@ export function RoadmapView({
       return undefined;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onBackToBoard();
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
       }
+      if (
+        document.getElementById(ANCHORS.accountMenuPopover) ||
+        document.getElementById(ANCHORS.streakHudPopover) ||
+        document.getElementById(ANCHORS.settingsModal)
+      ) {
+        return;
+      }
+      onBackToBoard();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -462,7 +471,12 @@ export function RoadmapView({
       aria-label={c.roadmapAria}
       className="arena-shell"
     >
-      <AppPageTopBar
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
         leftSlot={
           <>
             <span aria-hidden="true" className="shrink-0 text-sm">
@@ -483,34 +497,6 @@ export function RoadmapView({
             )}
           </>
         }
-        rightSlot={
-          <>
-            {onOpenBadges && onOpenSettings && (
-              <StreakHudPill
-                t={t}
-                summary={gamificationSummary}
-                onOpenBadges={onOpenBadges}
-                onOpenSettings={() => onOpenSettings('schedule')}
-              />
-            )}
-            {onOpenMistakeVault && (
-              <button
-                type="button"
-                onClick={() => onOpenMistakeVault()}
-                className="arena-topbar-pill--warning min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-              >
-                {c.mistakeVaultBtn}
-              </button>
-            )}
-          </>
-        }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
       />
 
       <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />

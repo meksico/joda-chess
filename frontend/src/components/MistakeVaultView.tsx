@@ -21,6 +21,7 @@ import type { LearnTab, PhaseId } from '../shared/routes';
 import {
   isPhase2PuzzleExercise,
   type CurriculumSessionCreateRequest,
+  type GamificationSummaryResponse,
   type Lang,
   type MistakeVaultItem,
   type ModuleSpec,
@@ -29,7 +30,9 @@ import {
   type ToastTone,
   type VisualAidsState,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
+import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
 
 export interface MistakeVaultViewProps {
@@ -38,6 +41,7 @@ export interface MistakeVaultViewProps {
   moduleIdFilter?: string;
   visualAids: VisualAidsState;
   api: ApiPort;
+  gamificationSummary?: GamificationSummaryResponse | null;
   onClearModuleFilter: () => void;
   onOpenModule: (moduleId: string, tab?: LearnTab) => void;
   onBackToRoadmap: (phase?: PhaseId) => void;
@@ -90,16 +94,18 @@ export function MistakeVaultView({
   moduleIdFilter,
   visualAids,
   api,
+  gamificationSummary = null,
   onClearModuleFilter,
   onOpenModule,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onToggleLang,
   onOpenSettings,
   onBadgesUnlocked,
   onRefreshGamification,
   onNotify,
 }: MistakeVaultViewProps) {
+  void _onBackToBoard;
   const [items, setItems] = useState<MistakeVaultItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
@@ -169,12 +175,20 @@ export function MistakeVaultView({
     void loadVault();
   }, [loadVault]);
 
-  // Escape closes Mistake Vault back to Roadmap when no board square is selected
+  // Escape closes Mistake Vault back to Roadmap when no board square or overlay is open
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !selectedSquare) {
-        onBackToRoadmap('phase_2');
+      if (event.key !== 'Escape' || event.defaultPrevented || selectedSquare) {
+        return;
       }
+      if (
+        document.getElementById(ANCHORS.accountMenuPopover) ||
+        document.getElementById(ANCHORS.streakHudPopover) ||
+        document.getElementById(ANCHORS.settingsModal)
+      ) {
+        return;
+      }
+      onBackToRoadmap('phase_2');
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -419,118 +433,112 @@ export function MistakeVaultView({
       aria-label={c.mistakeVaultAria}
       className="arena-shell"
     >
-      <header className="arena-topbar compact-arena-hud">
-        <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5">
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap('phase_2')}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.learnBackRoadmap}
-          </button>
-          <h1 className="min-w-0 truncate text-[11px] font-extrabold text-amber-200 sm:text-xs">
-            {c.mistakeVaultTitle}
-          </h1>
-          <span className="arena-topbar-pill--warning shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
-            {c.mistakeVaultQueueCount(items.length)}
-          </span>
-          {moduleIdFilter && (
-            <button
-              type="button"
-              onClick={onClearModuleFilter}
-              className="arena-topbar-pill--accent hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold md:inline-block"
-            >
-              {`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
-            </button>
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => void loadVault()}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.mistakeVaultRefreshBtn}
-          </button>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={() => onOpenSettings('board')}
-              aria-label={t.gamification.openSettingsBtn}
-              title={t.gamification.openSettingsBtn}
-              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 text-[10px] font-bold"
-            >
-              <span aria-hidden="true">⚙️</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={t.switchLangAria}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-          >
-            {lang.toUpperCase()}
-          </button>
-          <button
-            type="button"
-            onClick={onBackToBoard}
-            className="arena-topbar-pill--accent min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-          >
-            {t.backBoard}
-          </button>
-        </div>
-      </header>
-
-      {loading ? (
-        <div className="arena-stage">
-          <div className="arena-panel-card arena-panel-card--centered items-center justify-center p-5 text-center text-xs font-semibold arena-text-soft">
-            {c.mistakeVaultLoading}
-          </div>
-        </div>
-      ) : loadError ? (
-        <div className="arena-stage">
-          <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-3 p-5 text-center">
-            <p className="text-xs font-semibold arena-text-danger">{c.mistakeVaultLoadError}</p>
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
+          <>
+            {moduleIdFilter && (
+              <button
+                type="button"
+                onClick={() => onOpenModule(moduleIdFilter, 'practice')}
+                className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+              >
+                {t.backToModuleBtn}
+              </button>
+            )}
+            <h1 className="min-w-0 truncate text-[11px] font-extrabold text-[var(--topbar-text)] sm:text-xs">
+              {c.mistakeVaultTitle}
+            </h1>
+            <span className="arena-topbar-pill--warning shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
+              {c.mistakeVaultQueueCount(items.length)}
+            </span>
+            {moduleIdFilter && (
+              <button
+                type="button"
+                onClick={onClearModuleFilter}
+                aria-label={`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
+                className="arena-topbar-pill--accent inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+              >
+                <span className="max-w-[72px] truncate sm:max-w-none">
+                  {c.mistakeVaultFilteredByModule(moduleIdFilter)}
+                </span>
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void loadVault()}
-              className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
+              aria-label={c.mistakeVaultRefreshBtn}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
             >
-              {c.roadmapRetryBtn}
+              {t.unifiedRefreshBtn}
             </button>
+          </>
+        }
+      />
+
+      {loading ? (
+        <>
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          <div className="arena-stage">
+            <div className="arena-panel-card arena-panel-card--centered items-center justify-center p-5 text-center text-xs font-semibold arena-text-soft">
+              {c.mistakeVaultLoading}
+            </div>
           </div>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="arena-stage">
-          <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2.5 p-5 text-center">
-            <h2 className="text-sm font-extrabold arena-text-success">{c.mistakeVaultEmptyTitle}</h2>
-            <p className="max-w-md text-xs arena-text-soft">{c.mistakeVaultEmptyDesc}</p>
-            {graduatedIds.length > 0 && (
-              <span className="arena-card--success rounded-full border px-2.5 py-0.5 text-[11px] font-bold">
-                {c.mistakeVaultGraduatedBadge} ({graduatedIds.length})
-              </span>
-            )}
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-              {moduleIdFilter && (
-                <button
-                  type="button"
-                  onClick={onClearModuleFilter}
-                  className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
-                >
-                  {c.mistakeVaultClearFilterBtn}
-                </button>
-              )}
+        </>
+      ) : loadError ? (
+        <>
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          <div className="arena-stage">
+            <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-3 p-5 text-center">
+              <p className="text-xs font-semibold arena-text-danger">{c.mistakeVaultLoadError}</p>
               <button
                 type="button"
-                onClick={() => onBackToRoadmap('phase_2')}
-                className="arena-btn--primary rounded-lg px-3 py-1.5 text-xs font-bold"
+                onClick={() => void loadVault()}
+                className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
               >
-                {c.learnBackRoadmap}
+                {c.roadmapRetryBtn}
               </button>
             </div>
           </div>
-        </div>
+        </>
+      ) : items.length === 0 ? (
+        <>
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          <div className="arena-stage">
+            <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2.5 p-5 text-center">
+              <h2 className="text-sm font-extrabold arena-text-success">{c.mistakeVaultEmptyTitle}</h2>
+              <p className="max-w-md text-xs arena-text-soft">{c.mistakeVaultEmptyDesc}</p>
+              {graduatedIds.length > 0 && (
+                <span className="arena-card--success rounded-full border px-2.5 py-0.5 text-[11px] font-bold">
+                  {c.mistakeVaultGraduatedBadge} ({graduatedIds.length})
+                </span>
+              )}
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                {moduleIdFilter && (
+                  <button
+                    type="button"
+                    onClick={onClearModuleFilter}
+                    className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
+                  >
+                    {c.mistakeVaultClearFilterBtn}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onBackToRoadmap('phase_2')}
+                  className="arena-btn--primary rounded-lg px-3 py-1.5 text-xs font-bold"
+                >
+                  {c.learnBackRoadmap}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
       ) : (
         <div className="arena-stage">
           <div className="arena-stage__grid">
@@ -591,6 +599,8 @@ export function MistakeVaultView({
                   </span>
                 )}
               </div>
+
+              <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2">
                 {activeVaultItem && (

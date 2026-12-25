@@ -271,7 +271,7 @@ describe('AdminFeedbackShell', () => {
     expect(screen.queryByTestId('admin-feedback-item')).not.toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getAllByRole('button', { name: /back to board/i })[1]);
+    await user.click(screen.getByRole('button', { name: /← back/i }));
     expect(onBackToBoard).toHaveBeenCalledTimes(1);
   });
 
@@ -450,7 +450,8 @@ describe('AdminFeedbackShell', () => {
     expect(container.innerHTML).not.toMatch(/\bbg-slate-(?:950|900|800)\b/);
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: COPY.en.gamification.openSettingsBtn }));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: COPY.en.gamification.navSettings }));
+    expect(onOpenSettings).toHaveBeenCalledWith('board');
   });
 });

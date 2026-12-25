@@ -2,6 +2,23 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.9.1] - 2026-12-25
+
+### Added
+- Implemented `#120` (Closes Feature `#118`, Milestone `v0.9.0`): unified `AppTopBar` (`AppChromeProvider`, `useAppChrome`) across all 14 authenticated screens with invariant right block (`[🔥·🛡️ StreakHudPill]` + `[☰]`) and scrollable 4-group `#account-menu-popover` (`Play [lastPlayRoute] · Roadmap · Mistake Vault` | `Annotated Diary · Trophy Cabinet` | `Settings ['board'] · inline EN | UK segmented toggle without closing · conditional Admin` | `email · vX.Y.Z · Sign Out`, highlighting `aria-current="page"`).
+- Added static `_check_single_topbar_invariant` guard in `scripts/quality_check.py` (with unit tests in `backend/tests/test_theme_quality_guard.py`) enforcing `AppTopBar` across all 14 screens and banning legacy headers and raw `arena-topbar` classes outside `AppTopBar.tsx`.
+- Added smart `← Back` in `ScorecardViewShell` (returns to `Diary`/`Admin` when opened from there, else game's `rapid_training`/`sparring` mode & level).
+- Added `AppTopBar.test.tsx`, `frontend/e2e/navHelpers.ts`, and `frontend/e2e/unified-header-menu.spec.ts` (9-viewport audit incl. open `#account-menu-popover` & `#settings-modal` at `568×320`).
+
+### Changed
+- Migrated `PlayArenaShell` (`[Mode <select>][LvN][Clock|Material]`), `LessonCardRunner` (both loading and lesson states), `MiniGameArena`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena` (preserving cycle), `LessonExamArena` (preserving `#learn-arena__timer`), `MistakeVaultView` (conditional `← Module`, always-visible filter clear chip, `↻ Refresh`), `RoadmapView`, `BadgeCabinetView`, `AnnotatedDiaryView`, `ScorecardViewShell`, and `AdminFeedbackShell` to `AppTopBar`.
+- Aligned `FatigueBanner` inside side panels across all 8 board arenas (and below `AppTopBar` on hubs and empty/loading `MistakeVaultView` states), and guarded `Escape` listeners on `MistakeVaultView`, `RoadmapView`, `BadgeCabinetView`, `AnnotatedDiaryView`, and `ChessBoard` against open topbar overlays.
+- Renamed `StreakHudPill` popover settings action to `⚙️ Schedule` / `⚙️ Розклад` to clearly indicate Tab 2 (`Schedule`).
+
+### Removed
+- Deleted `ArenaHudBar.tsx`; trimmed `LearnArenaTopBar` and `AppPageTopBar` from `LearnArenaChrome.tsx`; removed `visualAidsPopover` anchor and deprecated topbar i18n keys (`navScorecard`, `aidsBtn`, `aidsTitle`, `closeVisualAids`, `visualAidsSettings`, `roadmapBtnShort`, `openRoadmapAria`, `switchPersonaAria`, `backBoard`).
+- Removed `5D Scorecard` / `demo-game` entry from `#account-menu-popover` and duplicate cross-nav buttons from all topbars (`REQ-UX-012` finalized, superseding `REQ-UX-007`).
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

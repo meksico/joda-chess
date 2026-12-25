@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEMES } from '../src/shared/boardThemes';
+import { openSettingsFromMenu } from './navHelpers';
 
 const PORTRAIT_VIEWPORTS = [
   { name: 'SE Portrait', width: 320, height: 568 },
@@ -207,8 +208,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
     expect(light.primaryBg).toBe('rgb(47, 107, 63)');
     expect(wcagContrast(light.primaryFg, light.primaryBg)).toBeGreaterThanOrEqual(4.5);
 
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const modal = page.locator(`#${ANCHORS.settingsModal}`);
+    const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
 
     for (const check of [
@@ -268,8 +268,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
     const modal = page.locator(`#${ANCHORS.settingsModal}`);
 
     for (const meta of BOARD_THEMES) {
-      await page.getByRole('button', { name: /account menu/i }).click();
-      await page.getByRole('button', { name: /training settings/i }).click();
+      await openSettingsFromMenu(page);
       await expect(modal).toBeVisible();
       await modal.locator(`[data-board-theme-option="${meta.id}"]`).click();
       await page.keyboard.press('Escape');

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { openSettingsFromMenu } from './navHelpers';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -110,9 +111,8 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
     expect(relativeLuminance(lightState.railBg)).toBeGreaterThan(0.6);
     expect(relativeLuminance(lightState.tierBg)).toBeGreaterThan(0.6);
 
-    // Switch live via topbar Settings button to obsidian & sand dark themes
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const modal = page.locator(`#${ANCHORS.settingsModal}`);
+    // Switch live via Account Menu -> Settings to obsidian & sand dark themes
+    const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
 
     for (const item of [
@@ -159,7 +159,7 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
     await expect(page.locator('[data-color-tier-group="Green"]')).toBeVisible();
     await assertZeroOverflow(page);
 
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettingsFromMenu(page);
     await modal.locator('[data-board-theme-option="lavender"]').click();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);
@@ -211,8 +211,7 @@ test.describe('Curriculum Hub Screens Global Board Theme (#106)', () => {
     expect(lightState.topbarBg).toBe('rgb(11, 14, 20)');
     expect(relativeLuminance(lightState.railBg)).toBeGreaterThan(0.6);
 
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const modal = page.locator(`#${ANCHORS.settingsModal}`);
+    const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
     await modal.locator('[data-board-theme-option="obsidian"]').click();
     await page.keyboard.press('Escape');

@@ -260,6 +260,66 @@ def _check_global_theme_shell_invariant(root: Path) -> list[str]:
     return errors
 
 
+REQUIRED_TOPBAR_SCREENS: tuple[str, ...] = (
+    "PlayArenaShell.tsx",
+    "LessonCardRunner.tsx",
+    "MiniGameArena.tsx",
+    "PuzzleArena.tsx",
+    "HybridPracticeRunner.tsx",
+    "ImbalanceTaggerArena.tsx",
+    "WoodpeckerArena.tsx",
+    "LessonExamArena.tsx",
+    "MistakeVaultView.tsx",
+    "RoadmapView.tsx",
+    "ScorecardViewShell.tsx",
+    "BadgeCabinetView.tsx",
+    "AnnotatedDiaryView.tsx",
+    "AdminFeedbackShell.tsx",
+)
+FORBIDDEN_LEGACY_TOPBAR_TOKENS: tuple[str, ...] = (
+    "ArenaHudBar",
+    "LearnArenaTopBar",
+    "AppPageTopBar",
+)
+RAW_TOPBAR_CLASS_RE: re.Pattern[str] = re.compile(r'\barena-topbar(?=["\s])')
+
+
+def _check_single_topbar_invariant(root: Path) -> list[str]:
+    """Ensure all 14 authenticated screens use AppTopBar and ban legacy headers (#120)."""
+    components_dir = root / "frontend" / "src" / "components"
+    if not components_dir.is_dir():
+        return []
+
+    errors: list[str] = []
+    for screen_name in REQUIRED_TOPBAR_SCREENS:
+        screen_path = components_dir / screen_name
+        if not screen_path.is_file():
+            errors.append(f"Missing expected topbar screen component: {screen_name}")
+            continue
+        text = screen_path.read_text(encoding="utf-8")
+        if "from './AppTopBar'" not in text and 'from "./AppTopBar"' not in text:
+            errors.append(
+                f"frontend/src/components/{screen_name}: must import shared AppTopBar (#120)"
+            )
+
+    for tsx in sorted(components_dir.glob("*.tsx")):
+        if tsx.name.endswith(".test.tsx") or tsx.name == "AppTopBar.tsx":
+            continue
+        text = tsx.read_text(encoding="utf-8")
+        rel = tsx.relative_to(root)
+        for token in FORBIDDEN_LEGACY_TOPBAR_TOKENS:
+            if token in text:
+                errors.append(
+                    f"{rel}: forbidden legacy topbar symbol '{token}' (#120)"
+                )
+        for match in RAW_TOPBAR_CLASS_RE.finditer(text):
+            line_no = text.count("\n", 0, match.start()) + 1
+            errors.append(
+                f"{rel}:{line_no}: forbidden raw 'arena-topbar' class outside AppTopBar (#120)"
+            )
+    return errors
+
+
 def _check_semver_parity(root: Path) -> list[str]:
     """Verify SemVer single source of truth across pyproject, init, SRS, and .env.example."""
     errors: list[str] = []
@@ -337,6 +397,7 @@ def run_quality_checks(root: Path) -> list[str]:
 
     errors.extend(_check_single_chessboard_invariant(root))
     errors.extend(_check_global_theme_shell_invariant(root))
+    errors.extend(_check_single_topbar_invariant(root))
     errors.extend(_check_semver_parity(root))
     return errors
 
@@ -354,7 +415,7 @@ def main() -> int:
     print(
         f"QUALITY GATE PASSED: {len(py_files)} Python files checked "
         "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, "
-        "global-theme, SemVer, secrets)."
+        "global-theme, single-topbar, SemVer, secrets)."
     )
     return 0
 

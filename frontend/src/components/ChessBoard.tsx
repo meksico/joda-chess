@@ -99,9 +99,17 @@ export function ChessBoard({
       return undefined;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClearSelection();
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
       }
+      if (
+        document.getElementById(ANCHORS.accountMenuPopover) ||
+        document.getElementById(ANCHORS.streakHudPopover) ||
+        document.getElementById(ANCHORS.settingsModal)
+      ) {
+        return;
+      }
+      onClearSelection();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {

@@ -305,8 +305,10 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     await screen.findByTestId('scorecard-radar-svg');
     expect(screen.getByTestId('scorecard-best-move')).toHaveTextContent('1. e4');
 
-    // Toggle language to UK directly on Scorecard view
-    await user.click(screen.getByRole('button', { name: /switch language/i }));
+    // Toggle language to UK via Account Menu inline switcher on Scorecard view
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: 'UK' }));
+    await user.keyboard('{Escape}');
     expect(
       screen.getByRole('heading', { name: /післяматчева 5d-картка навичок/i }),
     ).toBeInTheDocument();
@@ -507,8 +509,9 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(texts[0]).toHaveAttribute('fill', 'var(--radar-score-text)');
     expect(texts[1]).toHaveAttribute('fill', 'var(--radar-label-text)');
 
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /Settings/i }));
+    expect(onOpenSettings).toHaveBeenCalledWith('board');
 
     rerender(
       <ScorecardViewShell

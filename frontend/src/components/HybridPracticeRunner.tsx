@@ -63,6 +63,7 @@ import {
   type CurriculumPhaseSpec,
   type CurriculumSessionCreateRequest,
   type CurriculumSessionResponse,
+  type GamificationSummaryResponse,
   type Lang,
   type ModuleSpec,
   type NewlyUnlockedBadge,
@@ -71,8 +72,10 @@ import {
   type UserModuleProgress,
   type VisualAidsState,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { FatigueBanner } from './FatigueBanner';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface HybridPracticeRunnerProps {
@@ -86,6 +89,7 @@ export interface HybridPracticeRunnerProps {
   visualAids: VisualAidsState;
   api: ApiPort;
   engine?: ChessEnginePort;
+  gamificationSummary?: GamificationSummaryResponse | null;
   randomizationSeed?: string | number;
   onChangeTab: (tab: LearnTab) => void;
   onToggleLang: () => void;
@@ -196,11 +200,12 @@ export function HybridPracticeRunner({
   visualAids,
   api,
   engine: injectedEngine,
+  gamificationSummary = null,
   randomizationSeed,
   onChangeTab,
   onToggleLang,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onOpenModule,
   onOpenMistakeVault,
   onOpenSettings,
@@ -209,6 +214,7 @@ export function HybridPracticeRunner({
   onRefreshGamification,
   onNotify,
 }: HybridPracticeRunnerProps) {
+  void _onBackToBoard;
   const [runCounter, setRunCounter] = useState<number>(1);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [records, setRecords] = useState<HybridItemRecord[]>(() => buildInitialRecords(exercises));
@@ -1325,50 +1331,41 @@ export function HybridPracticeRunner({
       aria-label={c.endgameArenaAria}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-emerald-200">{mod.code}</span>
-            <span className="text-white/40">·</span>
-            <span className="shrink-0 text-slate-200">
-              {c.endgameHybridProgressBadge(
-                Math.min(currentIndex + 1, Math.max(1, totalItems)),
-                totalItems,
-              )}
-            </span>
-          </>
-        }
-        leftAction={
-          <button
-            type="button"
-            onClick={handleRestartSet}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.sandboxRestartBtn}
-          </button>
-        }
-        rightActions={
-          onOpenMistakeVault ? (
             <button
               type="button"
-              aria-label={c.mistakeVaultBtn}
-              onClick={() => onOpenMistakeVault(mod.moduleId)}
-              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
             >
-              <span aria-hidden="true">🗂</span>
-              <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
+              {c.learnBackRoadmap}
             </button>
-          ) : undefined
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-emerald-200">{mod.code}</span>
+              <span className="text-white/40">·</span>
+              <span className="shrink-0 text-slate-200">
+                {c.endgameHybridProgressBadge(
+                  Math.min(currentIndex + 1, Math.max(1, totalItems)),
+                  totalItems,
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRestartSet}
+              aria-label={c.sandboxRestartBtn}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {t.unifiedRestartBtn}
+            </button>
+          </>
         }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">
@@ -1455,6 +1452,8 @@ export function HybridPracticeRunner({
                 </span>
               </div>
             </div>
+
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
             <div
               id={ANCHORS.learnArenaPractice}

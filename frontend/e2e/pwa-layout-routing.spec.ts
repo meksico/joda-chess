@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportSpec {
   name: string;
@@ -164,24 +164,24 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
   });
 
-  test('dismisses Visual Aids and Account Menu popovers on Escape and click-outside, and dismisses toast', async ({
+  test('dismisses Streak and Account Menu popovers on Escape and click-outside, and dismisses toast', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.goto('/play?mode=sparring&level=1');
 
-    const aidsButton = page.getByRole('button', { name: /visual aids settings/i });
-    await aidsButton.click();
-    const aidsDialog = page.getByRole('dialog', { name: /beginner visual aids/i });
-    await expect(aidsDialog).toBeVisible();
+    const streakButton = page.locator(`#${ANCHORS.streakHudPill}`);
+    await streakButton.click();
+    const streakDialog = page.locator(`#${ANCHORS.streakHudPopover}`);
+    await expect(streakDialog).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(aidsDialog).toHaveCount(0);
+    await expect(streakDialog).toHaveCount(0);
 
-    await aidsButton.click();
-    await expect(aidsDialog).toBeVisible();
-    await page.locator(`#${ANCHORS.coachCornerFeed}`).click();
-    await expect(aidsDialog).toHaveCount(0);
+    await streakButton.click();
+    await expect(streakDialog).toBeVisible();
+    await page.locator(`#${ANCHORS.playArenaBoard}`).click({ position: { x: 20, y: 20 } });
+    await expect(streakDialog).toHaveCount(0);
 
     const accountButton = page.getByRole('button', { name: /account menu/i });
     await accountButton.click();
@@ -193,10 +193,10 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await accountButton.click();
     await expect(accountDialog).toBeVisible();
-    await page.locator(`#${ANCHORS.coachCornerHeader}`).click({ position: { x: 20, y: 15 } });
+    await page.locator(`#${ANCHORS.playArenaBoard}`).click({ position: { x: 20, y: 20 } });
     await expect(accountDialog).toHaveCount(0);
 
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     const toast = page.locator(`#${ANCHORS.toastBanner}`);
     await expect(toast).toBeVisible();
     await page.getByRole('button', { name: /закрити сповіщення/i }).click();

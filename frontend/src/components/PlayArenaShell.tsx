@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultApiAdapter } from '../adapters/httpApiAdapter';
 import { createWebAudioSoundFx, type SoundFxPort } from '../audio/soundFx';
 import {
+  CAPTURE_GLYPHS_BLACK,
   computeCapturedSinceStart,
   resolveActiveBoardArrows,
 } from '../domain/boardGeometry';
@@ -18,8 +19,10 @@ import {
 import {
   commitRapidMove,
   createRapidClockState,
+  formatClockMs,
   getElapsedDurationSec,
   getMinClockRemainingSec,
+  isClockTrouble,
   pauseRapidClock,
   resumeRapidClock,
   tickRapidClock,
@@ -34,13 +37,13 @@ import {
   uciToSan,
 } from '../domain/tacticalFacts';
 import { createStockfishEngine } from '../engine/stockfishWorker';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import type { ApiPort } from '../ports/apiPort';
 import type { ChessEnginePort } from '../ports/chessEnginePort';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import {
   DEFAULT_RAPID_LEVEL,
+  RAPID_TIME_CONTROLS,
   type AppRoute,
   type RapidLevel,
   type RapidTimeControl,
@@ -66,7 +69,7 @@ import type {
   VisualAidsState,
 } from '../shared/types';
 import { useGameStore, type GameStoreEvent, type MoveHistoryRecord } from '../state/gameStore';
-import { ArenaHudBar } from './ArenaHudBar';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { CoachCorner, type CoachTimelineEntry } from './CoachCorner';
 import { Move12CheckInModal, type Move12DismissReason } from './Move12CheckInModal';
@@ -158,11 +161,11 @@ export function PlayArenaShell({
   api = defaultApiAdapter,
   engine,
   soundFx,
-  lastSavedGameId = null,
+  lastSavedGameId: _lastSavedGameId = null,
   onGameSaved,
   onNavigate,
   onToggleLang,
-  onTogglePersona,
+  onTogglePersona: _onTogglePersona,
   onToggleVisualAid,
   onSignOut,
   onNotify,
@@ -171,8 +174,8 @@ export function PlayArenaShell({
   onBadgesUnlocked,
   onRefreshGamification,
 }: PlayArenaShellProps) {
-  const [aidsOpen, setAidsOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  void _lastSavedGameId;
+  void _onTogglePersona;
   const [isAnalyzingHint, setIsAnalyzingHint] = useState(false);
   const [isAskingWhy, setIsAskingWhy] = useState(false);
   const [isFinishingGame, setIsFinishingGame] = useState(false);
@@ -198,8 +201,6 @@ export function PlayArenaShell({
   const [move12Triggered, setMove12Triggered] = useState(false);
   const [move12Capture, setMove12Capture] = useState<Move12CheckInCapture | null>(null);
 
-  const accountTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const accountPopoverRef = useRef<HTMLDivElement | null>(null);
   const clockPausedByMove12Ref = useRef<boolean>(false);
   const ownedEngineRef = useRef<ChessEnginePort | null>(null);
   const ownedSoundFxRef = useRef<SoundFxPort | null>(null);
@@ -729,16 +730,6 @@ export function PlayArenaShell({
     }
     setMove12ModalOpen(true);
   };
-
-  const closeAids = useCallback(() => setAidsOpen(false), []);
-  const closeAccount = useCallback(() => setAccountOpen(false), []);
-
-  useDismissibleOverlay({
-    isOpen: accountOpen,
-    onClose: closeAccount,
-    containerRef: accountPopoverRef,
-    triggerRef: accountTriggerRef,
-  });
 
   const activeFen = gameState.fen;
   useEffect(() => {
@@ -1429,47 +1420,138 @@ export function PlayArenaShell({
     reactions: welcomeState.reactions,
   };
 
+  const materialText = t.formatMaterialBalance(tacticalSummary.materialBalance);
+  const materialRatioPct = Math.max(
+    8,
+    Math.min(92, 50 + tacticalSummary.materialBalance * 5),
+  );
+  const activeRapidClock = route.mode === 'rapid_training' ? rapidClock : null;
+
   return (
     <main
       id={ANCHORS.playArena}
       aria-label={t.playArenaAria}
       className="arena-shell"
     >
-      <ArenaHudBar
+      <AppTopBar
+        id={ANCHORS.playArenaHud}
         t={t}
         lang={lang}
-        persona={persona}
         route={route}
         user={user}
-        displayLevel={displayLevel}
-        currentScenarioValue={currentScenarioValue}
-        materialBalance={tacticalSummary.materialBalance}
-        capturedByWhite={captured.capturedByWhite}
-        visualAids={visualAids}
-        rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
-        aidsOpen={aidsOpen}
-        accountOpen={accountOpen}
-        accountTriggerRef={accountTriggerRef}
-        accountPopoverRef={accountPopoverRef}
         gamificationSummary={gamificationSummary}
-        lastSavedGameId={lastSavedGameId}
-        hasGameProgress={gameState.history.length > 0}
-        onToggleAids={() => setAidsOpen((prev) => !prev)}
-        onCloseAids={closeAids}
-        onToggleAccount={() => setAccountOpen((prev) => !prev)}
-        onCloseAccount={closeAccount}
-        onScenarioChange={handleScenarioChange}
-        onToggleVisualAid={onToggleVisualAid}
-        onTogglePersona={onTogglePersona}
-        onToggleLang={onToggleLang}
-        onCycleLevel={handleCycleLevel}
         onNavigate={onNavigate}
-        onFinishGame={() => {
-          void handleFinishGame();
-        }}
-        onSignOut={onSignOut}
+        onToggleLang={onToggleLang}
         onOpenSettings={onOpenSettings}
-        onOpenRoadmap={() => onNavigate({ name: 'roadmap', phase: 'phase_1' })}
+        onSignOut={onSignOut}
+        leftSlot={
+          <>
+            <label htmlFor={ANCHORS.playArenaScenarioSelect} className="sr-only">
+              {t.scenarioAria}
+            </label>
+            <select
+              id={ANCHORS.playArenaScenarioSelect}
+              aria-label={t.scenarioAria}
+              value={currentScenarioValue}
+              onChange={(event) => handleScenarioChange(event.target.value)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] max-w-[116px] sm:max-w-[180px] md:max-w-[230px] min-w-0 truncate rounded-full px-2 text-[10px] sm:text-[11px] font-semibold"
+            >
+              <option value="sparring">{t.sparringOption}</option>
+              {RAPID_TIME_CONTROLS.map((tc) => (
+                <option key={tc} value={`rapid:${tc}`}>
+                  {t.rapidOption(tc)}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={handleCycleLevel}
+              aria-label={
+                route.mode === 'rapid_training'
+                  ? t.rapid.cycleRapidLevelAria(displayLevel, BOT_LEVEL_ELO_LABELS[displayLevel])
+                  : t.cycleDifficultyAria
+              }
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+            >
+              Lv{displayLevel}
+            </button>
+
+            {activeRapidClock ? (
+              <div
+                id={ANCHORS.playArenaClock}
+                role="timer"
+                aria-label={t.rapid.clockAria(
+                  formatClockMs(activeRapidClock.whiteRemainingMs),
+                  formatClockMs(activeRapidClock.blackRemainingMs),
+                  activeRapidClock.timeControl,
+                )}
+                data-time-control={activeRapidClock.timeControl}
+                data-active-turn={activeRapidClock.activeTurn}
+                data-running={String(activeRapidClock.running)}
+                data-flagged={activeRapidClock.flaggedSide ?? 'none'}
+                data-clock-trouble={String(isClockTrouble(activeRapidClock.whiteRemainingMs))}
+                className="flex min-w-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-100"
+              >
+                <span
+                  data-clock-side="w"
+                  className={`rounded-full px-1.5 py-0.2 ${
+                    activeRapidClock.flaggedSide === 'w'
+                      ? 'bg-rose-600 text-white'
+                      : isClockTrouble(activeRapidClock.whiteRemainingMs)
+                        ? 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/70'
+                        : activeRapidClock.activeTurn === 'w' && activeRapidClock.running
+                          ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/70'
+                          : 'text-slate-100'
+                  }`}
+                >
+                  <span aria-hidden="true">♔</span> {formatClockMs(activeRapidClock.whiteRemainingMs)}
+                </span>
+                <span aria-hidden="true" className="text-white/35">
+                  |
+                </span>
+                <span
+                  data-clock-side="b"
+                  className={`rounded-full px-1.5 py-0.2 ${
+                    activeRapidClock.flaggedSide === 'b'
+                      ? 'bg-rose-600 text-white'
+                      : activeRapidClock.activeTurn === 'b' && activeRapidClock.running
+                        ? 'bg-sky-500/25 text-sky-200 ring-1 ring-sky-400/70'
+                        : 'text-slate-300'
+                  }`}
+                >
+                  <span aria-hidden="true">♚</span> {formatClockMs(activeRapidClock.blackRemainingMs)}
+                </span>
+              </div>
+            ) : (
+              <div
+                id={ANCHORS.playArenaMaterialBar}
+                aria-label={materialText}
+                className="flex min-w-0 items-center gap-1 sm:gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-1.5 sm:px-2 py-0.5 text-[10px] font-bold text-slate-100"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-5 sm:w-6 shrink-0 overflow-hidden rounded-full bg-black/50"
+                >
+                  <span
+                    className="block h-full bg-emerald-400 transition-[width] duration-200"
+                    style={{ width: `${materialRatioPct}%` }}
+                  />
+                </span>
+                <span className="truncate">{materialText}</span>
+                {captured.capturedByWhite.length > 0 && (
+                  <span
+                    id={ANCHORS.playArenaCapturedStrip}
+                    aria-label={t.capturedPiecesAria}
+                    className="max-w-[28px] sm:max-w-[54px] truncate text-[10px] tracking-tighter text-slate-300"
+                  >
+                    {captured.capturedByWhite.map((piece) => CAPTURE_GLYPHS_BLACK[piece]).join('')}
+                  </span>
+                )}
+              </div>
+            )}
+          </>
+        }
       />
 
       <div className="arena-stage">
@@ -1486,7 +1568,7 @@ export function PlayArenaShell({
               visualAids={visualAids}
               onTapSquare={(sq) => store.tapSquare(sq)}
               onClearSelection={() => store.clearSelection()}
-              suppressEscape={aidsOpen || accountOpen || move12ModalOpen}
+              suppressEscape={move12ModalOpen}
             />
           </section>
 

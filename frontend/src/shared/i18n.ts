@@ -72,10 +72,6 @@ export interface CopyDictionary {
     outcome: TradeOutcome,
     netTradeValue: number,
   ) => string;
-  visualAidsSettings: string;
-  aidsBtn: string;
-  aidsTitle: string;
-  closeVisualAids: string;
   aidLabels: Record<keyof VisualAidsState, string>;
   chessboardAria: string;
   capturedPiecesAria: string;
@@ -83,17 +79,20 @@ export interface CopyDictionary {
   adPillSample: string;
   coachCornerAria: string;
   coachNames: Record<Persona, string>;
-  switchPersonaAria: string;
   switchLangAria: string;
+  menuLangLabel: string;
   cycleDifficultyAria: string;
   accountMenuAria: string;
   closeAccountMenuAria: string;
+  navPlay: string;
   navRoadmap: string;
-  openRoadmapAria: string;
-  roadmapBtnShort: string;
-  navScorecard: string;
+  navMistakeVault: string;
   navAdmin: string;
   navSignout: string;
+  backBtn: string;
+  backToModuleBtn: string;
+  unifiedRestartBtn: string;
+  unifiedRefreshBtn: string;
   sparringObjective: string;
   coachWelcome: Record<Persona, string>;
   coachWelcomeSimpler: Record<Persona, string>;
@@ -305,7 +304,6 @@ export interface CopyDictionary {
   fltAll: string;
   fltConfusing: string;
   fltPulses: string;
-  backBoard: string;
   kpiSessions: string;
   kpiHelpful: string;
   kpiRight: string;
@@ -1035,10 +1033,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
           : '';
       return `${square}: ${attackers}A vs ${defenders}D · ${outcomeLabels[outcome]}${deltaSuffix}`;
     },
-    visualAidsSettings: 'Visual Aids Settings',
-    aidsBtn: 'Aids',
-    aidsTitle: 'Beginner Visual Aids',
-    closeVisualAids: 'Close Visual Aids',
     aidLabels: {
       values: '1/3/3/5/9 Piece Values',
       halos: 'Danger Halos (Hanging)',
@@ -1055,17 +1049,20 @@ export const COPY: Record<Lang, CopyDictionary> = {
       academy: 'Academy Coach',
       hustler: 'Park Hustler',
     },
-    switchPersonaAria: 'Switch Coach Persona',
     switchLangAria: 'Switch Language',
+    menuLangLabel: 'Language',
     cycleDifficultyAria: 'Cycle Difficulty',
     accountMenuAria: 'Account Menu',
     closeAccountMenuAria: 'Close Account Menu',
+    navPlay: 'Play',
     navRoadmap: 'Curriculum Roadmap',
-    openRoadmapAria: 'Open Curriculum Roadmap',
-    roadmapBtnShort: 'Roadmap',
-    navScorecard: '5D Scorecard & Pulse',
+    navMistakeVault: 'Mistake Vault',
     navAdmin: 'Admin Feedback Dashboard',
     navSignout: 'Sign Out',
+    backBtn: '← Back',
+    backToModuleBtn: '← Module',
+    unifiedRestartBtn: '↻ Restart',
+    unifiedRefreshBtn: '↻ Refresh',
     sparringObjective: 'Street Sparring: play a full game with live Open-Mind coaching.',
     coachWelcome: {
       academy:
@@ -1345,7 +1342,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
     fltAll: 'All',
     fltConfusing: 'Confusing',
     fltPulses: 'Pulses',
-    backBoard: 'Back to Board',
     kpiSessions: 'Feedback Events',
     kpiHelpful: 'Helpful Rate',
     kpiRight: 'Just Right Pulses',
@@ -1731,7 +1727,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       },
       cadenceWeeksLabel: (weeks) => `${weeks}w rhythm streak`,
       openBadgesBtn: (unlocked, total) => `Badges (${unlocked}/${total}) →`,
-      openSettingsBtn: 'Settings',
+      openSettingsBtn: 'Schedule',
       navBadges: '🏅 Trophy Cabinet',
       navSettings: '⚙️ Settings',
       fatigueWarningTitle: '60-Min Focus Check',
@@ -2345,10 +2341,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
           : '';
       return `${square}: ${attackers}А vs ${defenders}З · ${outcomeLabels[outcome]}${deltaSuffix}`;
     },
-    visualAidsSettings: 'Налаштування підказок',
-    aidsBtn: 'Підказки',
-    aidsTitle: 'Візуальні підказки новачка',
-    closeVisualAids: 'Закрити налаштування підказок',
     aidLabels: {
       values: 'Цінність фігур (1/3/3/5/9)',
       halos: 'Ореоли загрози (незахищені)',
@@ -2365,17 +2357,20 @@ export const COPY: Record<Lang, CopyDictionary> = {
       academy: 'Тренер Академії',
       hustler: 'Парковий Майстер',
     },
-    switchPersonaAria: 'Змінити стиль тренера',
     switchLangAria: 'Змінити мову',
+    menuLangLabel: 'Мова',
     cycleDifficultyAria: 'Змінити складність',
     accountMenuAria: 'Меню акаунта',
     closeAccountMenuAria: 'Закрити меню акаунта',
+    navPlay: 'Грати',
     navRoadmap: 'Дорожня карта навчання',
-    openRoadmapAria: 'Відкрити дорожню карту навчання',
-    roadmapBtnShort: 'Карта',
-    navScorecard: '5D-картка навичок і пульс',
+    navMistakeVault: 'Сховище помилок',
     navAdmin: 'Панель відгуків (Admin)',
     navSignout: 'Вийти',
+    backBtn: '← Назад',
+    backToModuleBtn: '← Модуль',
+    unifiedRestartBtn: '↻ Спочатку',
+    unifiedRefreshBtn: '↻ Оновити',
     sparringObjective: 'Вуличний спаринг: зіграйте партію з живим коментарем тренера.',
     coachWelcome: {
       academy:
@@ -2655,7 +2650,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
     fltAll: 'Усі',
     fltConfusing: 'Незрозумілі',
     fltPulses: 'Пульси',
-    backBoard: 'До дошки',
     kpiSessions: 'Події відгуку',
     kpiHelpful: 'Частка корисних',
     kpiRight: 'Пульсів «Саме те»',
@@ -3041,7 +3035,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       },
       cadenceWeeksLabel: (weeks) => `${weeks} тиж. у ритмі`,
       openBadgesBtn: (unlocked, total) => `Відзнаки (${unlocked}/${total}) →`,
-      openSettingsBtn: 'Налаштування',
+      openSettingsBtn: 'Розклад',
       navBadges: '🏅 Кабінет відзнак',
       navSettings: '⚙️ Налаштування',
       fatigueWarningTitle: 'Перевірка фокусу (60 хв)',

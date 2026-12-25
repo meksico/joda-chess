@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import {
+  navigateViaMenu,
+  openSettingsFromMenu,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -77,8 +82,8 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await page.setViewportSize({ width: 844, height: 390 });
     await page.goto('/play?mode=sparring&level=1');
 
-    // Open Roadmap from Play Arena HUD
-    await page.getByRole('button', { name: /open curriculum roadmap/i }).click();
+    // Open Roadmap from global Account Menu
+    await navigateViaMenu(page, /curriculum roadmap/i);
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
     await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.roadmapDrawerPhaseList}`)).toBeVisible();
@@ -129,8 +134,8 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     expect(await lessonBoard.textContent()).not.toMatch(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);
     await expect(page.locator(`#${ANCHORS.learnArenaArrows}`)).toBeVisible();
 
-    // Open Settings directly from Lesson header and verify live theme/frame update across tabs (#97)
-    await page.getByRole('button', { name: 'Settings' }).click();
+    // Open Settings via Account Menu from Lesson header and verify live theme/frame update across tabs (#97)
+    await openSettingsFromMenu(page);
     const styleSection = page.locator(`#${ANCHORS.settingsModalBoardStyle}`);
     await expect(styleSection).toBeVisible();
     await styleSection.locator('[data-board-theme-option="nordic"]').click();
@@ -152,7 +157,7 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
 
     // Switch to UK bilingual mode
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Виконано/i);
 
     // Switch to Practice tab and verify URL + shared theme/frame inheritance + Back history
@@ -164,6 +169,9 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
 
     await page.goBack();
     await expect(page).toHaveURL(/\/learn\/mg_1_1_1\?tab=lesson$/);
+
+    // Restore EN so persisted /api/me preference renders English micro-check label below
+    await switchMenuLanguage(page, 'en');
 
     // Kingless Phase 1 lesson card (mg_1_1_2: 8v8 Pawn Race)
     await page.goto('/learn/mg_1_1_2?tab=lesson');

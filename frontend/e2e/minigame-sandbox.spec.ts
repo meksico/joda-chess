@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs } from './resetDevPrefs';
+import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
 
 interface ViewportAuditSpec {
   name: string;
@@ -170,7 +170,7 @@ test.describe('Phase 1 Mini-Games Dual-Rule Sandbox Engine (#39)', () => {
     await page.goto('/learn/mg_1_4_6?tab=practice');
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Gauntlet 0\/30/);
     await expect(page.getByText(/Streak 0\/3/i)).toBeVisible();
-    await page.getByRole('button', { name: /switch language/i }).click();
+    await switchMenuLanguage(page, 'uk');
     await expect(page.getByText(/Серія 0\/3/i)).toBeVisible();
   });
 

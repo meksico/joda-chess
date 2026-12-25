@@ -67,6 +67,7 @@ import {
   type CurriculumSessionResponse,
   type FavoredSide,
   type ImbalanceCategory,
+  type GamificationSummaryResponse,
   type ImbalanceExerciseSpec,
   type Lang,
   type ModuleSpec,
@@ -76,8 +77,10 @@ import {
   type UserModuleProgress,
   type VisualAidsState,
 } from '../shared/types';
+import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
-import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import { FatigueBanner } from './FatigueBanner';
+import { LearnArenaPanelTabs } from './LearnArenaChrome';
 import type { SettingsTab } from './SettingsModal';
 
 export interface ImbalanceTaggerArenaProps {
@@ -91,6 +94,7 @@ export interface ImbalanceTaggerArenaProps {
   visualAids: VisualAidsState;
   api: ApiPort;
   engine?: ChessEnginePort;
+  gamificationSummary?: GamificationSummaryResponse | null;
   onChangeTab: (tab: LearnTab) => void;
   onToggleLang: () => void;
   onBackToRoadmap: (phase?: PhaseId) => void;
@@ -238,18 +242,21 @@ export function ImbalanceTaggerArena({
   visualAids,
   api,
   engine: injectedEngine,
+  gamificationSummary = null,
   onChangeTab,
   onToggleLang,
   onBackToRoadmap,
-  onBackToBoard,
+  onBackToBoard: _onBackToBoard,
   onOpenModule,
-  onOpenMistakeVault,
+  onOpenMistakeVault: _onOpenMistakeVault,
   onOpenSettings,
   onProgressUpdated,
   onBadgesUnlocked,
   onRefreshGamification,
   onNotify,
 }: ImbalanceTaggerArenaProps) {
+  void _onBackToBoard;
+  void _onOpenMistakeVault;
   const [runCounter, setRunCounter] = useState<number>(1);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [records, setRecords] = useState<ImbalanceItemRecord[]>(() =>
@@ -1530,49 +1537,40 @@ export function ImbalanceTaggerArena({
       aria-label={c.imbalanceArenaAria}
       className="arena-shell"
     >
-      <LearnArenaTopBar
-        backRoadmapLabel={c.learnBackRoadmap}
-        onBackToRoadmap={() => onBackToRoadmap(phase.phaseId)}
-        contextBadge={
+      <AppTopBar
+        t={t}
+        lang={lang}
+        gamificationSummary={gamificationSummary}
+        onToggleLang={onToggleLang}
+        onOpenSettings={onOpenSettings}
+        leftSlot={
           <>
-            <span className="truncate text-indigo-200">{mod.code}</span>
-            <span className="text-white/40">·</span>
-            <span className="shrink-0 text-slate-100">
-              {isBossModule
-                ? c.imbalanceBossBadge(Math.min(currentIndex + 1, totalItems), totalItems)
-                : c.imbalanceProgressBadge(Math.min(currentIndex + 1, totalItems), totalItems)}
-            </span>
-          </>
-        }
-        leftAction={
-          <button
-            type="button"
-            onClick={handleRestartSet}
-            className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-          >
-            {c.puzzleRestartBtn}
-          </button>
-        }
-        rightActions={
-          onOpenMistakeVault ? (
             <button
               type="button"
-              aria-label={c.mistakeVaultBtn}
-              onClick={() => onOpenMistakeVault(mod.moduleId)}
-              className="arena-topbar-pill--warning inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
             >
-              <span aria-hidden="true">🗂</span>
-              <span className="hidden md:inline">{c.mistakeVaultBtn}</span>
+              {c.learnBackRoadmap}
             </button>
-          ) : undefined
+            <div className="flex min-w-0 items-center gap-1 truncate rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-100">
+              <span className="truncate text-indigo-200">{mod.code}</span>
+              <span className="text-white/40">·</span>
+              <span className="shrink-0 text-slate-100">
+                {isBossModule
+                  ? c.imbalanceBossBadge(Math.min(currentIndex + 1, totalItems), totalItems)
+                  : c.imbalanceProgressBadge(Math.min(currentIndex + 1, totalItems), totalItems)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRestartSet}
+              aria-label={c.puzzleRestartBtn}
+              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
+            >
+              {t.unifiedRestartBtn}
+            </button>
+          </>
         }
-        lang={lang}
-        switchLangAria={t.switchLangAria}
-        onToggleLang={onToggleLang}
-        backBoardLabel={t.backBoard}
-        onBackToBoard={onBackToBoard}
-        settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">
@@ -1666,6 +1664,8 @@ export function ImbalanceTaggerArena({
                 </span>
               </div>
             </div>
+
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
             <div
               id={ANCHORS.learnArenaPractice}
