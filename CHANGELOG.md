@@ -2,6 +2,21 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-25
+
+### Added
+- Implemented `#119` (Parent `#118`, Milestone `v0.9.0`): persisted Visual Aids & Sound toggles in `localStorage` (`frontend/src/shared/visualAidsStorage.ts`, key `jodachess.visualAids`, cross-tab sync) and hydrated/persisted `preferredLang` + `preferredPersona` via `PATCH /api/me` (`App.tsx`, `httpApiAdapter.ts`, fixing the `getMe()` language-toggle race).
+- Added universal `?settings=open` parse/build parity across all 8 authenticated routes (`play`, `roadmap`, `learn`, `mistakeVault`, `badges`, `diary`, `scorecard`, `admin`).
+- Reorganized `SettingsModal.tsx` into 2 compact tabs — `Board & Play` (board themes/frame, 5 visual aids/sound toggles with zero-hint note, AI coach persona) and `Schedule` (timezone, rest days, daily goal, fatigue cap) — with `StreakHudPill`/`FatigueBanner` opening `Schedule` directly and topbar triggers opening `Board & Play`.
+- Added unit tests (`visualAidsStorage.test.ts`, `SettingsModal.test.tsx`).
+
+### Changed
+- Removed `Mode B:` prefix from Street Sparring label and cleaned stale `v0.1 POC` wording in `SignInView`.
+- Converted `/play?mode=etude` into a silent canonical redirect to `/roadmap?phase=phase_1` (preserving historical `mode="etude"` DB rendering in `ScorecardViewShell` and `AdminFeedbackShell` via `legacyEtudeTitles`).
+
+### Removed
+- Removed unreachable frontend `Etude 1..5` UI and dead code (`etudes.ts`, `etudes.test.ts`, `academy-etudes-audio.spec.ts`, etude branches in `gameStore.ts`, `scorecard5d.ts`, `boardGeometry.ts`, `PlayArenaShell.tsx`, `CoachCorner.tsx`, `ArenaHudBar.tsx`, and `coachCornerEtudeResult` anchor) (`REQ-UX-012`, superseding `REQ-ACAD-001..003`).
+
 ## [0.8.0] - 2026-12-24
 
 ### Deployed

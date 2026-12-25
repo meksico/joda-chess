@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Phase 2 Guided & Unlabeled Mix Diagnostic Puzzle Runner & Mistake Vault (#40)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('solves Guided multi-ply module ST-2.1.5 with theme tag, max 1 hint, and 100-pt / 3★ result', async ({
     page,
   }) => {

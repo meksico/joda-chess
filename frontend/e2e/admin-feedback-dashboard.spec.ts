@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 const LANDSCAPE_VIEWPORTS = [
   { name: 'SE Landscape', width: 568, height: 320 },
@@ -46,6 +47,14 @@ async function assertZeroHorizontalOverflow(page: Page) {
 }
 
 test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('aggregates live reactions, pulses, distributions, and game transcripts with filter & EN/UK parity', async ({
     page,
     request,

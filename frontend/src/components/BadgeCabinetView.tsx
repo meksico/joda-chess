@@ -22,6 +22,7 @@ import type {
 } from '../shared/types';
 import { FatigueBanner } from './FatigueBanner';
 import { AppPageTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 
 export interface BadgeCabinetViewProps {
   t: CopyDictionary;
@@ -35,7 +36,7 @@ export interface BadgeCabinetViewProps {
   onChangeFilters: (next: { family: BadgeFamilyFilter; rank: BadgeRankFilter }) => void;
   onRefresh: () => void;
   onOpenDiary?: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (tab?: SettingsTab) => void;
   onToggleLang: () => void;
   onBackToBoard: () => void;
 }
@@ -128,7 +129,7 @@ export function BadgeCabinetView({
         switchLangAria={t.switchLangAria}
         onToggleLang={onToggleLang}
         settingsAria={g.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={() => onOpenSettings('board')}
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
       />

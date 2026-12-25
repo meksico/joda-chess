@@ -89,7 +89,7 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
     });
 
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=etude&id=etude-1');
+    await page.goto('/play?mode=sparring&level=1');
 
     await expect(page).toHaveURL(/\/signin$/);
     await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();

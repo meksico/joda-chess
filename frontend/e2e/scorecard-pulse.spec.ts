@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 const NINE_VIEWPORTS = [
   { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
@@ -52,7 +53,15 @@ async function assertZeroHorizontalOverflow(page: Page) {
 }
 
 test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', () => {
-  test('solves an etude, persists deterministic 5D scorecard to backend, survives cold reload, and logs 5s pulse', async ({
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test('plays a Street Sparring move, persists deterministic 5D scorecard to backend, survives cold reload, and logs 5s pulse', async ({
     page,
     request,
   }) => {
@@ -68,12 +77,14 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     });
 
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=etude&id=etude-1');
+    await page.goto('/play?mode=sparring&level=1');
 
-    // Solve Etude 1 (Nc4xe5)
-    await page.getByRole('button', { name: 'c4' }).click();
-    await page.getByRole('button', { name: 'e5' }).click();
-    await expect(page.locator(`#${ANCHORS.coachCornerEtudeResult}`)).toBeVisible();
+    // Play 1. e4 and wait for AI reply
+    await page.getByRole('button', { name: 'e2' }).click();
+    await page.getByRole('button', { name: 'e4' }).click();
+    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toContainText(/Coach played/i, {
+      timeout: 20_000,
+    });
 
     // Finish session -> POST /api/games -> navigate to /scorecard/<real-id>
     const saveGamePromise = page.waitForResponse(
@@ -88,8 +99,8 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await expect(page).toHaveURL(new RegExp(`/scorecard/${savedJson.gameId}$`));
     await expect(page.locator(`#${ANCHORS.scorecardView}`)).toBeVisible();
     await expect(page.getByTestId('scorecard-radar-svg')).toBeVisible();
-    await expect(page.getByTestId('scorecard-best-move')).toContainText('Nxe5');
-    await expect(page.getByTestId('scorecard-turning-point')).toContainText('Nxe5');
+    await expect(page.getByTestId('scorecard-best-move')).toContainText('1. e4');
+    await expect(page.getByTestId('scorecard-turning-point')).toBeVisible();
 
     // Verify backend persisted latestScores5d onto player profile (/api/me)
     const meRes = await request.get('/api/me', {
@@ -100,12 +111,11 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
       latestScores5d: { material: number; tactics: number };
     };
     expect(meJson.latestScores5d).toBeTruthy();
-    expect(meJson.latestScores5d.tactics).toBe(100);
 
     // Cold reload /scorecard/<gameId> to verify GET /api/games/<gameId> persistence
     await page.reload();
     await expect(page.getByTestId('scorecard-radar-svg')).toBeVisible();
-    await expect(page.getByTestId('scorecard-best-move')).toContainText('Nxe5');
+    await expect(page.getByTestId('scorecard-best-move')).toContainText('1. e4');
 
     // Toggle EN -> UK on scorecard and verify Ukrainian labels
     await page.getByRole('button', { name: /switch language/i }).click();

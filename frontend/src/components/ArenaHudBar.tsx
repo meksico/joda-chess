@@ -11,10 +11,8 @@ import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import {
-  ETUDE_IDS,
   RAPID_TIME_CONTROLS,
   type AppRoute,
-  type EtudeId,
 } from '../shared/routes';
 import type {
   BotLevel,
@@ -25,6 +23,7 @@ import type {
   VisualAidsState,
 } from '../shared/types';
 import { APP_VERSION } from '../shared/version';
+import type { SettingsTab } from './SettingsModal';
 import { StreakHudPill } from './StreakHudPill';
 
 interface ArenaHudBarProps {
@@ -38,7 +37,6 @@ interface ArenaHudBarProps {
   materialBalance: number;
   capturedByWhite: readonly Exclude<PieceType, 'k'>[];
   visualAids: VisualAidsState;
-  solvedEtudes?: readonly EtudeId[];
   rapidClock?: RapidClockState | null;
   aidsOpen: boolean;
   accountOpen: boolean;
@@ -59,7 +57,7 @@ interface ArenaHudBarProps {
   onNavigate: (next: AppRoute) => void;
   onFinishGame: () => void;
   onSignOut: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onOpenRoadmap?: () => void;
 }
 
@@ -74,7 +72,6 @@ export function ArenaHudBar({
   materialBalance,
   capturedByWhite,
   visualAids,
-  solvedEtudes = [],
   rapidClock = null,
   aidsOpen,
   accountOpen,
@@ -135,12 +132,6 @@ export function ArenaHudBar({
             {RAPID_TIME_CONTROLS.map((tc) => (
               <option key={tc} value={`rapid:${tc}`}>
                 {t.rapidOption(tc)}
-              </option>
-            ))}
-            {ETUDE_IDS.map((etudeId) => (
-              <option key={etudeId} value={etudeId}>
-                {t.etudes[etudeId].title}
-                {solvedEtudes.includes(etudeId) ? ' ✓' : ''}
               </option>
             ))}
           </select>
@@ -250,7 +241,7 @@ export function ArenaHudBar({
             t={t}
             summary={gamificationSummary}
             onOpenBadges={() => onNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' })}
-            onOpenSettings={() => onOpenSettings?.()}
+            onOpenSettings={() => onOpenSettings?.('schedule')}
           />
           <button
             type="button"
@@ -392,7 +383,7 @@ export function ArenaHudBar({
               type="button"
               onClick={() => {
                 onCloseAccount();
-                onOpenSettings();
+                onOpenSettings('board');
               }}
               className="arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
             >

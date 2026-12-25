@@ -24,6 +24,7 @@ import type {
   ToastTone,
 } from '../shared/types';
 import { AppPageTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 import { RadarChart5D } from './RadarChart5D';
 import { SelfReviewPanel } from './SelfReviewPanel';
 
@@ -37,7 +38,7 @@ interface ScorecardViewShellProps {
   initialMove12Capture?: Move12CheckInCapture | null;
   onChangeTab?: (tab: ScorecardTab) => void;
   onToggleLang: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onPlayAgain: () => void;
   onMissingGame: () => void;
   onPulseSaved: () => void;
@@ -131,7 +132,7 @@ export function ScorecardViewShell({
 
   const scenarioBadge = summary
     ? summary.mode === 'etude' && summary.etudeId
-      ? t.etudes[summary.etudeId].title
+      ? t.legacyEtudeTitles[summary.etudeId]
       : summary.mode === 'rapid_training'
         ? t.rapid.scorecardRapidBadge(summary.timeControl ?? '15+10', summary.level)
         : t.scorecardSparringBadge(summary.level)
@@ -257,7 +258,7 @@ export function ScorecardViewShell({
         switchLangAria={t.switchLangAria}
         onToggleLang={onToggleLang}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
         backBoardLabel={t.playAgainBtn}
         onBackToBoard={onPlayAgain}
       />

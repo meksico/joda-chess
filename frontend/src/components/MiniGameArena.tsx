@@ -47,6 +47,7 @@ import type {
 } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
 import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 
 export interface MiniGameArenaProps {
   t: CopyDictionary;
@@ -64,7 +65,7 @@ export interface MiniGameArenaProps {
   onBackToRoadmap: (phase?: PhaseId) => void;
   onBackToBoard: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onProgressUpdated: (nextProgress: UserModuleProgress) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
@@ -648,7 +649,7 @@ export function MiniGameArena({
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

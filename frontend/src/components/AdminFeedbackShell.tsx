@@ -23,6 +23,7 @@ import type {
   ToastTone,
 } from '../shared/types';
 import { AppPageTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 
 const PAGE_SIZE_PRESETS = [10, 25, 50, 100] as const;
 
@@ -36,7 +37,7 @@ interface AdminFeedbackShellProps {
   onChangeFilter: (nextFilter: AdminFilter) => void;
   onChangeQuery?: (next: { filter: AdminFilter; fromDate?: string; limit?: number }) => void;
   onToggleLang: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onBackToBoard: () => void;
   onOpenScorecard: (gameId: string) => void;
   onNotify?: (message: string, tone?: ToastTone) => void;
@@ -122,7 +123,7 @@ function getEventLocalizedLabel(evt: FeedbackEventItem, t: CopyDictionary): stri
 
 function getGameScenarioLabel(game: AdminGameTranscript, t: CopyDictionary): string {
   if (game.mode === 'etude' && game.etudeId) {
-    return t.etudes[game.etudeId].title;
+    return t.legacyEtudeTitles[game.etudeId];
   }
   return t.scorecardSparringBadge(game.level);
 }
@@ -384,7 +385,7 @@ export function AdminFeedbackShell({
         switchLangAria={t.switchLangAria}
         onToggleLang={onToggleLang}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
       />

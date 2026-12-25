@@ -153,7 +153,7 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
     expect(manifestRes.headers()['cache-control']).toBe('no-cache');
 
     for (const deepPath of [
-      '/play?mode=etude&id=etude-1',
+      '/play?mode=sparring&level=1',
       '/play?mode=rapid_training&tc=15%2B10&level=4',
       '/roadmap?phase=phase_4',
       '/learn/eg_3_1_1?tab=practice',
@@ -172,7 +172,7 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
       expect(spaDeepRes.headers()['cache-control']).toBe('no-cache');
     }
 
-    const spaDeepRes = await request.get('/play?mode=etude&id=etude-1');
+    const spaDeepRes = await request.get('/play?mode=sparring&level=1');
     const html = await spaDeepRes.text();
     const assetMatch = html.match(/\/assets\/[^"']+\.js/);
     expect(assetMatch, 'Expected hashed Vite JS bundle in production index.html').not.toBeNull();

@@ -1,7 +1,7 @@
 import type { SilmanImbalanceKey } from '../domain/selfReview';
 import { SILMAN_IMBALANCE_KEYS } from '../domain/selfReview';
 
-export type PlayMode = 'sparring' | 'etude' | 'rapid_training';
+export type PlayMode = 'sparring' | 'rapid_training';
 export type DiaryModeFilter = 'all' | 'rapid_training' | 'sparring';
 export type SparringLevel = 1 | 2 | 3;
 export type RapidLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
@@ -32,17 +32,22 @@ export type AppRoute =
       checkin?: RapidCheckInProtocol;
       settings?: 'open';
     }
-  | { name: 'play'; mode: 'etude'; id: EtudeId; settings?: 'open' }
-  | { name: 'scorecard'; gameId: string; tab?: ScorecardTab }
-  | { name: 'admin'; filter: AdminFilter; fromDate?: string; limit?: number }
+  | { name: 'scorecard'; gameId: string; tab?: ScorecardTab; settings?: 'open' }
+  | {
+      name: 'admin';
+      filter: AdminFilter;
+      fromDate?: string;
+      limit?: number;
+      settings?: 'open';
+    }
   | {
       name: 'roadmap';
       phase: PhaseId;
       cycle?: WoodpeckerCycleNumber;
       settings?: 'open';
     }
-  | { name: 'learn'; moduleId: string; tab: LearnTab }
-  | { name: 'mistakeVault'; moduleId?: string }
+  | { name: 'learn'; moduleId: string; tab: LearnTab; settings?: 'open' }
+  | { name: 'mistakeVault'; moduleId?: string; settings?: 'open' }
   | {
       name: 'badges';
       family: BadgeFamilyFilter;
@@ -57,7 +62,7 @@ export type AppRoute =
       settings?: 'open';
     };
 
-export type RouteNoticeKey = 'invalidEtude' | 'missingGame' | 'missingModule' | 'unknownRoute';
+export type RouteNoticeKey = 'missingGame' | 'missingModule' | 'unknownRoute';
 
 export const ROUTE_PATHS = {
   root: '/',
@@ -175,10 +180,6 @@ function normalizePathname(pathname: string): string {
   }
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed || '/';
-}
-
-function isEtudeId(value: string | null): value is EtudeId {
-  return value !== null && (ETUDE_IDS as readonly string[]).includes(value);
 }
 
 function parseSparringLevel(value: string | null): SparringLevel {
@@ -338,9 +339,7 @@ export function buildRouteUrl(route: AppRoute): string {
     case 'play': {
       const params = new URLSearchParams();
       params.set(QUERY_KEYS.mode, route.mode);
-      if (route.mode === 'etude') {
-        params.set(QUERY_KEYS.id, route.id);
-      } else if (route.mode === 'rapid_training') {
+      if (route.mode === 'rapid_training') {
         params.set(QUERY_KEYS.tc, route.tc);
         params.set(QUERY_KEYS.level, String(route.level));
         if (route.checkin === 'move12') {
@@ -356,12 +355,15 @@ export function buildRouteUrl(route: AppRoute): string {
     }
     case 'scorecard': {
       const base = `${ROUTE_PATHS.scorecardBase}/${encodeURIComponent(route.gameId)}`;
+      const params = new URLSearchParams();
       if (route.tab === 'review' || route.tab === 'radar') {
-        const params = new URLSearchParams();
         params.set(QUERY_KEYS.tab, route.tab);
-        return `${base}?${params.toString()}`;
       }
-      return base;
+      if (route.settings === 'open') {
+        params.set(QUERY_KEYS.settings, 'open');
+      }
+      const qs = params.toString();
+      return qs ? `${base}?${qs}` : base;
     }
     case 'admin': {
       const params = new URLSearchParams();
@@ -374,6 +376,9 @@ export function buildRouteUrl(route: AppRoute): string {
         route.limit !== undefined ? parseAdminLimit(String(route.limit)) : undefined;
       if (validLimit !== undefined) {
         params.set(QUERY_KEYS.limit, String(validLimit));
+      }
+      if (route.settings === 'open') {
+        params.set(QUERY_KEYS.settings, 'open');
       }
       return `${ROUTE_PATHS.adminFeedback}?${params.toString()}`;
     }
@@ -391,16 +396,22 @@ export function buildRouteUrl(route: AppRoute): string {
     case 'learn': {
       const params = new URLSearchParams();
       params.set(QUERY_KEYS.tab, route.tab);
+      if (route.settings === 'open') {
+        params.set(QUERY_KEYS.settings, 'open');
+      }
       return `${ROUTE_PATHS.learnBase}/${encodeURIComponent(route.moduleId)}?${params.toString()}`;
     }
     case 'mistakeVault': {
-      const moduleId = route.moduleId?.trim();
-      if (!moduleId) {
-        return ROUTE_PATHS.mistakeVault;
-      }
       const params = new URLSearchParams();
-      params.set(QUERY_KEYS.moduleId, moduleId);
-      return `${ROUTE_PATHS.mistakeVault}?${params.toString()}`;
+      const moduleId = route.moduleId?.trim();
+      if (moduleId) {
+        params.set(QUERY_KEYS.moduleId, moduleId);
+      }
+      if (route.settings === 'open') {
+        params.set(QUERY_KEYS.settings, 'open');
+      }
+      const qs = params.toString();
+      return qs ? `${ROUTE_PATHS.mistakeVault}?${qs}` : ROUTE_PATHS.mistakeVault;
     }
     case 'badges': {
       const params = new URLSearchParams();
@@ -462,27 +473,13 @@ export function parseRoute(
     const rawMode = params.get(QUERY_KEYS.mode);
     const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     if (rawMode === 'etude') {
-      const rawId = params.get(QUERY_KEYS.id);
-      if (isEtudeId(rawId)) {
-        const route: AppRoute = {
-          name: 'play',
-          mode: 'etude',
-          id: rawId,
-          ...(settings ? { settings } : {}),
-        };
-        return { route, canonicalUrl: buildRouteUrl(route) };
-      }
-      const fallbackEtude: AppRoute = {
-        name: 'play',
-        mode: 'etude',
-        id: 'etude-1',
+      // Legacy POC alias (#119): silently redirect ?mode=etude to Phase 1 Roadmap.
+      const route: AppRoute = {
+        name: 'roadmap',
+        phase: 'phase_1',
         ...(settings ? { settings } : {}),
       };
-      return {
-        route: fallbackEtude,
-        notice: 'invalidEtude',
-        canonicalUrl: buildRouteUrl(fallbackEtude),
-      };
+      return { route, canonicalUrl: buildRouteUrl(route) };
     }
 
     if (rawMode === 'rapid_training') {
@@ -523,10 +520,12 @@ export function parseRoute(
       };
     }
     const parsedTab = parseScorecardTab(params.get(QUERY_KEYS.tab));
+    const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     const route: AppRoute = {
       name: 'scorecard',
       gameId: decodedSegment,
       ...(parsedTab ? { tab: parsedTab } : {}),
+      ...(settings ? { settings } : {}),
     };
     return { route, canonicalUrl: buildRouteUrl(route) };
   }
@@ -534,11 +533,13 @@ export function parseRoute(
   if (path === ROUTE_PATHS.adminFeedback) {
     const parsedFromDate = parseAdminFromDate(params.get(QUERY_KEYS.fromDate));
     const parsedLimit = parseAdminLimit(params.get(QUERY_KEYS.limit));
+    const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     const route: AppRoute = {
       name: 'admin',
       filter: parseAdminFilter(params.get(QUERY_KEYS.filter)),
       ...(parsedFromDate ? { fromDate: parsedFromDate } : {}),
       ...(parsedLimit !== undefined ? { limit: parsedLimit } : {}),
+      ...(settings ? { settings } : {}),
     };
     return { route, canonicalUrl: buildRouteUrl(route) };
   }
@@ -596,10 +597,12 @@ export function parseRoute(
         canonicalUrl: buildRouteUrl(DEFAULT_ROADMAP_ROUTE),
       };
     }
+    const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
     const route: AppRoute = {
       name: 'learn',
       moduleId: decodedSegment,
       tab: parseLearnTab(params.get(QUERY_KEYS.tab)),
+      ...(settings ? { settings } : {}),
     };
     return { route, canonicalUrl: buildRouteUrl(route) };
   }
@@ -608,9 +611,12 @@ export function parseRoute(
     const rawModuleId = params.get(QUERY_KEYS.moduleId)?.trim() || undefined;
     const validModuleId =
       rawModuleId && /^[a-zA-Z0-9_-]{2,48}$/.test(rawModuleId) ? rawModuleId : undefined;
-    const route: AppRoute = validModuleId
-      ? { name: 'mistakeVault', moduleId: validModuleId }
-      : { name: 'mistakeVault' };
+    const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
+    const route: AppRoute = {
+      name: 'mistakeVault',
+      ...(validModuleId ? { moduleId: validModuleId } : {}),
+      ...(settings ? { settings } : {}),
+    };
     return { route, canonicalUrl: buildRouteUrl(route) };
   }
 

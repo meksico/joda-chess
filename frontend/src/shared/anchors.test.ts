@@ -34,7 +34,6 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.coachCornerHeader).toBe('coach-corner__header');
     expect(ANCHORS.coachCornerEtudeBar).toBe('coach-corner__etude-bar');
     expect(ANCHORS.coachCornerFeed).toBe('coach-corner__feed');
-    expect(ANCHORS.coachCornerEtudeResult).toBe('coach-corner__etude-result');
     expect(ANCHORS.coachCornerBlunderAlert).toBe('coach-corner__blunder-alert');
     expect(ANCHORS.coachCornerFooter).toBe('coach-corner__footer');
     expect(ANCHORS.scorecardView).toBe('scorecard-view');
@@ -76,6 +75,11 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.mistakeVaultList).toBe('mistake-vault__list');
     expect(ANCHORS.mistakeVaultBoard).toBe('mistake-vault__board');
     expect(ANCHORS.mistakeVaultArrows).toBe('mistake-vault__arrows');
+    expect(ANCHORS.settingsModal).toBe('settings-modal');
+    expect(ANCHORS.settingsModalBoardPanel).toBe('settings-modal__board-panel');
+    expect(ANCHORS.settingsModalSchedulePanel).toBe('settings-modal__schedule-panel');
+    expect(ANCHORS.settingsModalVisualAids).toBe('settings-modal__visual-aids');
+    expect(ANCHORS.settingsModalPersona).toBe('settings-modal__persona');
     expect(ANCHORS.toastBanner).toBe('toast-banner');
   });
 });

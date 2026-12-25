@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportSpec {
   name: string;
@@ -63,6 +64,14 @@ async function assertZeroHorizontalOverflow(page: Page) {
 }
 
 test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('serves PWA manifest with orientation: landscape', async ({ request }) => {
     const res = await request.get('/manifest.webmanifest');
     expect(res.status()).toBe(200);
@@ -99,7 +108,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       for (const path of [
         '/signin',
         '/play?mode=sparring&level=1',
-        '/play?mode=etude&id=etude-1',
+        '/play?mode=rapid_training&tc=15%2B10&level=4',
         '/scorecard/demo-game',
         '/admin/feedback?filter=all',
       ]) {
@@ -122,10 +131,10 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=etude&id=etude-3');
+    await page.goto('/play?mode=rapid_training&tc=15%2B10&level=4');
 
-    const select = page.getByLabel(/select mode or etude/i);
-    await expect(select).toHaveValue('etude-3');
+    const select = page.getByLabel(/select game mode/i);
+    await expect(select).toHaveValue('rapid:15+10');
 
     await page.getByRole('button', { name: /account menu/i }).click();
     await page.getByRole('button', { name: /admin feedback dashboard/i }).click();
@@ -141,11 +150,14 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(page).toHaveURL(/\/admin\/feedback\?filter=all$/);
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/play\?mode=etude&id=etude-3$/);
-    await expect(page.getByLabel(/select mode or etude/i)).toHaveValue('etude-3');
+    await expect(page).toHaveURL(/\/play\?mode=rapid_training&tc=15%2B10&level=4$/);
+    await expect(page.getByLabel(/select game mode/i)).toHaveValue('rapid:15+10');
 
     await page.goForward();
     await expect(page).toHaveURL(/\/admin\/feedback\?filter=all$/);
+
+    await page.goto('/play?mode=etude&id=etude-1');
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
 
     await page.goto('/scorecard/nonexistent-game');
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);

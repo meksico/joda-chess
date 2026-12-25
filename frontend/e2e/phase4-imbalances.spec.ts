@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.4.6 Boss (#64)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('walks Roadmap -> IM-4.1.1 Lesson -> Practice ImbalanceTaggerArena (hint, board move, tactical safety penalty & UK parity)', async ({
     page,
   }) => {

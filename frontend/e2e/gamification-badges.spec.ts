@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { resetDevProfilePrefs } from './resetDevPrefs';
 
 interface ViewportAuditSpec {
   name: string;
@@ -62,6 +63,14 @@ async function assertZeroOverflowAndBounds(page: Page) {
 }
 
 test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabinet (#46)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
   test('opens StreakHudPill, configures SettingsModal (timezone + restDays) unlocking ACH-ST-08 toast, and closes on click-outside & Escape', async ({
     page,
   }) => {
@@ -136,13 +145,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     });
 
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=sparring&level=1');
-
-    await page.locator(`#${ANCHORS.streakHudPill}`).click();
-    await page
-      .locator(`#${ANCHORS.streakHudPopover}`)
-      .getByRole('button', { name: /Settings/i })
-      .click();
+    await page.goto('/play?mode=sparring&level=1&settings=open');
 
     const styleSection = page.locator(`#${ANCHORS.settingsModalBoardStyle}`);
     await expect(styleSection).toBeVisible();
@@ -196,6 +199,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
       .locator(`#${ANCHORS.streakHudPopover}`)
       .getByRole('button', { name: /Налаштування/i })
       .click();
+    await page.getByRole('tab', { name: /Дошка та гра/i }).click();
     await expect(styleSection.getByText('Стиль дошки')).toBeVisible();
     await expect(styleSection.getByText('Скандинавський сланець')).toBeVisible();
     await expect(styleSection.getByRole('button', { name: '3D-лоток' })).toBeVisible();
@@ -227,6 +231,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
 
     const modal = page.locator(`#${ANCHORS.settingsModal}`);
     await expect(modal).toBeVisible();
+    await modal.getByRole('tab', { name: /Schedule/i }).click();
 
     const tzSelect = page.locator(`#${ANCHORS.settingsModalTimezone}`);
     await expect(tzSelect.locator('option[value="Europe/Kiev"]')).toHaveCount(0);

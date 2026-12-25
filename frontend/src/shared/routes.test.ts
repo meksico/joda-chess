@@ -18,9 +18,14 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
       canonicalUrl: '/play?mode=sparring&level=3',
     });
 
+    // Legacy POC ?mode=etude silently redirects to Phase 1 Roadmap (#119)
     expect(parseRoute('/play', '?mode=etude&id=etude-3')).toEqual({
-      route: { name: 'play', mode: 'etude', id: 'etude-3' },
-      canonicalUrl: '/play?mode=etude&id=etude-3',
+      route: { name: 'roadmap', phase: 'phase_1' },
+      canonicalUrl: '/roadmap?phase=phase_1',
+    });
+    expect(parseRoute('/play', '?mode=etude&id=etude-1&settings=open')).toEqual({
+      route: { name: 'roadmap', phase: 'phase_1', settings: 'open' },
+      canonicalUrl: '/roadmap?phase=phase_1&settings=open',
     });
 
     expect(parseRoute('/scorecard/game-42', '')).toEqual({
@@ -117,6 +122,36 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
     expect(parseRoute('/profile/badges', '?family=BOGUS&rank=UNKNOWN')).toEqual({
       route: { name: 'badges', family: 'ALL', rank: 'ALL' },
       canonicalUrl: '/profile/badges',
+    });
+
+    // Universal ?settings=open parity across all 8 authenticated routes (#119)
+    expect(parseRoute('/scorecard/game-42', '?tab=review&settings=open')).toEqual({
+      route: { name: 'scorecard', gameId: 'game-42', tab: 'review', settings: 'open' },
+      canonicalUrl: '/scorecard/game-42?tab=review&settings=open',
+    });
+    expect(parseRoute('/admin/feedback', '?filter=all&settings=open')).toEqual({
+      route: { name: 'admin', filter: 'all', settings: 'open' },
+      canonicalUrl: '/admin/feedback?filter=all&settings=open',
+    });
+    expect(parseRoute('/roadmap', '?phase=phase_2&settings=open')).toEqual({
+      route: { name: 'roadmap', phase: 'phase_2', settings: 'open' },
+      canonicalUrl: '/roadmap?phase=phase_2&settings=open',
+    });
+    expect(parseRoute('/learn/mg_1_1_1', '?tab=practice&settings=open')).toEqual({
+      route: { name: 'learn', moduleId: 'mg_1_1_1', tab: 'practice', settings: 'open' },
+      canonicalUrl: '/learn/mg_1_1_1?tab=practice&settings=open',
+    });
+    expect(parseRoute('/mistake-vault', '?moduleId=st_2_1_1&settings=open')).toEqual({
+      route: { name: 'mistakeVault', moduleId: 'st_2_1_1', settings: 'open' },
+      canonicalUrl: '/mistake-vault?moduleId=st_2_1_1&settings=open',
+    });
+    expect(parseRoute('/profile/badges', '?family=PHASE_GATE&settings=open')).toEqual({
+      route: { name: 'badges', family: 'PHASE_GATE', rank: 'ALL', settings: 'open' },
+      canonicalUrl: '/profile/badges?family=PHASE_GATE&settings=open',
+    });
+    expect(parseRoute('/profile/diary', '?mode=rapid_training&settings=open')).toEqual({
+      route: { name: 'diary', mode: 'rapid_training', settings: 'open' },
+      canonicalUrl: '/profile/diary?mode=rapid_training&settings=open',
     });
 
     expect(parseRoute('/play', '?mode=sparring&level=1&settings=open')).toEqual({
@@ -219,10 +254,10 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
     expect(learnParsed.canonicalUrl).toBe('/learn/mg_1_1_1?tab=lesson');
   });
 
-  it('recovers safely with notices on invalid etude, missing gameId, missing moduleId, or unknown paths', () => {
-    const badEtude = parseRoute('/play', '?mode=etude&id=etude-99');
-    expect(badEtude.notice).toBe('invalidEtude');
-    expect(badEtude.canonicalUrl).toBe('/play?mode=etude&id=etude-1');
+  it('recovers safely with notices on missing gameId, missing moduleId, or unknown paths, and silently redirects legacy etudes', () => {
+    const legacyEtude = parseRoute('/play', '?mode=etude&id=etude-99');
+    expect(legacyEtude.notice).toBeUndefined();
+    expect(legacyEtude.canonicalUrl).toBe('/roadmap?phase=phase_1');
 
     const missingGame = parseRoute('/scorecard/', '');
     expect(missingGame.notice).toBe('missingGame');

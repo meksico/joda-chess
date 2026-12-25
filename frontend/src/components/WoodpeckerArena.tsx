@@ -53,6 +53,7 @@ import type {
 import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
 import { LearnArenaPanelTabs, LearnArenaTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 
 export interface WoodpeckerArenaProps {
   t: CopyDictionary;
@@ -71,7 +72,7 @@ export interface WoodpeckerArenaProps {
   onBackToBoard: () => void;
   onStartTransferRapid?: () => void;
   onOpenModule?: (moduleId: string, tab?: LearnTab) => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onProgressUpdated: (nextProgress: UserModuleProgress) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
@@ -673,7 +674,7 @@ export function WoodpeckerArena({
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={onOpenSettings ? () => onOpenSettings('board') : undefined}
       />
 
       <div className="arena-stage">

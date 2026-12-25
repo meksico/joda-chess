@@ -14,6 +14,9 @@ import { DEFAULT_VISUAL_AIDS, type VisualAidsState } from '../shared/types';
 import { ChessBoard } from './ChessBoard';
 
 const t = COPY.en;
+const ETUDE_1_FEN = '6k1/5ppp/8/4r3/2N5/8/5PPP/6K1 w - - 0 1';
+const ETUDE_2_FEN = '6k1/5ppp/2p1p3/3r4/6b1/4N3/3Q1PPP/6K1 w - - 0 1';
+const ETUDE_3_FEN = '6k1/5pbp/6p1/8/3Q4/8/5PPP/6K1 w - - 0 1';
 
 afterEach(() => {
   window.localStorage.clear();
@@ -74,7 +77,7 @@ function renderBoard(
 
 describe('ChessBoard', () => {
   it('renders piece value badges when values=true and hides them when values=false', () => {
-    const { container, rerender } = renderBoard(t.etudes['etude-1'].fen, {
+    const { container, rerender } = renderBoard(ETUDE_1_FEN, {
       visualAids: { values: true },
     });
 
@@ -82,7 +85,7 @@ describe('ChessBoard', () => {
     expect(container.querySelectorAll('[data-piece-value="3"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-piece-value="1"]').length).toBeGreaterThanOrEqual(6);
 
-    const summary = analyzePosition(t.etudes['etude-1'].fen);
+    const summary = analyzePosition(ETUDE_1_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -102,18 +105,18 @@ describe('ChessBoard', () => {
   });
 
   it('renders pulsing danger halos on both opponent and player hanging pieces and toggles cleanly', () => {
-    const { container: etude1Container } = renderBoard(t.etudes['etude-1'].fen);
+    const { container: etude1Container } = renderBoard(ETUDE_1_FEN);
     const e5Btn = screen.getByRole('button', { name: 'e5' });
     expect(e5Btn).toHaveAttribute('data-hanging', 'true');
     expect(e5Btn).toHaveAttribute('data-hanging-side', 'opponent');
     expect(etude1Container.querySelectorAll('[data-danger-halo="true"]')).toHaveLength(1);
 
-    const { container: etude3Container, rerender } = renderBoard(t.etudes['etude-3'].fen);
+    const { container: etude3Container, rerender } = renderBoard(ETUDE_3_FEN);
     const d4Btn = etude3Container.querySelector('button[aria-label="d4"]');
     expect(d4Btn).toHaveAttribute('data-hanging', 'true');
     expect(d4Btn).toHaveAttribute('data-hanging-side', 'player');
 
-    const etude3Summary = analyzePosition(t.etudes['etude-3'].fen);
+    const etude3Summary = analyzePosition(ETUDE_3_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -133,7 +136,7 @@ describe('ChessBoard', () => {
   });
 
   it('renders SVG arrows overlay when arrows=true and unmounts when arrows=false', () => {
-    const { container, rerender } = renderBoard(t.etudes['etude-3'].fen);
+    const { container, rerender } = renderBoard(ETUDE_3_FEN);
     const svg = container.querySelector(`#${ANCHORS.playArenaArrows}`);
     expect(svg).toBeInTheDocument();
     const redArrow = container.querySelector(
@@ -141,7 +144,7 @@ describe('ChessBoard', () => {
     );
     expect(redArrow).toBeInTheDocument();
 
-    const etude3Summary = analyzePosition(t.etudes['etude-3'].fen);
+    const etude3Summary = analyzePosition(ETUDE_3_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -164,7 +167,7 @@ describe('ChessBoard', () => {
     const user = userEvent.setup();
     const onClearSelection = vi.fn();
 
-    const { container, rerender } = renderBoard(t.etudes['etude-2'].fen, {
+    const { container, rerender } = renderBoard(ETUDE_2_FEN, {
       selectedSquare: 'd5',
       onClearSelection,
     });
@@ -177,7 +180,7 @@ describe('ChessBoard', () => {
     await user.click(screen.getByRole('button', { name: t.dismissAdPillAria }));
     expect(onClearSelection).toHaveBeenCalledTimes(1);
 
-    const etude2Summary = analyzePosition(t.etudes['etude-2'].fen);
+    const etude2Summary = analyzePosition(ETUDE_2_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -197,7 +200,7 @@ describe('ChessBoard', () => {
   });
 
   it('defaults to forest tray, supports theme/frame overrides, and reacts to preference saves (#92)', () => {
-    const { container, rerender } = renderBoard(t.etudes['etude-1'].fen);
+    const { container, rerender } = renderBoard(ETUDE_1_FEN);
     const board = container.querySelector(`#${ANCHORS.playArenaBoard}`);
     expect(board).toHaveAttribute('data-board-theme', 'forest');
     expect(board).toHaveAttribute('data-board-frame', 'tray');
@@ -210,7 +213,7 @@ describe('ChessBoard', () => {
     expect(board).toHaveAttribute('data-board-frame', 'slab');
     expect(board).toHaveClass('cboard', 'cboard--slab');
 
-    const summary = analyzePosition(t.etudes['etude-1'].fen);
+    const summary = analyzePosition(ETUDE_1_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -252,7 +255,7 @@ describe('ChessBoard', () => {
   });
 
   it('mounts arrows inside .cb-grid-well, orders row z-index with +5 selection, and renders tray/slab lips (#92)', () => {
-    const { container, rerender } = renderBoard(t.etudes['etude-3'].fen, {
+    const { container, rerender } = renderBoard(ETUDE_3_FEN, {
       selectedSquare: 'd4',
       boardFrame: 'tray',
     });
@@ -274,7 +277,7 @@ describe('ChessBoard', () => {
     expect(container.querySelector('.cb-rail-files')).toBeInTheDocument();
     expect(container.querySelector('.cb-frame-lip')).toBeInTheDocument();
 
-    const summary = analyzePosition(t.etudes['etude-3'].fen);
+    const summary = analyzePosition(ETUDE_3_FEN);
     rerender(
       <ChessBoard
         t={t}
@@ -302,7 +305,7 @@ describe('ChessBoard', () => {
   });
 
   it('applies data-lesson-highlight and cb-sq--lesson-highlight for lesson cards (#97)', () => {
-    const summary = analyzePosition(t.etudes['etude-1'].fen);
+    const summary = analyzePosition(ETUDE_1_FEN);
     render(
       <ChessBoard
         t={t}

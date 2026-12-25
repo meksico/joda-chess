@@ -261,7 +261,6 @@ describe('scorecard5d deterministic SRS formulas (REQ-SCORE-001..002)', () => {
     const computed = extractScorecardFromGame({
       mode: 'sparring',
       level: 1,
-      etudeId: null,
       history,
       blundersRewound: 1,
       blundersNotRewound: 1,
@@ -283,58 +282,6 @@ describe('scorecard5d deterministic SRS formulas (REQ-SCORE-001..002)', () => {
     expect(computed.turningPoint).toContain('d4');
     expect(computed.pgn).toBe('1. e4 e5 2. Nf3 Nc6 3. O-O Re5 4. Nxe5 d6 5. Qh5');
     expect(computed.totalMoves).toBe(9);
-  });
-
-  it('extracts deterministic scorecard for a solved etude with prior trap retry', () => {
-    const computed = extractScorecardFromGame({
-      mode: 'etude',
-      level: 1,
-      etudeId: 'etude-5',
-      history: [],
-      blundersRewound: 1,
-      blundersNotRewound: 0,
-      etudeAttempt: {
-        etudeId: 'etude-5',
-        outcome: 'solved',
-        feedbackKey: 'solved_etude_5',
-        playedMoveSan: 'Nc7+',
-        playedMoveUci: 'd5c7',
-        arrows: [],
-      },
-      feed: [
-        {
-          id: 'etude-2',
-          kind: 'etude_feedback',
-          etudeId: 'etude-5',
-          outcome: 'solved',
-          feedbackKey: 'solved_etude_5',
-          moveSan: 'Nc7+',
-        },
-        {
-          id: 'rewind-1',
-          kind: 'rewind',
-          moveSan: 'Ne7+',
-          restoredPly: 0,
-        },
-        {
-          id: 'etude-1',
-          kind: 'etude_feedback',
-          etudeId: 'etude-5',
-          outcome: 'trap',
-          feedbackKey: 'trap_etude_5_king_takes',
-          moveSan: 'Ne7+',
-        },
-      ],
-      lang: 'uk',
-    });
-
-    expect(computed.outcome).toBe('etude_solved');
-    expect(computed.scores5d.tactics).toBe(50); // 1 found, 1 missed trap
-    expect(computed.scores5d.calculation).toBe(50); // 50 + 10 (etude-5 fork) - 10 (trap)
-    expect(computed.highlightMove).toContain('Nc7+');
-    expect(computed.turningPoint).toContain('Ne7+');
-    expect(computed.pgn).toContain('[FEN "');
-    expect(computed.pgn).toContain('1. Nc7+');
   });
 
   it('builds PGN cleanly for empty games', () => {

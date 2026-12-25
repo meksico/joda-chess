@@ -7,7 +7,6 @@ import {
 } from '../domain/boardGeometry';
 import { BOT_LEVEL_ELO_LABELS } from '../domain/calibrator';
 import type { ArrowHint, BackendTacticalFactsPayload } from '../domain/chessTypes';
-import { getEtudeDefinition, getNextEtudeId } from '../domain/etudes';
 import {
   DEFAULT_MOVE12_TRIGGER_MOVE,
   getCompletedFullMoves,
@@ -42,9 +41,7 @@ import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import {
   DEFAULT_RAPID_LEVEL,
-  ETUDE_IDS,
   type AppRoute,
-  type EtudeId,
   type RapidLevel,
   type RapidTimeControl,
   type ScorecardTab,
@@ -73,6 +70,7 @@ import { ArenaHudBar } from './ArenaHudBar';
 import { ChessBoard } from './ChessBoard';
 import { CoachCorner, type CoachTimelineEntry } from './CoachCorner';
 import { Move12CheckInModal, type Move12DismissReason } from './Move12CheckInModal';
+import type { SettingsTab } from './SettingsModal';
 
 interface PlayArenaShellProps {
   t: CopyDictionary;
@@ -84,9 +82,7 @@ interface PlayArenaShellProps {
   api?: ApiPort;
   engine?: ChessEnginePort;
   soundFx?: SoundFxPort;
-  solvedEtudes?: readonly EtudeId[];
   lastSavedGameId?: string | null;
-  onEtudeSolved?: (id: EtudeId) => void;
   onGameSaved?: (
     gameId: string,
     scores5d: Scores5D,
@@ -102,7 +98,7 @@ interface PlayArenaShellProps {
   onSignOut: () => void;
   onNotify: (message: string, tone?: ToastTone) => void;
   gamificationSummary?: GamificationSummaryResponse | null;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsTab) => void;
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
 }
@@ -121,9 +117,6 @@ interface LastCoachRequestContext {
 
 function buildGameSessionId(route: Extract<AppRoute, { name: 'play' }>): string {
   const rand = Math.random().toString(36).slice(2, 8);
-  if (route.mode === 'etude') {
-    return `etude-${route.id}-${Date.now()}-${rand}`;
-  }
   if (route.mode === 'rapid_training') {
     return `rapid-${route.tc}-${Date.now()}-${rand}`;
   }
@@ -131,9 +124,6 @@ function buildGameSessionId(route: Extract<AppRoute, { name: 'play' }>): string 
 }
 
 function getScenarioKey(route: Extract<AppRoute, { name: 'play' }>): string {
-  if (route.mode === 'etude') {
-    return route.id;
-  }
   if (route.mode === 'rapid_training') {
     return `rapid:${route.tc}`;
   }
@@ -168,9 +158,7 @@ export function PlayArenaShell({
   api = defaultApiAdapter,
   engine,
   soundFx,
-  solvedEtudes = [],
   lastSavedGameId = null,
-  onEtudeSolved,
   onGameSaved,
   onNavigate,
   onToggleLang,
@@ -197,10 +185,6 @@ export function PlayArenaShell({
   const [aiCommentByFeedId, setAiCommentByFeedId] = useState<Record<string, CoachCommentCard>>({});
   const [blunderCard, setBlunderCard] = useState<CoachCommentCard | null>(null);
   const [welcomeState, setWelcomeState] = useState<CardReactionState>({
-    simplerExpanded: false,
-    reactions: {},
-  });
-  const [etudeReactionState, setEtudeReactionState] = useState<CardReactionState>({
     simplerExpanded: false,
     reactions: {},
   });
@@ -282,8 +266,8 @@ export function PlayArenaShell({
       void api
         .createGameSession({
           mode: targetRoute.mode,
-          etudeId: targetRoute.mode === 'etude' ? targetRoute.id : null,
-          level: targetRoute.mode === 'etude' ? 1 : targetRoute.level,
+          etudeId: null,
+          level: targetRoute.level,
           timeControl: targetRoute.mode === 'rapid_training' ? targetRoute.tc : null,
         })
         .then((session) => {
@@ -333,7 +317,6 @@ export function PlayArenaShell({
       setAiCommentByFeedId({});
       setBlunderCard(null);
       setWelcomeState({ simplerExpanded: false, reactions: {} });
-      setEtudeReactionState({ simplerExpanded: false, reactions: {} });
       clockPausedByMove12Ref.current = false;
       setMove12ModalOpen(false);
       setMove12Triggered(false);
@@ -561,32 +544,14 @@ export function PlayArenaShell({
           }
           break;
         }
-        case 'etude_solved':
-          activeSoundFx.play('win');
-          setEtudeReactionState({ simplerExpanded: false, reactions: {} });
-          onEtudeSolved?.(event.etudeId);
-          onNotify(t.toasts.etudeSolved(event.moveSan), 'success');
-          break;
-        case 'etude_trap':
-          activeSoundFx.play('blunder');
-          setEtudeReactionState({ simplerExpanded: false, reactions: {} });
-          onNotify(t.toasts.etudeTrap(event.moveSan), 'warning');
-          break;
-        case 'etude_try_again':
-          activeSoundFx.play(event.captured ? 'capture' : 'move');
-          setEtudeReactionState({ simplerExpanded: false, reactions: {} });
-          onNotify(t.toasts.etudeTryAgain(event.moveSan), 'info');
-          break;
       }
     },
-    [activeSoundFx, onEtudeSolved, onNotify, requestAndAttachCoachCard, t],
+    [activeSoundFx, onNotify, requestAndAttachCoachCard, t],
   );
 
-  const etudeFen = route.mode === 'etude' ? t.etudes[route.id].fen : undefined;
   const { state: gameState, store } = useGameStore(
     activeEngine,
     route,
-    etudeFen,
     handleStoreEvent,
   );
 
@@ -876,11 +841,9 @@ export function PlayArenaShell({
   }, [api, lang, persona]);
 
   const tacticalSummary = useMemo(() => analyzePosition(activeFen), [activeFen]);
-  const initialScenarioFen =
-    route.mode === 'etude' ? t.etudes[route.id].fen : STANDARD_START_FEN;
   const captured = useMemo(
-    () => computeCapturedSinceStart(initialScenarioFen, activeFen),
-    [initialScenarioFen, activeFen],
+    () => computeCapturedSinceStart(STANDARD_START_FEN, activeFen),
+    [activeFen],
   );
 
   const inspectedControl = gameState.selectedSquare
@@ -902,7 +865,6 @@ export function PlayArenaShell({
         pendingBlunder: gameState.pendingBlunder,
         coachArrows,
         hintArrows,
-        etudeArrows: gameState.etudeAttempt?.arrows,
         tacticalSummary,
         lastAiMove,
         inspectedControl,
@@ -910,7 +872,6 @@ export function PlayArenaShell({
       }),
     [
       gameState.pendingBlunder,
-      gameState.etudeAttempt,
       coachArrows,
       hintArrows,
       tacticalSummary,
@@ -920,43 +881,9 @@ export function PlayArenaShell({
     ],
   );
 
-  const displayLevel: BotLevel =
-    route.mode === 'sparring' || route.mode === 'rapid_training' ? route.level : 1;
+  const displayLevel: BotLevel = route.level;
 
   const handleHintClick = async () => {
-    if (route.mode === 'etude') {
-      const etude = getEtudeDefinition(route.id);
-      if (gameState.status === 'etude_retry') {
-        store.resetEtude();
-      }
-      setHintArrows([...etude.hintArrows]);
-      const bestSan = uciToSan(etude.fen, etude.hintMoveUci);
-      onNotify(t.toasts.engineHint(bestSan, etude.hintMoveUci), 'info');
-      const facts = positionSummaryToBackendFacts(
-        analyzePosition(etude.fen),
-        gameState.selectedSquare,
-        etude.hintArrows,
-      );
-      facts.bestMove = etude.hintMoveUci;
-      facts.bestMoveSan = bestSan;
-      void requestAndAttachCoachCard({
-        target: 'card',
-        id: `hint-etude-${Date.now()}`,
-        kind: 'hint',
-        request: {
-          fen: etude.fen,
-          moveSan: bestSan ?? etude.hintMoveUci,
-          actor: 'player',
-          trigger: 'hint',
-          persona,
-          lang,
-          level: 1,
-          tacticalFacts: facts,
-        },
-      });
-      return;
-    }
-
     if (isAnalyzingHint) {
       return;
     }
@@ -1075,48 +1002,15 @@ export function PlayArenaShell({
             lang,
             mode: 'fallback',
             text:
-              route.mode === 'etude'
-                ? t.etudes[route.id].intro[persona]
-                : route.mode === 'rapid_training'
-                  ? t.rapid.welcomeText(route.tc, route.level, BOT_LEVEL_ELO_LABELS[route.level])
-                  : t.coachWelcome[persona],
+              route.mode === 'rapid_training'
+                ? t.rapid.welcomeText(route.tc, route.level, BOT_LEVEL_ELO_LABELS[route.level])
+                : t.coachWelcome[persona],
             simplerText:
               prev.simplerTextOverride ??
               (route.mode === 'rapid_training'
                 ? t.rapid.welcomeSimpler
                 : t.coachWelcomeSimpler[persona]),
             arrows: tacticalSummary.arrows,
-            simplerExpanded: prev.simplerExpanded,
-            reactions: prev.reactions,
-          };
-          const updated = updater(base);
-          return {
-            simplerExpanded: updated.simplerExpanded,
-            simplerTextOverride: updated.simplerText,
-            reactions: updated.reactions,
-          };
-        });
-        return;
-      }
-
-      if (cardId === 'etude-result' && gameState.etudeAttempt) {
-        setEtudeReactionState((prev) => {
-          const base: CoachCommentCard = {
-            id: 'etude-result',
-            kind: 'etude',
-            moveSan: gameState.etudeAttempt!.playedMoveSan,
-            fen: activeFen,
-            level: 1,
-            actor: 'player',
-            trigger: 'why',
-            persona,
-            lang,
-            mode: 'fallback',
-            text: t.etudeFeedback[gameState.etudeAttempt!.feedbackKey][persona],
-            simplerText:
-              prev.simplerTextOverride ??
-              (route.mode === 'etude' ? t.etudes[route.id].objective : ''),
-            arrows: gameState.etudeAttempt!.arrows,
             simplerExpanded: prev.simplerExpanded,
             reactions: prev.reactions,
           };
@@ -1157,7 +1051,6 @@ export function PlayArenaShell({
       aiCommentByFeedId,
       blunderCard,
       displayLevel,
-      gameState.etudeAttempt,
       lang,
       persona,
       route,
@@ -1245,7 +1138,6 @@ export function PlayArenaShell({
   const handleRewind = () => {
     const rewoundSan =
       gameState.pendingBlunder?.playedMoveSan ??
-      gameState.etudeAttempt?.playedMoveSan ??
       gameState.history[gameState.history.length - 1]?.moveSan ??
       null;
     const ok = store.rewind();
@@ -1257,14 +1149,6 @@ export function PlayArenaShell({
     } else {
       onNotify(t.toasts.rewindUnavailable, 'info');
     }
-  };
-
-  const handleRetryEtude = () => {
-    setHintArrows([]);
-    setCoachArrows([]);
-    setEtudeReactionState({ simplerExpanded: false, reactions: {} });
-    store.resetEtude();
-    onNotify(t.toasts.etudeReset, 'info');
   };
 
   const handleNewGame = () => {
@@ -1336,11 +1220,9 @@ export function PlayArenaShell({
       const computed = extractScorecardFromGame({
         mode: gameState.mode,
         level: displayLevel,
-        etudeId: gameState.etudeId,
         history: gameState.history,
         blundersRewound: gameState.blundersRewound,
         blundersNotRewound: gameState.blundersNotRewound,
-        etudeAttempt: gameState.etudeAttempt,
         feed: gameState.feed,
         lang,
       });
@@ -1368,7 +1250,7 @@ export function PlayArenaShell({
       const saved = await api.saveGame({
         ...(serverGameIdRef.current ? { gameId: serverGameIdRef.current } : {}),
         mode: gameState.mode,
-        etudeId: gameState.etudeId,
+        etudeId: null,
         level: displayLevel,
         timeControl: isRapid ? route.tc : null,
         result: resolvedResult,
@@ -1458,9 +1340,6 @@ export function PlayArenaShell({
       onNotify(t.toasts.rapidStarted(nextTc, nextLevel), 'info');
       return;
     }
-    if ((ETUDE_IDS as readonly string[]).includes(value)) {
-      onNavigate({ name: 'play', mode: 'etude', id: value as EtudeId });
-    }
   };
 
   const handleCycleLevel = () => {
@@ -1486,19 +1365,16 @@ export function PlayArenaShell({
     onNotify(t.toasts.levelChanged(nextLevel), 'info');
   };
 
-  const nextEtudeId = route.mode === 'etude' ? getNextEtudeId(route.id) : null;
   const rapidMovesPlayed = Math.ceil(gameState.history.length / 2);
   const objectiveText =
-    route.mode === 'etude'
-      ? t.etudes[route.id].objective
-      : route.mode === 'rapid_training'
-        ? t.rapid.objectiveLine(
-            route.tc,
-            route.level,
-            BOT_LEVEL_ELO_LABELS[route.level],
-            rapidMovesPlayed,
-          )
-        : t.sparringObjective;
+    route.mode === 'rapid_training'
+      ? t.rapid.objectiveLine(
+          route.tc,
+          route.level,
+          BOT_LEVEL_ELO_LABELS[route.level],
+          rapidMovesPlayed,
+        )
+      : t.sparringObjective;
   const isBusy =
     gameState.status === 'evaluating_player' ||
     gameState.status === 'ai_thinking';
@@ -1540,11 +1416,9 @@ export function PlayArenaShell({
     lang,
     mode: 'fallback',
     text:
-      route.mode === 'etude'
-        ? t.etudes[route.id].intro[persona]
-        : route.mode === 'rapid_training'
-          ? t.rapid.welcomeText(route.tc, route.level, BOT_LEVEL_ELO_LABELS[route.level])
-          : t.coachWelcome[persona],
+      route.mode === 'rapid_training'
+        ? t.rapid.welcomeText(route.tc, route.level, BOT_LEVEL_ELO_LABELS[route.level])
+        : t.coachWelcome[persona],
     simplerText:
       welcomeState.simplerTextOverride ??
       (route.mode === 'rapid_training'
@@ -1554,28 +1428,6 @@ export function PlayArenaShell({
     simplerExpanded: welcomeState.simplerExpanded,
     reactions: welcomeState.reactions,
   };
-
-  const etudeCard: CoachCommentCard | null =
-    route.mode === 'etude' && gameState.etudeAttempt
-      ? {
-          id: 'etude-result',
-          kind: 'etude',
-          moveSan: gameState.etudeAttempt.playedMoveSan,
-          fen: activeFen,
-          level: 1,
-          actor: 'player',
-          trigger: 'why',
-          persona,
-          lang,
-          mode: 'fallback',
-          text: t.etudeFeedback[gameState.etudeAttempt.feedbackKey][persona],
-          simplerText:
-            etudeReactionState.simplerTextOverride ?? t.etudes[route.id].objective,
-          arrows: gameState.etudeAttempt.arrows,
-          simplerExpanded: etudeReactionState.simplerExpanded,
-          reactions: etudeReactionState.reactions,
-        }
-      : null;
 
   return (
     <main
@@ -1594,7 +1446,6 @@ export function PlayArenaShell({
         materialBalance={tacticalSummary.materialBalance}
         capturedByWhite={captured.capturedByWhite}
         visualAids={visualAids}
-        solvedEtudes={solvedEtudes}
         rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
         aidsOpen={aidsOpen}
         accountOpen={accountOpen}
@@ -1602,7 +1453,7 @@ export function PlayArenaShell({
         accountPopoverRef={accountPopoverRef}
         gamificationSummary={gamificationSummary}
         lastSavedGameId={lastSavedGameId}
-        hasGameProgress={gameState.history.length > 0 || gameState.etudeAttempt !== null}
+        hasGameProgress={gameState.history.length > 0}
         onToggleAids={() => setAidsOpen((prev) => !prev)}
         onCloseAids={closeAids}
         onToggleAccount={() => setAccountOpen((prev) => !prev)}
@@ -1644,10 +1495,8 @@ export function PlayArenaShell({
             persona={persona}
             route={route}
             gameState={gameState}
-            solvedEtudes={solvedEtudes}
             displayLevel={displayLevel}
             rapidClock={route.mode === 'rapid_training' ? rapidClock : null}
-            nextEtudeId={nextEtudeId}
             objectiveText={objectiveText}
             isBusy={isBusy}
             isAnalyzingHint={isAnalyzingHint}
@@ -1658,11 +1507,8 @@ export function PlayArenaShell({
             timeline={timeline}
             aiCommentByFeedId={aiCommentByFeedId}
             blunderCard={blunderCard}
-            etudeCard={etudeCard}
             welcomeCard={welcomeCard}
             onToggleDeliveryMode={handleToggleDeliveryMode}
-            onNavigate={onNavigate}
-            onRetryEtude={handleRetryEtude}
             onHint={() => {
               void handleHintClick();
             }}

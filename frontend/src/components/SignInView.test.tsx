@@ -111,7 +111,7 @@ function createStubApi(overrides: Partial<ApiPort> = {}): ApiPort {
 describe('Upfront Google Sign-In Gate (REQ-INFRA-002)', () => {
   beforeEach(() => {
     setLandscapeViewport();
-    window.history.replaceState(null, '', '/play?mode=etude&id=etude-2');
+    window.history.replaceState(null, '', '/play?mode=rapid_training&tc=15%2B10&level=4');
   });
 
   it('redirects unauthenticated Firebase users to /signin and resumes deep link after Google Sign-In', async () => {
@@ -136,7 +136,7 @@ describe('Upfront Google Sign-In Gate (REQ-INFRA-002)', () => {
     });
     expect(auth.signInSpy).toHaveBeenCalledTimes(1);
     expect(window.location.pathname).toBe('/play');
-    expect(window.location.search).toBe('?mode=etude&id=etude-2');
+    expect(window.location.search).toBe('?mode=rapid_training&tc=15%2B10&level=4');
     expect(screen.getByRole('status')).toHaveTextContent(/kateryna@gmail\.com/i);
   });
 

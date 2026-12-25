@@ -19,6 +19,7 @@ import type {
 } from '../shared/types';
 import { FatigueBanner } from './FatigueBanner';
 import { AppPageTopBar } from './LearnArenaChrome';
+import type { SettingsTab } from './SettingsModal';
 
 export interface AnnotatedDiaryViewProps {
   t: CopyDictionary;
@@ -37,7 +38,7 @@ export interface AnnotatedDiaryViewProps {
   onOpenScorecard: (gameId: string, tab?: ScorecardTab) => void;
   onStartRapidMove12: () => void;
   onOpenBadges: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (tab?: SettingsTab) => void;
   onToggleLang: () => void;
   onBackToBoard: () => void;
 }
@@ -226,7 +227,7 @@ export function AnnotatedDiaryView({
         switchLangAria={t.switchLangAria}
         onToggleLang={onToggleLang}
         settingsAria={t.gamification.openSettingsBtn}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={() => onOpenSettings('board')}
         backBoardLabel={t.backBoard}
         onBackToBoard={onBackToBoard}
       />

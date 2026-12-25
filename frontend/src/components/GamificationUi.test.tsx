@@ -201,6 +201,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
         <SettingsModal
           t={COPY.en}
           isOpen
+          initialTab="schedule"
           initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
           onClose={onClose}
           onSave={onSave}
@@ -208,7 +209,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       </div>,
     );
 
-    expect(screen.getByRole('dialog', { name: /Training schedule/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /App and training settings/i })).toBeInTheDocument();
 
     // Attempting to unselect the only rest day shows validation alert
     await user.click(screen.getByRole('button', { name: 'Sunday' }));
@@ -348,6 +349,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     });
 
     await user.click(screen.getByRole('button', { name: /Settings/i }));
+    await user.click(screen.getByRole('tab', { name: COPY.en.gamification.settingsTabSchedule }));
     await user.selectOptions(screen.getByLabelText(/Local Timezone/i), 'Europe/Kyiv');
     await user.click(screen.getByRole('button', { name: /Save Schedule/i }));
 
@@ -372,6 +374,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       <SettingsModal
         t={COPY.en}
         isOpen
+        initialTab="schedule"
         initialSettings={{ timezone: 'UTC', restDays: [6], dailyGoalMin: 20, fatigueCapMin: 90 }}
         onClose={vi.fn()}
         onSave={onSave}
@@ -402,6 +405,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       <SettingsModal
         t={COPY.en}
         isOpen
+        initialTab="schedule"
         initialSettings={{
           timezone: 'Europe/Kiev',
           restDays: [6],

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { COPY } from '../shared/i18n';
 import type { EngineAnalysisResult } from './chessTypes';
+
+const ETUDE_1_FEN = '6k1/5ppp/8/4r3/2N5/8/5PPP/6K1 w - - 0 1';
+const ETUDE_2_FEN = '6k1/5ppp/2p1p3/3r4/6b1/4N3/3Q1PPP/6K1 w - - 0 1';
+const ETUDE_3_FEN = '6k1/5pbp/6p1/8/3Q4/8/5PPP/6K1 w - - 0 1';
+const ETUDE_4_FEN = '6k1/r4ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+const ETUDE_5_FEN = 'r3k3/5pp1/8/3N4/8/8/5PPP/6K1 w - - 0 1';
 import {
   analyzeMoveTacticalFacts,
   analyzePosition,
@@ -56,7 +61,7 @@ describe('tacticalFacts', () => {
   });
 
   it('Etude 1 (Free Lunch): flags undefended Black Rook on e5 and evaluates Nc4xe5', () => {
-    const fen = COPY.en.etudes['etude-1'].fen;
+    const fen = ETUDE_1_FEN;
     const summary = analyzePosition(fen);
 
     expect(summary.materialBalance).toBe(-2);
@@ -82,7 +87,7 @@ describe('tacticalFacts', () => {
   });
 
   it('Etude 2 (Count Before You Bite): distinguishes defended d5 from hanging g4', () => {
-    const fen = COPY.en.etudes['etude-2'].fen;
+    const fen = ETUDE_2_FEN;
     const summary = analyzePosition(fen);
 
     const d5 = summary.attackerDefenderMap.d5;
@@ -112,7 +117,7 @@ describe('tacticalFacts', () => {
   });
 
   it('Etude 3 (Save Your Queen): spots hanging Queen on d4 and clears danger on Qd4-e3', () => {
-    const fen = COPY.en.etudes['etude-3'].fen;
+    const fen = ETUDE_3_FEN;
     const summary = analyzePosition(fen);
 
     const d4 = summary.attackerDefenderMap.d4;
@@ -143,7 +148,7 @@ describe('tacticalFacts', () => {
   });
 
   it('Etude 4 (Back-Rank Rescue): detects back_rank_mate on Re1-e8#', () => {
-    const fen = COPY.en.etudes['etude-4'].fen;
+    const fen = ETUDE_4_FEN;
     const facts = analyzeMoveTacticalFacts({
       beforeFen: fen,
       move: 'e1e8',
@@ -157,7 +162,7 @@ describe('tacticalFacts', () => {
   });
 
   it('Etude 5 (Your First Fork): detects knight fork on King e8 and Rook a8', () => {
-    const fen = COPY.en.etudes['etude-5'].fen;
+    const fen = ETUDE_5_FEN;
     const facts = analyzeMoveTacticalFacts({
       beforeFen: fen,
       move: 'd5c7',
@@ -225,7 +230,7 @@ describe('tacticalFacts', () => {
   });
 
   it('builds BackendTacticalFactsPayload from a static position summary', () => {
-    const fen = COPY.en.etudes['etude-1'].fen;
+    const fen = ETUDE_1_FEN;
     const summary = analyzePosition(fen);
     const payload = positionSummaryToBackendFacts(summary, 'e5', [
       { from: 'c4', to: 'e5', color: 'green' },
@@ -240,7 +245,7 @@ describe('tacticalFacts', () => {
 
   it('rejects illegal moves cleanly and converts UCI to SAN', () => {
     expect(validateAndApplyMove(STANDARD_START_FEN, 'e2e5')).toBeNull();
-    expect(uciToSan(COPY.en.etudes['etude-1'].fen, 'c4e5')).toBe('Nxe5');
+    expect(uciToSan(ETUDE_1_FEN, 'c4e5')).toBe('Nxe5');
     expect(uciToSan(STANDARD_START_FEN, 'invalid')).toBeNull();
   });
 });
