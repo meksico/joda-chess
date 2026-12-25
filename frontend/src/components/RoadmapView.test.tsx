@@ -784,6 +784,10 @@ describe('RoadmapView (#38, #50)', () => {
     await waitFor(() => {
       expect(document.getElementById(ANCHORS.roadmapDrawerPhaseList)).not.toBeNull();
     });
+    expect(document.getElementById(ANCHORS.roadmapDrawerPhaseList)).toHaveAttribute(
+      'data-scroll-x',
+      'true',
+    );
     expect(getWoodpeckerCycles).not.toHaveBeenCalled();
   });
 });

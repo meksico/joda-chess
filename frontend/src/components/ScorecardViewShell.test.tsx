@@ -492,6 +492,10 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(main).toHaveClass('arena-shell');
     expect(main?.querySelector('header')).toHaveClass('arena-topbar');
     expect(main?.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByTestId('scorecard-main-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('scorecard-dim-bars')).toBeInTheDocument();
+    expect(container.querySelector('.scorecard-radar-layout')).not.toBeNull();
+    expect(container.querySelector('.scorecard-highlights-grid')).not.toBeNull();
     expect(container.querySelector('#scorecard-view__pulse-note')).toHaveClass('arena-input');
 
     const polygons = radar.querySelectorAll('polygon');

@@ -1,50 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
-
-const LANDSCAPE_VIEWPORTS = [
-  { name: 'SE Landscape', width: 568, height: 320 },
-  { name: 'Phone Landscape 667', width: 667, height: 375 },
-  { name: 'Phone Landscape 844', width: 844, height: 390 },
-  { name: 'Tablet Landscape', width: 1024, height: 768 },
-  { name: 'Desktop', width: 1280, height: 800 },
-] as const;
-
-async function assertZeroHorizontalOverflow(page: Page) {
-  const layout = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-    return {
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    layout.scrollWidth,
-    `scrollWidth=${layout.scrollWidth} > clientWidth=${layout.clientWidth}`,
-  ).toBeLessThanOrEqual(layout.clientWidth);
-  expect(layout.outOfBounds, JSON.stringify(layout.outOfBounds)).toEqual([]);
-}
+import {
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
   test.beforeEach(async ({ request }) => {
@@ -292,19 +253,47 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
     await expect(page.getByTestId('kpi-total-events')).not.toHaveText('0');
   });
 
-  for (const vp of LANDSCAPE_VIEWPORTS) {
-    test(`audits Admin Dashboard zero horizontal overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
+  for (const vp of NINE_VIEWPORTS) {
+    test(`audits Admin Dashboard zero overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/admin/feedback?filter=all');
 
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.adminFeedback}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.adminFeedbackKpis}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.adminFeedbackDistributions}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.adminFeedbackList}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.adminFeedbackTranscript}`)).toBeVisible();
-      await assertZeroHorizontalOverflow(page);
+
+      if (vp.isPortrait) {
+        const stacking = await page.evaluate(
+          ({ distId, listId, transcriptId }) => {
+            const dist = document.getElementById(distId);
+            const distKids = dist ? Array.from(dist.children) : [];
+            const d1 = distKids[0]?.getBoundingClientRect();
+            const d2 = distKids[1]?.getBoundingClientRect();
+            const listRect = document.getElementById(listId)?.getBoundingClientRect();
+            const transcriptRect = document.getElementById(transcriptId)?.getBoundingClientRect();
+            return {
+              dist1Bottom: d1?.bottom ?? -1,
+              dist2Top: d2?.top ?? -1,
+              listBottom: listRect?.bottom ?? -1,
+              transcriptTop: transcriptRect?.top ?? -1,
+            };
+          },
+          {
+            distId: ANCHORS.adminFeedbackDistributions,
+            listId: ANCHORS.adminFeedbackList,
+            transcriptId: ANCHORS.adminFeedbackTranscript,
+          },
+        );
+        expect(stacking.dist2Top).toBeGreaterThanOrEqual(stacking.dist1Bottom - 1);
+        expect(stacking.listBottom).toBeLessThanOrEqual(stacking.transcriptTop + 1);
+      }
+
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     });
   }
 });

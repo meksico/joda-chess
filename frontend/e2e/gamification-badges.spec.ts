@@ -1,70 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
   openSettingsFromMenu,
   resetDevProfilePrefs,
   switchMenuLanguage,
 } from './navHelpers';
-
-interface ViewportAuditSpec {
-  name: string;
-  width: number;
-  height: number;
-  isPortrait: boolean;
-}
-
-const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-];
-
-async function assertZeroOverflowAndBounds(page: Page) {
-  const audit = await page.evaluate(() => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-
-    return {
-      docOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.docOverflow,
-    `Horizontal overflow: scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBe(false);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
-}
 
 test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabinet (#46)', () => {
   test.beforeEach(async ({ request }) => {
@@ -194,7 +136,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
       'aria-pressed',
       'true',
     );
-    await assertZeroOverflowAndBounds(page);
+    await assertZeroOverflow(page);
 
     await page.keyboard.press('Escape');
     await switchMenuLanguage(page, 'uk');
@@ -346,7 +288,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     const warningBanner = page.locator(`#${ANCHORS.fatigueBanner}`);
     await expect(warningBanner).toBeVisible();
     await expect(warningBanner).toHaveAttribute('data-fatigue-level', 'warning');
-    await assertZeroOverflowAndBounds(page);
+    await assertZeroOverflow(page);
 
     // Switch interception to 90-min credit cap banner
     await page.unroute('**/api/gamification/summary');
@@ -369,7 +311,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     const capBanner = page.locator(`#${ANCHORS.fatigueBanner}`);
     await expect(capBanner).toBeVisible();
     await expect(capBanner).toHaveAttribute('data-fatigue-level', 'cap');
-    await assertZeroOverflowAndBounds(page);
+    await assertZeroOverflow(page);
   });
 
   for (const vp of NINE_VIEWPORTS) {
@@ -392,21 +334,39 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
 
       await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      if (vp.isPortrait) {
+        const badgeLayout = await page.evaluate((cabinetId) => {
+          const panel = document.querySelector(`#${cabinetId} .arena-hub-panel`);
+          const cards = document.querySelectorAll(`#${cabinetId}__grid .hub-card-grid > article`);
+          const c1 = cards[0]?.getBoundingClientRect();
+          const c2 = cards[1]?.getBoundingClientRect();
+          return {
+            overflowY: panel ? window.getComputedStyle(panel).overflowY : '',
+            cardCount: cards.length,
+            card1Bottom: c1?.bottom ?? -1,
+            card2Top: c2?.top ?? -1,
+          };
+        }, ANCHORS.badgeCabinet);
+        expect(badgeLayout.overflowY).toBe('auto');
+        if (badgeLayout.cardCount >= 2) {
+          expect(badgeLayout.card2Top).toBeGreaterThanOrEqual(badgeLayout.card1Bottom - 1);
+        }
+      }
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
 
       // Also check SettingsModal open on /profile/badges
       await openSettingsFromMenu(page);
       await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
       await page.keyboard.press('Escape');
 
       // Also check Play Arena header with StreakHudPill & popover at this viewport
       await page.goto('/play?mode=sparring&level=1');
       await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
       await page.locator(`#${ANCHORS.streakHudPill}`).click();
       await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
       expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);

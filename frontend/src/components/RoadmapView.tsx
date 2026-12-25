@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   computeCooldownRemainingSecFromIso,
   formatCooldownCountdown,
@@ -177,6 +177,7 @@ export function RoadmapView({
   const [loadError, setLoadError] = useState<boolean>(false);
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [selectedColorTier, setSelectedColorTier] = useState<YusupovColorTier | 'all'>('all');
+  const phaseListRef = useRef<HTMLElement | null>(null);
 
   const [woodpeckerData, setWoodpeckerData] = useState<WoodpeckerCyclesListResponse | null>(null);
   const [woodpeckerLoading, setWoodpeckerLoading] = useState<boolean>(false);
@@ -250,6 +251,15 @@ export function RoadmapView({
       data.phases.find((item) => item.phase.phaseId === selectedPhase) ?? data.phases[0]
     );
   }, [data, selectedPhase]);
+
+  useEffect(() => {
+    const activeBtn = phaseListRef.current?.querySelector<HTMLButtonElement>(
+      'button[aria-current="page"]',
+    );
+    if (typeof activeBtn?.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+    }
+  }, [activePhaseSummary?.phase.phaseId]);
 
   const resolvedActiveReleases = useMemo(
     () => activeReleases ?? data?.activeReleases ?? DEFAULT_ACTIVE_PLAYABLE_RELEASES,
@@ -524,9 +534,11 @@ export function RoadmapView({
         <div className="arena-page-stage flex">
           <div className="arena-hub-grid">
             <nav
+              ref={phaseListRef}
               id={ANCHORS.roadmapDrawerPhaseList}
+              data-scroll-x="true"
               aria-label={c.roadmapPhasesAria}
-              className="arena-hub-panel flex min-h-0 w-[166px] shrink-0 flex-col gap-1.5 overflow-y-auto p-1.5 sm:w-[216px] md:w-[252px]"
+              className="arena-hub-panel flex min-h-0 w-[166px] shrink-0 flex-col gap-1.5 overflow-x-hidden overflow-y-auto p-1.5 sm:w-[216px] md:w-[252px]"
             >
               {data.phases.map((summary) => {
                 const isSelected = summary.phase.phaseId === activePhaseSummary.phase.phaseId;

@@ -331,7 +331,7 @@ export function AnnotatedDiaryView({
                       qualifiedOnly,
                     });
                   }}
-                  className="arena-input min-h-[26px] max-w-[180px] rounded-md px-2 text-[10px] font-semibold"
+                  className="arena-input min-h-[26px] min-w-0 max-w-full rounded-md px-2 text-[10px] font-semibold sm:max-w-[180px]"
                 >
                   <option value="">{d.imbalanceAllOption}</option>
                   {SILMAN_IMBALANCE_KEYS.map((key) => (
@@ -412,7 +412,7 @@ export function AnnotatedDiaryView({
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="hub-card-grid grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((game) => {
                     const review = game.selfReview;
                     const qualified = isPersistedSelfReviewQualified(review);

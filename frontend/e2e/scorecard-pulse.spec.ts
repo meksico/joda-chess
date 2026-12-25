@@ -1,56 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
-
-const NINE_VIEWPORTS = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-] as const;
-
-const LANDSCAPE_VIEWPORTS = NINE_VIEWPORTS.filter((vp) => !vp.isPortrait);
-
-async function assertZeroHorizontalOverflow(page: Page) {
-  const layout = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-    return {
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    layout.scrollWidth,
-    `scrollWidth=${layout.scrollWidth} > clientWidth=${layout.clientWidth}`,
-  ).toBeLessThanOrEqual(layout.clientWidth);
-  expect(layout.outOfBounds, JSON.stringify(layout.outOfBounds)).toEqual([]);
-}
+import {
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', () => {
   test.beforeEach(async ({ request }) => {
@@ -192,17 +147,42 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await expect(page.getByTestId('scorecard-debrief-recap')).toContainText(/Coach played/i);
   });
 
-  for (const vp of LANDSCAPE_VIEWPORTS) {
-    test(`audits 5D Scorecard zero horizontal overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
+  for (const vp of NINE_VIEWPORTS) {
+    test(`audits 5D Scorecard zero overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/scorecard/demo-game');
 
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.scorecardView}`)).toBeVisible();
       await expect(page.getByTestId('scorecard-radar-svg')).toBeVisible();
       await expect(page.locator(`#${ANCHORS.scorecardViewPulse}`)).toBeVisible();
-      await assertZeroHorizontalOverflow(page);
+
+      if (vp.isPortrait) {
+        const stacking = await page.evaluate((pulseId) => {
+          const mainRect = document
+            .querySelector('[data-testid="scorecard-main-panel"]')
+            ?.getBoundingClientRect();
+          const pulseRect = document.getElementById(pulseId)?.getBoundingClientRect();
+          const svgRect = document
+            .querySelector('[data-testid="scorecard-radar-svg"]')
+            ?.getBoundingClientRect();
+          const barsRect = document
+            .querySelector('[data-testid="scorecard-dim-bars"]')
+            ?.getBoundingClientRect();
+          return {
+            mainBottom: mainRect?.bottom ?? -1,
+            pulseTop: pulseRect?.top ?? -1,
+            svgBottom: svgRect?.bottom ?? -1,
+            barsTop: barsRect?.top ?? -1,
+          };
+        }, ANCHORS.scorecardViewPulse);
+        expect(stacking.mainBottom).toBeLessThanOrEqual(stacking.pulseTop + 1);
+        expect(stacking.svgBottom).toBeLessThanOrEqual(stacking.barsTop + 1);
+      }
+
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     });
   }
 
@@ -346,7 +326,21 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
       await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.scorecardViewPulse}`)).toBeVisible();
 
-      await assertZeroHorizontalOverflow(page);
+      if (vp.isPortrait) {
+        const stacking = await page.evaluate((pulseId) => {
+          const mainRect = document
+            .querySelector('[data-testid="scorecard-main-panel"]')
+            ?.getBoundingClientRect();
+          const pulseRect = document.getElementById(pulseId)?.getBoundingClientRect();
+          return {
+            mainBottom: mainRect?.bottom ?? -1,
+            pulseTop: pulseRect?.top ?? -1,
+          };
+        }, ANCHORS.scorecardViewPulse);
+        expect(stacking.mainBottom).toBeLessThanOrEqual(stacking.pulseTop + 1);
+      }
+
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     }
   });
 });

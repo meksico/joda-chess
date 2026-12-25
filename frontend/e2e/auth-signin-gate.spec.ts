@@ -1,49 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-
-const LANDSCAPE_VIEWPORTS = [
-  { name: 'SE Landscape', width: 568, height: 320 },
-  { name: 'Phone Landscape 667', width: 667, height: 375 },
-  { name: 'Phone Landscape 844', width: 844, height: 390 },
-  { name: 'Tablet Landscape', width: 1024, height: 768 },
-  { name: 'Desktop', width: 1280, height: 800 },
-] as const;
-
-async function assertZeroHorizontalOverflow(page: Page) {
-  const layout = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-    return {
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    layout.scrollWidth,
-    `scrollWidth=${layout.scrollWidth} > clientWidth=${layout.clientWidth}`,
-  ).toBeLessThanOrEqual(layout.clientWidth);
-  expect(layout.outOfBounds, JSON.stringify(layout.outOfBounds)).toEqual([]);
-}
+import { assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
 
 test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
   test('exposes /api/auth/config and supports dev sign-in and sign-out round-trip', async ({
@@ -102,7 +59,7 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
     await expect(alert).toContainText(/FIREBASE_WEB_API_KEY/i);
   });
 
-  for (const vp of LANDSCAPE_VIEWPORTS) {
+  for (const vp of NINE_VIEWPORTS) {
     test(`audits Firebase Sign-In Gate zero overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
@@ -119,9 +76,10 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
 
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/signin');
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();
       await expect(page.getByTestId('signin-error-alert')).toBeVisible();
-      await assertZeroHorizontalOverflow(page);
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     });
   }
 });
