@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.9.1] - 2026-12-25
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00012-rd9`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.9.1`), `/api/auth/config`, `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/play`, `/roadmap`, `/mistake-vault`, `/profile/diary`, `/profile/badges`, and `/play?mode=etude` (`200 text/html`) (`REQ-INFRA-001`, `REQ-UX-012`).
+
 ### Added
 - Implemented `#120` (Closes Feature `#118`, Milestone `v0.9.0`): unified `AppTopBar` (`AppChromeProvider`, `useAppChrome`) across all 14 authenticated screens with invariant right block (`[🔥·🛡️ StreakHudPill]` + `[☰]`) and scrollable 4-group `#account-menu-popover` (`Play [lastPlayRoute] · Roadmap · Mistake Vault` | `Annotated Diary · Trophy Cabinet` | `Settings ['board'] · inline EN | UK segmented toggle without closing · conditional Admin` | `email · vX.Y.Z · Sign Out`, highlighting `aria-current="page"`).
 - Added static `_check_single_topbar_invariant` guard in `scripts/quality_check.py` (with unit tests in `backend/tests/test_theme_quality_guard.py`) enforcing `AppTopBar` across all 14 screens and banning legacy headers and raw `arena-topbar` classes outside `AppTopBar.tsx`.
