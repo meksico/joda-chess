@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`13 SP` · `8 SP` Done, `5 SP` Ready) — **`336 SP` cumulative** (`331 SP` Done, `5 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`13 SP` · Done) — **`336 SP` cumulative** (`336 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,31 +10,32 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.10.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-25 10:29 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-25 10:51 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `98.5%` (`328 / 333 SP` · `59/60` stories) | **Value Delivery Ratio (`VDR`)** | `79.3%` | `GREEN` |
-| **Active Speed** | `33.6 min/SP` (`1.79 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.54/SP` · Loaded TCO `~$0.57/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
-| **Total Spend (TCO)** | `498.12M` tok (`26.71M/466.84M/4.57M`) · `~$184.63` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~2.8h · ~$2.87 | **Calibration Source** | `Local (59 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`333 / 333 SP` · `60/60` stories) | **Value Delivery Ratio (`VDR`)** | `79.3%` | `GREEN` |
+| **Active Speed** | `33.1 min/SP` (`1.81 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.53/SP` · Loaded TCO `~$0.57/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
+| **Total Spend (TCO)** | `503.25M` tok (`27.03M/471.61M/4.61M`) · `~$185.19` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `220.38M` | `~$74.35` | `40.3%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `159.93M` | `~$72.05` | `39.0%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `72.32M` | `~$21.63` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `45.50M` | `~$16.60` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`498.12M`** | **`~$184.63`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `223.32M` | `~$74.66` | `40.3%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `160.91M` | `~$72.20` | `39.0%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `73.45M` | `~$21.73` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `45.56M` | `~$16.61` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`503.25M`** | **`~$185.19`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** [`#126`](https://github.com/meksico/JodaChess/issues/126) — **Adapt `RoadmapView` & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit** (`5 SP`, `READY`, Feature `#124`, `v0.10.0`).
-2. **Last Completed (`DONE` — `8/13 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
+1. **Active Target:** *None — `v0.10.0` Complete (`13/13 SP` Done; ready for next milestone or Zone C Cloud Run deploy).*
+2. **Last Completed (`DONE` — `13/13 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
+   - [`#126`](https://github.com/meksico/JodaChess/issues/126) — **Adapt `RoadmapView` & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit** (`5 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.1`)
    - [`#125`](https://github.com/meksico/JodaChess/issues/125) — **Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact `CoachCorner`, Status/A-D Strip & Unified Reaction Tray** (`8 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.0`)
    - [`#120`](https://github.com/meksico/JodaChess/issues/120) — **Roll Out Unified `AppTopBar` & Global `☰` Menu Across All 14 Screens, Harmonize `FatigueBanner` & Run 9-Viewport E2E Audit** (`8 SP`, `P1`, Feature `#118`, `v0.9.0` — shipped `v0.9.1`)
    - [`#119`](https://github.com/meksico/JodaChess/issues/119) — **Build 2-Tab SettingsModal, Persist Preferences, Universal `?settings=open`, SignIn Cleanup & Etude Deprecation** (`5 SP`, `P1`, Feature `#118`, `v0.9.0` — shipped `v0.9.0`)
@@ -68,7 +69,7 @@
 | `v0.7.0` | Global Board-Driven Theme System Across All Modules (Option A: Full Palette Harmony) | Single board-driven theme cascade across all 17 screens & 6 global overlays + per-theme WCAG AA accents + static theme guard | 18 | 18 |
 | `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 8 |
 | `v0.9.0` | Unified `AppTopBar`, Global `☰` Menu, 2-Tab Settings & POC Cleanup | Single topbar across 14 screens, global 4-group `☰` menu, 2-tab `SettingsModal`, persisted prefs & etude deprecation | 13 | 13 |
-| `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 13 | 8 |
+| `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 13 | 13 |
 
 ---
 
@@ -177,9 +178,9 @@
 | [`#118`](https://github.com/meksico/JodaChess/issues/118) | **[FEAT] Unified AppTopBar, Global Navigation Menu, 2-Tab Settings & POC Cleanup** | Feature | P1 - High | Σ 13 | DONE | `40.77M (1.94M/38.61M/223k) · ~$5.54` | v0.9.0 |
 | [`#119`](https://github.com/meksico/JodaChess/issues/119) | Build 2-Tab SettingsModal, Persist Preferences, Universal ?settings=open, SignIn Cleanup & Etude Deprecation *(Parent: #118)* | Story | P1 - High | 5 | DONE | `26.10M (1.34M/24.62M/133k) · ~$3.65` | v0.9.0 |
 | [`#120`](https://github.com/meksico/JodaChess/issues/120) | Roll Out Unified AppTopBar & Global ☰ Menu Across All 14 Screens, Harmonize FatigueBanner & Run 9-Viewport E2E Audit *(Parent: #118)* | Story | P1 - High | 8 | DONE | `14.67M (596k/13.98M/90k) · ~$1.89` | v0.9.0 |
-| [`#124`](https://github.com/meksico/JodaChess/issues/124) | **[FEAT] Mobile Portrait Redesign: Remove Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs** | Feature | P1 - High | Σ 13 | IN PROGRESS | — | v0.10.0 |
+| [`#124`](https://github.com/meksico/JodaChess/issues/124) | **[FEAT] Mobile Portrait Redesign: Remove Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs** | Feature | P1 - High | Σ 13 | DONE | — | v0.10.0 |
 | [`#125`](https://github.com/meksico/JodaChess/issues/125) | Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact CoachCorner, Status/A-D Strip & Unified Reaction Tray *(Parent: #124)* | Story | P1 - High | 8 | DONE | — | v0.10.0 |
-| [`#126`](https://github.com/meksico/JodaChess/issues/126) | Adapt RoadmapView & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit *(Parent: #124)* | Story | P1 - High | 5 | READY | — | v0.10.0 |
+| [`#126`](https://github.com/meksico/JodaChess/issues/126) | Adapt RoadmapView & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit *(Parent: #124)* | Story | P1 - High | 5 | DONE | — | v0.10.0 |
 
 ---
 

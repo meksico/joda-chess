@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-25
+
+### Added
+- Implemented `#126` (Closes Feature `#124`, Milestone `v0.10.0`): portrait hub layouts for `RoadmapView`, `ScorecardViewShell`, `BadgeCabinetView`, `AnnotatedDiaryView`, `AdminFeedbackShell`, and `SignInView` on `orientation: portrait` & `<= 1024px` (`REQ-UX-014`).
+- Added shared `NINE_VIEWPORTS` and scroll-strip-aware `assertZeroOverflow` helper in `frontend/e2e/navHelpers.ts` (skips descendants inside active horizontal `[data-scroll-x="true"]` strips while enforcing bounds on the strip itself and on landscape/desktop).
+- Added portrait unit assertions in `RoadmapView.test.tsx` (`data-scroll-x="true"`) and `ScorecardViewShell.test.tsx` (`.scorecard-radar-layout`, `.scorecard-highlights-grid`, `scorecard-main-panel`, `scorecard-dim-bars`).
+
+### Changed
+- Converted `RoadmapView` `#roadmap-drawer__phase-list` on portrait viewports from a 3/6-column grid into a single-row horizontally scrollable phase pill bar (`scroll-snap-type: x proximity`, explicit `overflow-x-hidden` on landscape/desktop) with active-pill `scrollIntoView`.
+- Stacked `ScorecardViewShell` main panel above `#scorecard-view__pulse`, `RadarChart5D` above 5D bars (`<= 1024px` portrait), and Best Move / Turning Point highlight cards (`<= 480px` portrait).
+- Adapted `BadgeCabinetView`, `AnnotatedDiaryView` (with responsive select `max-w-full sm:max-w-[180px]`), and `AdminFeedbackShell` into single-column inner-scroll portrait layouts with zero horizontal or document-level vertical overflow.
+- Expanded hub/global Playwright E2E specs (`admin-feedback-dashboard`, `auth-signin-gate`, `curriculum-hub-theme`, `profile-postgame-theme`, `global-theme-overlays`, `full-app-theme-audit`, `scorecard-pulse`) to full 9/10-viewport coverage with portrait stacking checks, and migrated `roadmap-lessons`, `gamification-badges`, `annotated-diary`, `phase3-endgames`, `phase4-imbalances`, `phase5-woodpecker`, `phase6-yusupov`, and `production-monolith` to shared `assertZeroOverflow`.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added

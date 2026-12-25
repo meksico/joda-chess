@@ -536,7 +536,7 @@ export function AdminFeedbackShell({
               <section
                 id={ANCHORS.adminFeedbackDistributions}
                 aria-label={t.adminDistributionsAria}
-                className="grid shrink-0 grid-cols-1 gap-2 min-[540px]:grid-cols-2"
+                className="admin-distributions-grid grid shrink-0 grid-cols-1 gap-2 min-[540px]:grid-cols-2"
               >
                 <div
                   data-testid="admin-pulse-distribution"
@@ -597,7 +597,7 @@ export function AdminFeedbackShell({
                 </div>
               </section>
 
-              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 min-[640px]:grid-cols-[1.15fr_0.85fr]">
+              <div className="admin-main-split grid min-h-0 flex-1 grid-cols-1 gap-2 min-[640px]:grid-cols-[1.15fr_0.85fr]">
                 <section
                   id={ANCHORS.adminFeedbackList}
                   aria-label={t.kpiSessions}
@@ -628,7 +628,7 @@ export function AdminFeedbackShell({
                       {t.adminNoEvents}
                     </div>
                   ) : (
-                    <div className="grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-0.5">
+                    <div className="admin-list-scroll grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-0.5">
                       {visibleEvents.map((evt) => {
                         const localizedLabel = getEventLocalizedLabel(evt, t);
                         const badgeStyle =
@@ -767,7 +767,7 @@ export function AdminFeedbackShell({
                       {t.adminNoGames}
                     </div>
                   ) : (
-                    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
+                    <div className="admin-transcript-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
                       <div
                         role="group"
                         aria-label={t.adminTranscriptTitle}
@@ -854,7 +854,7 @@ export function AdminFeedbackShell({
                           ))}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                        <div className="admin-highlights-grid grid grid-cols-2 gap-1.5 text-[10px]">
                           <div className="arena-card--success min-w-0 rounded-lg border p-1.5">
                             <strong className="block">{t.bestMoveLbl}</strong>
                             <div className="arena-text break-words">

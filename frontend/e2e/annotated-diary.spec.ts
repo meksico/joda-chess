@@ -1,66 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
-
-interface ViewportAuditSpec {
-  name: string;
-  width: number;
-  height: number;
-  isPortrait: boolean;
-}
-
-const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-];
-
-async function assertZeroOverflowAndBounds(page: Page) {
-  const audit = await page.evaluate(() => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-
-    return {
-      docOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.docOverflow,
-    `Horizontal overflow: scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBe(false);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
-}
+import {
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
   test.beforeEach(async ({ request }) => {
@@ -147,13 +92,59 @@ test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
 
   test('passes 9-viewport bounding-box & zero-overflow audit on /profile/diary', async ({
     page,
+    request,
   }) => {
+    for (let i = 1; i <= 2; i += 1) {
+      const res = await request.post('/api/games', {
+        headers: { Authorization: 'Bearer dev:player@jodachess.local' },
+        data: {
+          mode: 'rapid_training',
+          level: 3 + i,
+          timeControl: '15+10',
+          result: i === 1 ? 'win' : 'draw',
+          movesCount: 30 + i,
+          pgn: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
+          scores5d: { material: 86, tactics: 82, calculation: 79, kingSafety: 84, tempo: 81 },
+          highlightMove: `${10 + i}. Nd5!`,
+          turningPoint: `${15 + i}. f4!`,
+          selfReview: {
+            unassistedNotes: `Portrait layout verification game ${i}.`,
+            turningPoints: ['endgame_transition'],
+            move12Imbalances: ['minor_pieces'],
+            variationCount: 2,
+            completedBeforeEngine: true,
+          },
+          durationSec: 420,
+        },
+      });
+      expect(res.status()).toBe(201);
+    }
+
     for (const vp of NINE_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/profile/diary');
       await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.annotatedDiary}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await expect(page.locator(`#${ANCHORS.annotatedDiaryList} .hub-card-grid > article`).first()).toBeVisible();
+      if (vp.isPortrait) {
+        const diaryLayout = await page.evaluate((diaryId) => {
+          const panel = document.querySelector(`#${diaryId} .arena-hub-panel`);
+          const cards = document.querySelectorAll(`#${diaryId}__list .hub-card-grid > article`);
+          const c1 = cards[0]?.getBoundingClientRect();
+          const c2 = cards[1]?.getBoundingClientRect();
+          return {
+            overflowY: panel ? window.getComputedStyle(panel).overflowY : '',
+            cardCount: cards.length,
+            card1Bottom: c1?.bottom ?? -1,
+            card2Top: c2?.top ?? -1,
+          };
+        }, ANCHORS.annotatedDiary);
+        expect(diaryLayout.overflowY).toBe('auto');
+        if (diaryLayout.cardCount >= 2) {
+          expect(diaryLayout.card2Top).toBeGreaterThanOrEqual(diaryLayout.card1Bottom - 1);
+        }
+      }
+      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     }
   });
 });

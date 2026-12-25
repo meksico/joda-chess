@@ -1,66 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { APP_VERSION } from '../src/shared/version';
-
-interface ViewportAuditSpec {
-  name: string;
-  width: number;
-  height: number;
-  isPortrait: boolean;
-}
-
-const ALL_REQUIRED_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-];
-
-async function assertZeroOverflowAndBounds(page: Page) {
-  const audit = await page.evaluate(() => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-
-    return {
-      docOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.docOverflow,
-    `Horizontal overflow: scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBe(false);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
-}
+import { assertZeroOverflow, NINE_VIEWPORTS as ALL_REQUIRED_VIEWPORTS } from './navHelpers';
 
 test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewport Audit (#25, #66, #85)', () => {
   test('serves /api/health with unified SemVer, /api/auth/config, v0.4.0 GA catalog endpoints, SPA fallback HTML, WASM MIME type, and JSON API 404', async ({
@@ -221,37 +162,37 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
       await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.coachCorner}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/roadmap?phase=phase_4');
       await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/learn/eg_3_1_1?tab=practice');
       await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/learn/im_4_1_1?tab=practice');
       await expect(page.locator(`#${ANCHORS.learnArenaImbalance}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/profile/badges');
       await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/roadmap?phase=phase_6');
       await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/woodpecker');
       await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
       await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       await page.goto('/profile/diary');
       await expect(page.locator(`#${ANCHORS.annotatedDiary}`)).toBeVisible();
-      await assertZeroOverflowAndBounds(page);
+      await assertZeroOverflow(page);
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
       expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);

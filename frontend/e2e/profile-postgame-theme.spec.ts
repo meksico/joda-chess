@@ -1,14 +1,6 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { openSettingsFromMenu } from './navHelpers';
-
-const LANDSCAPE_VIEWPORTS = [
-  { name: 'SE Landscape', width: 568, height: 320 },
-  { name: 'Phone Landscape 667', width: 667, height: 375 },
-  { name: 'Phone Landscape 844', width: 844, height: 390 },
-  { name: 'Tablet Landscape', width: 1024, height: 768 },
-  { name: 'Desktop', width: 1280, height: 800 },
-] as const;
+import { assertZeroOverflow, NINE_VIEWPORTS, openSettingsFromMenu } from './navHelpers';
 
 function parseColorChannels(color: string): [number, number, number] {
   const rgbMatch = color.match(/rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/);
@@ -65,42 +57,6 @@ async function seedAnnotatedGame(request: APIRequestContext): Promise<string> {
   expect(seedRes.status()).toBe(201);
   const seeded = (await seedRes.json()) as { gameId: string };
   return seeded.gameId;
-}
-
-async function assertZeroOverflow(page: Page): Promise<void> {
-  const audit = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-    return {
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.scrollWidth,
-    `scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBeLessThanOrEqual(audit.clientWidth);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
 }
 
 test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
@@ -335,7 +291,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     await assertZeroOverflow(page);
   });
 
-  test('maintains zero horizontal overflow across 5 landscape viewports in light and dark moods', async ({
+  test('maintains zero horizontal overflow across all 9 viewports in light and dark moods', async ({
     page,
     request,
   }) => {
@@ -357,11 +313,12 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
         await page.goto(route.path);
         await expect(page.locator(`#${route.anchor}`)).toBeVisible();
 
-        for (const vp of LANDSCAPE_VIEWPORTS) {
+        for (const vp of NINE_VIEWPORTS) {
           await page.setViewportSize({ width: vp.width, height: vp.height });
           await page.waitForTimeout(80);
+          await expect(page.locator('#portrait-guard')).toHaveCount(0);
           await expect(page.locator(`#${route.anchor}`)).toBeVisible();
-          await assertZeroOverflow(page);
+          await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
         }
       }
     }

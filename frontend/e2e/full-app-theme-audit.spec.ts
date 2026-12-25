@@ -1,12 +1,13 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEMES } from '../src/shared/boardThemes';
-import { openSettingsFromMenu } from './navHelpers';
+import { assertZeroOverflow, openSettingsFromMenu } from './navHelpers';
 
 const PORTRAIT_VIEWPORTS = [
   { name: 'SE Portrait', width: 320, height: 568 },
   { name: 'Phone Portrait 375', width: 375, height: 667 },
   { name: 'Phone Portrait 390', width: 390, height: 844 },
+  { name: 'Tablet Portrait', width: 768, height: 1024 },
 ] as const;
 
 const LANDSCAPE_VIEWPORTS = [
@@ -123,42 +124,6 @@ async function seedAdminFeedbackData(request: APIRequestContext): Promise<string
   });
   expect(pulseRes.status()).toBe(201);
   return gameId;
-}
-
-async function assertZeroOverflow(page: Page): Promise<void> {
-  const audit = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-    return {
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.scrollWidth,
-    `scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBeLessThanOrEqual(audit.clientWidth);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
 }
 
 test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
@@ -362,12 +327,12 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('audits 9 viewports (3 portrait + 6 landscape) with zero overflow in light and dark moods', async ({
+  test('audits 10 viewports (4 portrait + 6 landscape) across all 7 routes in light and dark moods', async ({
     page,
     request,
   }) => {
     const gameId = await seedAdminFeedbackData(request);
-    const landscapeRoutes = [
+    const routes = [
       { path: '/admin/feedback?filter=all', anchor: ANCHORS.adminFeedback },
       { path: '/play?mode=sparring&level=1', anchor: ANCHORS.playArena },
       { path: '/learn/mg_1_1_1?tab=lesson', anchor: ANCHORS.learnArena },
@@ -382,25 +347,27 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
         window.localStorage.setItem('jodachess.boardTheme', themeId);
       }, meta.id);
 
-      // 3 Portrait viewports
-      for (const vp of PORTRAIT_VIEWPORTS) {
-        await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/play?mode=sparring&level=1');
-        await expect(page.locator('#portrait-guard')).toHaveCount(0);
-        const arena = page.locator(`#${ANCHORS.playArena}`);
-        await expect(arena).toBeVisible();
-        await page.waitForTimeout(220);
-        const bg = await arena.evaluate((el) => window.getComputedStyle(el).backgroundColor);
-        expect(bg, `portrait ${meta.id} ${vp.name}`).toBe(hexToRgbString(meta.moodBg));
-        await assertZeroOverflow(page);
-      }
-
-      // 6 Landscape/Desktop viewports across key app screens
-      for (const route of landscapeRoutes) {
+      for (const route of routes) {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto(route.path);
         await expect(page.locator(`#${route.anchor}`)).toBeVisible();
 
+        // 4 Portrait viewports
+        for (const vp of PORTRAIT_VIEWPORTS) {
+          await page.setViewportSize({ width: vp.width, height: vp.height });
+          await page.waitForTimeout(80);
+          await expect(page.locator('#portrait-guard')).toHaveCount(0);
+          const el = page.locator(`#${route.anchor}`);
+          await expect(el).toBeVisible();
+          if (route.path === '/play?mode=sparring&level=1') {
+            await page.waitForTimeout(180);
+            const bg = await el.evaluate((node) => window.getComputedStyle(node).backgroundColor);
+            expect(bg, `portrait ${meta.id} ${vp.name}`).toBe(hexToRgbString(meta.moodBg));
+          }
+          await assertZeroOverflow(page, { checkVertical: true });
+        }
+
+        // 6 Landscape/Desktop viewports
         for (const vp of LANDSCAPE_VIEWPORTS) {
           await page.setViewportSize({ width: vp.width, height: vp.height });
           await page.waitForTimeout(80);

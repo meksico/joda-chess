@@ -271,7 +271,10 @@ export function ScorecardViewShell({
 
       <div className="arena-page-stage flex">
         <div className="arena-scorecard-grid">
-          <div className="arena-hub-panel flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto p-2.5 sm:p-3">
+          <div
+            data-testid="scorecard-main-panel"
+            className="arena-hub-panel flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto p-2.5 sm:p-3"
+          >
             {/* View-scoped Scorecard Tablist (?tab=radar | ?tab=review) */}
             <div
               role="tablist"
@@ -339,10 +342,10 @@ export function ScorecardViewShell({
                 aria-label={t.scorecardTitle}
                 className="flex min-w-0 flex-col gap-2"
               >
-                <div className="grid grid-cols-[112px_1fr] items-center gap-2 sm:grid-cols-[132px_1fr] sm:gap-3">
+                <div className="scorecard-radar-layout grid grid-cols-[112px_1fr] items-center gap-2 sm:grid-cols-[132px_1fr] sm:gap-3">
                   <RadarChart5D scores={summary.scores5d} t={t} />
 
-                  <div className="grid min-w-0 gap-1.5">
+                  <div data-testid="scorecard-dim-bars" className="grid min-w-0 gap-1.5">
                     {dims.map((dim) => {
                       const isStrongest =
                         highlights !== null &&
@@ -388,7 +391,7 @@ export function ScorecardViewShell({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="scorecard-highlights-grid grid grid-cols-2 gap-2 text-[11px]">
                   <div
                     data-testid="scorecard-best-move"
                     className="arena-card--success min-w-0 rounded-lg border p-2"

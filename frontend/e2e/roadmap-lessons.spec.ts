@@ -1,71 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertZeroOverflow,
   navigateViaMenu,
+  NINE_VIEWPORTS,
   openSettingsFromMenu,
   resetDevProfilePrefs,
   switchMenuLanguage,
 } from './navHelpers';
-
-interface ViewportAuditSpec {
-  name: string;
-  width: number;
-  height: number;
-  isPortrait: boolean;
-}
-
-const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-];
-
-async function assertZeroOverflowAndBounds(page: Page) {
-  const audit = await page.evaluate(() => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-
-    return {
-      docOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
-  });
-
-  expect(
-    audit.docOverflow,
-    `Horizontal overflow: scrollWidth=${audit.scrollWidth} > clientWidth=${audit.clientWidth}`,
-  ).toBe(false);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
-}
 
 test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson Cards (#38)', () => {
   test.beforeEach(async ({ request }) => {
@@ -190,6 +132,19 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
   });
 
+  test('switches Phase 1 to Phase 5 via horizontal scrollable pill bar in portrait (375x667)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/roadmap?phase=phase_1');
+    const phaseList = page.locator(`#${ANCHORS.roadmapDrawerPhaseList}`);
+    await expect(phaseList).toBeVisible();
+    await phaseList.getByRole('button', { name: /Phase 5: Woodpecker/i }).click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
+    await assertZeroOverflow(page, { checkVertical: true });
+  });
+
   for (const vp of NINE_VIEWPORTS) {
     test(`9-viewport layout audit for /roadmap and /learn/:moduleId at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
@@ -212,17 +167,46 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
         await expect(page.locator('#portrait-guard')).toHaveCount(0);
         if (path.startsWith('/roadmap')) {
           await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+          if (vp.isPortrait) {
+            const metrics = await page.evaluate(
+              ({ phaseListId, tierListId }) => {
+                const phaseEl = document.getElementById(phaseListId);
+                const tierEl = document.getElementById(tierListId);
+                const pStyle = phaseEl ? window.getComputedStyle(phaseEl) : null;
+                const pRect = phaseEl?.getBoundingClientRect();
+                const tRect = tierEl?.getBoundingClientRect();
+                return {
+                  flexDirection: pStyle?.flexDirection ?? '',
+                  overflowX: pStyle?.overflowX ?? '',
+                  scrollWidth: phaseEl?.scrollWidth ?? 0,
+                  clientWidth: phaseEl?.clientWidth ?? 0,
+                  phaseLeft: pRect?.left ?? -1,
+                  phaseRight: pRect?.right ?? -1,
+                  phaseBottom: pRect?.bottom ?? -1,
+                  tierTop: tRect?.top ?? -1,
+                  vw: window.innerWidth,
+                };
+              },
+              {
+                phaseListId: ANCHORS.roadmapDrawerPhaseList,
+                tierListId: ANCHORS.roadmapDrawerTierList,
+              },
+            );
+            expect(metrics.flexDirection).toBe('row');
+            expect(metrics.overflowX).toBe('auto');
+            expect(metrics.phaseBottom).toBeLessThanOrEqual(metrics.tierTop + 1);
+            expect(metrics.phaseLeft).toBeGreaterThanOrEqual(-0.5);
+            expect(metrics.phaseRight).toBeLessThanOrEqual(metrics.vw + 0.5);
+            if (vp.width <= 390) {
+              expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+            }
+          }
         } else {
           await expect(page.locator(`#${ANCHORS.learnArena}`)).toBeVisible();
         }
-        await assertZeroOverflowAndBounds(page);
-
-        if (vp.isPortrait || (vp.width === 568 && vp.height === 320)) {
-          const verticalOverflow = await page.evaluate(
-            () => document.documentElement.scrollHeight > document.documentElement.clientHeight,
-          );
-          expect(verticalOverflow, `Vertical overflow on ${path} at ${vp.name}`).toBe(false);
-        }
+        await assertZeroOverflow(page, {
+          checkVertical: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+        });
       }
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
