@@ -3,6 +3,7 @@ import { FILES, RANKS } from '../domain/boardGeometry';
 import type {
   ArrowHint,
   PositionTacticalSummary,
+  SquareControlInfo,
   SquareCoord,
   TradeOutcome,
 } from '../domain/chessTypes';
@@ -44,6 +45,49 @@ interface ChessBoardProps {
   lessonHighlightSquares?: readonly SquareCoord[];
   boardTheme?: BoardThemeId;
   boardFrame?: BoardFrameMode;
+  hideAdPill?: boolean;
+}
+
+export interface BoardAdPillProps {
+  t: CopyDictionary;
+  control: SquareControlInfo;
+  onClearSelection: () => void;
+  className?: string;
+}
+
+export function BoardAdPill({
+  t,
+  control,
+  onClearSelection,
+  className = '',
+}: BoardAdPillProps) {
+  return (
+    <div
+      id={ANCHORS.playArenaAdPill}
+      role="status"
+      data-trade-outcome={control.tradeOutcome}
+      data-square={control.square}
+      className={`arena-ad-pill flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-lg ${OUTCOME_PILL_CLASSES[control.tradeOutcome]} ${className}`}
+    >
+      <span className="min-w-0 truncate whitespace-nowrap">
+        {t.formatAdPill(
+          control.square,
+          control.attackers,
+          control.defenders,
+          control.tradeOutcome,
+          control.netTradeValue,
+        )}
+      </span>
+      <button
+        type="button"
+        onClick={onClearSelection}
+        aria-label={t.dismissAdPillAria}
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/15 text-[9px] font-bold text-slate-100 hover:bg-white/25"
+      >
+        ✕
+      </button>
+    </div>
+  );
 }
 
 const OUTCOME_PILL_CLASSES: Record<TradeOutcome, string> = {
@@ -83,6 +127,7 @@ export function ChessBoard({
   lessonHighlightSquares = [],
   boardTheme,
   boardFrame,
+  hideAdPill = false,
 }: ChessBoardProps) {
   const [storedPref, setStoredPref] = useState<BoardStylePreference>(() =>
     readBoardStylePreference(),
@@ -439,32 +484,13 @@ export function ChessBoard({
         <div className="cb-frame-lip" aria-hidden="true" />
       </div>
 
-      {showAdPill && selectedControl && (
-        <div
-          id={ANCHORS.playArenaAdPill}
-          role="status"
-          data-trade-outcome={selectedControl.tradeOutcome}
-          data-square={selectedControl.square}
-          className={`absolute bottom-1.5 left-1/2 z-[150] flex max-w-[calc(100%-0.5rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border bg-slate-950/95 px-2.5 py-0.5 text-[10px] font-bold shadow-lg ${OUTCOME_PILL_CLASSES[selectedControl.tradeOutcome]}`}
-        >
-          <span className="min-w-0 truncate whitespace-nowrap">
-            {t.formatAdPill(
-              selectedControl.square,
-              selectedControl.attackers,
-              selectedControl.defenders,
-              selectedControl.tradeOutcome,
-              selectedControl.netTradeValue,
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={onClearSelection}
-            aria-label={t.dismissAdPillAria}
-            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[9px] font-bold text-slate-200 hover:bg-slate-700"
-          >
-            ✕
-          </button>
-        </div>
+      {!hideAdPill && showAdPill && selectedControl && (
+        <BoardAdPill
+          t={t}
+          control={selectedControl}
+          onClearSelection={onClearSelection}
+          className="cboard-ad-pill"
+        />
       )}
     </div>
   );

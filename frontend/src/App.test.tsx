@@ -25,17 +25,27 @@ describe('JodaChess PWA Shell', () => {
     setViewport(844, 390);
   });
 
-  it('shows PortraitGuard on <= 900px portrait viewports and hides on landscape', async () => {
+  it('renders PlayArena on portrait viewports without PortraitGuard and preserves unique status bar IDs across orientation switches', async () => {
     setViewport(390, 844);
     render(<App />);
-    expect(screen.getByRole('heading', { name: /rotate your phone/i })).toBeInTheDocument();
-    expect(screen.queryByRole('main', { name: /play arena/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /rotate your phone/i })).not.toBeInTheDocument();
+    expect(document.getElementById('portrait-guard')).toBeNull();
+    expect(screen.getByRole('main', { name: /play arena/i })).toBeInTheDocument();
+    expect(document.getElementById('play-arena__board-bar')).toBeInTheDocument();
+    expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
+
+    setViewport(320, 568);
+    await waitFor(() => {
+      expect(document.getElementById('play-arena__board-bar')).toBeInTheDocument();
+    });
+    expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
 
     setViewport(844, 390);
     await waitFor(() => {
-      expect(screen.queryByRole('heading', { name: /rotate your phone/i })).not.toBeInTheDocument();
+      expect(document.getElementById('play-arena__board-bar')).toBeNull();
     });
     expect(screen.getByRole('main', { name: /play arena/i })).toBeInTheDocument();
+    expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
   });
 
   it('opens Streak and Account Menu popovers and dismisses via Escape and click-outside', async () => {

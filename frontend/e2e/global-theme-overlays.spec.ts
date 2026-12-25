@@ -190,24 +190,26 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
     }
 
     await page.setViewportSize({ width: 320, height: 568 });
-    await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-    const guardBg = await page
-      .locator(`#${ANCHORS.portraitGuard}`)
+    await expect(page.locator('#portrait-guard')).toHaveCount(0);
+    await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();
+    const portraitBg = await page
+      .locator(`#${ANCHORS.signinView}`)
       .evaluate((el) => window.getComputedStyle(el).backgroundColor);
-    expect(guardBg).toBe('rgb(243, 217, 228)');
+    expect(portraitBg).toBe('rgb(243, 217, 228)');
     await assertZeroOverflow(page);
 
-    // Persisted dark theme propagates to PortraitGuard too
+    // Persisted dark theme propagates on portrait SignInView too
     await page.addInitScript(() => {
       window.localStorage.setItem('jodachess.boardTheme', 'obsidian');
     });
     await page.reload();
-    await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
+    await expect(page.locator('#portrait-guard')).toHaveCount(0);
+    await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();
     await page.waitForTimeout(260);
-    const guardDarkBg = await page
-      .locator(`#${ANCHORS.portraitGuard}`)
+    const portraitDarkBg = await page
+      .locator(`#${ANCHORS.signinView}`)
       .evaluate((el) => window.getComputedStyle(el).backgroundColor);
-    expect(guardDarkBg).toBe('rgb(18, 18, 18)');
+    expect(portraitDarkBg).toBe('rgb(18, 18, 18)');
     await assertZeroOverflow(page);
   });
 });

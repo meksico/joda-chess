@@ -57,7 +57,7 @@ def test_spa_static_fallback_mime_types_cache_headers_and_api_404(
         encoding="utf-8",
     )
     (static_dir / "manifest.webmanifest").write_text(
-        '{"name":"JodaChess","orientation":"landscape"}',
+        '{"name":"JodaChess","orientation":"any"}',
         encoding="utf-8",
     )
     (static_dir / "assets" / "index-abc123.js").write_text(

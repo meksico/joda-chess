@@ -5,19 +5,19 @@ interface ViewportAuditSpec {
   name: string;
   width: number;
   height: number;
-  expectPortraitGuard: boolean;
+  isPortrait: boolean;
 }
 
 const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ];
 
 async function assertZeroOverflowAndBounds(page: Page) {
@@ -547,18 +547,11 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
       await page.goto(targetUrl);
       for (const vp of NINE_VIEWPORTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        if (vp.expectPortraitGuard) {
-          await expect(
-            page.locator(`#${ANCHORS.portraitGuard}`),
-            `${targetUrl} @ ${vp.name} should show PortraitGuard`,
-          ).toBeVisible();
-        } else {
-          await expect(
-            page.locator(`#${ANCHORS.portraitGuard}`),
-            `${targetUrl} @ ${vp.name} should hide PortraitGuard`,
-          ).toBeHidden();
-          await assertZeroOverflowAndBounds(page);
-        }
+        await expect(
+          page.locator('#portrait-guard'),
+          `${targetUrl} @ ${vp.name} should hide PortraitGuard`,
+        ).toHaveCount(0);
+        await assertZeroOverflowAndBounds(page);
       }
     }
   });

@@ -9,15 +9,15 @@ import {
 } from './navHelpers';
 
 const NINE_VIEWPORTS = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ] as const;
 
 async function assertZeroOverflow(page: Page, checkVertical = false): Promise<void> {
@@ -244,24 +244,20 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/play?mode=sparring&level=1');
 
-      if (vp.expectPortraitGuard) {
-        await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-        await assertZeroOverflow(page);
-      } else {
-        const isSeLandscape = vp.width === 568 && vp.height === 320;
-        await expect(page.locator(`#${ANCHORS.playArenaHud}`)).toBeVisible();
-        await assertZeroOverflow(page, isSeLandscape);
+      const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+      await expect(page.locator('#portrait-guard')).toHaveCount(0);
+      await expect(page.locator(`#${ANCHORS.playArenaHud}`)).toBeVisible();
+      await assertZeroOverflow(page, checkVertical);
 
-        const menu = await openAccountMenu(page);
-        await assertZeroOverflow(page, isSeLandscape);
-        await page.keyboard.press('Escape');
-        await expect(menu).toHaveCount(0);
+      const menu = await openAccountMenu(page);
+      await assertZeroOverflow(page, checkVertical);
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
 
-        const modal = await openSettingsFromMenu(page);
-        await assertZeroOverflow(page, isSeLandscape);
-        await page.keyboard.press('Escape');
-        await expect(modal).toHaveCount(0);
-      }
+      const modal = await openSettingsFromMenu(page);
+      await assertZeroOverflow(page, checkVertical);
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
     });
   }
 });

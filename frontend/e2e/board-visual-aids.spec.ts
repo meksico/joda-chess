@@ -2,12 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { openSettingsFromMenu, resetDevProfilePrefs } from './navHelpers';
 
-const LANDSCAPE_VIEWPORTS = [
-  { name: 'SE Landscape', width: 568, height: 320 },
-  { name: 'Phone Landscape 667', width: 667, height: 375 },
-  { name: 'Phone Landscape 844', width: 844, height: 390 },
-  { name: 'Tablet Landscape', width: 1024, height: 768 },
-  { name: 'Desktop', width: 1280, height: 800 },
+const ALL_VIEWPORTS = [
+  { name: 'SE Portrait', width: 320, height: 568, checkVertical: true, portrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, checkVertical: true, portrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, checkVertical: true, portrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, checkVertical: true, portrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, checkVertical: true, portrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, checkVertical: false, portrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, checkVertical: false, portrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, checkVertical: false, portrait: false },
+  { name: 'Desktop', width: 1280, height: 800, checkVertical: false, portrait: false },
 ] as const;
 
 async function assertZeroOverflow(page: Page, checkVertical = false) {
@@ -142,7 +146,7 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
     expect(pageErrors).toEqual([]);
   });
 
-  for (const vp of LANDSCAPE_VIEWPORTS) {
+  for (const vp of ALL_VIEWPORTS) {
     test(`keeps zero bounding-box overflow with all visual aids active at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
@@ -154,7 +158,31 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
       await expect(page.locator(`#${ANCHORS.playArenaArrows}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.playArenaMaterialBar}`)).toBeVisible();
 
-      await assertZeroOverflow(page, vp.width === 568 && vp.height === 320);
+      if (vp.portrait) {
+        const placement = await page.evaluate(
+          ({ pillId, boardId, barId }) => {
+            const pill = document.getElementById(pillId);
+            const board = document.getElementById(boardId);
+            const bar = document.getElementById(barId);
+            const pillRect = pill?.getBoundingClientRect();
+            const boardRect = board?.getBoundingClientRect();
+            return {
+              insideBar: Boolean(bar && pill && bar.contains(pill)),
+              pillBottom: pillRect?.bottom ?? -1,
+              boardTop: boardRect?.top ?? -1,
+            };
+          },
+          {
+            pillId: ANCHORS.playArenaAdPill,
+            boardId: ANCHORS.playArenaBoard,
+            barId: ANCHORS.playArenaBoardBar,
+          },
+        );
+        expect(placement.insideBar, 'A/D pill should mount inside portrait board strip').toBe(true);
+        expect(placement.pillBottom).toBeLessThanOrEqual(placement.boardTop + 1);
+      }
+
+      await assertZeroOverflow(page, vp.checkVertical);
     });
   }
 

@@ -8,7 +8,6 @@ import { BadgeCabinetView } from './components/BadgeCabinetView';
 import { LessonCardRunner } from './components/LessonCardRunner';
 import { MistakeVaultView } from './components/MistakeVaultView';
 import { PlayArenaShell } from './components/PlayArenaShell';
-import { PortraitGuard } from './components/PortraitGuard';
 import { RoadmapView } from './components/RoadmapView';
 import { ScorecardViewShell } from './components/ScorecardViewShell';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
@@ -17,7 +16,6 @@ import { ToastBanner } from './components/ToastBanner';
 import { DEFAULT_USER_SETTINGS, getBadgeLocalizedTitle } from './domain/gamification';
 import type { Move12CheckInCapture } from './domain/move12CheckIn';
 import { useAppRouter } from './hooks/useAppRouter';
-import { useLandscapeGuard } from './hooks/useLandscapeGuard';
 import { useToast } from './hooks/useToast';
 import { AuthForbiddenError, AuthUnauthorizedError, type ApiPort } from './ports/apiPort';
 import {
@@ -130,7 +128,6 @@ export function App({
   const scorecardReturnRouteRef = useRef<AppRoute | null>(null);
   const gamificationSummaryRef = useRef<GamificationSummaryResponse | null>(gamificationSummary);
   gamificationSummaryRef.current = gamificationSummary;
-  const isPortraitBlocked = useLandscapeGuard();
   const { toast, showToast, dismissToast } = useToast();
   const t = COPY[lang];
 
@@ -557,7 +554,7 @@ export function App({
     (route.moduleId.startsWith('yu_') || route.moduleId === 'st_2_4_6');
 
   const isAuthenticatedView =
-    !isPortraitBlocked && !requiresFirebaseGate && route.name !== 'signin';
+    !requiresFirebaseGate && route.name !== 'signin';
 
   const appChromeValue = {
     t,
@@ -574,9 +571,7 @@ export function App({
 
   return (
     <>
-      {isPortraitBlocked ? (
-        <PortraitGuard t={t} lang={lang} onToggleLang={handleToggleLang} />
-      ) : requiresFirebaseGate || route.name === 'signin' ? (
+      {requiresFirebaseGate || route.name === 'signin' ? (
         <SignInView
           t={t}
           lang={lang}

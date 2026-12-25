@@ -17,12 +17,12 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
   it('includes all canonical structural landmarks from ARCHITECTURE.md', () => {
     expect(ANCHORS.signinView).toBe('signin-view');
     expect(ANCHORS.signinViewCard).toBe('signin-view__card');
-    expect(ANCHORS.portraitGuard).toBe('portrait-guard');
     expect(ANCHORS.playArena).toBe('play-arena');
     expect(ANCHORS.appTopbar).toBe('app-topbar');
     expect(ANCHORS.playArenaHud).toBe('play-arena__hud');
     expect(ANCHORS.playArenaMaterialBar).toBe('play-arena__material-bar');
     expect(ANCHORS.playArenaCapturedStrip).toBe('play-arena__captured-strip');
+    expect(ANCHORS.playArenaBoardBar).toBe('play-arena__board-bar');
     expect(ANCHORS.playArenaBoard).toBe('play-arena__board');
     expect(ANCHORS.playArenaArrows).toBe('play-arena__arrows');
     expect(ANCHORS.playArenaAdPill).toBe('play-arena__ad-pill');

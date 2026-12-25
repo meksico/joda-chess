@@ -12,7 +12,7 @@ interface ViewportAuditSpec {
   name: string;
   width: number;
   height: number;
-  expectPortraitGuard: boolean;
+  isPortrait: boolean;
 }
 
 const LEARN_ARENAS: readonly ArenaRouteSpec[] = [
@@ -74,15 +74,15 @@ const MOOD_CASES = [
 ] as const;
 
 const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, expectPortraitGuard: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, expectPortraitGuard: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, expectPortraitGuard: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, expectPortraitGuard: true },
-  { name: 'SE Landscape', width: 568, height: 320, expectPortraitGuard: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, expectPortraitGuard: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, expectPortraitGuard: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, expectPortraitGuard: false },
-  { name: 'Desktop', width: 1280, height: 800, expectPortraitGuard: false },
+  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
+  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
+  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
+  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
+  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
+  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
+  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
+  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
+  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
 ];
 
 function parseRgb(rgb: string): [number, number, number] {
@@ -331,14 +331,31 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
 
       for (const arena of LEARN_ARENAS) {
         await page.goto(arena.path);
-        if (vp.expectPortraitGuard) {
-          await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toBeVisible();
-        } else {
-          await expect(page.locator(`#${ANCHORS.portraitGuard}`)).toHaveCount(0);
-          await expect(page.locator(`#${arena.rootId}`)).toBeVisible();
-          await expect(page.locator(`#${arena.boardId}`)).toBeVisible();
+        await expect(page.locator('#portrait-guard')).toHaveCount(0);
+        await expect(page.locator(`#${arena.rootId}`)).toBeVisible();
+        await expect(page.locator(`#${arena.boardId}`)).toBeVisible();
+        if (vp.isPortrait) {
+          const stack = await page.evaluate(
+            ({ rootId, boardId }) => {
+              const root = document.getElementById(rootId);
+              const panel = root?.querySelector('aside.arena-panel-card');
+              const board = document.getElementById(boardId);
+              return {
+                panelBottom: panel?.getBoundingClientRect().bottom ?? -1,
+                boardTop: board?.getBoundingClientRect().top ?? -1,
+              };
+            },
+            { rootId: arena.rootId, boardId: arena.boardId },
+          );
+          expect(
+            stack.panelBottom,
+            `${arena.name} @ ${vp.name}: panel should sit above board`,
+          ).toBeLessThanOrEqual(stack.boardTop + 1);
         }
-        await assertZeroOverflowAndBounds(page, vp.width === 568 && vp.height === 320);
+        await assertZeroOverflowAndBounds(
+          page,
+          vp.isPortrait || (vp.width === 568 && vp.height === 320),
+        );
       }
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);

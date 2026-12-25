@@ -382,14 +382,15 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
         window.localStorage.setItem('jodachess.boardTheme', themeId);
       }, meta.id);
 
-      // 3 Portrait Guard viewports
+      // 3 Portrait viewports
       for (const vp of PORTRAIT_VIEWPORTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/play?mode=sparring&level=1');
-        const guard = page.locator(`#${ANCHORS.portraitGuard}`);
-        await expect(guard).toBeVisible();
+        await expect(page.locator('#portrait-guard')).toHaveCount(0);
+        const arena = page.locator(`#${ANCHORS.playArena}`);
+        await expect(arena).toBeVisible();
         await page.waitForTimeout(220);
-        const bg = await guard.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+        const bg = await arena.evaluate((el) => window.getComputedStyle(el).backgroundColor);
         expect(bg, `portrait ${meta.id} ${vp.name}`).toBe(hexToRgbString(meta.moodBg));
         await assertZeroOverflow(page);
       }

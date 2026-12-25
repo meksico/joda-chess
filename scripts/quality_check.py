@@ -179,7 +179,6 @@ def _check_single_chessboard_invariant(root: Path) -> list[str]:
 
 REQUIRED_THEME_SCREENS: tuple[str, ...] = (
     "SignInView.tsx",
-    "PortraitGuard.tsx",
     "PlayArenaShell.tsx",
     "LessonCardRunner.tsx",
     "MiniGameArena.tsx",

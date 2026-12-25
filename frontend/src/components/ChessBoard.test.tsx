@@ -332,4 +332,24 @@ describe('ChessBoard', () => {
     expect(b4).toHaveAttribute('data-lesson-highlight', 'true');
     expect(a2).not.toHaveAttribute('data-lesson-highlight');
   });
+
+  it('suppresses internal A/D pill when hideAdPill=true (portrait board strip hoisting)', () => {
+    const { container } = render(
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(ETUDE_2_FEN)}
+        selectedSquare="d5"
+        legalTargets={[]}
+        lastMove={null}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        hideAdPill={true}
+      />,
+    );
+
+    expect(container.querySelector(`#${ANCHORS.playArenaAdPill}`)).not.toBeInTheDocument();
+  });
 });

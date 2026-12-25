@@ -42,9 +42,6 @@ function buildBoardThemeLabels(lang: Lang): Record<BoardThemeId, string> {
 }
 
 export interface CopyDictionary {
-  guardAria: string;
-  guardTitle: string;
-  guardDesc: string;
   signinAria: string;
   signinHeading: string;
   signinSub: string;
@@ -99,6 +96,8 @@ export interface CopyDictionary {
   reactionBarAria: string;
   reactionLabels: Record<FeedbackReaction, string>;
   reactionAriaLabels: Record<FeedbackReaction, string>;
+  reactionMoreAria: string;
+  reactionTrayAria: string;
   deliveryModeLabels: Record<CoachDeliveryMode, string>;
   toggleDeliveryModeAria: string;
   formatDebriefBanner: (deferredCount: number) => string;
@@ -977,10 +976,6 @@ export interface CopyDictionary {
 
 export const COPY: Record<Lang, CopyDictionary> = {
   en: {
-    guardAria: 'Orientation Guard',
-    guardTitle: 'Rotate your phone to landscape',
-    guardDesc:
-      'JodaChess uses a side-by-side board and AI coach layout so you never scroll away from the pieces.',
     signinAria: 'Sign In',
     signinHeading: 'JodaChess — Your Open-Mind AI Coach',
     signinSub:
@@ -1089,6 +1084,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       harder: 'Challenge me harder',
       confusing: 'Confusing',
     },
+    reactionMoreAria: 'More coach comment reactions',
+    reactionTrayAria: 'Choose reaction',
     deliveryModeLabels: {
       live: 'Live',
       debrief: 'Debrief',
@@ -2285,10 +2282,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
   },
   uk: {
-    guardAria: 'Контроль орієнтації екрана',
-    guardTitle: 'Поверніть телефон горизонтально',
-    guardDesc:
-      'JodaChess показує дошку та AI-тренера поруч, щоб ви бачили фігури та підказки без прокрутки.',
     signinAria: 'Вхід у систему',
     signinHeading: 'JodaChess — Ваш відкритий AI-тренер',
     signinSub:
@@ -2397,6 +2390,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       harder: 'Зробити складніше',
       confusing: 'Незрозуміло',
     },
+    reactionMoreAria: 'Інші реакції на коментар тренера',
+    reactionTrayAria: 'Оберіть реакцію',
     deliveryModeLabels: {
       live: 'Наживо',
       debrief: 'Після гри',

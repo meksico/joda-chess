@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 
-const MAX_GUARD_WIDTH = 900;
+export const MAX_PORTRAIT_LAYOUT_WIDTH = 1024;
 
-export function isPortraitViewport(width: number, height: number): boolean {
-  return width <= MAX_GUARD_WIDTH && height > width;
+export function isPortraitLayoutViewport(width: number, height: number): boolean {
+  return width <= MAX_PORTRAIT_LAYOUT_WIDTH && height > width;
 }
 
-export function useLandscapeGuard(): boolean {
-  const [isPortraitBlocked, setIsPortraitBlocked] = useState<boolean>(() =>
-    isPortraitViewport(window.innerWidth, window.innerHeight),
+export function usePortraitLayout(): boolean {
+  const [isPortrait, setIsPortrait] = useState<boolean>(() =>
+    isPortraitLayoutViewport(window.innerWidth, window.innerHeight),
   );
 
   useEffect(() => {
     const syncOrientation = () => {
-      setIsPortraitBlocked(isPortraitViewport(window.innerWidth, window.innerHeight));
+      setIsPortrait(isPortraitLayoutViewport(window.innerWidth, window.innerHeight));
     };
 
     syncOrientation();
@@ -22,7 +22,9 @@ export function useLandscapeGuard(): boolean {
 
     const mediaQuery =
       typeof window.matchMedia === 'function'
-        ? window.matchMedia(`(orientation: portrait) and (max-width: ${MAX_GUARD_WIDTH}px)`)
+        ? window.matchMedia(
+            `(orientation: portrait) and (max-width: ${MAX_PORTRAIT_LAYOUT_WIDTH}px)`,
+          )
         : null;
 
     if (mediaQuery) {
@@ -38,5 +40,5 @@ export function useLandscapeGuard(): boolean {
     };
   }, []);
 
-  return isPortraitBlocked;
+  return isPortrait;
 }
