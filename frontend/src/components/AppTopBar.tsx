@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { DEFAULT_USER_SETTINGS } from '../domain/gamification';
+import { deriveAvatarInitials } from '../domain/hubStats';
 import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import { COPY, type CopyDictionary } from '../shared/i18n';
@@ -54,9 +55,22 @@ export function useAppChrome(): AppChromeContextValue | null {
   return useContext(AppChromeContext);
 }
 
+export type AppTopBarVariant =
+  | 'default'
+  | 'editorial-hub'
+  | 'editorial-roadmap'
+  | 'editorial-game';
+
 export interface AppTopBarProps {
   id?: string;
-  leftSlot: ReactNode;
+  variant?: AppTopBarVariant;
+  leftSlot?: ReactNode;
+  rightSlot?: ReactNode;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  onBack?: () => void;
+  backAriaLabel?: string;
+  showMenuButton?: boolean;
   t?: CopyDictionary;
   lang?: Lang;
   route?: AppRoute;
@@ -99,7 +113,14 @@ function buildRouteKey(route: AppRoute): string {
 
 export function AppTopBar({
   id,
+  variant = 'default',
   leftSlot,
+  rightSlot,
+  title,
+  subtitle,
+  onBack,
+  backAriaLabel,
+  showMenuButton = true,
   t,
   lang,
   route,
@@ -180,8 +201,114 @@ export function AppTopBar({
     effectiveOnNavigate(next);
   };
 
-  return (
-    <>
+  const isEditorial = variant !== 'default';
+  const avatarLabel = effectiveUser.displayName?.trim() || effectiveUser.email;
+  const avatarInitials = deriveAvatarInitials(effectiveUser.displayName, effectiveUser.email);
+
+  const renderHeader = () => {
+    if (variant === 'editorial-hub') {
+      return (
+        <header
+          id={id ?? ANCHORS.appTopbar}
+          data-topbar-variant="editorial-hub"
+          className="arena-topbar editorial-topbar editorial-topbar--hub"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {leftSlot ?? (
+              <>
+                <span className="editorial-brand-mark" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="currentColor"
+                    focusable="false"
+                  >
+                    <path d="M3 18h18v2H3v-2Zm0-11 4.5 4L12 5l4.5 6L21 7l-1.8 9H4.8L3 7Z" />
+                  </svg>
+                </span>
+                <span className="editorial-brand-title">{effectiveT.editorial.brandTitle}</span>
+              </>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <StreakHudPill
+              variant="editorial"
+              t={effectiveT}
+              summary={effectiveSummary}
+              onOpenBadges={() =>
+                effectiveOnNavigate({ name: 'badges', family: 'ALL', rank: 'ALL' })
+              }
+              onOpenSettings={() => effectiveOnOpenSettings?.('schedule')}
+            />
+            <button
+              ref={triggerRef}
+              type="button"
+              data-testid="editorial-avatar-btn"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-controls={ANCHORS.accountMenuPopover}
+              aria-label={effectiveT.editorial.avatarMenuAria(avatarLabel)}
+              className="editorial-avatar-btn"
+            >
+              {avatarInitials}
+            </button>
+          </div>
+        </header>
+      );
+    }
+
+    if (variant === 'editorial-roadmap' || variant === 'editorial-game') {
+      const modifier =
+        variant === 'editorial-roadmap' ? 'editorial-topbar--roadmap' : 'editorial-topbar--game';
+      return (
+        <header
+          id={id ?? ANCHORS.appTopbar}
+          data-topbar-variant={variant}
+          className={`arena-topbar editorial-topbar ${modifier}`}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label={backAriaLabel ?? effectiveT.editorial.backToHubAria}
+                className="editorial-back-btn"
+              >
+                ←
+              </button>
+            )}
+            {leftSlot ?? (
+              <div className="flex min-w-0 flex-col justify-center">
+                {title !== undefined && <div className="editorial-header-title">{title}</div>}
+                {subtitle !== undefined && (
+                  <div className="editorial-header-subtitle">{subtitle}</div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {rightSlot}
+            {showMenuButton && (
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-expanded={menuOpen}
+                aria-controls={ANCHORS.accountMenuPopover}
+                aria-label={effectiveT.accountMenuAria}
+                className="editorial-menu-btn"
+              >
+                ☰
+              </button>
+            )}
+          </div>
+        </header>
+      );
+    }
+
+    return (
       <header id={id ?? ANCHORS.appTopbar} className="arena-topbar compact-arena-hud">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5">{leftSlot}</div>
 
@@ -205,6 +332,12 @@ export function AppTopBar({
           </button>
         </div>
       </header>
+    );
+  };
+
+  return (
+    <>
+      {renderHeader()}
 
       {menuOpen && (
         <div
@@ -212,7 +345,11 @@ export function AppTopBar({
           id={ANCHORS.accountMenuPopover}
           role="dialog"
           aria-label={effectiveT.accountMenuAria}
-          className="arena-popover-card fixed top-[38px] md:top-[48px] right-2 z-40 flex max-h-[calc(100dvh-2.75rem)] w-56 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto rounded-xl p-2.5"
+          className={
+            isEditorial
+              ? 'arena-popover-card editorial-popover fixed top-[56px] right-2 z-40 flex max-h-[calc(100dvh-4rem)] w-56 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto p-2.5'
+              : 'arena-popover-card fixed top-[38px] md:top-[48px] right-2 z-40 flex max-h-[calc(100dvh-2.75rem)] w-56 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto rounded-xl p-2.5'
+          }
         >
           {/* Group 1: Core play & training */}
           <button

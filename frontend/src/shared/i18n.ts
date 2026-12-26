@@ -972,6 +972,15 @@ export interface CopyDictionary {
     loadMoreBtn: string;
     loadingMoreBtn: string;
   };
+  editorial: {
+    brandTitle: string;
+    bottomNavAria: string;
+    tabHub: string;
+    tabRoadmap: string;
+    tabPlay: string;
+    backToHubAria: string;
+    avatarMenuAria: (name: string) => string;
+  };
 }
 
 export const COPY: Record<Lang, CopyDictionary> = {
@@ -2280,6 +2289,15 @@ export const COPY: Record<Lang, CopyDictionary> = {
       loadMoreBtn: 'Load More Games',
       loadingMoreBtn: 'Loading...',
     },
+    editorial: {
+      brandTitle: 'JODA CHESS',
+      bottomNavAria: 'Primary navigation',
+      tabHub: 'HUB',
+      tabRoadmap: 'ROADMAP',
+      tabPlay: 'PLAY',
+      backToHubAria: 'Back to Hub',
+      avatarMenuAria: (name) => `Account Menu (${name})`,
+    },
   },
   uk: {
     signinAria: 'Вхід у систему',
@@ -3586,6 +3604,15 @@ export const COPY: Record<Lang, CopyDictionary> = {
       collapseNotesBtn: 'Згорнути',
       loadMoreBtn: 'Завантажити ще партії',
       loadingMoreBtn: 'Завантаження...',
+    },
+    editorial: {
+      brandTitle: 'JODA CHESS',
+      bottomNavAria: 'Основна навігація',
+      tabHub: 'ХАБ',
+      tabRoadmap: 'КАРТА',
+      tabPlay: 'ГРАТИ',
+      backToHubAria: 'Назад до хабу',
+      avatarMenuAria: (name) => `Меню акаунта (${name})`,
     },
   },
 };

@@ -10,6 +10,7 @@ export interface StreakHudPillProps {
   summary: GamificationSummaryResponse | null;
   onOpenBadges: () => void;
   onOpenSettings: () => void;
+  variant?: 'default' | 'editorial';
 }
 
 export function StreakHudPill({
@@ -17,6 +18,7 @@ export function StreakHudPill({
   summary,
   onOpenBadges,
   onOpenSettings,
+  variant = 'default',
 }: StreakHudPillProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -55,6 +57,7 @@ export function StreakHudPill({
   const fatigueCapReached = summary?.streak.fatigueCapReachedToday ?? false;
   const fatigueWarning = summary?.streak.fatigueWarningActive ?? false;
 
+  const isEditorial = variant === 'editorial';
   const pillAccentClass = fatigueCapReached
     ? 'arena-topbar-pill--danger'
     : fatigueWarning
@@ -62,6 +65,13 @@ export function StreakHudPill({
       : qualifiedToday
         ? 'arena-topbar-pill--success'
         : 'arena-topbar-pill';
+  const editorialModifier = fatigueCapReached
+    ? 'editorial-streak-pill--danger'
+    : fatigueWarning
+      ? 'editorial-streak-pill--warning'
+      : qualifiedToday
+        ? 'editorial-streak-pill--qualified'
+        : '';
 
   const curWidth = Math.max(0, Math.min(100, Math.round(ratio.curriculumPct)));
   const rapWidth = Math.max(0, Math.min(100 - curWidth, Math.round(ratio.rapidPct)));
@@ -78,13 +88,24 @@ export function StreakHudPill({
         aria-controls={ANCHORS.streakHudPopover}
         aria-label={g.streakPillAria(streak, shields)}
         data-qualified={qualifiedToday ? 'true' : 'false'}
-        className={`inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold transition-colors ${pillAccentClass}`}
+        data-variant={isEditorial ? 'editorial' : undefined}
+        className={
+          isEditorial
+            ? `editorial-streak-pill ${editorialModifier}`.trim()
+            : `inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold transition-colors ${pillAccentClass}`
+        }
       >
         <span aria-hidden="true">🔥</span>
         <span>{streak}</span>
-        <span aria-hidden="true" className="text-white/45">
-          ·
-        </span>
+        {isEditorial ? (
+          <span aria-hidden="true" className="editorial-streak-pill__divider">
+            |
+          </span>
+        ) : (
+          <span aria-hidden="true" className="text-white/45">
+            ·
+          </span>
+        )}
         <span aria-hidden="true">🛡️</span>
         <span>{shields}</span>
       </button>
@@ -95,7 +116,11 @@ export function StreakHudPill({
           id={ANCHORS.streakHudPopover}
           role="dialog"
           aria-label={g.streakPopoverTitle}
-          className="arena-popover-card fixed top-10 md:top-12 right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-3rem)] flex-col gap-2 overflow-y-auto rounded-xl p-2.5"
+          className={
+            isEditorial
+              ? 'arena-popover-card editorial-popover fixed top-[56px] right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-4rem)] flex-col gap-2 overflow-y-auto p-2.5'
+              : 'arena-popover-card fixed top-10 md:top-12 right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-3rem)] flex-col gap-2 overflow-y-auto rounded-xl p-2.5'
+          }
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
