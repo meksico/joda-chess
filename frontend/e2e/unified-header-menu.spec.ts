@@ -91,6 +91,7 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
     await page.setViewportSize({ width: 844, height: 390 });
 
     const routes = [
+      '/hub',
       '/play?mode=sparring&level=1',
       '/roadmap?phase=phase_1',
       '/learn/mg_1_1_1?tab=lesson',
@@ -104,7 +105,9 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
     for (const path of routes) {
       await page.goto(path);
       await expect(page.locator('header.arena-topbar')).toHaveCount(1);
-      await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
+      if (path !== '/roadmap?phase=phase_1') {
+        await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
+      }
       const menu = await openAccountMenu(page);
       await expect(menu.getByText(/5D Scorecard/i)).toHaveCount(0);
       await expect(menu.getByText(/demo-game/i)).toHaveCount(0);
@@ -130,15 +133,15 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
       'aria-pressed',
       'true',
     );
-    await expect(page.getByRole('heading', { name: /Дорожня карта навчання/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /ЕТАП 1/i })).toBeVisible();
 
     // Reload and confirm backend hydration keeps Ukrainian
     await page.reload();
-    await expect(page.getByRole('heading', { name: /Дорожня карта навчання/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /ЕТАП 1/i })).toBeVisible();
 
     // Switch back to EN via helper
     await switchMenuLanguage(page, 'en');
-    await expect(page.getByRole('heading', { name: /Curriculum Roadmap/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /PHASE 1/i })).toBeVisible();
 
     // ☰ -> Settings opens Tab 1 (Board & Play)
     const boardModal = await openSettingsFromMenu(page);
@@ -146,7 +149,8 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
     await page.keyboard.press('Escape');
     await expect(boardModal).toHaveCount(0);
 
-    // StreakHudPill -> Schedule opens Tab 2 (Schedule)
+    // StreakHudPill -> Schedule opens Tab 2 (Schedule) on /hub
+    await page.goto('/hub');
     await page.locator(`#${ANCHORS.streakHudPill}`).click();
     await page
       .locator(`#${ANCHORS.streakHudPopover}`)

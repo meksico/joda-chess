@@ -25,10 +25,13 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     // 1. Roadmap Phase 4 -> open IM-4.1.1 Lesson
     await page.goto('/roadmap?phase=phase_4');
     await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toContainText(/IM-4\.1\.1/);
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toHaveAttribute(
+      'data-module-code',
+      'IM-4.1.1',
+    );
     await page
       .locator(`#${ANCHORS.roadmapDrawerModuleCard}`)
-      .getByRole('button', { name: /Lesson/i })
+      .getByRole('button', { name: /PLAY LESSON|PREVIEW LESSON/i })
       .click();
 
     await expect(page).toHaveURL(/\/learn\/im_4_1_1\?tab=lesson/);

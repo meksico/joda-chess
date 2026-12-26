@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
@@ -125,7 +125,9 @@ describe('JodaChess PWA Shell', () => {
 
     // Return to /hub via Account Menu and tap AI SPARRING -> Play
     await user.click(screen.getByRole('button', { name: /account menu/i }));
-    await user.click(screen.getByRole('button', { name: /hub/i }));
+    await user.click(
+      within(document.getElementById('account-menu-popover')!).getByRole('button', { name: /hub/i }),
+    );
     expect(window.location.pathname).toBe('/hub');
     await user.click(document.getElementById('hub-view__sparring-cta')!);
     expect(window.location.pathname).toBe('/play');

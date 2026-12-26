@@ -291,15 +291,15 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
     }
 
     // Spot-check all remaining screen groups under representative themes (lavender light, sand dark)
-    const crossRoutes = [
+    const crossRoutes: ReadonlyArray<{ path: string; anchor: string; isEditorial?: boolean }> = [
       { path: '/learn/mg_1_1_1?tab=lesson', anchor: ANCHORS.learnArena },
-      { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer },
-      { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer },
+      { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
+      { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
       { path: `/scorecard/${gameId}`, anchor: ANCHORS.scorecardView },
       { path: '/profile/badges', anchor: ANCHORS.badgeCabinet },
       { path: '/profile/diary', anchor: ANCHORS.annotatedDiary },
       { path: '/admin/feedback?filter=all', anchor: ANCHORS.adminFeedback },
-    ] as const;
+    ];
 
     for (const meta of [BOARD_THEMES[3], BOARD_THEMES[0]]) {
       await page.addInitScript((themeId) => {
@@ -330,14 +330,28 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
 
         expect(snap.theme, `${route.path} theme`).toBe(meta.id);
         expect(snap.mood, `${route.path} mood`).toBe(meta.moodSurface);
-        expect(snap.mainBg, `${route.path} mainBg`).toBe(hexToRgbString(meta.moodBg));
-        expect(snap.topbarBg, `${route.path} topbarBg`).toBe('rgb(11, 14, 20)');
-        if (snap.primaryBg) {
-          expect(snap.primaryBg, `${route.path} primaryBg`).toBe(hexToRgbString(meta.accent.solid));
-          expect(
-            wcagContrast(snap.primaryFg, snap.primaryBg),
-            `${route.path} contrast`,
-          ).toBeGreaterThanOrEqual(4.5);
+        if (route.isEditorial) {
+          expect(snap.mainBg, `${route.path} mainBg`).toBe(hexToRgbString(meta.editorial.bg));
+          expect(snap.topbarBg, `${route.path} topbarBg`).toBe(hexToRgbString(meta.editorial.bg));
+          if (snap.primaryBg) {
+            expect(snap.primaryBg, `${route.path} primaryBg`).toBe(
+              hexToRgbString(meta.editorial.accent),
+            );
+            expect(
+              wcagContrast(snap.primaryFg, snap.primaryBg),
+              `${route.path} contrast`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        } else {
+          expect(snap.mainBg, `${route.path} mainBg`).toBe(hexToRgbString(meta.moodBg));
+          expect(snap.topbarBg, `${route.path} topbarBg`).toBe('rgb(11, 14, 20)');
+          if (snap.primaryBg) {
+            expect(snap.primaryBg, `${route.path} primaryBg`).toBe(hexToRgbString(meta.accent.solid));
+            expect(
+              wcagContrast(snap.primaryFg, snap.primaryBg),
+              `${route.path} contrast`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
         }
       }
     }

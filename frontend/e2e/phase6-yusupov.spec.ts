@@ -445,22 +445,27 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
       });
     });
 
-    // 1. Inspect Phase 6 Color-Tier Roadmap (Orange, Blue, Green + 9 Books + Graduation indicator)
+    // 1. Inspect Phase 6 Color-Tier Roadmap (Orange, Blue, Green tabs + Graduation drawer)
     await page.goto('/roadmap?phase=phase_6');
-    await expect(page.getByTestId('phase6-graduation-indicator')).toBeVisible();
     await expect(page.getByTestId('phase6-color-tier-strip')).toBeVisible();
+    await page.getByTestId('yusupov-graduation-toggle').click();
+    await expect(page.getByTestId('phase6-graduation-indicator')).toBeVisible();
     await expect(page.locator('[data-color-tier-group="Orange"]')).toBeVisible();
     await expect(page.locator('[data-color-tier-group="Blue"]')).toBeVisible();
     await expect(page.locator('[data-color-tier-group="Green"]')).toBeVisible();
-    await expect(page.locator('[data-book-group]')).toHaveCount(9);
+    await page.getByRole('button', { name: /close graduation drawer/i }).click();
 
-    // Filter to Green Tier -> 3 Green Books (Books 7-9)
+    // Filter to Green Tier -> select YU-6.3.18 tile and open lesson via pinned bottom CTA
     await page.locator('[data-color-tier-filter="Green"]').click();
-    await expect(page.locator('[data-color-tier-group="Orange"]')).toHaveCount(0);
-    await expect(page.locator('[data-book-group]')).toHaveCount(3);
-
-    // Open YU-6.3.18 Grand Graduation lesson & verify dual-gate card
-    await page.getByRole('button', { name: /YU-6\.3\.18.*Open Lesson/i }).click();
+    await page.locator('button[data-module-code="YU-6.3.18"]').click();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toHaveAttribute(
+      'data-module-code',
+      'YU-6.3.18',
+    );
+    await page
+      .locator(`#${ANCHORS.roadmapDrawerModuleCard}`)
+      .getByRole('button', { name: /PLAY LESSON|PREVIEW LESSON/i })
+      .click();
     await expect(page).toHaveURL(/\/learn\/yu_6_3_18\?tab=lesson$/);
     await expect(page.getByTestId('yu6318-grand-grad-card')).toBeVisible();
 
