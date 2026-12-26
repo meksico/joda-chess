@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`13 SP` · Done) — **`336 SP` cumulative** (`336 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) — **`338 SP` cumulative** (`338 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -34,7 +34,8 @@
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
 1. **Active Target:** *None — `v0.10.0` Complete (`13/13 SP` Done; ready for next milestone or Zone C Cloud Run deploy).*
-2. **Last Completed (`DONE` — `13/13 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
+2. **Last Completed (`DONE` — `15/15 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
+   - [`#130`](https://github.com/meksico/JodaChess/issues/130) — **Optimize Portrait Board Width to Near Full-Bleed (`4px` Side Gutter & `175px` Panel Floor) Across All 9 Arenas** (`2 SP`, `P1`, `v0.10.0` — shipped `v0.10.2`)
    - [`#126`](https://github.com/meksico/JodaChess/issues/126) — **Adapt `RoadmapView` & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit** (`5 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.1`)
    - [`#125`](https://github.com/meksico/JodaChess/issues/125) — **Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact `CoachCorner`, Status/A-D Strip & Unified Reaction Tray** (`8 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.0`)
    - [`#120`](https://github.com/meksico/JodaChess/issues/120) — **Roll Out Unified `AppTopBar` & Global `☰` Menu Across All 14 Screens, Harmonize `FatigueBanner` & Run 9-Viewport E2E Audit** (`8 SP`, `P1`, Feature `#118`, `v0.9.0` — shipped `v0.9.1`)
@@ -69,7 +70,7 @@
 | `v0.7.0` | Global Board-Driven Theme System Across All Modules (Option A: Full Palette Harmony) | Single board-driven theme cascade across all 17 screens & 6 global overlays + per-theme WCAG AA accents + static theme guard | 18 | 18 |
 | `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 8 |
 | `v0.9.0` | Unified `AppTopBar`, Global `☰` Menu, 2-Tab Settings & POC Cleanup | Single topbar across 14 screens, global 4-group `☰` menu, 2-tab `SettingsModal`, persisted prefs & etude deprecation | 13 | 13 |
-| `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 13 | 13 |
+| `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Near Full-Bleed Board, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 near full-bleed vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 15 | 15 |
 
 ---
 
@@ -181,6 +182,7 @@
 | [`#124`](https://github.com/meksico/JodaChess/issues/124) | **[FEAT] Mobile Portrait Redesign: Remove Forced Landscape, 2-Part Arena Split, Unified Reactions & Portrait Hubs** | Feature | P1 - High | Σ 13 | DONE | — | v0.10.0 |
 | [`#125`](https://github.com/meksico/JodaChess/issues/125) | Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact CoachCorner, Status/A-D Strip & Unified Reaction Tray *(Parent: #124)* | Story | P1 - High | 8 | DONE | — | v0.10.0 |
 | [`#126`](https://github.com/meksico/JodaChess/issues/126) | Adapt RoadmapView & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit *(Parent: #124)* | Story | P1 - High | 5 | DONE | — | v0.10.0 |
+| [`#130`](https://github.com/meksico/JodaChess/issues/130) | Optimize Portrait Board Width to Near Full-Bleed (4px Side Gutter & 175px Panel Floor) Across All 9 Arenas *(Refs: #124, #125)* | Story | P1 - High | 2 | DONE | — | v0.10.0 |
 
 ---
 
