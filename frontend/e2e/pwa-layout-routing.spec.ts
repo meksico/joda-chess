@@ -12,6 +12,7 @@ const PORTRAIT_VIEWPORTS: readonly ViewportSpec[] = [
   { name: 'SE Portrait', width: 320, height: 568 },
   { name: 'Phone Portrait 375', width: 375, height: 667 },
   { name: 'Phone Portrait 390', width: 390, height: 844 },
+  { name: 'Phone Portrait Safari 393', width: 393, height: 660 },
   { name: 'Tablet Portrait', width: 768, height: 1024 },
 ];
 
@@ -121,8 +122,14 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
         },
       );
 
-      expect(geometry.coachHeight).toBeGreaterThanOrEqual(140);
-      expect(geometry.boardWidth).toBeGreaterThanOrEqual(200);
+      expect(geometry.coachHeight).toBeGreaterThanOrEqual(170);
+      if (vp.width === 320) {
+        expect(geometry.boardWidth).toBeGreaterThanOrEqual(285);
+      } else if (vp.width <= 480) {
+        expect(geometry.boardWidth).toBeGreaterThanOrEqual(vp.width - 12);
+      } else {
+        expect(geometry.boardWidth).toBeGreaterThanOrEqual(200);
+      }
       expect(geometry.boardHeight).toBeGreaterThanOrEqual(200);
       expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.barBottom + 1);
       expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
@@ -130,6 +137,47 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       await assertZeroHorizontalOverflow(page);
     });
   }
+
+  test('renders near full-bleed slab board at iOS Safari 393x660 with zero overflow (#130)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 393, height: 660 });
+    await page.addInitScript(() => {
+      window.localStorage.setItem('jodachess.boardFrame', 'slab');
+    });
+    await page.goto('/play?mode=sparring&level=1');
+
+    const board = page.locator(`#${ANCHORS.playArenaBoard}`);
+    await expect(board).toBeVisible();
+    await expect(board).toHaveAttribute('data-board-frame', 'slab');
+
+    const geometry = await page.evaluate(
+      ({ coachId, boardId, barId }) => {
+        const coach = document.getElementById(coachId)?.getBoundingClientRect();
+        const boardRect = document.getElementById(boardId)?.getBoundingClientRect();
+        const bar = document.getElementById(barId)?.getBoundingClientRect();
+        return {
+          coachHeight: coach?.height ?? 0,
+          boardWidth: boardRect?.width ?? 0,
+          boardTop: boardRect?.top ?? -1,
+          barBottom: bar?.bottom ?? -1,
+          scrollHeight: document.documentElement.scrollHeight,
+          clientHeight: document.documentElement.clientHeight,
+        };
+      },
+      {
+        coachId: ANCHORS.coachCorner,
+        boardId: ANCHORS.playArenaBoard,
+        barId: ANCHORS.playArenaBoardBar,
+      },
+    );
+
+    expect(geometry.boardWidth).toBeGreaterThanOrEqual(381);
+    expect(geometry.coachHeight).toBeGreaterThanOrEqual(170);
+    expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+    expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
+    await assertZeroHorizontalOverflow(page);
+  });
 
   for (const vp of LANDSCAPE_VIEWPORTS) {
     test(`audits zero overflow across all routes at ${vp.name} (${vp.width}x${vp.height})`, async ({

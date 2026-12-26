@@ -340,9 +340,11 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
               const root = document.getElementById(rootId);
               const panel = root?.querySelector('aside.arena-panel-card');
               const board = document.getElementById(boardId);
+              const boardRect = board?.getBoundingClientRect();
               return {
                 panelBottom: panel?.getBoundingClientRect().bottom ?? -1,
-                boardTop: board?.getBoundingClientRect().top ?? -1,
+                boardTop: boardRect?.top ?? -1,
+                boardWidth: boardRect?.width ?? 0,
               };
             },
             { rootId: arena.rootId, boardId: arena.boardId },
@@ -351,6 +353,12 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
             stack.panelBottom,
             `${arena.name} @ ${vp.name}: panel should sit above board`,
           ).toBeLessThanOrEqual(stack.boardTop + 1);
+          if (vp.width <= 480) {
+            expect(
+              stack.boardWidth,
+              `${arena.name} @ ${vp.name}: board should be near full-bleed`,
+            ).toBeGreaterThanOrEqual(vp.width - 12);
+          }
         }
         await assertZeroOverflowAndBounds(
           page,

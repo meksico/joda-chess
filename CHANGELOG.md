@@ -2,6 +2,14 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.10.2] - 2026-12-26
+
+### Changed
+- Implemented `#130` (Milestone `v0.10.0`, Option B — Near Full-Bleed Portrait Chessboard): reduced portrait `.arena-stage` horizontal padding to `4px` and `.arena-board-zone .cboard-stage` horizontal padding to `0` (`8px` top / `2px` bottom) across all 9 board arenas (`frontend/src/index.css`), expanding square touch targets significantly on portrait phones (`REQ-UX-001`, `REQ-UX-013`).
+- Replaced the portrait phone `56%`/`58%` vertical track cap with `@media (orientation: portrait) and (max-width: 600px)` definite tracks (`min(calc(100vw + 12px), calc(100% - 181px))`, or `+ 40px` with `#play-arena__board-bar`) guaranteeing a `175px` minimum Coach/Learn panel floor; widened portrait tablet (`601px–1024px`) caps to `66%`/`68%`.
+- Inset portrait `.cb-val-badge` (`top: 1px; right: 1px`) so `h`-file piece value badges stay cleanly inside `100vw`, and slimmed narrow-phone (`<= 480px`) Tray frame chrome (`4px` pad, `13px` rails, `8px` coords).
+- Expanded `frontend/e2e/pwa-layout-routing.spec.ts` (added `393×660` iOS Safari tray & `slab` checks) and `frontend/e2e/learn-mood-layout.spec.ts` (asserted `boardWidth >= vp.width - 12` across all 8 learn arenas on narrow portrait phones).
+
 ## [0.10.1] - 2026-12-25
 
 ### Deployed

@@ -1701,7 +1701,7 @@ a:focus-visible {
   }
 
   .arena-stage {
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px calc(4px + env(safe-area-inset-bottom, 0px));
     align-items: stretch;
   }
 
@@ -1713,13 +1713,13 @@ a:focus-visible {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     /* Definite bottom track height prevents container-type:size (.cboard-stage) collapse to 0px */
-    grid-template-rows: minmax(0, 1fr) min(calc(100vw - 4px), 56%);
+    grid-template-rows: minmax(0, 1fr) min(calc(min(100vw - 8px, 720px) + 20px), 66%);
     gap: 6px;
     align-items: stretch;
   }
 
   .arena-stage__grid--with-strip {
-    grid-template-rows: minmax(0, 1fr) min(calc(100vw + 26px), 58%);
+    grid-template-rows: minmax(0, 1fr) min(calc(min(100vw - 8px, 720px) + 48px), 68%);
   }
 
   .arena-panel-card {
@@ -1748,7 +1748,12 @@ a:focus-visible {
     flex: 1 1 0%;
     min-height: 0;
     width: 100%;
-    padding: 8px 4px 4px;
+    padding: 8px 0 2px;
+  }
+
+  .cb-val-badge {
+    top: 1px;
+    right: 1px;
   }
 
   .cboard--tray {
@@ -1939,11 +1944,31 @@ a:focus-visible {
   }
 }
 
+@media (orientation: portrait) and (max-width: 600px) {
+  .arena-stage__grid {
+    grid-template-rows: minmax(0, 1fr) min(calc(100vw + 12px), calc(100% - 181px));
+  }
+
+  .arena-stage__grid--with-strip {
+    grid-template-rows: minmax(0, 1fr) min(calc(100vw + 40px), calc(100% - 181px));
+  }
+}
+
 @media (orientation: portrait) and (max-width: 480px) {
   .arena-topbar {
     height: 36px;
     padding: 0 6px;
     gap: 4px;
+  }
+
+  .cboard--tray {
+    --cb-pad-top: 4px;
+    --cb-pad-right: 4px;
+    --cb-rail-w: 13px;
+    --cb-rail-h: 13px;
+    --cb-lip-h: 7px;
+    --cb-coord-fs: 8px;
+    --cb-radius: 4px;
   }
 
   .scorecard-highlights-grid,
