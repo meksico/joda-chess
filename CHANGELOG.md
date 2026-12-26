@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.11.4] - 2026-12-26
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00015-rpp`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.11.4`), `/api/auth/config`, `/manifest.webmanifest` (`start_url: "/hub"`, `orientation: "any"`), `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/`, `/hub`, `/roadmap`, `/play`, `/mistake-vault`, `/profile/diary`, `/profile/badges`, `/admin/feedback`, `/scorecard/demo-game` (`200 text/html`), and `/assets/index-Co5lgFyt.css` (`editorial-shell`, `editorial-play-shell`, `roadmap-zigzag-viewport` live) (`Refs #139`, `REQ-INFRA-001`, `REQ-MLP-001..008`).
+
 ### Added
 - Implemented `#139` (Closes Feature `#134`, Epic `#133`, Milestone `v0.11.0` — Minimalist Editorial Play Arena & Full 9×9 MLP E2E Audit): exported sharp 4-column `CoachActionBar` (`HINT | BACK | RESET | FINISH` in Sparring; `PAUSE | M12 | RESIGN | FINISH` in Rapid) with optional `collapsible` and `hideFooter` props on `CoachCorner.tsx` (`REQ-MLP-007`).
 - Added bilingual `EN`/`UK` editorial Play Arena strings in `frontend/src/shared/i18n.ts` and unit tests covering portrait collapse, blunder auto-expand, Mode/Level popover, Rapid action bar, and desktop layout in `CoachCorner.test.tsx` and `App.test.tsx`.
