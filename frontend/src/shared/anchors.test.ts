@@ -57,6 +57,9 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.roadmapDrawerWoodpeckerStrip).toBe('roadmap-drawer__woodpecker-strip');
     expect(ANCHORS.roadmapDrawerWoodpeckerCycles).toBe('roadmap-drawer__woodpecker-cycles');
     expect(ANCHORS.roadmapDrawerWoodpeckerBottleneck).toBe('roadmap-drawer__woodpecker-bottleneck');
+    expect(ANCHORS.roadmapZigzagViewport).toBe('roadmap-zigzag-viewport');
+    expect(ANCHORS.roadmapWoodpeckerDrawer).toBe('roadmap-drawer__woodpecker-drawer');
+    expect(ANCHORS.roadmapGraduationDrawer).toBe('roadmap-drawer__graduation-drawer');
     expect(ANCHORS.learnArena).toBe('learn-arena');
     expect(ANCHORS.learnArenaBoard).toBe('learn-arena__board');
     expect(ANCHORS.learnArenaArrows).toBe('learn-arena__arrows');

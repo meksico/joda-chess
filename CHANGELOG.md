@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.3] - 2026-12-26
+
+### Added
+- Implemented `#138` (Parent Feature `#134`, Epic `#133`, Milestone `v0.11.0` — 3D Perspective Zigzag Isometric Roadmap, Horizon Scroll Effect, Phase 5/6 Progressive Disclosure Drawers & Anti-CRM Cleanup): added pure geometry domain `frontend/src/domain/roadmapGeometry.ts` + `roadmapGeometry.test.ts` (`[50, 24, 50, 76]` zigzag columns, `62px` row step, dynamic plane heights `1766px` / `1394px`, safe-bounded `is-bg-only` fillers, `computeHorizonTransform`, `getReducedMotionHorizonTransform`, `computeInitialScrollTop`, `resolveNextModuleId`, `formatEditorialPhaseTitle`) (`REQ-MLP-006`).
+- Created `frontend/src/components/RoadmapZigzagMap.tsx` + `RoadmapZigzagMap.test.tsx` rendering `118×118px` extruded 3D diamond tiles (`rotateX(48deg) rotateZ(45deg)`, stacked `box-shadow` slab depth, counter-rotated upright content, layered `.is-selected` ring without CSS `outline`, sharp `NEXT` callout badge, `rAF` horizon perspective with `prefers-reduced-motion: reduce` guard, and safe mobile sizing down to `320px`).
+- Registered `roadmapZigzagViewport`, `roadmapWoodpeckerDrawer`, and `roadmapGraduationDrawer` BEM anchors (`anchors.ts`, `anchors.test.ts`) and added clean bilingual `EN`/`UK` editorial Roadmap copy in `i18n.ts`.
+
+### Changed
+- Refactored `frontend/src/components/RoadmapView.tsx` into pure presentation on frozen `useRoadmapController.ts` (zero edits) inside a `430px` centered `.editorial-column` with `AppTopBar variant="editorial-roadmap"` (`←` to `/hub`, Phase/Elo switcher popover, `X / Y` progress pill), capture-phase `Escape` overlay guard, slim Phase 5 `C1..C7` + `CYCLES & METRICS ▸` drawer, Phase 6 `ORANGE | BLUE | GREEN` book tabs + `GRADUATION ▸` drawer, pinned bottom action bar (`PLAY LESSON →` + `ⓘ` gate info popover), `EditorialBottomNav activeTab="roadmap"`, and zero visible internal dev IDs (`data-module-id`/`data-module-code` preserved) (`REQ-MLP-006`, `REQ-MLP-002`).
+- Removed legacy portrait `#roadmap-drawer__phase-list` horizontal row override from `frontend/src/index.css` and added editorial 3D zigzag styles with short-landscape (`<= 430px` height) compact breakpoints.
+- Updated `RoadmapView.test.tsx` and E2E suites (`roadmap-lessons.spec.ts`, `curriculum-hub-theme.spec.ts`, `phase5-woodpecker.spec.ts`, `phase6-yusupov.spec.ts`, `phase3-endgames.spec.ts`, `phase4-imbalances.spec.ts`, `unified-header-menu.spec.ts`, `full-app-theme-audit.spec.ts`).
+- Bumped unified SemVer to `0.11.3` across all 6 single-source files.
+
 ## [0.11.2] - 2026-12-26
 
 ### Added

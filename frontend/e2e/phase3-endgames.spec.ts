@@ -25,10 +25,13 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     // 1. Roadmap Phase 3 -> open EG-3.1.1 Lesson
     await page.goto('/roadmap?phase=phase_3');
     await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toContainText(/EG-3\.1\.1/);
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toHaveAttribute(
+      'data-module-code',
+      'EG-3.1.1',
+    );
     await page
       .locator(`#${ANCHORS.roadmapDrawerModuleCard}`)
-      .getByRole('button', { name: /Lesson/i })
+      .getByRole('button', { name: /PLAY LESSON|PREVIEW LESSON/i })
       .click();
 
     // 2. Interactive Lesson Card & Micro-check (a5 -> a6)

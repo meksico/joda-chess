@@ -9,7 +9,10 @@ import {
   switchMenuLanguage,
 } from './navHelpers';
 
-test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson Cards (#38)', () => {
+const DEV_ID_RE = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b/;
+const STRK_RE = /\bSTRK-\d+\b/;
+
+test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Lesson Cards (#38, #138)', () => {
   test.beforeEach(async ({ request }) => {
     await resetDevProfilePrefs(request);
   });
@@ -18,7 +21,7 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await resetDevProfilePrefs(request);
   });
 
-  test('navigates /roadmap phases, verifies 6 phases & 4 tiers + Phase 5 playable at v0.4.0 GA, and supports Back/Forward + Escape', async ({
+  test('navigates /roadmap phases via switcher popover, enforces anti-CRM zero dev IDs, and supports Back/Forward + Escape + /hub', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
@@ -28,26 +31,37 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await navigateViaMenu(page, /curriculum roadmap/i);
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
     await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.roadmapZigzagViewport}`)).toBeVisible();
+    await expect(page.getByTestId('roadmap-next-badge')).toBeVisible();
+
+    // Anti-CRM: zero visible dev IDs anywhere inside #roadmap-drawer
+    const p1Text = await page.locator(`#${ANCHORS.roadmapDrawer}`).innerText();
+    expect(p1Text).not.toMatch(DEV_ID_RE);
+    expect(p1Text).not.toMatch(STRK_RE);
+
+    // Selecting a tile updates #roadmap-drawer__module-card
+    await page.locator('button[data-module-code="MG-1.1.3"]').click();
+    await expect(page.locator(`#${ANCHORS.roadmapDrawerModuleCard}`)).toHaveAttribute(
+      'data-module-code',
+      'MG-1.1.3',
+    );
+
+    // Switch to Phase 3 via Phase Switcher popover
+    await page.getByTestId('roadmap-phase-switcher-btn').click();
     await expect(page.locator(`#${ANCHORS.roadmapDrawerPhaseList}`)).toBeVisible();
-
-    // Verify all 6 phases and 4 tiers of Phase 1
-    await expect(page.getByRole('heading', { name: /Tier 1\.1/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Tier 1\.4/i })).toBeVisible();
-
-    // Switch to Phase 3 (active v0.3.0, synced Lucena & Philidor gate)
     await page.getByRole('button', { name: /Phase 3: Endgames/i }).click();
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_3$/);
-    await expect(
-      page.locator(`#${ANCHORS.roadmapDrawerTierList}`).getByText(/EG-3\.3\.6/i).first(),
-    ).toBeVisible();
+    await expect(page.locator('button[data-module-code="EG-3.3.6"]')).toBeAttached();
 
-    // Switch to Phase 5 (playable at v0.4.0 GA, #85: no "Coming in" gating remains)
+    // Switch to Phase 5 (playable at v0.4.0 GA)
+    await page.getByTestId('roadmap-phase-switcher-btn').click();
     await page.getByRole('button', { name: /Phase 5: Woodpecker/i }).click();
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
-    await expect(
-      page.locator(`#${ANCHORS.roadmapDrawerTierList}`).getByText(/WP-5\.1\.1/i).first(),
-    ).toBeVisible();
+    await expect(page.locator('button[data-module-code="WP-5.1.1"]')).toBeAttached();
     await expect(page.getByText(/Coming in v0\.4\.0/i)).toHaveCount(0);
+    const p5Text = await page.locator(`#${ANCHORS.roadmapDrawer}`).innerText();
+    expect(p5Text).not.toMatch(DEV_ID_RE);
+    expect(p5Text).not.toMatch(STRK_RE);
 
     // Browser Back/Forward parity
     await page.goBack();
@@ -58,6 +72,23 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     // Escape closes drawer back to Play Arena
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
+
+    // Back button (←) on editorial-roadmap topbar navigates to /hub
+    await page.goto('/roadmap?phase=phase_1');
+    await page.getByRole('button', { name: /back to hub/i }).click();
+    await expect(page).toHaveURL(/\/hub$/);
+
+    // EditorialBottomNav navigates Roadmap -> Hub cleanly
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'ROADMAP' })
+      .click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'HUB' })
+      .click();
+    await expect(page).toHaveURL(/\/hub$/);
   });
 
   test('completes interactive Lesson Card micro-check (standard + kingless FEN), switches EN/UK, and recovers missing moduleId', async ({
@@ -132,11 +163,12 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
   });
 
-  test('switches Phase 1 to Phase 5 via horizontal scrollable pill bar in portrait (375x667)', async ({
+  test('switches Phase 1 to Phase 5 via phase switcher popover in portrait (375x667)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/roadmap?phase=phase_1');
+    await page.getByTestId('roadmap-phase-switcher-btn').click();
     const phaseList = page.locator(`#${ANCHORS.roadmapDrawerPhaseList}`);
     await expect(phaseList).toBeVisible();
     await phaseList.getByRole('button', { name: /Phase 5: Woodpecker/i }).click();
@@ -167,40 +199,11 @@ test.describe('Curriculum Roadmap Drawer, Deep-Link Routes & Interactive Lesson 
         await expect(page.locator('#portrait-guard')).toHaveCount(0);
         if (path.startsWith('/roadmap')) {
           await expect(page.locator(`#${ANCHORS.roadmapDrawer}`)).toBeVisible();
-          if (vp.isPortrait) {
-            const metrics = await page.evaluate(
-              ({ phaseListId, tierListId }) => {
-                const phaseEl = document.getElementById(phaseListId);
-                const tierEl = document.getElementById(tierListId);
-                const pStyle = phaseEl ? window.getComputedStyle(phaseEl) : null;
-                const pRect = phaseEl?.getBoundingClientRect();
-                const tRect = tierEl?.getBoundingClientRect();
-                return {
-                  flexDirection: pStyle?.flexDirection ?? '',
-                  overflowX: pStyle?.overflowX ?? '',
-                  scrollWidth: phaseEl?.scrollWidth ?? 0,
-                  clientWidth: phaseEl?.clientWidth ?? 0,
-                  phaseLeft: pRect?.left ?? -1,
-                  phaseRight: pRect?.right ?? -1,
-                  phaseBottom: pRect?.bottom ?? -1,
-                  tierTop: tRect?.top ?? -1,
-                  vw: window.innerWidth,
-                };
-              },
-              {
-                phaseListId: ANCHORS.roadmapDrawerPhaseList,
-                tierListId: ANCHORS.roadmapDrawerTierList,
-              },
-            );
-            expect(metrics.flexDirection).toBe('row');
-            expect(metrics.overflowX).toBe('auto');
-            expect(metrics.phaseBottom).toBeLessThanOrEqual(metrics.tierTop + 1);
-            expect(metrics.phaseLeft).toBeGreaterThanOrEqual(-0.5);
-            expect(metrics.phaseRight).toBeLessThanOrEqual(metrics.vw + 0.5);
-            if (vp.width <= 390) {
-              expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
-            }
-          }
+          await expect(page.locator(`#${ANCHORS.roadmapZigzagViewport}`)).toBeVisible();
+          const colWidth = await page
+            .locator('.editorial-column')
+            .evaluate((el) => el.getBoundingClientRect().width);
+          expect(colWidth).toBeLessThanOrEqual(430.5);
         } else {
           await expect(page.locator(`#${ANCHORS.learnArena}`)).toBeVisible();
         }

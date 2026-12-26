@@ -1002,6 +1002,32 @@ export interface CopyDictionary {
     hubRadarEmptyNote: string;
     hubLoadError: string;
     hubRetryBtn: string;
+    roadmapNextBadge: string;
+    roadmapPlayLessonCta: string;
+    roadmapPreviewLessonCta: string;
+    roadmapStatusLabels: Record<ModuleProgressStatus, string>;
+    roadmapPhaseSwitcherAria: string;
+    roadmapPhaseSwitcherTitle: string;
+    roadmapGateInfoAria: string;
+    roadmapMapAria: string;
+    roadmapTileAria: (
+      lessonNumber: number,
+      title: string,
+      statusLabel: string,
+      stars: number,
+    ) => string;
+    roadmapWoodpeckerDrawerBtn: string;
+    roadmapWoodpeckerDrawerClose: string;
+    roadmapWoodpeckerSprintExempt: string;
+    roadmapWoodpeckerSprintExemptNote: string;
+    roadmapWoodpeckerBatchLabel: (batchNum: number, rangeLabel: string) => string;
+    roadmapWoodpeckerBottleneckReDrillBtn: string;
+    roadmapWoodpeckerOutliersReDrillBtn: string;
+    roadmapGraduationDrawerBtn: string;
+    roadmapGraduationDrawerClose: string;
+    roadmapGraduationTitle: string;
+    roadmapGraduationExamLabel: (passed: boolean) => string;
+    roadmapYusupovBooksRange: (start: number, end: number) => string;
   };
 }
 
@@ -2341,6 +2367,36 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubRadarEmptyNote: 'Play your first game to calibrate your live 5D skill breakdown.',
       hubLoadError: 'Could not load curriculum epics right now.',
       hubRetryBtn: 'Retry',
+      roadmapNextBadge: 'NEXT',
+      roadmapPlayLessonCta: 'PLAY LESSON →',
+      roadmapPreviewLessonCta: 'PREVIEW LESSON →',
+      roadmapStatusLabels: {
+        locked: 'LOCKED',
+        unlocked: 'ACTIVE',
+        in_progress: 'ACTIVE',
+        cooldown: 'COOLDOWN',
+        mastered: 'DONE',
+      },
+      roadmapPhaseSwitcherAria: 'Switch curriculum phase',
+      roadmapPhaseSwitcherTitle: 'SELECT PHASE',
+      roadmapGateInfoAria: 'Lesson requirements and stats',
+      roadmapMapAria: '3D isometric curriculum roadmap',
+      roadmapTileAria: (lessonNumber, title, statusLabel, stars) =>
+        `Lesson ${lessonNumber}: ${title} — ${statusLabel}, ${stars} of 3 stars`,
+      roadmapWoodpeckerDrawerBtn: 'CYCLES & METRICS ▸',
+      roadmapWoodpeckerDrawerClose: 'Close cycles drawer',
+      roadmapWoodpeckerSprintExempt: 'Daily Cap Exempt',
+      roadmapWoodpeckerSprintExemptNote:
+        'Cycle 6 & 7 single-day sprints are exempt from the 90-minute daily fatigue credit cap.',
+      roadmapWoodpeckerBatchLabel: (batchNum, rangeLabel) => `Batch ${batchNum} (${rangeLabel})`,
+      roadmapWoodpeckerBottleneckReDrillBtn: 'Slow & Missed Re-Drill',
+      roadmapWoodpeckerOutliersReDrillBtn: 'Outliers (>15s) Drill',
+      roadmapGraduationDrawerBtn: 'GRADUATION ▸',
+      roadmapGraduationDrawerClose: 'Close graduation drawer',
+      roadmapGraduationTitle: 'Mastery Graduation',
+      roadmapGraduationExamLabel: (passed) =>
+        passed ? 'Grand Exam: Passed ✓' : 'Grand Exam: Pending',
+      roadmapYusupovBooksRange: (start, end) => `Books ${start}–${end}`,
     },
   },
   uk: {
@@ -3679,6 +3735,36 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubRadarEmptyNote: 'Зіграйте першу партію, щоб сформувати ваш 5D-профіль.',
       hubLoadError: 'Не вдалося завантажити епіки програми.',
       hubRetryBtn: 'Повторити',
+      roadmapNextBadge: 'ДАЛІ',
+      roadmapPlayLessonCta: 'ПОЧАТИ УРОК →',
+      roadmapPreviewLessonCta: 'ПЕРЕГЛЯД УРОКУ →',
+      roadmapStatusLabels: {
+        locked: 'ЗАБЛОКОВАНО',
+        unlocked: 'АКТИВНИЙ',
+        in_progress: 'АКТИВНИЙ',
+        cooldown: 'ПАУЗА',
+        mastered: 'ПРОЙДЕНО',
+      },
+      roadmapPhaseSwitcherAria: 'Змінити етап програми',
+      roadmapPhaseSwitcherTitle: 'ОБЕРІТЬ ЕТАП',
+      roadmapGateInfoAria: 'Умови проходження та статистика',
+      roadmapMapAria: '3D ізометрична карта уроків',
+      roadmapTileAria: (lessonNumber, title, statusLabel, stars) =>
+        `Урок ${lessonNumber}: ${title} — ${statusLabel}, ${stars} із 3 зірок`,
+      roadmapWoodpeckerDrawerBtn: 'ЦИКЛИ ТА МЕТРИКИ ▸',
+      roadmapWoodpeckerDrawerClose: 'Закрити панель циклів',
+      roadmapWoodpeckerSprintExempt: 'Без денного ліміту',
+      roadmapWoodpeckerSprintExemptNote:
+        'Одноденні спринти Циклів 6 і 7 не обмежені 90-хвилинним денним лімітом втоми.',
+      roadmapWoodpeckerBatchLabel: (batchNum, rangeLabel) => `Батч ${batchNum} (${rangeLabel})`,
+      roadmapWoodpeckerBottleneckReDrillBtn: 'Повтор складних задач',
+      roadmapWoodpeckerOutliersReDrillBtn: 'Повтор повільних (>15с)',
+      roadmapGraduationDrawerBtn: 'ВИПУСК ▸',
+      roadmapGraduationDrawerClose: 'Закрити панель випуску',
+      roadmapGraduationTitle: 'Випуск зі школи майстерності',
+      roadmapGraduationExamLabel: (passed) =>
+        passed ? 'Фінальний іспит: Складено ✓' : 'Фінальний іспит: Очікує',
+      roadmapYusupovBooksRange: (start, end) => `Книги ${start}–${end}`,
     },
   },
 };
