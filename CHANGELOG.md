@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.10.2] - 2026-12-26
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00014-lnw`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.10.2`), `/api/auth/config`, `/manifest.webmanifest` (`orientation: "any"`), `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/play`, `/roadmap`, `/mistake-vault`, `/profile/diary`, `/profile/badges`, `/admin/feedback`, `/scorecard/demo-game` (`200 text/html`), and `/assets/index-C_g0T0xM.css` (Option B `max-width:600px` / `181px` / badge inset rules live) (`Refs #130`, `REQ-INFRA-001`, `REQ-UX-001`, `REQ-UX-013`).
+
 ### Changed
 - Implemented `#130` (Milestone `v0.10.0`, Option B — Near Full-Bleed Portrait Chessboard): reduced portrait `.arena-stage` horizontal padding to `4px` and `.arena-board-zone .cboard-stage` horizontal padding to `0` (`8px` top / `2px` bottom) across all 9 board arenas (`frontend/src/index.css`), expanding square touch targets significantly on portrait phones (`REQ-UX-001`, `REQ-UX-013`).
 - Replaced the portrait phone `56%`/`58%` vertical track cap with `@media (orientation: portrait) and (max-width: 600px)` definite tracks (`min(calc(100vw + 12px), calc(100% - 181px))`, or `+ 40px` with `#play-arena__board-bar`) guaranteeing a `175px` minimum Coach/Learn panel floor; widened portrait tablet (`601px–1024px`) caps to `66%`/`68%`.
