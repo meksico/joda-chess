@@ -200,4 +200,130 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     fireEvent.pointerDown(document.body);
     expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
   });
+
+  it('renders editorial-hub variant with crown mark, sharp StreakHudPill, and square Avatar opening editorial popover (#136)', () => {
+    const onOpenSettings = vi.fn();
+    render(
+      <AppChromeProvider
+        value={{
+          t: COPY.en,
+          lang: 'en',
+          route: { name: 'roadmap', phase: 'phase_1' },
+          user: { ...ADMIN_USER, displayName: 'Eugene Garkavtsev' },
+          gamificationSummary: SUMMARY,
+          lastPlayRoute: { name: 'play', mode: 'sparring', level: 1 },
+          onNavigate: vi.fn(),
+          onSelectLang: vi.fn(),
+          onOpenSettings,
+          onSignOut: vi.fn(),
+        }}
+      >
+        <AppTopBar variant="editorial-hub" />
+      </AppChromeProvider>,
+    );
+
+    const header = document.getElementById(ANCHORS.appTopbar);
+    expect(header).toHaveClass('arena-topbar', 'editorial-topbar', 'editorial-topbar--hub');
+    expect(header).toHaveAttribute('data-topbar-variant', 'editorial-hub');
+    expect(screen.getByText('JODA CHESS')).toBeInTheDocument();
+
+    const streakPill = document.getElementById(ANCHORS.streakHudPill)!;
+    expect(streakPill).toHaveClass('editorial-streak-pill');
+    expect(streakPill).toHaveAttribute('data-variant', 'editorial');
+    expect(streakPill).toHaveTextContent('|');
+
+    fireEvent.click(streakPill);
+    expect(document.getElementById(ANCHORS.streakHudPopover)).toHaveClass('editorial-popover');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.getElementById(ANCHORS.streakHudPopover)).toBeNull();
+
+    const avatarBtn = screen.getByTestId('editorial-avatar-btn');
+    expect(avatarBtn).toHaveTextContent('EG');
+    expect(avatarBtn).toHaveClass('editorial-avatar-btn');
+
+    fireEvent.click(avatarBtn);
+    const menu = document.getElementById(ANCHORS.accountMenuPopover);
+    expect(menu).toHaveClass('editorial-popover');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
+
+    fireEvent.click(avatarBtn);
+    expect(document.getElementById(ANCHORS.accountMenuPopover)).not.toBeNull();
+    fireEvent.pointerDown(document.body);
+    expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
+  });
+
+  it('renders editorial-roadmap and editorial-game variants with back button, title/subtitle, rightSlot, and optional menu toggle (#136)', () => {
+    const onBack = vi.fn();
+    const { rerender } = render(
+      <AppChromeProvider
+        value={{
+          t: COPY.en,
+          lang: 'en',
+          route: { name: 'roadmap', phase: 'phase_1' },
+          user: REGULAR_USER,
+          gamificationSummary: SUMMARY,
+          lastPlayRoute: { name: 'play', mode: 'sparring', level: 1 },
+          onNavigate: vi.fn(),
+          onSelectLang: vi.fn(),
+          onOpenSettings: vi.fn(),
+          onSignOut: vi.fn(),
+        }}
+      >
+        <AppTopBar
+          variant="editorial-roadmap"
+          title="PHASE 1 · MINI-GAMES"
+          subtitle="600–900 Elo"
+          onBack={onBack}
+          rightSlot={<span className="editorial-topbar-badge">12 / 24</span>}
+        />
+      </AppChromeProvider>,
+    );
+
+    const roadmapHeader = document.getElementById(ANCHORS.appTopbar);
+    expect(roadmapHeader).toHaveClass('arena-topbar', 'editorial-topbar', 'editorial-topbar--roadmap');
+    expect(roadmapHeader).toHaveAttribute('data-topbar-variant', 'editorial-roadmap');
+    expect(screen.getByText('PHASE 1 · MINI-GAMES')).toBeInTheDocument();
+    expect(screen.getByText('600–900 Elo')).toBeInTheDocument();
+    expect(screen.getByText('12 / 24')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Hub' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Account Menu' }));
+    expect(document.getElementById(ANCHORS.accountMenuPopover)).toHaveClass('editorial-popover');
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    rerender(
+      <AppChromeProvider
+        value={{
+          t: COPY.en,
+          lang: 'en',
+          route: { name: 'play', mode: 'sparring', level: 1 },
+          user: REGULAR_USER,
+          gamificationSummary: SUMMARY,
+          lastPlayRoute: { name: 'play', mode: 'sparring', level: 1 },
+          onNavigate: vi.fn(),
+          onSelectLang: vi.fn(),
+          onOpenSettings: vi.fn(),
+          onSignOut: vi.fn(),
+        }}
+      >
+        <AppTopBar
+          variant="editorial-game"
+          title="AI SPARRING"
+          subtitle="White to move"
+          onBack={onBack}
+          rightSlot={<span className="editorial-topbar-badge">+0.0</span>}
+          showMenuButton={false}
+        />
+      </AppChromeProvider>,
+    );
+
+    const gameHeader = document.getElementById(ANCHORS.appTopbar);
+    expect(gameHeader).toHaveClass('arena-topbar', 'editorial-topbar', 'editorial-topbar--game');
+    expect(gameHeader).toHaveAttribute('data-topbar-variant', 'editorial-game');
+    expect(screen.getByText('+0.0')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Account Menu' })).not.toBeInTheDocument();
+  });
 });

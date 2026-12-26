@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { BOARD_THEMES } from '../src/shared/boardThemes';
+import { BOARD_THEMES, EDITORIAL_TOKEN_CSS_VARS } from '../src/shared/boardThemes';
 import { assertZeroOverflow, openSettingsFromMenu } from './navHelpers';
 
 const PORTRAIT_VIEWPORTS = [
@@ -18,6 +18,14 @@ const LANDSCAPE_VIEWPORTS = [
   { name: 'Tablet Landscape', width: 1024, height: 768 },
   { name: 'Desktop', width: 1280, height: 800 },
 ] as const;
+
+function normalizeHex(hex: string): string {
+  const upper = hex.trim().toUpperCase();
+  if (/^#[0-9A-F]{3}$/.test(upper)) {
+    return `#${upper[1]}${upper[1]}${upper[2]}${upper[2]}${upper[3]}${upper[3]}`;
+  }
+  return upper;
+}
 
 function hexToRgbString(hex: string): string {
   const clean = hex.replace('#', '');
@@ -240,10 +248,15 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
       await expect(modal).toBeHidden();
       await page.waitForTimeout(420);
 
-      const state = await page.evaluate(() => {
+      const state = await page.evaluate((cssVars) => {
+        const rootStyle = window.getComputedStyle(document.documentElement);
         const shell = document.querySelector('.arena-shell');
         const panel = document.querySelector('.arena-panel-card');
         const primary = document.querySelector('.arena-btn--primary');
+        const editorialTokens: Record<string, string> = {};
+        for (const [key, cssVar] of Object.entries(cssVars)) {
+          editorialTokens[key] = rootStyle.getPropertyValue(cssVar).trim().toUpperCase();
+        }
         return {
           theme: document.documentElement.dataset.boardTheme,
           mood: document.documentElement.dataset.boardMood,
@@ -251,12 +264,18 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
           panelBg: panel ? window.getComputedStyle(panel).backgroundColor : '',
           primaryBg: primary ? window.getComputedStyle(primary).backgroundColor : '',
           primaryFg: primary ? window.getComputedStyle(primary).color : '',
+          editorialTokens,
         };
-      });
+      }, EDITORIAL_TOKEN_CSS_VARS);
 
       expect(state.theme, `theme=${meta.id}`).toBe(meta.id);
       expect(state.mood, `mood=${meta.id}`).toBe(meta.moodSurface);
       expect(state.shellBg, `shellBg=${meta.id}`).toBe(hexToRgbString(meta.moodBg));
+      for (const [key, expectedHex] of Object.entries(meta.editorial)) {
+        expect(normalizeHex(state.editorialTokens[key]), `editorial.${meta.id}.${key}`).toBe(
+          normalizeHex(expectedHex),
+        );
+      }
       const panelLum = relativeLuminance(state.panelBg);
       expect(panelLum, `panelBg parse=${meta.id} raw=${state.panelBg}`).toBeGreaterThanOrEqual(0);
       if (meta.moodSurface === 'light') {

@@ -8,6 +8,7 @@ export const ANCHORS = {
   signinViewCard: 'signin-view__card',
   playArena: 'play-arena',
   appTopbar: 'app-topbar',
+  editorialBottomNav: 'editorial-bottom-nav',
   playArenaHud: 'play-arena__hud',
   playArenaScenarioSelect: 'play-arena__scenario-select',
   playArenaClock: 'play-arena__clock',

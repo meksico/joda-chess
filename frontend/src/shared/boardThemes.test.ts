@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BOARD_FRAME_STORAGE_KEY,
@@ -7,8 +9,10 @@ import {
   BOARD_THEME_STORAGE_KEY,
   DEFAULT_BOARD_FRAME,
   DEFAULT_BOARD_THEME,
+  EDITORIAL_TOKEN_CSS_VARS,
   LUXURY_PIECE_CODES,
   applyBoardStyleToDocument,
+  getEditorialThemeTokens,
   getLuxuryPieceSpriteUrl,
   hydrateBoardStylePreference,
   isBoardFrameMode,
@@ -18,7 +22,21 @@ import {
   readBoardTheme,
   saveBoardStylePreference,
   subscribeBoardStylePreference,
+  type EditorialThemeTokens,
 } from './boardThemes';
+
+function relativeLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(clean.slice(offset, offset + 2), 16) / 255);
+  const linear = channels.map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function wcagContrast(fg: string, bg: string): number {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
 
 afterEach(() => {
   window.localStorage.clear();
@@ -148,5 +166,107 @@ describe('boardThemes (#92)', () => {
       }
     }
     expect(generated).toEqual(LUXURY_PIECE_CODES.map((code) => `/pieces/luxury-satin/${code}.webp`));
+  });
+
+  it('defines all 10 editorial tokens across 9 themes with exact handoff v2 values and WCAG AA contrast (#136)', () => {
+    expect(getEditorialThemeTokens('monochrome')).toEqual({
+      bg: '#FFFFFF',
+      ink: '#111111',
+      surface: '#F7F7F7',
+      muted: '#6E6E6E',
+      border: '#E5E5E5',
+      borderStrong: '#111111',
+      accent: '#111111',
+      accentInk: '#FFFFFF',
+      boardLight: '#FFFFFF',
+      boardDark: '#D6D6D6',
+    });
+    expect(getEditorialThemeTokens('forest')).toEqual({
+      bg: '#F4F8F4',
+      ink: '#172A1A',
+      surface: '#E5EFE6',
+      muted: '#526B56',
+      border: '#C9DBC9',
+      borderStrong: '#2E5E35',
+      accent: '#2E5E35',
+      accentInk: '#FFFFFF',
+      boardLight: '#EEF3DF',
+      boardDark: '#7C9B66',
+    });
+    expect(getEditorialThemeTokens('sand')).toEqual({
+      bg: '#152A27',
+      ink: '#F4F1EA',
+      surface: '#1F3A36',
+      muted: '#9EB3AE',
+      border: '#2D4D48',
+      borderStrong: '#E8C56E',
+      accent: '#E8C56E',
+      accentInk: '#152A27',
+      boardLight: '#EFE2C6',
+      boardDark: '#B88B58',
+    });
+    expect(getEditorialThemeTokens('berry')).toEqual({
+      bg: '#FCF4F7',
+      ink: '#2D1420',
+      surface: '#F4E3E9',
+      muted: '#7A5465',
+      border: '#E5C6D2',
+      borderStrong: '#8B294E',
+      accent: '#8B294E',
+      accentInk: '#FFFFFF',
+      boardLight: '#F9E6EC',
+      boardDark: '#C27A94',
+    });
+
+    const tokenKeys = Object.keys(EDITORIAL_TOKEN_CSS_VARS) as (keyof EditorialThemeTokens)[];
+    expect(tokenKeys).toHaveLength(10);
+
+    const requiredPairs: readonly [keyof EditorialThemeTokens, keyof EditorialThemeTokens][] = [
+      ['ink', 'bg'],
+      ['ink', 'surface'],
+      ['muted', 'bg'],
+      ['muted', 'surface'],
+      ['accentInk', 'accent'],
+      ['accent', 'bg'],
+      ['accent', 'surface'],
+    ];
+
+    for (const id of BOARD_THEME_IDS) {
+      const tokens = getEditorialThemeTokens(id);
+      for (const key of tokenKeys) {
+        expect(tokens[key], `${id}.${key}`).toMatch(/^#[0-9a-f]{6}$/i);
+      }
+      for (const [fg, bg] of requiredPairs) {
+        expect(
+          wcagContrast(tokens[fg], tokens[bg]),
+          `${id} ${fg}/${bg} WCAG AA contrast`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('syncs all 9 editorial token blocks in index.css and preserves .cboard-stage radius carve-out (#136)', () => {
+    const cssPath = path.resolve(process.cwd(), 'src/index.css');
+    const css = fs.readFileSync(cssPath, 'utf8');
+
+    expect(css).toContain(':not(.cboard-stage):not(.cboard-stage *)');
+    expect(css).toContain('border-radius: 0px !important;');
+
+    const entries = Object.entries(EDITORIAL_TOKEN_CSS_VARS) as [
+      keyof EditorialThemeTokens,
+      string,
+    ][];
+
+    for (const id of BOARD_THEME_IDS) {
+      const blockMatch = css.match(new RegExp(`\\[data-board-theme="${id}"\\]\\s*\\{([^}]*)\\}`));
+      expect(blockMatch, `Missing CSS block for ${id}`).not.toBeNull();
+      const body = blockMatch![1];
+      const tokens = getEditorialThemeTokens(id);
+      for (const [key, cssVar] of entries) {
+        const varMatch = body.match(new RegExp(`${cssVar}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
+        expect(varMatch, `Missing ${cssVar} in [data-board-theme="${id}"]`).not.toBeNull();
+        expect(varMatch![1].toUpperCase(), `${id} ${cssVar}`).toBe(tokens[key].toUpperCase());
+      }
+    }
   });
 });

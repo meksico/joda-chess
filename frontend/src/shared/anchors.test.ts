@@ -19,6 +19,7 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
     expect(ANCHORS.signinViewCard).toBe('signin-view__card');
     expect(ANCHORS.playArena).toBe('play-arena');
     expect(ANCHORS.appTopbar).toBe('app-topbar');
+    expect(ANCHORS.editorialBottomNav).toBe('editorial-bottom-nav');
     expect(ANCHORS.playArenaHud).toBe('play-arena__hud');
     expect(ANCHORS.playArenaMaterialBar).toBe('play-arena__material-bar');
     expect(ANCHORS.playArenaCapturedStrip).toBe('play-arena__captured-strip');

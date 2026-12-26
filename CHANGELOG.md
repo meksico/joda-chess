@@ -2,6 +2,20 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.1] - 2026-12-26
+
+### Added
+- Implemented `#136` (Parent Feature `#134`, Epic `#133`, Milestone `v0.11.0` — Editorial Design System, `AppTopBar` Variants & `EditorialBottomNav`): bundled `@fontsource/barlow-condensed` (`600, 700, 800`) and `@fontsource/inter` (`400–800`) offline in `frontend/src/main.tsx` (`REQ-MLP-002`, `REQ-MLP-003`).
+- Added the 9-theme × 10-token editorial schema (`--bg`, `--ink`, `--surface`, `--muted`, `--border`, `--border-strong`, `--accent`, `--accent-ink`, `--board-light`, `--board-dark`) in `frontend/src/shared/boardThemes.ts` (`EditorialThemeTokens`, `EDITORIAL_TOKEN_CSS_VARS`, `getEditorialThemeTokens`) and `frontend/src/index.css` — exact handoff v2 palettes for `monochrome`, `forest`, `sand`, and `berry`, plus WCAG AA (`>= 4.5:1`) mappings for `nordic`, `lavender`, `walnut`, `ochre`, and `obsidian` (`REQ-MLP-003`).
+- Added scoped High-Contrast Editorial styles (`.editorial-shell`, `.editorial-column`, `.editorial-display`, `.editorial-tabular`, `.editorial-popover`) enforcing `border-radius: 0px !important` with an explicit `.cboard-stage` carve-out preserving 3D board art and circular legal-move dots (`REQ-MLP-002`).
+- Created `frontend/src/components/EditorialBottomNav.tsx` (sharp 3-column `HUB | ROADMAP | PLAY` grid with inverted active tab and `hidden` support) + `EditorialBottomNav.test.tsx` (`REQ-MLP-004`).
+- Registered `ANCHORS.editorialBottomNav` and added bilingual `EN`/`UK` `editorial` copy in `frontend/src/shared/i18n.ts`.
+- Extended `boardThemes.test.ts` (handoff exactness, WCAG AA contrast across all 63 pairs, `index.css` token/carve-out sync), `AppTopBar.test.tsx`, `anchors.test.ts`, and `frontend/e2e/full-app-theme-audit.spec.ts` (live 9-theme CSS variable audit).
+
+### Changed
+- Extended `AppTopBar.tsx` with `variant?: 'default' | 'editorial-hub' | 'editorial-roadmap' | 'editorial-game'` (crown mark + `JODA CHESS`, sharp `StreakHudPill` + `32×32px` square initials Avatar opening `#account-menu-popover`, slim back/title/subtitle/rightSlot headers) and `StreakHudPill.tsx` with `variant?: 'default' | 'editorial'` (`32px` sharp `🔥 N | 🛡 N`), leaving `default` rendering unchanged (`REQ-MLP-004`).
+- Bumped unified SemVer to `0.11.1` across all 6 single-source files.
+
 ## [0.11.0] - 2026-12-26
 
 ### Added

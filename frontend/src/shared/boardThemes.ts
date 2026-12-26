@@ -38,6 +38,32 @@ export interface BoardThemeAccent {
   text: string;
 }
 
+export interface EditorialThemeTokens {
+  bg: string;
+  ink: string;
+  surface: string;
+  muted: string;
+  border: string;
+  borderStrong: string;
+  accent: string;
+  accentInk: string;
+  boardLight: string;
+  boardDark: string;
+}
+
+export const EDITORIAL_TOKEN_CSS_VARS = {
+  bg: '--bg',
+  ink: '--ink',
+  surface: '--surface',
+  muted: '--muted',
+  border: '--border',
+  borderStrong: '--border-strong',
+  accent: '--accent',
+  accentInk: '--accent-ink',
+  boardLight: '--board-light',
+  boardDark: '--board-dark',
+} as const;
+
 export interface BoardThemeMeta {
   id: BoardThemeId;
   label: LocalizedText;
@@ -46,6 +72,7 @@ export interface BoardThemeMeta {
   moodBg: string;
   moodSurface: BoardMoodSurface;
   accent: BoardThemeAccent;
+  editorial: EditorialThemeTokens;
 }
 
 export interface BoardStylePreference {
@@ -62,6 +89,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#42776f',
     moodSurface: 'dark',
     accent: { solid: '#e3c26b', onSolid: '#18140b', text: '#f7e6b6' },
+    editorial: {
+      bg: '#152A27',
+      ink: '#F4F1EA',
+      surface: '#1F3A36',
+      muted: '#9EB3AE',
+      border: '#2D4D48',
+      borderStrong: '#E8C56E',
+      accent: '#E8C56E',
+      accentInk: '#152A27',
+      boardLight: '#EFE2C6',
+      boardDark: '#B88B58',
+    },
   },
   {
     id: 'forest',
@@ -71,6 +110,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#d8e6d9',
     moodSurface: 'light',
     accent: { solid: '#2f6b3f', onSolid: '#ffffff', text: '#1f5130' },
+    editorial: {
+      bg: '#F4F8F4',
+      ink: '#172A1A',
+      surface: '#E5EFE6',
+      muted: '#526B56',
+      border: '#C9DBC9',
+      borderStrong: '#2E5E35',
+      accent: '#2E5E35',
+      accentInk: '#FFFFFF',
+      boardLight: '#EEF3DF',
+      boardDark: '#7C9B66',
+    },
   },
   {
     id: 'nordic',
@@ -80,6 +131,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#d3e3f3',
     moodSurface: 'light',
     accent: { solid: '#255885', onSolid: '#ffffff', text: '#1b4469' },
+    editorial: {
+      bg: '#F3F7FB',
+      ink: '#122334',
+      surface: '#E4EEF7',
+      muted: '#4A647D',
+      border: '#C4D7E8',
+      borderStrong: '#255885',
+      accent: '#255885',
+      accentInk: '#FFFFFF',
+      boardLight: '#E7E6CF',
+      boardDark: '#527A9E',
+    },
   },
   {
     id: 'lavender',
@@ -89,6 +152,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#e5e3f1',
     moodSurface: 'light',
     accent: { solid: '#603294', onSolid: '#ffffff', text: '#4c2378' },
+    editorial: {
+      bg: '#F7F5FC',
+      ink: '#231436',
+      surface: '#ECE7F7',
+      muted: '#614E7A',
+      border: '#D4C9EB',
+      borderStrong: '#5B2E91',
+      accent: '#5B2E91',
+      accentInk: '#FFFFFF',
+      boardLight: '#E2E1F3',
+      boardDark: '#947CB5',
+    },
   },
   {
     id: 'walnut',
@@ -98,6 +173,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#e4e1da',
     moodSurface: 'light',
     accent: { solid: '#7a4b29', onSolid: '#ffffff', text: '#5d361b' },
+    editorial: {
+      bg: '#FAF6F0',
+      ink: '#2B1B12',
+      surface: '#EFE7DC',
+      muted: '#6E5645',
+      border: '#DCD0C0',
+      borderStrong: '#6E4122',
+      accent: '#6E4122',
+      accentInk: '#FFFFFF',
+      boardLight: '#F1D9B4',
+      boardDark: '#B68A64',
+    },
   },
   {
     id: 'monochrome',
@@ -107,6 +194,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#f0f0f0',
     moodSurface: 'light',
     accent: { solid: '#27272a', onSolid: '#ffffff', text: '#1f2937' },
+    editorial: {
+      bg: '#FFFFFF',
+      ink: '#111111',
+      surface: '#F7F7F7',
+      muted: '#6E6E6E',
+      border: '#E5E5E5',
+      borderStrong: '#111111',
+      accent: '#111111',
+      accentInk: '#FFFFFF',
+      boardLight: '#FFFFFF',
+      boardDark: '#D6D6D6',
+    },
   },
   {
     id: 'ochre',
@@ -116,6 +215,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#f6edd0',
     moodSurface: 'light',
     accent: { solid: '#8a5e08', onSolid: '#ffffff', text: '#6e4a05' },
+    editorial: {
+      bg: '#FCF9EE',
+      ink: '#2E2208',
+      surface: '#F4ECD2',
+      muted: '#6E5B2B',
+      border: '#E3D4A6',
+      borderStrong: '#7D5406',
+      accent: '#7D5406',
+      accentInk: '#FFFFFF',
+      boardLight: '#F9EDBA',
+      boardDark: '#CA9D38',
+    },
   },
   {
     id: 'berry',
@@ -125,6 +236,18 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#f3d9e4',
     moodSurface: 'light',
     accent: { solid: '#962f5a', onSolid: '#ffffff', text: '#7a2147' },
+    editorial: {
+      bg: '#FCF4F7',
+      ink: '#2D1420',
+      surface: '#F4E3E9',
+      muted: '#7A5465',
+      border: '#E5C6D2',
+      borderStrong: '#8B294E',
+      accent: '#8B294E',
+      accentInk: '#FFFFFF',
+      boardLight: '#F9E6EC',
+      boardDark: '#C27A94',
+    },
   },
   {
     id: 'obsidian',
@@ -134,8 +257,24 @@ export const BOARD_THEMES: readonly BoardThemeMeta[] = [
     moodBg: '#121212',
     moodSurface: 'dark',
     accent: { solid: '#cbd5e1', onSolid: '#0f172a', text: '#e2e8f0' },
+    editorial: {
+      bg: '#111214',
+      ink: '#F1F3F5',
+      surface: '#1C1E21',
+      muted: '#9BA1A6',
+      border: '#2E3136',
+      borderStrong: '#DCE1E7',
+      accent: '#DCE1E7',
+      accentInk: '#111214',
+      boardLight: '#B4B7BC',
+      boardDark: '#6A6D73',
+    },
   },
 ] as const;
+
+export function getEditorialThemeTokens(themeId: BoardThemeId): EditorialThemeTokens {
+  return BOARD_THEME_BY_ID[themeId].editorial;
+}
 
 export const BOARD_THEME_BY_ID: Record<BoardThemeId, BoardThemeMeta> = {
   sand: BOARD_THEMES[0],
