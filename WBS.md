@@ -1,40 +1,46 @@
-# Work Breakdown Structure (WBS) — JodaChess (`v0.1.0` → `v0.7.0`)
+# Work Breakdown Structure (WBS) — JodaChess (`v0.1.0` → `v0.11.0`)
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) — **`338 SP` cumulative** (`338 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`28 SP` · Ready) — **`366 SP` cumulative** (`338 SP` Done, `28 SP` Remaining)
 
 ---
 
 <!-- WBS-SUMMARY-CARD:START -->
 ## 0. Project Executive Summary Card
 
-> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.10.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-25 10:51 UTC`
+> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.11.0`  
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-26 10:58 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `100.0%` (`333 / 333 SP` · `60/60` stories) | **Value Delivery Ratio (`VDR`)** | `79.3%` | `GREEN` |
-| **Active Speed** | `33.1 min/SP` (`1.81 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.0%` | `GREEN` |
+| **Progress (`SP`)** | `█████████░` `92.3%` (`335 / 363 SP` · `61/66` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
+| **Active Speed** | `33.1 min/SP` (`1.81 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.2%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.53/SP` · Loaded TCO `~$0.57/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
-| **Total Spend (TCO)** | `503.25M` tok (`27.03M/471.61M/4.61M`) · `~$185.19` · Cache `94.6%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
+| **Total Spend (TCO)** | `509.05M` tok (`28.12M/476.21M/4.72M`) · `~$187.64` · Cache `94.4%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | ~15.4h · ~$16.07 | **Calibration Source** | `Local (60 stories)` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `223.32M` | `~$74.66` | `40.3%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `160.91M` | `~$72.20` | `39.0%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `73.45M` | `~$21.73` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `45.56M` | `~$16.61` | `9.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`503.25M`** | **`~$185.19`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `223.32M` | `~$74.66` | `39.8%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `160.91M` | `~$72.20` | `38.5%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `73.45M` | `~$21.73` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `51.36M` | `~$19.05` | `10.2%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`509.05M`** | **`~$187.64`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** *None — `v0.10.0` Complete (`13/13 SP` Done; ready for next milestone or Zone C Cloud Run deploy).*
-2. **Last Completed (`DONE` — `15/15 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
+1. **Active Target:** [`#135`](https://github.com/meksico/joda-chess/issues/135) — **Decouple & Lock Down `PlayArena` and `Roadmap` Logic into Controller Hooks, Add Hub Stats Domain Helpers & Read-Only `ApiPort.listGames`** (`5 SP`, `P1`, `READY`, Feature `#134`, Epic `#133`, `v0.11.0`).
+2. **Ready Queue (`v0.11.0` — MLP Editorial UI Core · `28 SP`):**
+   - [`#135`](https://github.com/meksico/joda-chess/issues/135) — Story 1: Logic Lockdown & Baseline (`5 SP`, `P1`, `READY`)
+   - [`#136`](https://github.com/meksico/joda-chess/issues/136) — Story 2: Editorial Design System, `AppTopBar` Variants & `EditorialBottomNav` (`5 SP`, `P1`, `READY`)
+   - [`#137`](https://github.com/meksico/joda-chess/issues/137) — Story 3: Editorial Hub Dashboard (`/hub`), 5D Radar Modal, W/D/L Strip & Shield Epics (`5 SP`, `P1`, `READY`)
+   - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `READY`)
+   - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `READY`)
+3. **Last Completed (`DONE` — `15/15 SP` in `v0.10.0` · `v0.9.0` Complete `13/13 SP`):**
    - [`#130`](https://github.com/meksico/JodaChess/issues/130) — **Optimize Portrait Board Width to Near Full-Bleed (`4px` Side Gutter & `175px` Panel Floor) Across All 9 Arenas** (`2 SP`, `P1`, `v0.10.0` — shipped `v0.10.2`)
    - [`#126`](https://github.com/meksico/JodaChess/issues/126) — **Adapt `RoadmapView` & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit** (`5 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.1`)
    - [`#125`](https://github.com/meksico/JodaChess/issues/125) — **Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact `CoachCorner`, Status/A-D Strip & Unified Reaction Tray** (`8 SP`, `P1`, Feature `#124`, `v0.10.0` — shipped `v0.10.0`)
@@ -71,6 +77,7 @@
 | `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 8 |
 | `v0.9.0` | Unified `AppTopBar`, Global `☰` Menu, 2-Tab Settings & POC Cleanup | Single topbar across 14 screens, global 4-group `☰` menu, 2-tab `SettingsModal`, persisted prefs & etude deprecation | 13 | 13 |
 | `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Near Full-Bleed Board, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 near full-bleed vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 15 | 15 |
+| `v0.11.0` | MLP Editorial UI Core (Logic Lockdown, 9-Theme 10-Token Design System, Hub `/hub`, 3D Zigzag Roadmap & Minimalist Play Arena) | Locked controller hooks, `0px` editorial system (`Barlow Condensed` + `Inter`), `/hub` landing, 3D isometric roadmap & calm Play Arena across 9×9 audit | 28 | 0 |
 
 ---
 
@@ -183,6 +190,13 @@
 | [`#125`](https://github.com/meksico/JodaChess/issues/125) | Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact CoachCorner, Status/A-D Strip & Unified Reaction Tray *(Parent: #124)* | Story | P1 - High | 8 | DONE | — | v0.10.0 |
 | [`#126`](https://github.com/meksico/JodaChess/issues/126) | Adapt RoadmapView & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit *(Parent: #124)* | Story | P1 - High | 5 | DONE | — | v0.10.0 |
 | [`#130`](https://github.com/meksico/JodaChess/issues/130) | Optimize Portrait Board Width to Near Full-Bleed (4px Side Gutter & 175px Panel Floor) Across All 9 Arenas *(Refs: #124, #125)* | Story | P1 - High | 2 | DONE | — | v0.10.0 |
+| [`#133`](https://github.com/meksico/joda-chess/issues/133) | **[EPIC] JodaChess v0.11.0 MLP Editorial UI Core (Design System, Hub, 3D Roadmap & Minimalist Play Arena)** | Epic | P1 - High | Σ 28 | READY | — | v0.11.0 |
+| [`#134`](https://github.com/meksico/joda-chess/issues/134) | **[FEAT] High-Contrast Editorial Chess Core: Logic Lockdown, 9-Theme 10-Token Design System, Hub (/hub), 3D Zigzag Roadmap & Minimalist Play Arena** *(Parent: #133)* | Feature | P1 - High | Σ 28 | READY | — | v0.11.0 |
+| [`#135`](https://github.com/meksico/joda-chess/issues/135) | Decouple & Lock Down PlayArena and Roadmap Logic into Controller Hooks, Add Hub Stats Domain Helpers & Read-Only ApiPort.listGames *(Parent: #134)* | Story | P1 - High | 5 | READY | — | v0.11.0 |
+| [`#136`](https://github.com/meksico/joda-chess/issues/136) | Build High-Contrast Editorial Design System (Barlow Condensed + Inter, 9-Theme 10-Token Schema, 0px Radius), AppTopBar Variants & EditorialBottomNav *(Parent: #134)* | Story | P1 - High | 5 | READY | — | v0.11.0 |
+| [`#137`](https://github.com/meksico/joda-chess/issues/137) | Build Editorial Hub Dashboard (/hub), Hero 5D Skill Index & Radar Modal, W/D/L Stat Strip, Shield-Clipped Epics Carousel & Root Routing *(Parent: #134)* | Story | P1 - High | 5 | READY | — | v0.11.0 |
+| [`#138`](https://github.com/meksico/joda-chess/issues/138) | Build 3D Perspective Zigzag Isometric Roadmap, Horizon Scroll Effect, Phase 5/6 Progressive Disclosure Drawers & Anti-CRM Cleanup *(Parent: #134)* | Story | P1 - High | 8 | READY | — | v0.11.0 |
+| [`#139`](https://github.com/meksico/joda-chess/issues/139) | Refactor PlayArenaShell & CoachCorner to Minimalist Editorial Layout (Portrait Collapsed Coach + Adaptive Desktop) & Run Full 9x9 MLP E2E Audit *(Parent: #134)* | Story | P1 - High | 5 | READY | — | v0.11.0 |
 
 ---
 
