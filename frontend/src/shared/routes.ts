@@ -22,6 +22,7 @@ export type BadgeRankFilter = 'ALL' | 'BRONZE' | 'SILVER' | 'GOLD' | 'MASTER';
 export type WoodpeckerCycleNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type AppRoute =
+  | { name: 'hub'; settings?: 'open' }
   | { name: 'signin' }
   | { name: 'play'; mode: 'sparring'; level: SparringLevel; settings?: 'open' }
   | {
@@ -66,6 +67,7 @@ export type RouteNoticeKey = 'missingGame' | 'missingModule' | 'unknownRoute';
 
 export const ROUTE_PATHS = {
   root: '/',
+  hub: '/hub',
   signin: '/signin',
   play: '/play',
   scorecardBase: '/scorecard',
@@ -123,6 +125,10 @@ export const PHASE_IDS: readonly PhaseId[] = [
   'phase_5',
   'phase_6',
 ] as const;
+
+export const DEFAULT_HUB_ROUTE: AppRoute = {
+  name: 'hub',
+};
 
 export const DEFAULT_PLAY_ROUTE: AppRoute = {
   name: 'play',
@@ -334,6 +340,14 @@ function parseAdminLimit(value: string | null): number | undefined {
 
 export function buildRouteUrl(route: AppRoute): string {
   switch (route.name) {
+    case 'hub': {
+      const params = new URLSearchParams();
+      if (route.settings === 'open') {
+        params.set(QUERY_KEYS.settings, 'open');
+      }
+      const qs = params.toString();
+      return qs ? `${ROUTE_PATHS.hub}?${qs}` : ROUTE_PATHS.hub;
+    }
     case 'signin':
       return ROUTE_PATHS.signin;
     case 'play': {
@@ -454,10 +468,15 @@ export function parseRoute(
   const path = normalizePathname(pathname);
   const params = new URLSearchParams(search);
 
-  if (path === ROUTE_PATHS.root) {
+  if (path === ROUTE_PATHS.root || path === ROUTE_PATHS.hub) {
+    const settings = parseSettingsParam(params.get(QUERY_KEYS.settings));
+    const route: AppRoute = {
+      name: 'hub',
+      ...(settings ? { settings } : {}),
+    };
     return {
-      route: DEFAULT_PLAY_ROUTE,
-      canonicalUrl: buildRouteUrl(DEFAULT_PLAY_ROUTE),
+      route,
+      canonicalUrl: buildRouteUrl(route),
     };
   }
 
@@ -634,8 +653,8 @@ export function parseRoute(
   }
 
   return {
-    route: DEFAULT_PLAY_ROUTE,
+    route: DEFAULT_HUB_ROUTE,
     notice: 'unknownRoute',
-    canonicalUrl: buildRouteUrl(DEFAULT_PLAY_ROUTE),
+    canonicalUrl: buildRouteUrl(DEFAULT_HUB_ROUTE),
   };
 }

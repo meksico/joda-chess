@@ -92,5 +92,43 @@ describe('JodaChess PWA Shell', () => {
 
     await user.click(screen.getByRole('button', { name: /закрити сповіщення/i }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    // Restore English so subsequent tests using the default adapter start clean.
+    await user.click(screen.getByRole('button', { name: /меню акаунта/i }));
+    await user.click(screen.getByRole('button', { name: 'EN' }));
+  });
+
+  it('redirects / to /hub, renders HubView, and navigates to Roadmap and Play (#137)', async () => {
+    window.history.replaceState(null, '', '/');
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/hub');
+    });
+    expect(document.getElementById('hub-view')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'DASHBOARD' })).toBeInTheDocument();
+
+    // Open & close 5D Radar modal
+    await user.click(screen.getByRole('button', { name: /VIEW 5D RADAR/i }));
+    expect(document.getElementById('hub-radar-modal')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(document.getElementById('hub-radar-modal')).toBeNull();
+
+    // Navigate via Epic shield card to Phase 1 Roadmap
+    await waitFor(() => {
+      expect(document.querySelector('[data-phase-id="phase_1"]')).toBeInTheDocument();
+    });
+    await user.click(document.querySelector('[data-phase-id="phase_1"]') as HTMLButtonElement);
+    expect(window.location.pathname).toBe('/roadmap');
+    expect(window.location.search).toBe('?phase=phase_1');
+
+    // Return to /hub via Account Menu and tap AI SPARRING -> Play
+    await user.click(screen.getByRole('button', { name: /account menu/i }));
+    await user.click(screen.getByRole('button', { name: /hub/i }));
+    expect(window.location.pathname).toBe('/hub');
+    await user.click(document.getElementById('hub-view__sparring-cta')!);
+    expect(window.location.pathname).toBe('/play');
+    expect(window.location.search).toBe('?mode=sparring&level=1');
   });
 });

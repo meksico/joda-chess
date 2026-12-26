@@ -5,6 +5,7 @@ import { AdminFeedbackShell } from './components/AdminFeedbackShell';
 import { AnnotatedDiaryView } from './components/AnnotatedDiaryView';
 import { AppChromeProvider } from './components/AppTopBar';
 import { BadgeCabinetView } from './components/BadgeCabinetView';
+import { HubView } from './components/HubView';
 import { LessonCardRunner } from './components/LessonCardRunner';
 import { MistakeVaultView } from './components/MistakeVaultView';
 import { PlayArenaShell } from './components/PlayArenaShell';
@@ -32,6 +33,7 @@ import {
 } from './shared/boardThemes';
 import { COPY } from './shared/i18n';
 import {
+  DEFAULT_HUB_ROUTE,
   DEFAULT_PLAY_ROUTE,
   DEFAULT_ROADMAP_ROUTE,
   type AppRoute,
@@ -336,7 +338,7 @@ export function App({
         setAuthError(null);
         void refreshGamificationSummary();
         if (authState.provider === 'firebase' && route.name === 'signin' && !isSigningIn) {
-          const target = pendingRouteRef.current ?? DEFAULT_PLAY_ROUTE;
+          const target = pendingRouteRef.current ?? DEFAULT_HUB_ROUTE;
           pendingRouteRef.current = null;
           navigate(target, { replace: true });
         }
@@ -454,7 +456,7 @@ export function App({
           ? t.toasts.signedInGoogle(loadedUser.email)
           : t.toasts.signedIn;
       showToast(toastMsg, 'success');
-      const target = pendingRouteRef.current ?? DEFAULT_PLAY_ROUTE;
+      const target = pendingRouteRef.current ?? DEFAULT_HUB_ROUTE;
       pendingRouteRef.current = null;
       navigate(target);
     } catch (err: unknown) {
@@ -585,7 +587,18 @@ export function App({
         />
       ) : (
         <AppChromeProvider value={appChromeValue}>
-          {route.name === 'play' ? (
+          {route.name === 'hub' ? (
+        <HubView
+          t={t}
+          lang={lang}
+          user={user}
+          api={api}
+          gamificationSummary={gamificationSummary}
+          onOpenPhase={(phase) => navigate({ name: 'roadmap', phase })}
+          onOpenRoadmap={() => navigate(DEFAULT_ROADMAP_ROUTE)}
+          onOpenPlay={() => navigate(lastPlayRouteRef.current)}
+        />
+      ) : route.name === 'play' ? (
         <PlayArenaShell
           t={t}
           lang={lang}

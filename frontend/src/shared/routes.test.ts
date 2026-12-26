@@ -4,8 +4,23 @@ import { buildRouteUrl, parseRoute } from './routes';
 describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
   it('parses and builds canonical routes cleanly', () => {
     expect(parseRoute('/', '')).toEqual({
-      route: { name: 'play', mode: 'sparring', level: 1 },
-      canonicalUrl: '/play?mode=sparring&level=1',
+      route: { name: 'hub' },
+      canonicalUrl: '/hub',
+    });
+
+    expect(parseRoute('/hub', '')).toEqual({
+      route: { name: 'hub' },
+      canonicalUrl: '/hub',
+    });
+
+    expect(parseRoute('/hub', '?settings=open')).toEqual({
+      route: { name: 'hub', settings: 'open' },
+      canonicalUrl: '/hub?settings=open',
+    });
+
+    expect(parseRoute('/', '?settings=open')).toEqual({
+      route: { name: 'hub', settings: 'open' },
+      canonicalUrl: '/hub?settings=open',
     });
 
     expect(parseRoute('/signin', '?filter=confusing')).toEqual({
@@ -247,6 +262,9 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
     expect(playParsed.canonicalUrl).not.toContain('phase=');
     expect(playParsed.canonicalUrl).not.toContain('tab=');
 
+    const hubParsed = parseRoute('/hub', '?mode=sparring&phase=phase_2');
+    expect(hubParsed.canonicalUrl).toBe('/hub');
+
     const roadmapParsed = parseRoute('/roadmap', '?phase=phase_2&mode=etude&tab=practice');
     expect(roadmapParsed.canonicalUrl).toBe('/roadmap?phase=phase_2');
 
@@ -269,6 +287,6 @@ describe('routes registry (RULE-ROUTING / RULE-DEEP-LINK)', () => {
 
     const unknown = parseRoute('/does/not/exist', '');
     expect(unknown.notice).toBe('unknownRoute');
-    expect(unknown.canonicalUrl).toBe('/play?mode=sparring&level=1');
+    expect(unknown.canonicalUrl).toBe('/hub');
   });
 });

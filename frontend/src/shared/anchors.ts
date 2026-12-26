@@ -4,6 +4,12 @@
  * and no redundant IDs on child buttons or links.
  */
 export const ANCHORS = {
+  hubView: 'hub-view',
+  hubHeroCard: 'hub-view__hero',
+  hubStatsStrip: 'hub-view__stats',
+  hubEpicsCarousel: 'hub-view__epics',
+  hubSparringCta: 'hub-view__sparring-cta',
+  hubRadarModal: 'hub-radar-modal',
   signinView: 'signin-view',
   signinViewCard: 'signin-view__card',
   playArena: 'play-arena',

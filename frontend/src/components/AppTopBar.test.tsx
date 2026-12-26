@@ -326,4 +326,15 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     expect(screen.getByText('+0.0')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Account Menu' })).not.toBeInTheDocument();
   });
+
+  it('highlights Hub nav item when active route is hub (#137)', () => {
+    const { onNavigate } = renderWithChrome({ name: 'hub' });
+    fireEvent.click(screen.getByRole('button', { name: 'Account Menu' }));
+    const menu = within(document.getElementById(ANCHORS.accountMenuPopover)!);
+    const hubBtn = menu.getByRole('button', { name: /Hub/i });
+    expect(hubBtn).toHaveAttribute('aria-current', 'page');
+    expect(menu.getByRole('button', { name: /^♟️ Play$/i })).not.toHaveAttribute('aria-current');
+    fireEvent.click(hubBtn);
+    expect(onNavigate).toHaveBeenCalledWith({ name: 'hub' });
+  });
 });

@@ -178,6 +178,7 @@ def _check_single_chessboard_invariant(root: Path) -> list[str]:
 
 
 REQUIRED_THEME_SCREENS: tuple[str, ...] = (
+    "HubView.tsx",
     "SignInView.tsx",
     "PlayArenaShell.tsx",
     "LessonCardRunner.tsx",
@@ -260,6 +261,7 @@ def _check_global_theme_shell_invariant(root: Path) -> list[str]:
 
 
 REQUIRED_TOPBAR_SCREENS: tuple[str, ...] = (
+    "HubView.tsx",
     "PlayArenaShell.tsx",
     "LessonCardRunner.tsx",
     "MiniGameArena.tsx",

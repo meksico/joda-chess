@@ -94,6 +94,7 @@ test.describe('Production Monolith Static Serving, API Contracts & Multi-Viewpor
     expect(manifestRes.headers()['cache-control']).toBe('no-cache');
 
     for (const deepPath of [
+      '/hub',
       '/play?mode=sparring&level=1',
       '/play?mode=rapid_training&tc=15%2B10&level=4',
       '/roadmap?phase=phase_4',

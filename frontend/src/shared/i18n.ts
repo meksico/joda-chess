@@ -980,6 +980,28 @@ export interface CopyDictionary {
     tabPlay: string;
     backToHubAria: string;
     avatarMenuAria: (name: string) => string;
+    navHub: string;
+    hubAria: string;
+    hubHeading: string;
+    hubSubtitle: string;
+    hubSkillIndexLabel: string;
+    hubStatusActive: string;
+    hubViewRadarCta: string;
+    hubStatGames: string;
+    hubStatWins: string;
+    hubStatDraws: string;
+    hubStatLosses: string;
+    hubEpicsHeading: string;
+    hubSwipeHint: string;
+    hubPhasePrefix: (order: number) => string;
+    hubProgressLabel: string;
+    hubSparringTitle: string;
+    hubSparringSubtitle: string;
+    hubRadarModalTitle: string;
+    hubRadarCloseAria: string;
+    hubRadarEmptyNote: string;
+    hubLoadError: string;
+    hubRetryBtn: string;
   };
 }
 
@@ -2297,6 +2319,28 @@ export const COPY: Record<Lang, CopyDictionary> = {
       tabPlay: 'PLAY',
       backToHubAria: 'Back to Hub',
       avatarMenuAria: (name) => `Account Menu (${name})`,
+      navHub: 'Hub',
+      hubAria: 'JodaChess Dashboard Hub',
+      hubHeading: 'DASHBOARD',
+      hubSubtitle: 'Structured chess mastery, daily.',
+      hubSkillIndexLabel: 'OVERALL SKILL INDEX',
+      hubStatusActive: 'ACTIVE',
+      hubViewRadarCta: 'VIEW 5D RADAR →',
+      hubStatGames: 'GAMES',
+      hubStatWins: 'WINS',
+      hubStatDraws: 'DRAWS',
+      hubStatLosses: 'LOSSES',
+      hubEpicsHeading: 'CURRICULUM EPICS',
+      hubSwipeHint: 'SWIPE →',
+      hubPhasePrefix: (order) => `PHASE ${order}`,
+      hubProgressLabel: 'Progress',
+      hubSparringTitle: 'AI SPARRING →',
+      hubSparringSubtitle: 'Adaptive engine match • Tactical feedback',
+      hubRadarModalTitle: '5D SKILL RADAR',
+      hubRadarCloseAria: 'Close 5D Radar',
+      hubRadarEmptyNote: 'Play your first game to calibrate your live 5D skill breakdown.',
+      hubLoadError: 'Could not load curriculum epics right now.',
+      hubRetryBtn: 'Retry',
     },
   },
   uk: {
@@ -3613,6 +3657,28 @@ export const COPY: Record<Lang, CopyDictionary> = {
       tabPlay: 'ГРАТИ',
       backToHubAria: 'Назад до хабу',
       avatarMenuAria: (name) => `Меню акаунта (${name})`,
+      navHub: 'Хаб',
+      hubAria: 'Головний дашборд JodaChess',
+      hubHeading: 'ДАШБОРД',
+      hubSubtitle: 'Системна шахова майстерність щодня.',
+      hubSkillIndexLabel: 'ЗАГАЛЬНИЙ ІНДЕКС НАВИЧОК',
+      hubStatusActive: 'АКТИВНИЙ',
+      hubViewRadarCta: 'ПЕРЕГЛЯНУТИ 5D-РАДАР →',
+      hubStatGames: 'ПАРТІЇ',
+      hubStatWins: 'ПЕРЕМОГИ',
+      hubStatDraws: 'НІЧИЇ',
+      hubStatLosses: 'ПОРАЗКИ',
+      hubEpicsHeading: 'ЕПІКИ ПРОГРАМИ',
+      hubSwipeHint: 'ГОРТАЙТЕ →',
+      hubPhasePrefix: (order) => `ЕТАП ${order}`,
+      hubProgressLabel: 'Прогрес',
+      hubSparringTitle: 'AI-СПАРИНГ →',
+      hubSparringSubtitle: 'Адаптивна партія з рушієм • Тактичні підказки',
+      hubRadarModalTitle: '5D-РАДАР НАВИЧОК',
+      hubRadarCloseAria: 'Закрити 5D-радар',
+      hubRadarEmptyNote: 'Зіграйте першу партію, щоб сформувати ваш 5D-профіль.',
+      hubLoadError: 'Не вдалося завантажити епіки програми.',
+      hubRetryBtn: 'Повторити',
     },
   },
 };
