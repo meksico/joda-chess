@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.2] - 2026-12-26
+
+### Added
+- Implemented `#137` (Parent Feature `#134`, Epic `#133`, Milestone `v0.11.0` — Editorial Hub Dashboard, 5D Radar Modal, W/D/L Strip, Shield Epics & Root Routing): added `frontend/src/hooks/useHubController.ts` + `useHubController.test.ts` fetching `getCurriculumPhases()` and `listGames()` in parallel with unmount cancellation, empty-state safety (0 games, no `NaN`), `user.latestScores5d` fallback, EN/UK phase title/summary normalization, and error retry (`REQ-MLP-005`).
+- Built `frontend/src/components/HubView.tsx` + `HubView.test.tsx` in a `430px` centered `.editorial-column` featuring `AppTopBar variant="editorial-hub"`, `DASHBOARD` display header, inverted Hero Skill Card (`OVERALL SKILL INDEX`, `ACTIVE` badge, King SVG silhouette, `VIEW 5D RADAR →` dismissible modal wrapping `RadarChart5D.tsx`), 4-column hairline `GAMES/WINS/DRAWS/LOSSES` strip, snap-scroll two-layer shield-clipped `CURRICULUM EPICS` carousel (`clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%)`), full-width `AI SPARRING →` card with `VS` badge, and `EditorialBottomNav activeTab="hub"` (`REQ-MLP-005`, `REQ-MLP-002`, `REQ-MLP-004`).
+- Registered `hubView`, `hubHeroCard`, `hubStatsStrip`, `hubEpicsCarousel`, `hubSparringCta`, and `hubRadarModal` BEM anchors, added bilingual `EN`/`UK` Hub strings in `i18n.ts`, mapped `--radar-*` tokens inside `.editorial-shell`, and registered `HubView.tsx` in `scripts/quality_check.py`.
+- Added Hub E2E flows and a 9-viewport × 9-theme WCAG AA / `0px`-radius / zero-overflow Hub audit in `frontend/e2e/pwa-layout-routing.spec.ts`.
+
+### Changed
+- Added `/hub` route (`DEFAULT_HUB_ROUTE`), mapped `/` and PWA `manifest.webmanifest` `start_url` to `/hub`, redirected unknown routes and post-sign-in defaults to `/hub`, and added the Hub item to `AppTopBar` menu Group 1.
+- Updated `routes.test.ts`, `anchors.test.ts`, `AppTopBar.test.tsx`, `App.test.tsx`, `auth-signin-gate.spec.ts`, `production-monolith.spec.ts`, and `pwa-layout-routing.spec.ts`.
+- Bumped unified SemVer to `0.11.2` across all 6 single-source files.
+
 ## [0.11.1] - 2026-12-26
 
 ### Added

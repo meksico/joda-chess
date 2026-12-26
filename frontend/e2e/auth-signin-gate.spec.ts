@@ -22,8 +22,8 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
     await expect(page.getByTestId('signin-provider-badge')).toContainText(/offline dev mode/i);
 
     await page.getByRole('button', { name: /continue with google/i }).click();
-    await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
-    await expect(page.locator(`#${ANCHORS.playArena}`)).toBeVisible();
+    await expect(page).toHaveURL(/\/hub$/);
+    await expect(page.locator(`#${ANCHORS.hubView}`)).toBeVisible();
 
     await page.getByRole('button', { name: /account menu/i }).click();
     await page.getByRole('button', { name: /sign out/i }).click();

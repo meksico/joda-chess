@@ -88,6 +88,8 @@ const NOOP = () => {};
 
 function buildRouteKey(route: AppRoute): string {
   switch (route.name) {
+    case 'hub':
+      return 'hub';
     case 'play':
       return route.mode === 'rapid_training'
         ? `play:${route.mode}:${route.tc}:${route.level}`
@@ -183,6 +185,7 @@ export function AppTopBar({
     }
   }, [routeKey]);
 
+  const isHubActive = effectiveRoute.name === 'hub';
   const isPlayActive = effectiveRoute.name === 'play';
   const isRoadmapActive =
     effectiveRoute.name === 'roadmap' || effectiveRoute.name === 'learn';
@@ -352,6 +355,14 @@ export function AppTopBar({
           }
         >
           {/* Group 1: Core play & training */}
+          <button
+            type="button"
+            onClick={() => go({ name: 'hub' })}
+            aria-current={isHubActive ? 'page' : undefined}
+            className={navItemClass(isHubActive)}
+          >
+            🏛️ {effectiveT.editorial.navHub}
+          </button>
           <button
             type="button"
             onClick={() => go(effectiveLastPlay)}

@@ -1,6 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { resetDevProfilePrefs, switchMenuLanguage } from './navHelpers';
+import { BOARD_THEMES } from '../src/shared/boardThemes';
+import {
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+  resetDevProfilePrefs,
+  switchMenuLanguage,
+} from './navHelpers';
 
 interface ViewportSpec {
   name: string;
@@ -24,44 +30,62 @@ const LANDSCAPE_VIEWPORTS: readonly ViewportSpec[] = [
   { name: 'Desktop', width: 1280, height: 800 },
 ];
 
-async function assertZeroHorizontalOverflow(page: Page) {
-  const result = await page.evaluate(() => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
+function hexToRgbString(hex: string): string {
+  const clean = hex.replace('#', '');
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
 
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
+function parseColorChannels(color: string): [number, number, number] {
+  const rgbMatch = color.match(/rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/);
+  if (rgbMatch) {
+    return [Number(rgbMatch[1]) / 255, Number(rgbMatch[2]) / 255, Number(rgbMatch[3]) / 255];
+  }
+  return [-1, -1, -1];
+}
 
-    return {
-      docOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      outOfBounds,
-    };
+function toLinear(channel: number): number {
+  return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+function relativeLuminance(color: string): number {
+  const [r, g, b] = parseColorChannels(color);
+  if (r < 0) {
+    return -1;
+  }
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function wcagContrast(fg: string, bg: string): number {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+async function seedHubGame(
+  request: APIRequestContext,
+  result: 'win' | 'draw' | 'loss',
+  scores5d: { material: number; tactics: number; calculation: number; kingSafety: number; tempo: number },
+): Promise<void> {
+  const res = await request.post('/api/games', {
+    headers: { Authorization: 'Bearer dev:player@jodachess.local' },
+    data: {
+      mode: 'sparring',
+      level: 1,
+      result,
+      movesCount: 18,
+      pgn: '1. e4 e5 2. Nf3 Nc6',
+      scores5d,
+      highlightMove: '2. Nf3',
+      turningPoint: '1... e5',
+      durationSec: 180,
+    },
   });
-
-  expect(result.docOverflow, `scrollWidth=${result.scrollWidth} > clientWidth=${result.clientWidth}`).toBe(
-    false,
-  );
-  expect(result.outOfBounds, JSON.stringify(result.outOfBounds)).toEqual([]);
+  expect(res.status()).toBe(201);
 }
 
 test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
@@ -83,7 +107,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     };
     expect(manifest.display).toBe('standalone');
     expect(manifest.orientation).toBe('any');
-    expect(manifest.start_url).toBe('/play?mode=sparring&level=1');
+    expect(manifest.start_url).toBe('/hub');
   });
 
   for (const vp of PORTRAIT_VIEWPORTS) {
@@ -134,7 +158,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.barBottom + 1);
       expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
       expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
-      await assertZeroHorizontalOverflow(page);
+      await assertZeroOverflow(page);
     });
   }
 
@@ -176,7 +200,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     expect(geometry.coachHeight).toBeGreaterThanOrEqual(170);
     expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
-    await assertZeroHorizontalOverflow(page);
+    await assertZeroOverflow(page);
   });
 
   for (const vp of LANDSCAPE_VIEWPORTS) {
@@ -187,6 +211,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
       for (const path of [
         '/signin',
+        '/hub',
         '/play?mode=sparring&level=1',
         '/play?mode=rapid_training&tc=15%2B10&level=4',
         '/scorecard/demo-game',
@@ -194,7 +219,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       ]) {
         await page.goto(path);
         await expect(page.locator('#portrait-guard')).toHaveCount(0);
-        await assertZeroHorizontalOverflow(page);
+        await assertZeroOverflow(page);
       }
 
       if (vp.width === 568 && vp.height === 320) {
@@ -281,5 +306,186 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(toast).toBeVisible();
     await page.getByRole('button', { name: /закрити сповіщення/i }).click();
     await expect(toast).toHaveCount(0);
+  });
+
+  test('redirects / to /hub, renders empty-state & seeded stats, 5D Radar modal, 6 epics, and sparring CTA (#137)', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/hub$/);
+    await expect(page.locator(`#${ANCHORS.hubView}`)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'DASHBOARD' })).toBeVisible();
+    await expect(page.getByTestId('hub-skill-index')).toBeVisible();
+    const initialSkill = await page.getByTestId('hub-skill-index').textContent();
+    expect(Number.isNaN(Number(initialSkill))).toBe(false);
+
+    // Seed games and reload to assert accurate W/D/L deltas (tolerant of prior memory state)
+    const beforeGames = Number(await page.getByTestId('hub-stat-games').textContent());
+    const beforeWins = Number(await page.getByTestId('hub-stat-wins').textContent());
+    const beforeDraws = Number(await page.getByTestId('hub-stat-draws').textContent());
+    const beforeLosses = Number(await page.getByTestId('hub-stat-losses').textContent());
+
+    await seedHubGame(request, 'win', {
+      material: 80,
+      tactics: 80,
+      calculation: 80,
+      kingSafety: 80,
+      tempo: 80,
+    });
+    await seedHubGame(request, 'draw', {
+      material: 60,
+      tactics: 60,
+      calculation: 60,
+      kingSafety: 60,
+      tempo: 60,
+    });
+    await seedHubGame(request, 'loss', {
+      material: 40,
+      tactics: 40,
+      calculation: 40,
+      kingSafety: 40,
+      tempo: 40,
+    });
+
+    await page.reload();
+    await expect(page.getByTestId('hub-stat-games')).toHaveText(String(beforeGames + 3));
+    await expect(page.getByTestId('hub-stat-wins')).toHaveText(String(beforeWins + 1));
+    await expect(page.getByTestId('hub-stat-draws')).toHaveText(String(beforeDraws + 1));
+    await expect(page.getByTestId('hub-stat-losses')).toHaveText(String(beforeLosses + 1));
+
+    // 5D Radar modal opens & dismisses via Escape, close button, and backdrop
+    const radarTrigger = page.getByRole('button', { name: /VIEW 5D RADAR/i });
+    await radarTrigger.click();
+    const modal = page.locator(`#${ANCHORS.hubRadarModal}`);
+    await expect(modal).toBeVisible();
+    await expect(modal.getByTestId('scorecard-radar-svg')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+
+    await radarTrigger.click();
+    await expect(modal).toBeVisible();
+    await page.getByRole('button', { name: /close 5d radar/i }).click();
+    await expect(modal).toHaveCount(0);
+
+    await radarTrigger.click();
+    await expect(modal).toBeVisible();
+    await modal.click({ position: { x: 4, y: 4 } });
+    await expect(modal).toHaveCount(0);
+
+    // All 6 Epic shield cards navigate to /roadmap?phase=phase_N
+    for (const phaseId of ['phase_1', 'phase_2', 'phase_3', 'phase_4', 'phase_5', 'phase_6']) {
+      await page.goto('/hub');
+      const card = page.locator(`[data-phase-id="${phaseId}"]`);
+      await expect(card).toBeVisible();
+      await card.click();
+      await expect(page).toHaveURL(new RegExp(`/roadmap\\?phase=${phaseId}$`));
+    }
+
+    // Bottom nav PLAY preserves lastPlayRoute; AI SPARRING -> Play navigates to lastPlayRoute
+    await page.goto('/play?mode=rapid_training&tc=10%2B5&level=3');
+    await page.getByRole('button', { name: /account menu/i }).click();
+    await page.getByRole('button', { name: /hub/i }).click();
+    await expect(page).toHaveURL(/\/hub$/);
+    await page.locator(`#${ANCHORS.hubSparringCta}`).click();
+    await expect(page).toHaveURL(/\/play\?mode=rapid_training&tc=10%2B5&level=3$/);
+
+    await page.goto('/hub');
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'ROADMAP' })
+      .click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
+  });
+
+  test('audits HubView across all 9 viewports and all 9 themes with WCAG AA & 0px radius (#137)', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.goto('/hub');
+    await expect(page.locator(`#${ANCHORS.hubView}`)).toBeVisible();
+    await expect(page.locator('[data-phase-id="phase_1"]')).toBeVisible();
+
+    for (const meta of BOARD_THEMES) {
+      await page.evaluate((themeId) => {
+        window.localStorage.setItem('jodachess.boardTheme', themeId);
+        document.documentElement.dataset.boardTheme = themeId;
+        document.documentElement.dataset.boardMood =
+          themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+      }, meta.id);
+
+      const vp = NINE_VIEWPORTS[BOARD_THEMES.indexOf(meta) % NINE_VIEWPORTS.length];
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.waitForTimeout(420);
+
+      const styles = await page.evaluate(
+        ({ hubId, heroId, navId }) => {
+          const hub = document.getElementById(hubId);
+          const hero = document.getElementById(heroId);
+          const activeTab = document.querySelector(`#${navId} .editorial-bottom-nav__tab--active`);
+          const hubStyle = hub ? window.getComputedStyle(hub) : null;
+          const heroStyle = hero ? window.getComputedStyle(hero) : null;
+          const tabStyle = activeTab ? window.getComputedStyle(activeTab) : null;
+          return {
+            hubBg: hubStyle?.backgroundColor ?? '',
+            hubInk: hubStyle?.color ?? '',
+            heroBg: heroStyle?.backgroundColor ?? '',
+            heroFg: heroStyle?.color ?? '',
+            heroRadius: heroStyle?.borderRadius ?? '',
+            tabBg: tabStyle?.backgroundColor ?? '',
+            tabFg: tabStyle?.color ?? '',
+            tabRadius: tabStyle?.borderRadius ?? '',
+          };
+        },
+        {
+          hubId: ANCHORS.hubView,
+          heroId: ANCHORS.hubHeroCard,
+          navId: ANCHORS.editorialBottomNav,
+        },
+      );
+
+      expect(styles.hubBg, `hubBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.bg));
+      expect(styles.heroBg, `heroBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
+      expect(styles.heroFg, `heroFg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accentInk));
+      expect(styles.heroRadius, `heroRadius=${meta.id}`).toBe('0px');
+      expect(styles.tabBg, `tabBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
+      expect(styles.tabFg, `tabFg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accentInk));
+      expect(styles.tabRadius, `tabRadius=${meta.id}`).toBe('0px');
+      expect(wcagContrast(styles.hubInk, styles.hubBg), `hub contrast=${meta.id}`).toBeGreaterThanOrEqual(4.5);
+      expect(wcagContrast(styles.heroFg, styles.heroBg), `hero contrast=${meta.id}`).toBeGreaterThanOrEqual(4.5);
+      await assertZeroOverflow(page, {
+        checkVertical: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+      });
+    }
+
+    // Verify all 9 viewports cleanly under monochrome light + sand dark
+    for (const themeId of ['monochrome', 'sand'] as const) {
+      await page.evaluate((id) => {
+        window.localStorage.setItem('jodachess.boardTheme', id);
+        document.documentElement.dataset.boardTheme = id;
+        document.documentElement.dataset.boardMood = id === 'sand' ? 'dark' : 'light';
+      }, themeId);
+      for (const vp of NINE_VIEWPORTS) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.waitForTimeout(50);
+        await assertZeroOverflow(page, {
+          checkVertical: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+        });
+      }
+    }
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 });

@@ -15,6 +15,12 @@ describe('ANCHORS registry (RULE-BEM-ID)', () => {
   });
 
   it('includes all canonical structural landmarks from ARCHITECTURE.md', () => {
+    expect(ANCHORS.hubView).toBe('hub-view');
+    expect(ANCHORS.hubHeroCard).toBe('hub-view__hero');
+    expect(ANCHORS.hubStatsStrip).toBe('hub-view__stats');
+    expect(ANCHORS.hubEpicsCarousel).toBe('hub-view__epics');
+    expect(ANCHORS.hubSparringCta).toBe('hub-view__sparring-cta');
+    expect(ANCHORS.hubRadarModal).toBe('hub-radar-modal');
     expect(ANCHORS.signinView).toBe('signin-view');
     expect(ANCHORS.signinViewCard).toBe('signin-view__card');
     expect(ANCHORS.playArena).toBe('play-arena');
