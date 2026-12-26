@@ -1,0 +1,343 @@
+import { expect, test } from '@playwright/test';
+import { ANCHORS } from '../src/shared/anchors';
+import { BOARD_THEMES } from '../src/shared/boardThemes';
+import { assertZeroOverflow, NINE_VIEWPORTS, resetDevProfilePrefs } from './navHelpers';
+
+function hexToRgbString(hex: string): string {
+  const clean = hex.replace('#', '');
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function parseColorChannels(color: string): [number, number, number] {
+  const rgbMatch = color.match(/rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/);
+  if (rgbMatch) {
+    return [Number(rgbMatch[1]) / 255, Number(rgbMatch[2]) / 255, Number(rgbMatch[3]) / 255];
+  }
+  return [-1, -1, -1];
+}
+
+function toLinear(channel: number): number {
+  return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+function relativeLuminance(color: string): number {
+  const [r, g, b] = parseColorChannels(color);
+  if (r < 0) {
+    return -1;
+  }
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function wcagContrast(fg: string, bg: string): number {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const DEV_ID_PATTERN = /\b(?:MG|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+
+test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test('verifies / -> /hub -> /roadmap -> /play flow, editorial headers, bottom nav visibility, 3D board art & zero dev IDs', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/hub$/);
+    await expect(page.locator(`#${ANCHORS.appTopbar}`)).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-hub',
+    );
+    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toBeVisible();
+    expect(await page.locator(`#${ANCHORS.hubView}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'ROADMAP' })
+      .click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
+    await expect(page.locator(`#${ANCHORS.appTopbar}`)).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-roadmap',
+    );
+    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toBeVisible();
+    expect(await page.locator(`#${ANCHORS.roadmapDrawer}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'PLAY' })
+      .click();
+    await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
+    await expect(page.locator(`#${ANCHORS.playArenaHud}`)).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-game',
+    );
+    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
+    expect(await page.locator(`#${ANCHORS.playArena}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+
+    // Mode/level popover opens, exposes scenario select & Lv cycler, and closes on Escape
+    await page.getByTestId('play-mode-switcher-btn').click();
+    const popover = page.getByTestId('play-mode-popover');
+    await expect(popover).toBeVisible();
+    await expect(popover.locator(`#${ANCHORS.playArenaScenarioSelect}`)).toHaveValue('sparring');
+    await expect(popover.getByRole('button', { name: /cycle difficulty/i })).toHaveText('Lv1');
+    await page.keyboard.press('Escape');
+    await expect(popover).toHaveCount(0);
+
+    // 12 luxury satin WebP pieces & .cboard-stage circular legal dots carve-out preserved
+    const pieceMetrics = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img.piece-img'));
+      return {
+        count: imgs.length,
+        allLoaded: imgs.every(
+          (img) => img.complete && img.naturalWidth === 216 && img.naturalHeight === 324,
+        ),
+      };
+    });
+    expect(pieceMetrics.count).toBe(32);
+    expect(pieceMetrics.allLoaded).toBe(true);
+
+    await page.getByRole('button', { name: 'e2' }).click();
+    const dotRadius = await page.evaluate(() => {
+      const dot = document.querySelector<HTMLElement>('.cb-legal-dot');
+      return dot ? window.getComputedStyle(dot).borderRadius : '';
+    });
+    expect(dotRadius).not.toBe('0px');
+    await page.keyboard.press('Escape');
+
+    // Back arrow returns to /hub
+    await page.getByRole('button', { name: /back to hub/i }).click();
+    await expect(page).toHaveURL(/\/hub$/);
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('collapses COACH NOTE on portrait mobile, auto-expands on live blunder, and switches Sparring/Rapid 4-col action bars', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/play?mode=sparring&level=3');
+
+    const toggle = page.getByTestId('coach-note-toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toHaveCount(0);
+    await expect(page.getByTestId('play-eval-badge')).toHaveText('+0.0');
+    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
+
+    // Status strip & Sparring 4-col bar
+    const boardBar = page.locator(`#${ANCHORS.playArenaBoardBar}`);
+    await expect(boardBar).toContainText('White to move');
+    await expect(boardBar).toContainText('Mat: 0');
+    await expect(boardBar).toContainText('Move 1');
+
+    const footer = page.locator(`#${ANCHORS.coachCornerFooter}`);
+    for (const label of ['Hint', 'Back', 'Reset', 'Finish']) {
+      await expect(footer.getByRole('button', { name: label })).toBeVisible();
+    }
+
+    // Manual toggle open / close
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Play 1. e4 then blunder 2. Ba6 -> COACH NOTE auto-expands
+    await page.getByRole('button', { name: 'e2' }).click();
+    await page.getByRole('button', { name: 'e4' }).click();
+    await expect(page.getByTestId('play-move-counter')).toContainText(/Move 2|Move 1/, {
+      timeout: 15_000,
+    });
+    await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: 'f1' }).click();
+    await page.getByRole('button', { name: 'a6' }).click();
+
+    await expect(page.locator(`#${ANCHORS.coachCornerBlunderAlert}`)).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await assertZeroOverflow(page, { checkVertical: true });
+
+    // Rewind via Back button in 4-col footer
+    await footer.getByRole('button', { name: 'Back' }).click();
+    await expect(page.locator(`#${ANCHORS.coachCornerBlunderAlert}`)).toHaveCount(0);
+
+    // Switch to Rapid via popover -> verify Rapid 4-col action bar + clock
+    await page.getByTestId('play-mode-switcher-btn').click();
+    await page.locator(`#${ANCHORS.playArenaScenarioSelect}`).selectOption('rapid:15+10');
+    await expect(page).toHaveURL(/mode=rapid_training&tc=15%2B10/);
+    await expect(page.locator(`#${ANCHORS.playArenaClock}`)).toBeVisible();
+    await expect(footer.getByRole('button', { name: /pause/i })).toBeVisible();
+    await expect(page.getByTestId('rapid-move12-toggle')).toBeVisible();
+    await expect(footer.getByRole('button', { name: /resign/i })).toBeVisible();
+    await expect(footer.getByRole('button', { name: 'Finish' })).toBeVisible();
+    await assertZeroOverflow(page, { checkVertical: true });
+  });
+
+  test('renders adaptive 2-column editorial desktop stage at 1280x800 with 380px zero-radius COACH NOTE', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/play?mode=sparring&level=1');
+
+    await expect(page.locator(`#${ANCHORS.playArena}`)).toHaveAttribute(
+      'data-play-layout',
+      'desktop',
+    );
+    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
+    await expect(page.getByTestId('coach-note-toggle')).toHaveCount(0);
+    await expect(page.locator(`#${ANCHORS.coachCorner}`)).toHaveAttribute(
+      'data-coach-expanded',
+      'true',
+    );
+
+    const geometry = await page.evaluate(
+      ({ hudId, boardId, coachId }) => {
+        const hudRect = document.getElementById(hudId)!.getBoundingClientRect();
+        const boardRect = document.getElementById(boardId)!.getBoundingClientRect();
+        const coachEl = document.getElementById(coachId)!;
+        const coachRect = coachEl.getBoundingClientRect();
+        const coachRadius = window.getComputedStyle(coachEl).borderRadius;
+        return {
+          hudWidth: hudRect.width,
+          boardRight: boardRect.right,
+          coachLeft: coachRect.left,
+          coachWidth: coachRect.width,
+          coachRadius,
+        };
+      },
+      {
+        hudId: ANCHORS.playArenaHud,
+        boardId: ANCHORS.playArenaBoard,
+        coachId: ANCHORS.coachCorner,
+      },
+    );
+
+    expect(geometry.hudWidth).toBeLessThanOrEqual(1122);
+    expect(geometry.boardRight).toBeLessThan(geometry.coachLeft);
+    expect(geometry.coachWidth).toBeGreaterThanOrEqual(360);
+    expect(geometry.coachWidth).toBeLessThanOrEqual(400);
+    expect(geometry.coachRadius).toBe('0px');
+    await assertZeroOverflow(page);
+  });
+
+  test('audits /hub, /roadmap, and /play across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    const coreRoutes = [
+      { path: '/hub', anchor: ANCHORS.hubView, chromeSelector: `#${ANCHORS.hubHeroCard}` },
+      {
+        path: '/roadmap?phase=phase_1',
+        anchor: ANCHORS.roadmapDrawer,
+        chromeSelector: `#${ANCHORS.roadmapDrawerModuleCard}`,
+      },
+      {
+        path: '/play?mode=sparring&level=1',
+        anchor: ANCHORS.playArena,
+        chromeSelector: `#${ANCHORS.coachCornerFooter}`,
+      },
+    ] as const;
+
+    for (const route of coreRoutes) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route.path);
+      await expect(page.locator(`#${route.anchor}`)).toBeVisible();
+      await page.addStyleTag({
+        content: '*, *::before, *::after { transition: none !important; }',
+      });
+
+      for (const vp of NINE_VIEWPORTS) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+
+        for (const meta of BOARD_THEMES) {
+          await page.evaluate((themeId) => {
+            window.localStorage.setItem('jodachess.boardTheme', themeId);
+            document.documentElement.dataset.boardTheme = themeId;
+            document.documentElement.dataset.boardMood =
+              themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+          }, meta.id);
+
+          const snap = await page.evaluate(
+            ({ anchorId, chromeSel }) => {
+              const root = document.getElementById(anchorId);
+              const primary = root?.querySelector('.arena-btn--primary');
+              const chrome = document.querySelector(chromeSel);
+              const rootStyle = root ? window.getComputedStyle(root) : null;
+              const primaryStyle = primary ? window.getComputedStyle(primary) : null;
+              const chromeStyle = chrome ? window.getComputedStyle(chrome) : null;
+              return {
+                bg: rootStyle?.backgroundColor ?? '',
+                ink: rootStyle?.color ?? '',
+                primaryBg: primaryStyle?.backgroundColor ?? '',
+                primaryFg: primaryStyle?.color ?? '',
+                chromeRadius: chromeStyle?.borderRadius ?? '',
+              };
+            },
+            { anchorId: route.anchor, chromeSel: route.chromeSelector },
+          );
+
+          const label = `${route.path} | ${vp.name} | ${meta.id}`;
+          expect(snap.bg, `bg ${label}`).toBe(hexToRgbString(meta.editorial.bg));
+          expect(snap.ink, `ink ${label}`).toBe(hexToRgbString(meta.editorial.ink));
+          expect(wcagContrast(snap.ink, snap.bg), `body contrast ${label}`).toBeGreaterThanOrEqual(
+            4.5,
+          );
+          if (snap.primaryBg) {
+            expect(snap.primaryBg, `primaryBg ${label}`).toBe(
+              hexToRgbString(meta.editorial.accent),
+            );
+            expect(snap.primaryFg, `primaryFg ${label}`).toBe(
+              hexToRgbString(meta.editorial.accentInk),
+            );
+            expect(
+              wcagContrast(snap.primaryFg, snap.primaryBg),
+              `cta contrast ${label}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+          expect(snap.chromeRadius, `radius ${label}`).toBe('0px');
+          await assertZeroOverflow(page, { checkVertical });
+        }
+      }
+    }
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+});

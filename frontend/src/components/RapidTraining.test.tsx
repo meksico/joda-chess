@@ -197,13 +197,15 @@ describe('Live Rapid Training Mode (#52)', () => {
     expect(clock).toHaveAttribute('data-time-control', '15+10');
     expect(clock).toHaveTextContent('15:00');
 
-    // Cycle Lv4 -> Lv5 -> Lv6 -> Lv7 -> Lv8 -> Lv1
+    // Cycle Lv4 -> Lv5 -> Lv6 -> Lv7 -> Lv8 -> Lv1 via mode/level popover (#139)
+    await user.click(screen.getByTestId('play-mode-switcher-btn'));
     const levelBtn = screen.getByRole('button', { name: /cycle rapid opponent level/i });
     expect(levelBtn).toHaveTextContent('Lv4');
     for (const expected of ['Lv5', 'Lv6', 'Lv7', 'Lv8', 'Lv1']) {
       await user.click(levelBtn);
       expect(levelBtn).toHaveTextContent(expected);
     }
+    await user.keyboard('{Escape}');
     expect(window.location.search).toContain('level=1');
 
     // Switch 15+10 -> 10+5 via time control button

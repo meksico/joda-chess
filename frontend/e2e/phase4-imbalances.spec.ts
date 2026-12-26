@@ -235,11 +235,13 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await expect(triggerSelect).toBeVisible();
     await triggerSelect.selectOption('10');
 
+    await page.getByTestId('play-mode-switcher-btn').click();
     const levelBtn = page.getByRole('button', { name: /cycle rapid opponent level/i });
     for (let step = 0; step < 5; step += 1) {
       await levelBtn.click();
     }
     await expect(levelBtn).toHaveText('Lv1');
+    await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/level=1.*checkin=move12/);
 
     // Play 10 legal moves cleanly against live Stockfish WASM

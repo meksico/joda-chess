@@ -31,6 +31,7 @@ test.describe('Stockfish 19 WASM Web Worker & Tactical Analyzer E2E', () => {
 
     await page.getByRole('button', { name: /dismiss notification/i }).click();
 
+    await page.getByTestId('play-mode-switcher-btn').click();
     await page.getByLabel(/select game mode/i).selectOption('rapid:15+10');
     await expect(page).toHaveURL(/mode=rapid_training&tc=15%2B10/);
 

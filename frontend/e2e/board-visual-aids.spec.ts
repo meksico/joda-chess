@@ -168,8 +168,8 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
             const boardRect = board?.getBoundingClientRect();
             return {
               insideBar: Boolean(bar && pill && bar.contains(pill)),
-              pillBottom: pillRect?.bottom ?? -1,
-              boardTop: boardRect?.top ?? -1,
+              pillTop: pillRect?.top ?? -1,
+              boardBottom: boardRect?.bottom ?? -1,
             };
           },
           {
@@ -178,8 +178,8 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
             barId: ANCHORS.playArenaBoardBar,
           },
         );
-        expect(placement.insideBar, 'A/D pill should mount inside portrait board strip').toBe(true);
-        expect(placement.pillBottom).toBeLessThanOrEqual(placement.boardTop + 1);
+        expect(placement.insideBar, 'A/D pill should mount inside portrait status strip').toBe(true);
+        expect(placement.pillTop).toBeGreaterThanOrEqual(placement.boardBottom - 1);
       }
 
       await assertZeroOverflow(page, vp.checkVertical);
@@ -344,10 +344,10 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
     };
 
     const cases = [
-      { theme: 'forest', mood: 'light', bg: 'rgb(216, 230, 217)' },
-      { theme: 'nordic', mood: 'light', bg: 'rgb(211, 227, 243)' },
-      { theme: 'sand', mood: 'dark', bg: 'rgb(66, 119, 111)' },
-      { theme: 'obsidian', mood: 'dark', bg: 'rgb(18, 18, 18)' },
+      { theme: 'forest', mood: 'light', bg: 'rgb(244, 248, 244)' },
+      { theme: 'nordic', mood: 'light', bg: 'rgb(243, 247, 251)' },
+      { theme: 'sand', mood: 'dark', bg: 'rgb(21, 42, 39)' },
+      { theme: 'obsidian', mood: 'dark', bg: 'rgb(17, 18, 20)' },
     ] as const;
 
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -391,7 +391,7 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
         },
       );
 
-      expect(snapshot.hudRect.width).toBeGreaterThanOrEqual(snapshot.vw - 1);
+      expect(snapshot.hudRect.width).toBeLessThanOrEqual(1122);
       expect(snapshot.arenaBg).toBe(item.bg);
 
       const [tr, tg, tb] = parseRgb(snapshot.coachColor);
@@ -403,15 +403,15 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
       }
       expect(snapshot.coachBg.length).toBeGreaterThan(0);
 
-      // Balanced 4-side breathing room & Lookbook proportions on 1280x800
-      expect(snapshot.boardRect.top - snapshot.hudRect.bottom).toBeGreaterThanOrEqual(36);
-      expect(snapshot.vh - snapshot.boardRect.bottom).toBeGreaterThanOrEqual(36);
-      expect(snapshot.boardRect.left).toBeGreaterThanOrEqual(36);
-      expect(snapshot.coachRect.left - snapshot.boardRect.right).toBeGreaterThanOrEqual(24);
+      // Adaptive 2-column editorial desktop stage (#139)
+      expect(snapshot.boardRect.top - snapshot.hudRect.bottom).toBeGreaterThanOrEqual(20);
+      expect(snapshot.vh - snapshot.boardRect.bottom).toBeGreaterThanOrEqual(20);
+      expect(snapshot.boardRect.left).toBeGreaterThanOrEqual(20);
+      expect(snapshot.coachRect.left - snapshot.boardRect.right).toBeGreaterThanOrEqual(16);
       expect(snapshot.coachRect.width).toBeLessThan(snapshot.boardRect.width);
-      expect(snapshot.coachRadius).toBeGreaterThanOrEqual(12);
-      expect(snapshot.coachRect.top).toBeGreaterThan(snapshot.hudRect.bottom + 20);
-      expect(snapshot.vh - snapshot.coachRect.bottom).toBeGreaterThan(20);
+      expect(snapshot.coachRadius).toBe(0);
+      expect(snapshot.coachRect.top).toBeGreaterThan(snapshot.hudRect.bottom + 12);
+      expect(snapshot.vh - snapshot.coachRect.bottom).toBeGreaterThan(12);
     }
   });
 });

@@ -31,6 +31,7 @@ describe('JodaChess PWA Shell', () => {
     expect(screen.queryByRole('heading', { name: /rotate your phone/i })).not.toBeInTheDocument();
     expect(document.getElementById('portrait-guard')).toBeNull();
     expect(screen.getByRole('main', { name: /play arena/i })).toBeInTheDocument();
+    expect(document.getElementById('editorial-bottom-nav')).toBeNull();
     expect(document.getElementById('play-arena__board-bar')).toBeInTheDocument();
     expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
 
@@ -38,17 +39,20 @@ describe('JodaChess PWA Shell', () => {
     await waitFor(() => {
       expect(document.getElementById('play-arena__board-bar')).toBeInTheDocument();
     });
+    expect(document.getElementById('editorial-bottom-nav')).toBeNull();
     expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
 
     setViewport(844, 390);
     await waitFor(() => {
-      expect(document.getElementById('play-arena__board-bar')).toBeNull();
+      expect(document.getElementById('play-arena')).toHaveAttribute('data-play-layout', 'desktop');
     });
-    expect(screen.getByRole('main', { name: /play arena/i })).toBeInTheDocument();
+    expect(document.getElementById('editorial-bottom-nav')).toBeNull();
+    expect(document.getElementById('play-arena__board-bar')).toBeInTheDocument();
     expect(document.querySelectorAll('#play-arena__material-bar')).toHaveLength(1);
   });
 
   it('opens Streak and Account Menu popovers and dismisses via Escape and click-outside', async () => {
+    window.history.replaceState(null, '', '/hub');
     const user = userEvent.setup();
     render(<App />);
 

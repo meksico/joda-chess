@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.4] - 2026-12-26
+
+### Added
+- Implemented `#139` (Closes Feature `#134`, Epic `#133`, Milestone `v0.11.0` — Minimalist Editorial Play Arena & Full 9×9 MLP E2E Audit): exported sharp 4-column `CoachActionBar` (`HINT | BACK | RESET | FINISH` in Sparring; `PAUSE | M12 | RESIGN | FINISH` in Rapid) with optional `collapsible` and `hideFooter` props on `CoachCorner.tsx` (`REQ-MLP-007`).
+- Added bilingual `EN`/`UK` editorial Play Arena strings in `frontend/src/shared/i18n.ts` and unit tests covering portrait collapse, blunder auto-expand, Mode/Level popover, Rapid action bar, and desktop layout in `CoachCorner.test.tsx` and `App.test.tsx`.
+- Created `frontend/e2e/mlp-editorial-core.spec.ts` auditing `/hub`, `/roadmap`, and `/play` across all 9 viewports × 9 themes (243 checks: WCAG AA `>= 4.5:1`, `0px` chrome radius, `.cboard-stage` carve-out, zero visible dev IDs, zero overflow, zero console/page errors) (`REQ-MLP-008`).
+
+### Changed
+- Refactored `frontend/src/components/PlayArenaShell.tsx` and `frontend/src/components/CoachCorner.tsx` into pure presentation on frozen `usePlayArenaController.ts` (`0` edits; `gameStore.ts` & `ChessBoard.tsx` untouched) with slim `AppTopBar variant="editorial-game"` (`←` to `/hub`, dismissible Mode/Level popover preserving `#play-arena__scenario-select` & `Lv`, turn subtitle, `+0.0` eval / Rapid clock badge), collapsed-by-default portrait `COACH NOTE` strip (`+`/`−`, auto-expands on `pendingBlunder`), crisp `#play-arena__board-bar`, hidden bottom 3-tab nav on `/play`, and adaptive 2-column desktop stage (`<= 1120px` centered; `380px` zero-radius expanded `COACH NOTE` right) (`REQ-MLP-007`).
+- Added scoped `.editorial-play-shell` CSS at the bottom of `frontend/src/index.css` preserving all 8 Learn Arenas untouched.
+- Harmonized affected legacy E2E specs (`board-visual-aids`, `coach-corner`, `engine-worker`, `full-app-theme-audit`, `gamification-badges`, `phase4-imbalances`, `pwa-layout-routing`, `rapid-training`, `sparring-calibrator`, `unified-header-menu`).
+- Bumped unified SemVer to `0.11.4` across all 6 single-source files (completes Milestone `v0.11.0`).
+
 ## [0.11.3] - 2026-12-26
 
 ### Added

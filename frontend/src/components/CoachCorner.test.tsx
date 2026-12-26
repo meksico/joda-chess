@@ -1,29 +1,38 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import type { ChessEnginePort } from '../ports/chessEnginePort';
 import type { ApiPort } from '../ports/apiPort';
+import { ANCHORS } from '../shared/anchors';
+import { COPY } from '../shared/i18n';
 import type {
+  CoachCommentCard,
   CoachCommentRequest,
   CoachCommentResponse,
   FeedbackReactionRequest,
 } from '../shared/types';
+import { STANDARD_START_FEN } from '../domain/tacticalFacts';
+import { CoachCorner, type CoachCornerProps } from './CoachCorner';
 
-function setLandscapeViewport() {
+function setViewport(width: number, height: number) {
   act(() => {
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
       configurable: true,
-      value: 844,
+      value: width,
     });
     Object.defineProperty(window, 'innerHeight', {
       writable: true,
       configurable: true,
-      value: 390,
+      value: height,
     });
     window.dispatchEvent(new Event('resize'));
   });
+}
+
+function setLandscapeViewport() {
+  setViewport(844, 390);
 }
 
 function createMockApi(overrides?: Partial<ApiPort>): ApiPort {
@@ -300,5 +309,190 @@ describe("Coach's Corner UI", () => {
 
     const finishBtn = screen.getByRole('button', { name: /finish/i });
     expect(finishBtn).toHaveClass('arena-btn--primary');
+  });
+
+  it('collapses COACH NOTE on portrait mobile, toggles with +/-, hides bottom nav, and uses editorial-game header (#139)', async () => {
+    setViewport(390, 844);
+    const user = userEvent.setup();
+    render(<App api={createMockApi()} engine={createMockEngine()} />);
+
+    expect(document.getElementById(ANCHORS.playArena)).toHaveAttribute('data-play-layout', 'portrait');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    expect(document.getElementById(ANCHORS.playArenaHud)).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-game',
+    );
+    expect(screen.getByTestId('play-eval-badge')).toHaveTextContent('+0.0');
+
+    const toggle = screen.getByTestId('coach-note-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveTextContent('+');
+    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeNull();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveTextContent('−');
+    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeNull();
+
+    // Status strip & 4-col Sparring action bar
+    const boardBar = document.getElementById(ANCHORS.playArenaBoardBar)!;
+    expect(within(boardBar).getByText('White to move')).toBeInTheDocument();
+    expect(within(boardBar).getByText('Mat: 0')).toBeInTheDocument();
+    expect(within(boardBar).getByText('Move 1')).toBeInTheDocument();
+
+    const footer = document.getElementById(ANCHORS.coachCornerFooter)!;
+    expect(within(footer).getByRole('button', { name: 'Hint' })).toBeInTheDocument();
+    expect(within(footer).getByRole('button', { name: 'Back' })).toBeInTheDocument();
+    expect(within(footer).getByRole('button', { name: 'Reset' })).toBeInTheDocument();
+    expect(within(footer).getByRole('button', { name: 'Finish' })).toHaveClass('arena-btn--primary');
+
+    // Mode/level popover opens, exposes scenario select & Lv cycler, and closes on Escape
+    await user.click(screen.getByTestId('play-mode-switcher-btn'));
+    const popover = screen.getByTestId('play-mode-popover');
+    expect(within(popover).getByLabelText(COPY.en.scenarioAria)).toHaveValue('sparring');
+    expect(within(popover).getByRole('button', { name: COPY.en.cycleDifficultyAria })).toHaveTextContent('Lv1');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('play-mode-popover')).toBeNull();
+
+    // Back button returns to /hub
+    await user.click(screen.getByRole('button', { name: COPY.en.editorial.backToHubAria }));
+    expect(window.location.pathname).toBe('/hub');
+  });
+
+  it('auto-expands collapsible COACH NOTE when pendingBlunder becomes non-null (#139)', () => {
+    const baseState: CoachCornerProps['gameState'] = {
+      mode: 'sparring',
+      level: 3,
+      timeControl: null,
+      fen: STANDARD_START_FEN,
+      status: 'idle',
+      selectedSquare: null,
+      legalTargets: [],
+      lastMove: null,
+      history: [],
+      pendingBlunder: null,
+      feed: [],
+      blundersDetected: 0,
+      blundersRewound: 0,
+      blundersNotRewound: 0,
+      resignedAtMove: null,
+      gameOverReason: null,
+      canRewind: false,
+      errorMessage: null,
+    };
+    const welcomeCard: CoachCommentCard = {
+      id: 'welcome',
+      kind: 'welcome',
+      moveSan: 'Start',
+      fen: baseState.fen,
+      level: 3,
+      actor: 'ai',
+      trigger: 'why',
+      persona: 'academy',
+      lang: 'en',
+      mode: 'fallback',
+      text: 'Welcome!',
+      simplerText: 'Simple welcome.',
+      arrows: [],
+      simplerExpanded: false,
+      reactions: {},
+    };
+    const makeProps = (gameState: CoachCornerProps['gameState']): CoachCornerProps => ({
+      t: COPY.en,
+      persona: 'academy',
+      route: { name: 'play', mode: 'sparring', level: 3 },
+      gameState,
+      displayLevel: 3,
+      objectiveText: 'Sparring',
+      isBusy: false,
+      isAnalyzingHint: false,
+      isAskingWhy: false,
+      deliveryMode: 'live',
+      deferredDebriefCount: 0,
+      timeline: [],
+      aiCommentByFeedId: {},
+      blunderCard: null,
+      welcomeCard,
+      onToggleDeliveryMode: vi.fn(),
+      onHint: vi.fn(),
+      onWhy: vi.fn(),
+      onRewind: vi.fn(),
+      onKeepBlunder: vi.fn(),
+      onNewGame: vi.fn(),
+      onFinishGame: vi.fn(),
+      onReact: vi.fn(),
+      collapsible: true,
+      hideFooter: true,
+    });
+
+    const { rerender } = render(<CoachCorner {...makeProps(baseState)} />);
+    expect(screen.getByTestId('coach-note-toggle')).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(ANCHORS.coachCornerBlunderAlert)).toBeNull();
+
+    rerender(
+      <CoachCorner
+        {...makeProps({
+          ...baseState,
+          status: 'blunder_alert',
+          canRewind: true,
+          pendingBlunder: {
+            preBlunderFen: baseState.fen,
+            blunderFen: baseState.fen,
+            playedMoveSan: 'Ba6',
+            playedMoveUci: 'f1a6',
+            bestMoveUci: 'g1f3',
+            bestMoveSan: 'Nf3',
+            cpDelta: -320,
+            reasons: ['hanging_piece'],
+            hangingSquares: ['a6'],
+            arrows: [],
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByTestId('coach-note-toggle')).toHaveAttribute('aria-expanded', 'true');
+    const alert = document.getElementById(ANCHORS.coachCornerBlunderAlert);
+    expect(alert).toBeInTheDocument();
+    expect(within(alert!).getByRole('button', { name: COPY.en.rewindMoveBtn })).toBeInTheDocument();
+    expect(within(alert!).getByRole('button', { name: COPY.en.keepMoveBtn })).toBeInTheDocument();
+  });
+
+  it('renders Rapid 4-col action bar + clock and supports bilingual UK copy + expanded desktop layout (#139)', async () => {
+    window.history.replaceState(null, '', '/play?mode=rapid_training&tc=15%2B10&level=4');
+    setViewport(1280, 800);
+    const user = userEvent.setup();
+    render(<App api={createMockApi()} engine={createMockEngine()} />);
+
+    expect(document.getElementById(ANCHORS.playArena)).toHaveAttribute('data-play-layout', 'desktop');
+    expect(screen.queryByTestId('coach-note-toggle')).toBeNull();
+    expect(document.getElementById(ANCHORS.coachCorner)).toHaveAttribute('data-coach-expanded', 'true');
+    expect(document.getElementById(ANCHORS.playArenaClock)).toBeInTheDocument();
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+
+    const footer = document.getElementById(ANCHORS.coachCornerFooter)!;
+    expect(within(footer).getByRole('button', { name: /pause/i })).toBeInTheDocument();
+    expect(screen.getByTestId('rapid-move12-toggle')).toBeInTheDocument();
+    expect(within(footer).getByRole('button', { name: /resign/i })).toBeInTheDocument();
+    expect(within(footer).getByRole('button', { name: 'Finish' })).toHaveClass('arena-btn--primary');
+
+    // Switch to UK and verify Play Arena editorial translations
+    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: 'UK' }));
+    await user.keyboard('{Escape}');
+
+    const boardBar = document.getElementById(ANCHORS.playArenaBoardBar)!;
+    expect(within(boardBar).getByText('Хід білих')).toBeInTheDocument();
+    expect(within(boardBar).getByText('Мат: 0')).toBeInTheDocument();
+    expect(within(boardBar).getByText('Хід 1')).toBeInTheDocument();
+    expect(document.getElementById(ANCHORS.coachCornerHeader)).toHaveTextContent('НОТАТКА ТРЕНЕРА');
+
+    // Restore English for subsequent tests
+    await user.click(screen.getByRole('button', { name: /меню акаунта/i }));
+    await user.click(screen.getByRole('button', { name: 'EN' }));
   });
 });
