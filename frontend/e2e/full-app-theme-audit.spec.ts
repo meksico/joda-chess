@@ -270,7 +270,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
 
       expect(state.theme, `theme=${meta.id}`).toBe(meta.id);
       expect(state.mood, `mood=${meta.id}`).toBe(meta.moodSurface);
-      expect(state.shellBg, `shellBg=${meta.id}`).toBe(hexToRgbString(meta.moodBg));
+      expect(state.shellBg, `shellBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.bg));
       for (const [key, expectedHex] of Object.entries(meta.editorial)) {
         expect(normalizeHex(state.editorialTokens[key]), `editorial.${meta.id}.${key}`).toBe(
           normalizeHex(expectedHex),
@@ -283,7 +283,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
       } else {
         expect(panelLum, `dark panel=${meta.id} raw=${state.panelBg}`).toBeLessThan(0.35);
       }
-      expect(state.primaryBg, `primaryBg=${meta.id}`).toBe(hexToRgbString(meta.accent.solid));
+      expect(state.primaryBg, `primaryBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
       expect(
         wcagContrast(state.primaryFg, state.primaryBg),
         `WCAG contrast=${meta.id}`,
@@ -395,7 +395,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
           if (route.path === '/play?mode=sparring&level=1') {
             await page.waitForTimeout(180);
             const bg = await el.evaluate((node) => window.getComputedStyle(node).backgroundColor);
-            expect(bg, `portrait ${meta.id} ${vp.name}`).toBe(hexToRgbString(meta.moodBg));
+            expect(bg, `portrait ${meta.id} ${vp.name}`).toBe(hexToRgbString(meta.editorial.bg));
           }
           await assertZeroOverflow(page, { checkVertical: true });
         }

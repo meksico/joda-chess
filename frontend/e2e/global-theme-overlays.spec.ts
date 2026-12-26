@@ -90,7 +90,7 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
       window.localStorage.setItem('jodachess.boardTheme', 'nordic');
     });
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=sparring&level=1');
+    await page.goto('/hub');
 
     // Light mood popovers
     await page.getByRole('button', { name: /account menu/i }).click();
@@ -175,7 +175,7 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
 
     // Portrait (375x667) overlays: account menu, streak popover, and SettingsModal
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/play?mode=sparring&level=1');
+    await page.goto('/hub');
     const menu = await openAccountMenu(page);
     await assertZeroOverflow(page, { checkVertical: true });
     await page.keyboard.press('Escape');

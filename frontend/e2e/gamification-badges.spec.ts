@@ -21,9 +21,9 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=sparring&level=1');
+    await page.goto('/hub');
 
-    // Streak HUD pill is visible in landscape header
+    // Streak HUD pill is visible in editorial-hub header
     const streakPill = page.locator(`#${ANCHORS.streakHudPill}`);
     await expect(streakPill).toBeVisible();
 
@@ -31,7 +31,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await streakPill.click();
     await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.streakHudCadence}`)).toBeVisible();
-    await page.locator(`#${ANCHORS.playArenaBoard}`).click({ position: { x: 20, y: 20 } });
+    await page.locator(`#${ANCHORS.hubHeroCard}`).click({ position: { x: 20, y: 20 } });
     await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toHaveCount(0);
 
     // Reopen popover and dismiss via Escape
@@ -54,7 +54,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toHaveCount(0);
 
     // Reopen SettingsModal via direct deep-link ?settings=open and close by clicking backdrop outside
-    await page.goto('/play?mode=sparring&level=1&settings=open');
+    await page.goto('/hub?settings=open');
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toBeVisible();
     await page.mouse.click(5, 5);
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toHaveCount(0);
@@ -140,12 +140,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
 
     await page.keyboard.press('Escape');
     await switchMenuLanguage(page, 'uk');
-    await page.locator(`#${ANCHORS.streakHudPill}`).click();
-    await page
-      .locator(`#${ANCHORS.streakHudPopover}`)
-      .getByRole('button', { name: /Розклад/i })
-      .click();
-    await page.getByRole('tab', { name: /Дошка та гра/i }).click();
+    await openSettingsFromMenu(page);
     await expect(styleSection.getByText('Стиль дошки')).toBeVisible();
     await expect(styleSection.getByText('Скандинавський сланець')).toBeVisible();
     await expect(styleSection.getByRole('button', { name: '3D-лоток' })).toBeVisible();
@@ -360,8 +355,8 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
       await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
       await page.keyboard.press('Escape');
 
-      // Also check Play Arena header with StreakHudPill & popover at this viewport
-      await page.goto('/play?mode=sparring&level=1');
+      // Also check Hub editorial header with StreakHudPill & popover at this viewport
+      await page.goto('/hub');
       await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
       await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
       await page.locator(`#${ANCHORS.streakHudPill}`).click();

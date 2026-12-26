@@ -7,7 +7,6 @@ import {
 } from '../domain/move12CheckIn';
 import type { RapidClockState } from '../domain/rapidClock';
 import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
-import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { AppRoute, RapidTimeControl } from '../shared/routes';
@@ -97,6 +96,8 @@ export interface CoachCornerProps {
   onReact: (card: CoachCommentCard, reaction: FeedbackReaction) => void;
   gamificationSummary?: GamificationSummaryResponse | null;
   onOpenSettings?: (tab?: SettingsTab) => void;
+  collapsible?: boolean;
+  hideFooter?: boolean;
 }
 
 interface ReactionChipsBarProps {
@@ -319,7 +320,7 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
             }}
             onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
             style={{ top: trayCoords.top, left: trayCoords.left }}
-            className="coach-reaction-tray fixed z-50 flex items-center gap-1 rounded-full px-1.5 py-1"
+            className="coach-reaction-tray editorial-popover fixed z-50 flex items-center gap-1 px-1.5 py-1"
           >
             {REACTION_ORDER.map((reaction) => {
               const active = Boolean(card.reactions[reaction]);
@@ -368,189 +369,326 @@ function ModeBadge({ t, mode }: { t: CopyDictionary; mode: CoachCommentCard['mod
   );
 }
 
-export function CoachCorner({
+export function CoachActionBar({
   t,
-  persona,
   route,
   gameState,
-  displayLevel,
   rapidClock = null,
-  objectiveText,
   isBusy,
   isAnalyzingHint,
-  isAskingWhy,
   isFinishingGame = false,
-  deliveryMode,
-  deferredDebriefCount,
-  timeline,
-  aiCommentByFeedId,
-  blunderCard,
-  welcomeCard,
-  onToggleDeliveryMode,
   onHint,
-  onWhy,
   onRewind,
-  onKeepBlunder,
   onNewGame,
   onFinishGame,
-  onToggleRapidTc,
   onToggleRapidPause,
   onResignRapid,
   move12Enabled = false,
-  move12TriggerMove = 12,
   move12Capture = null,
   move12Triggered = false,
   onToggleMove12,
-  onChangeMove12TriggerMove,
   onOpenMove12Modal,
-  onReact,
-  gamificationSummary = null,
-  onOpenSettings,
 }: CoachCornerProps) {
-  const isPortrait = usePortraitLayout();
+  return (
+    <div
+      id={ANCHORS.coachCornerFooter}
+      className="editorial-play-action-bar"
+    >
+      {route.mode === 'rapid_training' ? (
+        <>
+          <button
+            type="button"
+            aria-pressed={rapidClock ? !rapidClock.running : false}
+            disabled={gameState.status === 'game_over' || !rapidClock || rapidClock.flaggedSide !== null}
+            onClick={onToggleRapidPause}
+            className="arena-btn editorial-play-action-btn disabled:opacity-50"
+          >
+            {rapidClock?.running ? t.rapid.pauseBtn : t.rapid.resumeBtn}
+          </button>
+          {move12Enabled && (move12Capture || move12Triggered) && onOpenMove12Modal ? (
+            <button
+              type="button"
+              onClick={onOpenMove12Modal}
+              aria-label={t.move12.modalAria}
+              data-testid="rapid-move12-reopen"
+              className="arena-btn--active-success editorial-play-action-btn"
+            >
+              {move12Capture
+                ? t.move12.loggedBadge(move12Capture.capturedAtMove)
+                : t.move12.toggleBtnShort}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-pressed={move12Enabled}
+              aria-label={t.move12.toggleAria(move12Enabled)}
+              disabled={!onToggleMove12}
+              onClick={onToggleMove12}
+              data-testid="rapid-move12-toggle"
+              className={`editorial-play-action-btn disabled:opacity-50 ${
+                move12Enabled ? 'arena-btn--active-warning' : 'arena-btn'
+              }`}
+            >
+              {move12Capture
+                ? t.move12.loggedBadge(move12Capture.capturedAtMove)
+                : t.move12.toggleBtnShort}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={t.rapid.resignAria}
+            disabled={gameState.status === 'game_over' || isFinishingGame}
+            onClick={onResignRapid}
+            className="arena-btn--danger editorial-play-action-btn disabled:opacity-50"
+          >
+            {t.rapid.resignBtn}
+          </button>
+          <button
+            type="button"
+            disabled={isFinishingGame}
+            aria-busy={isFinishingGame}
+            onClick={onFinishGame}
+            className="arena-btn--primary editorial-play-action-btn disabled:opacity-60"
+          >
+            {t.finishBtn}
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            aria-busy={isAnalyzingHint}
+            disabled={isAnalyzingHint || isBusy}
+            onClick={onHint}
+            className="arena-btn editorial-play-action-btn disabled:opacity-60"
+          >
+            {t.hintBtn}
+          </button>
+          <button
+            type="button"
+            disabled={!gameState.canRewind}
+            onClick={onRewind}
+            className={`editorial-play-action-btn disabled:opacity-50 ${
+              gameState.pendingBlunder ? 'arena-btn--active-warning' : 'arena-btn'
+            }`}
+          >
+            {t.editorial.playBackBtn}
+          </button>
+          <button
+            type="button"
+            disabled={isBusy || isFinishingGame}
+            onClick={onNewGame}
+            className="arena-btn editorial-play-action-btn disabled:opacity-50"
+          >
+            {t.editorial.playResetBtn}
+          </button>
+          <button
+            type="button"
+            disabled={isFinishingGame}
+            aria-busy={isFinishingGame}
+            onClick={onFinishGame}
+            className="arena-btn--primary editorial-play-action-btn disabled:opacity-60"
+          >
+            {t.finishBtn}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CoachCorner(props: CoachCornerProps) {
+  const {
+    t,
+    persona,
+    route,
+    gameState,
+    displayLevel,
+    objectiveText,
+    isBusy,
+    isAnalyzingHint,
+    isAskingWhy,
+    isFinishingGame = false,
+    deliveryMode,
+    deferredDebriefCount,
+    timeline,
+    aiCommentByFeedId,
+    blunderCard,
+    welcomeCard,
+    onToggleDeliveryMode,
+    onWhy,
+    onRewind,
+    onKeepBlunder,
+    onNewGame,
+    onFinishGame,
+    onToggleRapidTc,
+    move12Enabled = false,
+    move12TriggerMove = 12,
+    move12Capture = null,
+    onChangeMove12TriggerMove,
+    onReact,
+    gamificationSummary = null,
+    onOpenSettings,
+    collapsible = false,
+    hideFooter = false,
+  } = props;
+
+  const isCollapsible = Boolean(collapsible);
+  const hasPendingBlunder = Boolean(gameState.pendingBlunder);
+  const [userExpanded, setUserExpanded] = useState(false);
+
+  useEffect(() => {
+    setUserExpanded(false);
+  }, [route.mode, route.level]);
+
+  useEffect(() => {
+    if (hasPendingBlunder) {
+      setUserExpanded(true);
+    }
+  }, [hasPendingBlunder]);
+
+  const isExpanded = !isCollapsible || userExpanded || hasPendingBlunder;
   const rapidMovesPlayed = Math.ceil(gameState.history.length / 2);
 
   return (
     <aside
       id={ANCHORS.coachCorner}
       aria-label={t.coachCornerAria}
-      className="arena-panel-card"
+      data-coach-expanded={String(isExpanded)}
+      className={`arena-panel-card editorial-play-coach${
+        isCollapsible ? ' editorial-play-coach--collapsible' : ''
+      }${isExpanded ? ' editorial-play-coach--expanded' : ' editorial-play-coach--collapsed'}`}
     >
-      <div className="coach-top-chrome">
-        <div
-          id={ANCHORS.coachCornerHeader}
-          className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3"
-        >
-          <div className="flex min-w-0 items-center gap-1.5 truncate text-[12px] font-extrabold">
-            <span aria-hidden="true">{persona === 'academy' ? '🎓' : '🕶️'}</span>
-            <span className="truncate">{t.coachNames[persona]}</span>
-          </div>
-          <span className="coach-header-version arena-panel-badge shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
-            {route.mode === 'rapid_training'
-              ? `${route.tc} · Lv${displayLevel}`
-              : `v${APP_VERSION}`}
-          </span>
-        </div>
-
-        <div
-          id={ANCHORS.coachCornerEtudeBar}
-          className="arena-panel-subbar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]"
-        >
-          <span
-            className={
-              route.mode === 'rapid_training'
-                ? 'coach-objective-text--rapid min-w-0 flex-1 truncate font-medium'
-                : 'coach-objective-text--sparring min-w-0 flex-1 truncate font-medium'
+      {isCollapsible ? (
+        <div id={ANCHORS.coachCornerHeader} className="editorial-play-coach-header">
+          <button
+            type="button"
+            data-testid="coach-note-toggle"
+            aria-expanded={isExpanded}
+            aria-controls={ANCHORS.coachCornerFeed}
+            aria-label={
+              isExpanded ? t.editorial.playCoachCollapseAria : t.editorial.playCoachExpandAria
             }
+            onClick={() => setUserExpanded((prev) => !prev)}
+            className="editorial-play-coach-toggle"
           >
-            {route.mode === 'rapid_training' && isPortrait
-              ? `M${rapidMovesPlayed}/30`
-              : objectiveText}
-          </span>
-          {route.mode === 'rapid_training' ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="editorial-play-coach-title">{t.editorial.playCoachNoteTitle}</span>
+              {isExpanded && (
+                <span className="editorial-play-coach-persona truncate">
+                  {t.coachNames[persona]}
+                </span>
+              )}
+            </span>
+            <span aria-hidden="true" className="editorial-play-coach-symbol">
+              {isExpanded ? '−' : '+'}
+            </span>
+          </button>
+        </div>
+      ) : (
+        <div id={ANCHORS.coachCornerHeader} className="editorial-play-coach-header">
+          <div className="editorial-play-coach-static-head">
+            <span className="editorial-play-coach-title">{t.editorial.playCoachNoteTitle}</span>
+            <span className="editorial-play-coach-meta truncate">
+              <span>{t.coachNames[persona]}</span>
+              <span aria-hidden="true">·</span>
+              <span className="editorial-tabular">
+                {route.mode === 'rapid_training'
+                  ? `${route.tc} · Lv${displayLevel}`
+                  : `v${APP_VERSION}`}
+              </span>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {isExpanded && (
+        <>
+          <div
+            id={ANCHORS.coachCornerEtudeBar}
+            className="editorial-play-coach-subbar"
+          >
+            <span
+              className={
+                route.mode === 'rapid_training'
+                  ? 'coach-objective-text--rapid min-w-0 flex-1 truncate font-semibold editorial-tabular'
+                  : 'coach-objective-text--sparring min-w-0 flex-1 truncate font-medium'
+              }
+            >
+              {route.mode === 'rapid_training' ? `M${rapidMovesPlayed}/30` : objectiveText}
+            </span>
             <div className="flex shrink-0 items-center gap-1">
-              {(() => {
+              <button
+                type="button"
+                aria-busy={isAskingWhy}
+                disabled={isAskingWhy || isBusy}
+                onClick={onWhy}
+                className="arena-btn px-1.5 py-0.5 text-[10px] font-bold disabled:opacity-60"
+              >
+                {t.whyBtn}
+              </button>
+              {route.mode === 'rapid_training' && (() => {
                 const nextTc: RapidTimeControl = route.tc === '15+10' ? '10+5' : '15+10';
                 return (
                   <button
                     type="button"
                     onClick={onToggleRapidTc}
                     aria-label={t.rapid.toggleTimeControlAria(nextTc)}
-                    className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
+                    className="arena-btn--active-success px-1.5 py-0.5 text-[10px] font-bold"
                   >
                     {route.tc}
                   </button>
                 );
               })()}
-              {onToggleMove12 && (
-                <button
-                  type="button"
-                  aria-pressed={move12Enabled}
-                  aria-label={t.move12.toggleAria(move12Enabled)}
-                  onClick={onToggleMove12}
-                  data-testid="rapid-move12-toggle"
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                    move12Enabled ? 'arena-btn--active-warning' : 'arena-btn'
-                  }`}
-                >
-                  {move12Capture
-                    ? t.move12.loggedBadge(move12Capture.capturedAtMove)
-                    : t.move12.toggleBtnShort}
-                </button>
-              )}
-              {move12Enabled && onChangeMove12TriggerMove && !move12Capture && (
-                <>
-                  <label htmlFor={ANCHORS.playArenaMove12Trigger} className="sr-only">
-                    {t.move12.triggerMoveLabel}
-                  </label>
-                  <select
-                    id={ANCHORS.playArenaMove12Trigger}
-                    aria-label={t.move12.triggerMoveAria}
-                    value={move12TriggerMove}
-                    onChange={(event) => {
-                      const parsed = Number.parseInt(event.target.value, 10);
-                      if (parsed === 10 || parsed === 11 || parsed === 12) {
-                        onChangeMove12TriggerMove(parsed);
-                      }
-                    }}
-                    className="arena-select-inline rounded px-1 py-0.5 text-[10px] font-bold"
-                  >
-                    {MOVE12_TRIGGER_MOVES.map((mNum) => (
-                      <option key={mNum} value={mNum}>
-                        {t.move12.triggerOption(mNum)}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-              {move12Enabled && (move12Capture || move12Triggered) && onOpenMove12Modal && (
-                <button
-                  type="button"
-                  onClick={onOpenMove12Modal}
-                  aria-label={t.move12.modalAria}
-                  data-testid="rapid-move12-reopen"
-                  className="arena-btn--active-success rounded px-1.5 py-0.5 text-[10px] font-bold"
-                >
-                  🧭
-                </button>
-              )}
+              {route.mode === 'rapid_training' &&
+                move12Enabled &&
+                onChangeMove12TriggerMove &&
+                !move12Capture && (
+                  <>
+                    <label htmlFor={ANCHORS.playArenaMove12Trigger} className="sr-only">
+                      {t.move12.triggerMoveLabel}
+                    </label>
+                    <select
+                      id={ANCHORS.playArenaMove12Trigger}
+                      aria-label={t.move12.triggerMoveAria}
+                      value={move12TriggerMove}
+                      onChange={(event) => {
+                        const parsed = Number.parseInt(event.target.value, 10);
+                        if (parsed === 10 || parsed === 11 || parsed === 12) {
+                          onChangeMove12TriggerMove(parsed);
+                        }
+                      }}
+                      className="arena-select-inline px-1 py-0.5 text-[10px] font-bold"
+                    >
+                      {MOVE12_TRIGGER_MOVES.map((mNum) => (
+                        <option key={mNum} value={mNum}>
+                          {t.move12.triggerOption(mNum)}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
               <button
                 type="button"
                 aria-pressed={deliveryMode === 'debrief'}
                 aria-label={t.toggleDeliveryModeAria}
                 onClick={onToggleDeliveryMode}
-                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`px-1.5 py-0.5 text-[10px] font-bold ${
                   deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
                 }`}
               >
                 {t.deliveryModeLabels[deliveryMode]}
               </button>
             </div>
-          ) : (
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                aria-pressed={deliveryMode === 'debrief'}
-                aria-label={t.toggleDeliveryModeAria}
-                onClick={onToggleDeliveryMode}
-                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                  deliveryMode === 'debrief' ? 'arena-btn--active-warning' : 'arena-btn'
-                }`}
-              >
-                {t.deliveryModeLabels[deliveryMode]}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+          </div>
 
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
-      <div
-        id={ANCHORS.coachCornerFeed}
-        aria-live="polite"
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
-      >
+          <div
+            id={ANCHORS.coachCornerFeed}
+            aria-live="polite"
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2"
+          >
         {gameState.pendingBlunder && (
           <article
             id={ANCHORS.coachCornerBlunderAlert}
@@ -790,95 +928,11 @@ export function CoachCorner({
           )}
           <ReactionChipsBar t={t} card={welcomeCard} onReact={onReact} />
         </article>
-      </div>
+          </div>
+        </>
+      )}
 
-      <div
-        id={ANCHORS.coachCornerFooter}
-        className="arena-panel-footer compact-coach-footer grid shrink-0 grid-cols-4 gap-1.5 px-2.5 py-2"
-      >
-        {route.mode === 'rapid_training' ? (
-          <>
-            <button
-              type="button"
-              aria-pressed={rapidClock ? !rapidClock.running : false}
-              disabled={gameState.status === 'game_over' || !rapidClock || rapidClock.flaggedSide !== null}
-              onClick={onToggleRapidPause}
-              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50"
-            >
-              {rapidClock?.running ? t.rapid.pauseBtn : t.rapid.resumeBtn}
-            </button>
-            <button
-              type="button"
-              aria-busy={isAskingWhy}
-              disabled={isAskingWhy || isBusy}
-              onClick={onWhy}
-              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
-            >
-              {t.whyBtn}
-            </button>
-            <button
-              type="button"
-              aria-label={t.rapid.resignAria}
-              disabled={gameState.status === 'game_over' || isFinishingGame}
-              onClick={onResignRapid}
-              className="arena-btn--danger flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50"
-            >
-              {t.rapid.resignBtn}
-            </button>
-            <button
-              type="button"
-              disabled={isFinishingGame}
-              aria-busy={isFinishingGame}
-              onClick={onFinishGame}
-              className="arena-btn--primary flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
-            >
-              {t.finishBtn}
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              aria-busy={isAnalyzingHint}
-              disabled={isAnalyzingHint || isBusy}
-              onClick={onHint}
-              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
-            >
-              {t.hintBtn}
-            </button>
-            <button
-              type="button"
-              aria-busy={isAskingWhy}
-              disabled={isAskingWhy || isBusy}
-              onClick={onWhy}
-              className="arena-btn flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
-            >
-              {t.whyBtn}
-            </button>
-            <button
-              type="button"
-              disabled={!gameState.canRewind}
-              onClick={onRewind}
-              className={`flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-50 ${
-                gameState.pendingBlunder
-                  ? 'arena-btn--active-warning'
-                  : 'arena-btn'
-              }`}
-            >
-              {t.rewindBtn}
-            </button>
-            <button
-              type="button"
-              disabled={isFinishingGame}
-              aria-busy={isFinishingGame}
-              onClick={onFinishGame}
-              className="arena-btn--primary flex min-h-[32px] items-center justify-center rounded-lg px-1 text-[10px] font-bold disabled:opacity-60"
-            >
-              {t.finishBtn}
-            </button>
-          </>
-        )}
-      </div>
+      {!hideFooter && <CoachActionBar {...props} />}
     </aside>
   );
 }

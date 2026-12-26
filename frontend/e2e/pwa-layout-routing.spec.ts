@@ -122,19 +122,24 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       await expect(page.locator(`#${ANCHORS.coachCorner}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.playArenaBoard}`)).toBeVisible();
       await expect(page.locator(`#${ANCHORS.playArenaBoardBar}`)).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
 
       const geometry = await page.evaluate(
-        ({ coachId, boardId, barId }) => {
+        ({ coachId, boardId, barId, footerId }) => {
           const coach = document.getElementById(coachId)?.getBoundingClientRect();
           const board = document.getElementById(boardId)?.getBoundingClientRect();
           const bar = document.getElementById(barId)?.getBoundingClientRect();
+          const footer = document.getElementById(footerId)?.getBoundingClientRect();
           return {
             coachBottom: coach?.bottom ?? -1,
             coachHeight: coach?.height ?? 0,
             boardTop: board?.top ?? -1,
+            boardBottom: board?.bottom ?? -1,
             boardWidth: board?.width ?? 0,
             boardHeight: board?.height ?? 0,
+            barTop: bar?.top ?? -1,
             barBottom: bar?.bottom ?? -1,
+            footerTop: footer?.top ?? -1,
             scrollHeight: document.documentElement.scrollHeight,
             clientHeight: document.documentElement.clientHeight,
           };
@@ -143,20 +148,22 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
           coachId: ANCHORS.coachCorner,
           boardId: ANCHORS.playArenaBoard,
           barId: ANCHORS.playArenaBoardBar,
+          footerId: ANCHORS.coachCornerFooter,
         },
       );
 
-      expect(geometry.coachHeight).toBeGreaterThanOrEqual(170);
+      expect(geometry.coachHeight).toBeGreaterThanOrEqual(32);
       if (vp.width === 320) {
         expect(geometry.boardWidth).toBeGreaterThanOrEqual(285);
-      } else if (vp.width <= 480) {
+      } else if (vp.width <= 430) {
         expect(geometry.boardWidth).toBeGreaterThanOrEqual(vp.width - 12);
       } else {
-        expect(geometry.boardWidth).toBeGreaterThanOrEqual(200);
+        expect(geometry.boardWidth).toBeGreaterThanOrEqual(300);
       }
       expect(geometry.boardHeight).toBeGreaterThanOrEqual(200);
-      expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.barBottom + 1);
-      expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+      expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+      expect(geometry.boardBottom).toBeLessThanOrEqual(geometry.barTop + 1);
+      expect(geometry.barBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
       expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
       await assertZeroOverflow(page);
     });
@@ -176,15 +183,18 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(board).toHaveAttribute('data-board-frame', 'slab');
 
     const geometry = await page.evaluate(
-      ({ coachId, boardId, barId }) => {
+      ({ coachId, boardId, barId, footerId }) => {
         const coach = document.getElementById(coachId)?.getBoundingClientRect();
         const boardRect = document.getElementById(boardId)?.getBoundingClientRect();
         const bar = document.getElementById(barId)?.getBoundingClientRect();
+        const footer = document.getElementById(footerId)?.getBoundingClientRect();
         return {
           coachHeight: coach?.height ?? 0,
           boardWidth: boardRect?.width ?? 0,
-          boardTop: boardRect?.top ?? -1,
+          boardBottom: boardRect?.bottom ?? -1,
+          barTop: bar?.top ?? -1,
           barBottom: bar?.bottom ?? -1,
+          footerTop: footer?.top ?? -1,
           scrollHeight: document.documentElement.scrollHeight,
           clientHeight: document.documentElement.clientHeight,
         };
@@ -193,12 +203,14 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
         coachId: ANCHORS.coachCorner,
         boardId: ANCHORS.playArenaBoard,
         barId: ANCHORS.playArenaBoardBar,
+        footerId: ANCHORS.coachCornerFooter,
       },
     );
 
     expect(geometry.boardWidth).toBeGreaterThanOrEqual(381);
-    expect(geometry.coachHeight).toBeGreaterThanOrEqual(170);
-    expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+    expect(geometry.coachHeight).toBeGreaterThanOrEqual(32);
+    expect(geometry.boardBottom).toBeLessThanOrEqual(geometry.barTop + 1);
+    expect(geometry.barBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
     await assertZeroOverflow(page);
   });
@@ -238,8 +250,10 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.goto('/play?mode=rapid_training&tc=15%2B10&level=4');
 
+    await page.getByTestId('play-mode-switcher-btn').click();
     const select = page.getByLabel(/select game mode/i);
     await expect(select).toHaveValue('rapid:15+10');
+    await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: /account menu/i }).click();
     await page.getByRole('button', { name: /admin feedback dashboard/i }).click();
@@ -256,7 +270,9 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await page.goBack();
     await expect(page).toHaveURL(/\/play\?mode=rapid_training&tc=15%2B10&level=4$/);
+    await page.getByTestId('play-mode-switcher-btn').click();
     await expect(page.getByLabel(/select game mode/i)).toHaveValue('rapid:15+10');
+    await page.keyboard.press('Escape');
 
     await page.goForward();
     await expect(page).toHaveURL(/\/admin\/feedback\?filter=all$/);
@@ -273,7 +289,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/play?mode=sparring&level=1');
+    await page.goto('/hub');
 
     const streakButton = page.locator(`#${ANCHORS.streakHudPill}`);
     await streakButton.click();
@@ -285,9 +301,10 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await streakButton.click();
     await expect(streakDialog).toBeVisible();
-    await page.locator(`#${ANCHORS.playArenaBoard}`).click({ position: { x: 20, y: 20 } });
+    await page.locator(`#${ANCHORS.hubHeroCard}`).click({ position: { x: 20, y: 20 } });
     await expect(streakDialog).toHaveCount(0);
 
+    await page.goto('/play?mode=sparring&level=1');
     const accountButton = page.getByRole('button', { name: /account menu/i });
     await accountButton.click();
     const accountDialog = page.getByRole('dialog', { name: /account menu/i });
@@ -386,7 +403,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     // Bottom nav PLAY preserves lastPlayRoute; AI SPARRING -> Play navigates to lastPlayRoute
     await page.goto('/play?mode=rapid_training&tc=10%2B5&level=3');
     await page.getByRole('button', { name: /account menu/i }).click();
-    await page.getByRole('button', { name: /hub/i }).click();
+    await page.locator(`#${ANCHORS.accountMenuPopover}`).getByRole('button', { name: /hub/i }).click();
     await expect(page).toHaveURL(/\/hub$/);
     await page.locator(`#${ANCHORS.hubSparringCta}`).click();
     await expect(page).toHaveURL(/\/play\?mode=rapid_training&tc=10%2B5&level=3$/);

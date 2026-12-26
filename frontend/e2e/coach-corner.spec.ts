@@ -283,6 +283,13 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/play?mode=sparring&level=1');
 
+      if (vp.width <= 1024 && vp.height > vp.width) {
+        const coachToggle = page.getByTestId('coach-note-toggle');
+        await expect(coachToggle).toHaveAttribute('aria-expanded', 'false');
+        await coachToggle.click();
+        await expect(coachToggle).toHaveAttribute('aria-expanded', 'true');
+      }
+
       const whyResPromise = page.waitForResponse(
         (res) => res.url().includes('/api/coach/comment') && res.request().method() === 'POST',
       );

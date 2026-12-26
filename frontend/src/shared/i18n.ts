@@ -1028,6 +1028,19 @@ export interface CopyDictionary {
     roadmapGraduationTitle: string;
     roadmapGraduationExamLabel: (passed: boolean) => string;
     roadmapYusupovBooksRange: (start: number, end: number) => string;
+    playModeSparringTitle: string;
+    playModeRapidTitle: (tc: string) => string;
+    playModeSwitcherAria: string;
+    playModeSwitcherTitle: string;
+    playLevelLabel: string;
+    playEvalAria: (evalText: string) => string;
+    playCoachNoteTitle: string;
+    playCoachExpandAria: string;
+    playCoachCollapseAria: string;
+    playMatLabel: (diff: number) => string;
+    playMoveCounter: (move: number) => string;
+    playBackBtn: string;
+    playResetBtn: string;
   };
 }
 
@@ -2397,6 +2410,19 @@ export const COPY: Record<Lang, CopyDictionary> = {
       roadmapGraduationExamLabel: (passed) =>
         passed ? 'Grand Exam: Passed ✓' : 'Grand Exam: Pending',
       roadmapYusupovBooksRange: (start, end) => `Books ${start}–${end}`,
+      playModeSparringTitle: 'AI SPARRING',
+      playModeRapidTitle: (tc) => `RAPID ${tc}`,
+      playModeSwitcherAria: 'Change game mode or level',
+      playModeSwitcherTitle: 'GAME MODE & LEVEL',
+      playLevelLabel: 'Opponent level',
+      playEvalAria: (evalText) => `Position evaluation ${evalText}`,
+      playCoachNoteTitle: 'COACH NOTE',
+      playCoachExpandAria: 'Expand coach note',
+      playCoachCollapseAria: 'Collapse coach note',
+      playMatLabel: (diff) => `Mat: ${diff > 0 ? `+${diff}` : String(diff)}`,
+      playMoveCounter: (move) => `Move ${move}`,
+      playBackBtn: 'Back',
+      playResetBtn: 'Reset',
     },
   },
   uk: {
@@ -3765,6 +3791,19 @@ export const COPY: Record<Lang, CopyDictionary> = {
       roadmapGraduationExamLabel: (passed) =>
         passed ? 'Фінальний іспит: Складено ✓' : 'Фінальний іспит: Очікує',
       roadmapYusupovBooksRange: (start, end) => `Книги ${start}–${end}`,
+      playModeSparringTitle: 'AI-СПАРИНГ',
+      playModeRapidTitle: (tc) => `РАПІД ${tc}`,
+      playModeSwitcherAria: 'Змінити режим або рівень',
+      playModeSwitcherTitle: 'РЕЖИМ ТА РІВЕНЬ',
+      playLevelLabel: 'Рівень суперника',
+      playEvalAria: (evalText) => `Оцінка позиції ${evalText}`,
+      playCoachNoteTitle: 'НОТАТКА ТРЕНЕРА',
+      playCoachExpandAria: 'Розгорнути нотатку тренера',
+      playCoachCollapseAria: 'Згорнути нотатку тренера',
+      playMatLabel: (diff) => `Мат: ${diff > 0 ? `+${diff}` : String(diff)}`,
+      playMoveCounter: (move) => `Хід ${move}`,
+      playBackBtn: 'Назад',
+      playResetBtn: 'Скинути',
     },
   },
 };

@@ -105,7 +105,7 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
     for (const path of routes) {
       await page.goto(path);
       await expect(page.locator('header.arena-topbar')).toHaveCount(1);
-      if (path !== '/roadmap?phase=phase_1') {
+      if (path !== '/roadmap?phase=phase_1' && path !== '/play?mode=sparring&level=1') {
         await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
       }
       const menu = await openAccountMenu(page);

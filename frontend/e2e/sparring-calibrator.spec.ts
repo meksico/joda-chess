@@ -27,6 +27,7 @@ test.describe('Street Sparring Calibrator & Blunder Takeback E2E', () => {
       timeout: 15000,
     });
 
+    await page.getByTestId('play-mode-switcher-btn').click();
     const levelButton = page.getByRole('button', { name: /cycle difficulty/i });
     await levelButton.click();
     await expect(page).toHaveURL(/mode=sparring&level=2/);
@@ -35,6 +36,7 @@ test.describe('Street Sparring Calibrator & Blunder Takeback E2E', () => {
     await levelButton.click();
     await expect(page).toHaveURL(/mode=sparring&level=3/);
     await expect(levelButton).toHaveText('Lv3');
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'e4' })).toHaveAttribute('data-piece', 'P');
 
     expect(consoleErrors).toEqual([]);
@@ -72,7 +74,7 @@ test.describe('Street Sparring Calibrator & Blunder Takeback E2E', () => {
     await expect(blunderAlert).toContainText(/Ba6/i);
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
 
-    await page.getByRole('button', { name: /^rewind$/i }).click();
+    await page.getByRole('button', { name: /^back$/i }).click();
     await expect(blunderAlert).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'f1' })).toHaveAttribute('data-piece', 'B');
     await expect(page.getByRole('button', { name: 'a6' })).not.toHaveAttribute('data-piece', 'B');
