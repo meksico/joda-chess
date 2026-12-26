@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-26
+
+### Added
+- Implemented `#135` (Parent Feature `#134`, Epic `#133`, Milestone `v0.11.0` — Logic Lockdown & Baseline): extracted verbatim controller hooks `frontend/src/hooks/usePlayArenaController.ts` and `frontend/src/hooks/useRoadmapController.ts` (including read-only derived metrics `evalBadgeText`, `turnLabel`, and `fullMoveNumber`, `coachProps`, and `actions`) before any editorial UI redesign (`REQ-MLP-001`).
+- Added pure Hub domain helpers (`frontend/src/domain/hubStats.ts`: `computeHubGameStats`, `deriveAvatarInitials`, `formatEvalBadge`).
+- Added optional read-only `ApiPort.listGames()` over existing `GET /api/games` with `401`/`403` error propagation and offline `localGames` fallback sorted newest-first (`frontend/src/ports/apiPort.ts`, `frontend/src/adapters/httpApiAdapter.ts`).
+- Added unit tests: `hubStats.test.ts`, `httpApiAdapter.test.ts`, `usePlayArenaController.test.ts`, and `useRoadmapController.test.ts`.
+
+### Changed
+- Rewired `PlayArenaShell.tsx` and `RoadmapView.tsx` onto `usePlayArenaController` and `useRoadmapController` with zero visual or behavioral diff vs. `v0.10.2`; kept `state/gameStore.ts`, `index.css`, and backend runtime files untouched.
+- Bumped unified SemVer to `0.11.0` across all 6 single-source files.
+
 ## [0.10.2] - 2026-12-26
 
 ### Deployed

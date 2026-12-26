@@ -98,6 +98,7 @@ export interface ApiPort {
   createGameSession?(payload?: GameSessionCreateRequest): Promise<GameSessionResponse>;
   saveGame(payload: GameCreateRequest): Promise<GameCreateResponse>;
   getGame(gameId: string): Promise<GameSummary | null>;
+  listGames?(): Promise<GameSummary[]>;
   getAnnotatedDiary?(options?: AnnotatedDiaryQueryOptions): Promise<AnnotatedDiaryResponse>;
   getAdminFeedback(
     filter: AdminFilter,

@@ -649,6 +649,30 @@ export class HttpApiAdapter implements ApiPort {
     return this.localGames.get(gameId) ?? null;
   }
 
+  async listGames(): Promise<GameSummary[]> {
+    try {
+      const response = await this.authorizedFetch('/api/games');
+      if (response.ok) {
+        const parsed = (await response.json()) as unknown;
+        return Array.isArray(parsed) ? (parsed as GameSummary[]) : [];
+      }
+      if (response.status === 401) {
+        throw new AuthUnauthorizedError();
+      }
+      if (response.status === 403) {
+        throw new AuthForbiddenError();
+      }
+    } catch (err) {
+      if (err instanceof AuthUnauthorizedError || err instanceof AuthForbiddenError) {
+        throw err;
+      }
+      // Offline preview fallback below
+    }
+    return Array.from(this.localGames.values()).sort((a, b) =>
+      (b.savedAt ?? '').localeCompare(a.savedAt ?? ''),
+    );
+  }
+
   async getAnnotatedDiary(
     options?: AnnotatedDiaryQueryOptions,
   ): Promise<AnnotatedDiaryResponse> {
