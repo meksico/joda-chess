@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import patch
 
 
 def _load_quality_check_module() -> ModuleType:
@@ -183,3 +184,25 @@ def test_editorial_contract_guard_flags_violations(tmp_path: Path) -> None:
     assert any("PlayArenaShell.tsx" in item and "EditorialArenaShell" in item for item in errors)
     assert any("PlayArenaShell.tsx" in item and "EditorialBottomNav" in item for item in errors)
     assert any("--ed-control-h:" in item for item in errors)
+
+
+def test_editorial_contract_guard_enforces_full_screen_parity(tmp_path: Path) -> None:
+    """Guard enforces set(EDITORIAL_CONTRACT_SCREENS) == set(REQUIRED_THEME_SCREENS) (#160)."""
+    module = _load_quality_check_module()
+    _seed_valid_editorial_fixture(tmp_path, module)
+    assert set(module.EDITORIAL_CONTRACT_SCREENS) == set(module.REQUIRED_THEME_SCREENS)
+    assert len(module.EDITORIAL_CONTRACT_SCREENS) == 16
+
+    reduced = tuple(name for name in module.EDITORIAL_CONTRACT_SCREENS if name != "HubView.tsx")
+    with patch.object(module, "EDITORIAL_CONTRACT_SCREENS", reduced):
+        missing_errors: list[str] = module._check_editorial_contract_invariant(tmp_path)
+    assert any(
+        "missing required screens" in item and "HubView.tsx" in item for item in missing_errors
+    )
+
+    expanded = (*module.EDITORIAL_CONTRACT_SCREENS, "RogueView.tsx")
+    with patch.object(module, "EDITORIAL_CONTRACT_SCREENS", expanded):
+        extra_errors: list[str] = module._check_editorial_contract_invariant(tmp_path)
+    assert any(
+        "unexpected screens" in item and "RogueView.tsx" in item for item in extra_errors
+    )

@@ -1,6 +1,6 @@
 # JodaChess — The Open-Mind AI Chess Coach
 
-> **Version:** `0.7.3` (`v0.7.0` Complete — Global Board-Driven Theme System Option A across all 17 screens & 6 overlays; `v0.6.0` Complete; `v0.5.0` Complete; `v0.4.0` GA Live)  
+> **Version:** `1.0.0` (`v1.0.0` GA — Full 16-Screen MLP Editorial UI & Contract-Locked Rollout complete; `16/16` screens locked across 9 viewports × 9 themes)  
 > **Target Audience:** Beginners through intermediate club players (`Unrated → 1550+ Rapid` live in `v0.3.0`; `2100+` in `v0.4.0`).  
 > **Deployment Target:** Google Cloud Run (`europe-west1` Always-Free) + Firebase Auth + Firestore.
 
@@ -64,5 +64,7 @@ npm run dev
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — Neuro-Symbolic flow, Hexagonal ports/adapters, API schemas, `anchors.ts`/`routes.ts`, `568×320` budget & GCP Free-Tier guardrails
 - [`docs/DEPLOY.md`](docs/DEPLOY.md) — Cloud Run `europe-west1` deploy runbook, Secret Manager, Firebase Authorized Domains & `$1`/`$5` Billing Budget alerts
 - [`WBS.md`](WBS.md) — Live Work Breakdown Structure, Story Points, Token Telemetry & Executive Summary Card
+- [`docs/MLP/UI_CONTRACT.md`](docs/MLP/UI_CONTRACT.md) — Immutable `v1.0.0` Editorial UI Contract (heights, typography, `0px` radius carve-out & 9-theme tokens)
+- [`docs/MLP/base-screens-lookbook.html`](docs/MLP/base-screens-lookbook.html) — Interactive `v1.0.0` 16-screen + 4-bonus-state lookbook (40 live Chromium captures)
 - [`CHANGELOG.md`](CHANGELOG.md) — Semantic version release history
 - [`docs/prototype/index.html`](docs/prototype/index.html) — Clickable interactive mobile-landscape UI/UX prototype

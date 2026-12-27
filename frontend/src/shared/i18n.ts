@@ -1266,7 +1266,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       objectiveLine: (tc, level, eloLabel, moves) =>
         `Rapid ${tc} · Lv${level} (${eloLabel}) · M${moves}/30`,
       welcomeText: (tc, level, eloLabel) =>
-        `Live Rapid Training (${tc}) vs Stockfish Lv${level} (${eloLabel}). Play at least 30 moves without early resignation (< move 15) to qualify for STRK-07.`,
+        `Live Rapid Training (${tc}) vs Stockfish Lv${level} (${eloLabel}). Play at least 30 moves without early resignation (< move 15) for Rapid streak credit.`,
       welcomeSimpler:
         'Manage your Fischer clock, avoid hanging pieces, and play 30+ moves for Rapid streak credit.',
       resignBtn: 'Resign',
@@ -1278,7 +1278,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       timeoutWhiteWin: 'Opponent flagged — you win on time!',
       resignedOutcome: (moveNum) => `You resigned on move ${moveNum}.`,
       scorecardRapidBadge: (tc, level) => `Rapid ${tc} · Lv${level}`,
-      strk07Qualified: 'STRK-07 Qualified',
+      strk07Qualified: 'Rapid Credit Earned',
       strk07NeedsMoves: (moves) => `${moves}/30 moves`,
       strk07EarlyResign: (moveNum) => `Early resign (move ${moveNum} < 15)`,
     },
@@ -2699,7 +2699,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       objectiveLine: (tc, level, eloLabel, moves) =>
         `Рапід ${tc} · Lv${level} (${eloLabel}) · Хід ${moves}/30`,
       welcomeText: (tc, level, eloLabel) =>
-        `Живе Рапід-тренування (${tc}) проти Stockfish Lv${level} (${eloLabel}). Зіграйте щонайменше 30 ходів без ранньої здачі (< 15 ходу), щоб зарахувати STRK-07.`,
+        `Живе Рапід-тренування (${tc}) проти Stockfish Lv${level} (${eloLabel}). Зіграйте щонайменше 30 ходів без ранньої здачі (< 15 ходу) для заліку Рапіду.`,
       welcomeSimpler:
         'Стежте за годинником Фішера, уникайте позіхів і зіграйте 30+ ходів для заліку Рапіду.',
       resignBtn: 'Здатися',
@@ -2711,7 +2711,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       timeoutWhiteWin: 'У суперника впав прапорець — ви перемогли за часом!',
       resignedOutcome: (moveNum) => `Ви здалися на ${moveNum}-му ході.`,
       scorecardRapidBadge: (tc, level) => `Рапід ${tc} · Lv${level}`,
-      strk07Qualified: 'STRK-07 зараховано',
+      strk07Qualified: 'Залік Рапіду отримано',
       strk07NeedsMoves: (moves) => `${moves}/30 ходів`,
       strk07EarlyResign: (moveNum) => `Рання здача (хід ${moveNum} < 15)`,
     },

@@ -1,6 +1,6 @@
 {
-  "version": "0.12.1",
-  "capturedAt": "2026-12-27T07:43:43.666Z",
+  "version": "1.0.0",
+  "capturedAt": "2026-12-27T13:52:00.000Z",
   "theme": "forest",
   "frame": "tray",
   "viewports": {
@@ -17,8 +17,8 @@
   },
   "counts": {
     "baseScreens": 16,
-    "editorialShipped": 5,
-    "legacyWithMockups": 11,
+    "editorialShipped": 16,
+    "legacyWithMockups": 0,
     "bonusStates": 4,
     "totalLivePngs": 40
   },
@@ -30,12 +30,12 @@
       "component": "SignInView.tsx",
       "route": "/signin",
       "category": "hub_profile_auth",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/01-signin.png",
       "desktopPng": "screenshots/desktop/01-signin.png",
       "mockupPng": "mockups/01-signin-editorial.png",
-      "notes": "Editorial masthead, sharp EN/UK toggle, 3 hairline feature rows, square Google button."
+      "notes": "Shipped v0.12.4 — Editorial masthead, sharp EN/UK toggle, 3 hairline feature rows, square Google button."
     },
     {
       "num": "02",
@@ -43,7 +43,7 @@
       "title": "Editorial Hub Dashboard",
       "component": "HubView.tsx",
       "route": "/hub",
-      "category": "editorial_shipped",
+      "category": "hub_profile_auth",
       "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/02-hub.png",
@@ -57,7 +57,7 @@
       "title": "3D Zigzag Roadmap",
       "component": "RoadmapView.tsx",
       "route": "/roadmap?phase=phase_1",
-      "category": "editorial_shipped",
+      "category": "hub_profile_auth",
       "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/03-roadmap.png",
@@ -71,7 +71,7 @@
       "title": "Play Arena (Sparring)",
       "component": "PlayArenaShell.tsx",
       "route": "/play?mode=sparring&level=1",
-      "category": "editorial_shipped",
+      "category": "board_arena",
       "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/04-play.png",
@@ -91,7 +91,7 @@
       "mobilePng": "screenshots/mobile/05-lesson-card.png",
       "desktopPng": "screenshots/desktop/05-lesson-card.png",
       "mockupPng": "mockups/05-lesson-card-editorial.png",
-      "notes": "Sharp segmented LESSON|PRACTICE toggle, concept card, 8×8 board micro-check."
+      "notes": "Shipped v0.12.1 — Sharp segmented LESSON|PRACTICE toggle, concept card, 8×8 board micro-check."
     },
     {
       "num": "06",
@@ -100,12 +100,12 @@
       "component": "MiniGameArena.tsx",
       "route": "/learn/mg_1_1_3?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/06-minigame-arena.png",
       "desktopPng": "screenshots/desktop/06-minigame-arena.png",
       "mockupPng": "mockups/06-minigame-arena-editorial.png",
-      "notes": "Phase 1 Rook Gem Maze sandbox with gem counter pill and 4-column action bar."
+      "notes": "Shipped v0.12.2 — Phase 1 Rook Gem Maze sandbox with gem counter pill and 4-column action bar."
     },
     {
       "num": "07",
@@ -114,12 +114,12 @@
       "component": "PuzzleArena.tsx",
       "route": "/learn/st_2_1_5?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/07-puzzle-arena.png",
       "desktopPng": "screenshots/desktop/07-puzzle-arena.png",
       "mockupPng": "mockups/07-puzzle-arena-editorial.png",
-      "notes": "Phase 2 Steps Method guided puzzle runner with tabular timer and streak strip."
+      "notes": "Shipped v0.12.2 — Phase 2 Steps Method guided puzzle runner with tabular timer and streak strip."
     },
     {
       "num": "08",
@@ -128,12 +128,12 @@
       "component": "HybridPracticeRunner.tsx",
       "route": "/learn/eg_3_1_1?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/08-hybrid-endgame.png",
       "desktopPng": "screenshots/desktop/08-hybrid-endgame.png",
       "mockupPng": "mockups/08-hybrid-endgame-editorial.png",
-      "notes": "Phase 3 endgame puzzle+sparring drill with SPARRING badge and move counter."
+      "notes": "Shipped v0.12.2 — Phase 3 endgame puzzle+sparring drill with SPARRING badge and move counter."
     },
     {
       "num": "09",
@@ -142,12 +142,12 @@
       "component": "ImbalanceTaggerArena.tsx",
       "route": "/learn/im_4_1_1?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/09-imbalance-tagger.png",
       "desktopPng": "screenshots/desktop/09-imbalance-tagger.png",
       "mockupPng": "mockups/09-imbalance-tagger-editorial.png",
-      "notes": "Phase 4 Silman 7-imbalance chip grid, favored side bar, and plan commitment."
+      "notes": "Shipped v0.12.3 — Phase 4 Silman 7-imbalance chip grid, favored side bar, and plan commitment."
     },
     {
       "num": "10",
@@ -156,12 +156,12 @@
       "component": "WoodpeckerArena.tsx",
       "route": "/learn/wp_5_1_6?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/10-woodpecker-arena.png",
       "desktopPng": "screenshots/desktop/10-woodpecker-arena.png",
       "mockupPng": "mockups/10-woodpecker-arena-editorial.png",
-      "notes": "Phase 5 speed-encoding sprint with 3-col KPI strip and batch checkpoint bar."
+      "notes": "Shipped v0.12.3 — Phase 5 speed-encoding sprint with 3-col KPI strip and batch checkpoint bar."
     },
     {
       "num": "11",
@@ -170,12 +170,12 @@
       "component": "LessonExamArena.tsx",
       "route": "/learn/yu_6_1_1?tab=practice",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/11-lesson-exam.png",
       "desktopPng": "screenshots/desktop/11-lesson-exam.png",
       "mockupPng": "mockups/11-lesson-exam-editorial.png",
-      "notes": "Phase 6 60m exam with inverted clock, 12-box question stepper, and 24-pt target."
+      "notes": "Shipped v0.12.3 — Phase 6 60m exam with inverted clock, 12-box question stepper, and 24-pt target."
     },
     {
       "num": "12",
@@ -184,26 +184,26 @@
       "component": "MistakeVaultView.tsx",
       "route": "/mistake-vault?moduleId=st_2_1_5",
       "category": "board_arena",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/12-mistake-vault.png",
       "desktopPng": "screenshots/desktop/12-mistake-vault.png",
       "mockupPng": "mockups/12-mistake-vault-editorial.png",
-      "notes": "Spaced repetition re-drill queue with sharp tabs and graduation progress."
+      "notes": "Shipped v0.12.3 — Spaced repetition re-drill queue with sharp tabs and graduation progress."
     },
     {
       "num": "13",
       "slug": "scorecard",
       "title": "Post-Game Scorecard (Radar)",
       "component": "ScorecardViewShell.tsx",
-      "route": "/scorecard/game-ca695d962ed8?tab=radar",
+      "route": "/scorecard/:gameId?tab=radar",
       "category": "hub_profile_auth",
       "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/13-scorecard.png",
       "desktopPng": "screenshots/desktop/13-scorecard.png",
       "mockupPng": "mockups/13-scorecard-editorial.png",
-      "notes": "Inverted hero result card, crisp 5D radar chart, and 5-second pulse row."
+      "notes": "Shipped v0.12.1 — Inverted hero result card, crisp 5D radar chart, and 5-second pulse row."
     },
     {
       "num": "14",
@@ -212,12 +212,12 @@
       "component": "BadgeCabinetView.tsx",
       "route": "/profile/badges",
       "category": "hub_profile_auth",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/14-badge-cabinet.png",
       "desktopPng": "screenshots/desktop/14-badge-cabinet.png",
       "mockupPng": "mockups/14-badge-cabinet-editorial.png",
-      "notes": "2-row hairline filters, monochrome chess crest cards, tabular progress bars."
+      "notes": "Shipped v0.12.5 — 2-row hairline filters, monochrome chess crest cards, tabular progress bars."
     },
     {
       "num": "15",
@@ -226,12 +226,12 @@
       "component": "AnnotatedDiaryView.tsx",
       "route": "/profile/diary",
       "category": "hub_profile_auth",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/15-annotated-diary.png",
       "desktopPng": "screenshots/desktop/15-annotated-diary.png",
       "mockupPng": "mockups/15-annotated-diary-editorial.png",
-      "notes": "3-col KPI strip, filter pills, unassisted game journal cards with tags."
+      "notes": "Shipped v0.12.5 — 3-col KPI strip, filter pills, unassisted game journal cards with tags."
     },
     {
       "num": "16",
@@ -240,12 +240,12 @@
       "component": "AdminFeedbackShell.tsx",
       "route": "/admin/feedback?filter=all",
       "category": "hub_profile_auth",
-      "status": "legacy",
+      "status": "editorial",
       "bonus": false,
       "mobilePng": "screenshots/mobile/16-admin-feedback.png",
       "desktopPng": "screenshots/desktop/16-admin-feedback.png",
       "mockupPng": "mockups/16-admin-feedback-editorial.png",
-      "notes": "4-col KPI strip, horizontal reaction bars, hairline feedback event rows."
+      "notes": "Shipped v0.12.5 — 4-col KPI strip, horizontal reaction bars, hairline feedback event rows."
     },
     {
       "num": "17",
@@ -254,12 +254,12 @@
       "component": "SettingsModal.tsx",
       "route": "/hub?settings=open",
       "category": "bonus",
-      "status": "bonus",
+      "status": "editorial",
       "bonus": true,
       "mobilePng": "screenshots/mobile/17-settings-modal.png",
       "desktopPng": "screenshots/desktop/17-settings-modal.png",
       "mockupPng": null,
-      "notes": "Bonus shared overlay — 2-tab settings modal with 9 board themes & Tray/Slab frames."
+      "notes": "Shipped v0.12.4 — 2-tab editorial settings modal with 9 board themes & Tray/Slab frames."
     },
     {
       "num": "18",
@@ -273,21 +273,21 @@
       "mobilePng": "screenshots/mobile/18-hub-radar-modal.png",
       "desktopPng": "screenshots/desktop/18-hub-radar-modal.png",
       "mockupPng": null,
-      "notes": "Bonus editorial modal — sharp 0px 5D Radar dialog opened from Hub hero card."
+      "notes": "Shipped v0.11.2 — Sharp 0px 5D Radar dialog opened from Hub hero card."
     },
     {
       "num": "19",
       "slug": "scorecard-review",
       "title": "Scorecard Self-Review Tab",
       "component": "SelfReviewPanel.tsx",
-      "route": "/scorecard/game-ca695d962ed8?tab=review",
+      "route": "/scorecard/:gameId?tab=review",
       "category": "bonus",
       "status": "editorial",
       "bonus": true,
       "mobilePng": "screenshots/mobile/19-scorecard-review.png",
       "desktopPng": "screenshots/desktop/19-scorecard-review.png",
       "mockupPng": null,
-      "notes": "Bonus tab — unassisted post-game self-review & imbalance tagging panel."
+      "notes": "Shipped v0.12.1 — Unassisted post-game self-review & imbalance tagging panel."
     },
     {
       "num": "20",
@@ -301,7 +301,7 @@
       "mobilePng": "screenshots/mobile/20-play-rapid.png",
       "desktopPng": "screenshots/desktop/20-play-rapid.png",
       "mockupPng": null,
-      "notes": "Bonus state — editorial Rapid arena with Fischer clock & M12/Pause/Resign bar."
+      "notes": "Shipped v0.11.4 — Editorial Rapid arena with Fischer clock & M12/Pause/Resign bar."
     }
   ],
   "mockupGeneration": {
