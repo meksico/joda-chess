@@ -180,6 +180,14 @@ describe('LessonCardRunner (#38)', () => {
       expect(document.getElementById(ANCHORS.learnArenaBoard)).not.toBeNull();
     });
 
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(root.querySelector('header')).toHaveAttribute('data-topbar-variant', 'editorial-game');
+    expect(root.textContent ?? '').not.toMatch(/\bMG-1\.1\.1\b/);
+    expect(screen.getByRole('tablist', { name: COPY.en.curriculum.learnTabsAria })).toBeInTheDocument();
+    expect(root.querySelectorAll('.editorial-play-action-bar .editorial-play-action-btn')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: COPY.en.editorial.lessonStartPracticeCta })).toBeInTheDocument();
+
     const board = document.getElementById(ANCHORS.learnArenaBoard)!;
     expect(board).toHaveAttribute('data-board-theme', 'forest');
     expect(board).toHaveAttribute('data-board-frame', 'tray');

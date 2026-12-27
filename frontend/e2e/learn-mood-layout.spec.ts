@@ -17,12 +17,6 @@ interface ViewportAuditSpec {
 
 const LEARN_ARENAS: readonly ArenaRouteSpec[] = [
   {
-    name: 'LessonCardRunner',
-    path: '/learn/mg_1_1_1?tab=lesson',
-    rootId: ANCHORS.learnArena,
-    boardId: ANCHORS.learnArenaBoard,
-  },
-  {
     name: 'MiniGameArena',
     path: '/learn/mg_1_1_3?tab=practice',
     rootId: ANCHORS.learnArena,

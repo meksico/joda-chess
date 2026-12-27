@@ -25,6 +25,7 @@ import type {
   SelfReviewPayload,
   ToastTone,
 } from '../shared/types';
+import { EditorialTag } from './EditorialPrimitives';
 
 interface SelfReviewPanelProps {
   t: CopyDictionary;
@@ -179,30 +180,29 @@ export function SelfReviewPanel({
     }
   };
 
+  const lockBannerModifier = persistedReview
+    ? persistedQualified
+      ? 'editorial-selfreview-card--success'
+      : 'editorial-selfreview-card--warning'
+    : completedBeforeEngineFlag
+      ? 'editorial-selfreview-card--accent'
+      : 'editorial-selfreview-card--warning';
+
   return (
     <div
       id={ANCHORS.scorecardViewSelfReview}
       role="tabpanel"
       aria-label={t.selfReview.panelAria}
       data-engine-locked={String(!engineRevealed)}
-      className="flex min-w-0 flex-col gap-2"
+      className="editorial-selfreview-panel flex min-w-0 flex-col gap-3"
     >
-      {/* Status & Unassisted Discipline Lock Banner */}
       <div
         data-testid="self-review-lock-banner"
-        className={`flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] ${
-          persistedReview
-            ? persistedQualified
-              ? 'arena-card--success'
-              : 'arena-card--warning'
-            : completedBeforeEngineFlag
-              ? 'arena-card--info'
-              : 'arena-card--warning'
-        }`}
+        className={`editorial-selfreview-card ${lockBannerModifier}`}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 font-bold">
-            <span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="font-extrabold uppercase tracking-wider text-[var(--ink)]">
               {persistedReview
                 ? persistedQualified
                   ? t.selfReview.savedVerifiedBadge
@@ -212,65 +212,61 @@ export function SelfReviewPanel({
                 : completedBeforeEngineFlag
                   ? t.selfReview.lockActiveBadge
                   : t.selfReview.lockBypassedBadge}
-            </span>
+            </div>
+            <p className="m-0 mt-0.5 text-[10.5px] leading-snug text-[var(--muted)]">
+              {persistedReview
+                ? t.selfReview.savedSummaryMeta(
+                    persistedReview.wordCount,
+                    persistedReview.variationCount,
+                  )
+                : completedBeforeEngineFlag
+                  ? t.selfReview.lockActiveHint
+                  : t.selfReview.lockBypassedHint}
+            </p>
           </div>
-          <p className="m-0 mt-0.5 text-[10px] leading-snug opacity-90">
-            {persistedReview
-              ? t.selfReview.savedSummaryMeta(
-                  persistedReview.wordCount,
-                  persistedReview.variationCount,
-                )
-              : completedBeforeEngineFlag
-                ? t.selfReview.lockActiveHint
-                : t.selfReview.lockBypassedHint}
-          </p>
-        </div>
 
-        {persistedReview && !isEditing && (
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            className="arena-btn min-h-8 shrink-0 rounded-lg px-2.5 text-[11px] font-bold"
-          >
-            {t.selfReview.editBtn}
-          </button>
-        )}
+          {persistedReview && !isEditing && (
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="arena-btn min-h-[30px] shrink-0 px-2.5 text-[10.5px] font-bold uppercase"
+            >
+              {t.selfReview.editBtn}
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Linked IM-4.4.5 Move-12 Check-In Pre-Population Banner */}
       {move12Capture && (
         <div
           data-testid="self-review-move12-linked-banner"
-          className="arena-card--warning flex min-w-0 flex-col gap-1 rounded-lg border px-2.5 py-1.5 text-[11px]"
+          className="editorial-selfreview-card editorial-selfreview-card--warning"
         >
-          <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
-            <span>🧭 {t.move12.loggedBannerTitle(move12Capture.capturedAtMove)}</span>
+          <div className="flex flex-wrap items-center justify-between gap-1 font-bold text-[var(--ink)]">
+            <span>{t.move12.loggedBannerTitle(move12Capture.capturedAtMove)}</span>
             <div className="flex flex-wrap items-center gap-1">
               {move12Capture.imbalances.map((key) => (
-                <span
-                  key={key}
-                  className="arena-card--info rounded border px-1.5 py-0.5 text-[10px] font-bold"
-                >
+                <EditorialTag key={key} tone="info">
                   {t.selfReview.imbalanceLabels[key]}
-                </span>
+                </EditorialTag>
               ))}
             </div>
           </div>
           {move12Capture.plan.trim().length > 0 && (
-            <p className="m-0 break-words text-[10px] opacity-90">
-              <strong>{t.move12.loggedBannerPlanPrefix}</strong> {move12Capture.plan}
+            <p className="m-0 break-words text-[10.5px] text-[var(--muted)]">
+              <strong className="text-[var(--ink)]">{t.move12.loggedBannerPlanPrefix}</strong>{' '}
+              {move12Capture.plan}
             </p>
           )}
         </div>
       )}
 
-      {/* Persisted Self-Review Readout OR Active Form */}
       {persistedReview && !isEditing ? (
         <div
           data-testid="self-review-saved-card"
-          className="arena-surface-subtle flex min-w-0 flex-col gap-2 rounded-lg border p-2.5 text-[11px]"
+          className="editorial-selfreview-card editorial-selfreview-card--bg"
         >
-          <p className="arena-text m-0 whitespace-pre-wrap break-words">
+          <p className="m-0 whitespace-pre-wrap break-words text-[12px] text-[var(--ink)]">
             {persistedReview.unassistedNotes.trim()
               ? persistedReview.unassistedNotes
               : t.selfReview.savedNotesEmpty}
@@ -279,12 +275,9 @@ export function SelfReviewPanel({
           {persistedReview.turningPoints.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
               {persistedReview.turningPoints.map((tag) => (
-                <span
-                  key={tag}
-                  className="arena-card--warning rounded-md border px-1.5 py-0.5 text-[10px] font-semibold"
-                >
+                <EditorialTag key={tag} tone="warning">
                   {tag}
-                </span>
+                </EditorialTag>
               ))}
             </div>
           )}
@@ -297,12 +290,9 @@ export function SelfReviewPanel({
                   ? t.selfReview.imbalanceLabels[normalized]
                   : item;
                 return (
-                  <span
-                    key={item}
-                    className="arena-card--info rounded-md border px-1.5 py-0.5 text-[10px] font-semibold"
-                  >
+                  <EditorialTag key={item} tone="info">
                     {label}
-                  </span>
+                  </EditorialTag>
                 );
               })}
             </div>
@@ -313,44 +303,38 @@ export function SelfReviewPanel({
           onSubmit={(event) => {
             void handleSubmit(event);
           }}
-          className="flex min-w-0 flex-col gap-2"
+          className="flex min-w-0 flex-col gap-2.5"
         >
-          {/* Live STRK-08 Counters Bar */}
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-            <span
-              data-testid="self-review-word-counter"
-              className={`rounded-md border px-2 py-0.5 tabular-nums ${
-                liveEval.meetsWordThreshold ? 'arena-card--success' : 'arena-panel-badge'
-              }`}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <EditorialTag
+              testId="self-review-word-counter"
+              tone={liveEval.meetsWordThreshold ? 'success' : 'muted'}
+              className="editorial-tabular"
             >
               {t.selfReview.wordCounter(liveEval.wordCount, SELF_REVIEW_MIN_WORDS)}
-            </span>
-            <span
-              data-testid="self-review-variation-counter"
-              className={`rounded-md border px-2 py-0.5 tabular-nums ${
-                liveEval.meetsVariationThreshold ? 'arena-card--success' : 'arena-panel-badge'
-              }`}
+            </EditorialTag>
+            <EditorialTag
+              testId="self-review-variation-counter"
+              tone={liveEval.meetsVariationThreshold ? 'success' : 'muted'}
+              className="editorial-tabular"
             >
               {t.selfReview.variationCounter(
                 liveEval.variationCount,
                 SELF_REVIEW_MIN_VARIATIONS,
               )}
-            </span>
-            <span
-              data-testid="self-review-strk08-status"
-              className={`rounded-md border px-2 py-0.5 ${
-                liveEval.qualified ? 'arena-card--success' : 'arena-panel-badge arena-text-muted'
-              }`}
+            </EditorialTag>
+            <EditorialTag
+              testId="self-review-strk08-status"
+              tone={liveEval.qualified ? 'accent' : 'muted'}
             >
               {liveEval.qualified ? t.selfReview.strk08ReadyPill : t.selfReview.strk08NeededPill}
-            </span>
+            </EditorialTag>
           </div>
 
-          {/* Unassisted Notes Textarea */}
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor={ANCHORS.scorecardViewSelfReviewNotes}
-              className="arena-text-soft text-[11px] font-semibold"
+              className="editorial-lesson-card__kicker"
             >
               {t.selfReview.notesLabel}
             </label>
@@ -360,15 +344,14 @@ export function SelfReviewPanel({
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder={t.selfReview.notesPlaceholder}
-              className="arena-input w-full min-w-0 resize-y rounded-lg px-2.5 py-1.5 text-xs"
+              className="arena-input w-full min-w-0 resize-y px-2.5 py-2 text-xs"
             />
           </div>
 
-          {/* Candidate Variation Lines Textarea */}
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor={ANCHORS.scorecardViewSelfReviewVariations}
-              className="arena-text-soft text-[11px] font-semibold"
+              className="editorial-lesson-card__kicker"
             >
               {t.selfReview.variationsLabel}
             </label>
@@ -378,15 +361,14 @@ export function SelfReviewPanel({
               value={variationsText}
               onChange={(event) => setVariationsText(event.target.value)}
               placeholder={t.selfReview.variationsPlaceholder}
-              className="arena-input w-full min-w-0 resize-y rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+              className="arena-input w-full min-w-0 resize-y px-2.5 py-2 font-mono text-[11px]"
             />
           </div>
 
-          {/* Turning-Point Tags */}
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <label
               htmlFor={ANCHORS.scorecardViewSelfReviewTurningPoint}
-              className="arena-text-soft text-[11px] font-semibold"
+              className="editorial-lesson-card__kicker"
             >
               {t.selfReview.turningPointsLabel}
             </label>
@@ -404,13 +386,13 @@ export function SelfReviewPanel({
                   }
                 }}
                 placeholder={t.selfReview.turningPointsPlaceholder}
-                className="arena-input min-h-8 min-w-0 flex-1 rounded-lg px-2 text-xs"
+                className="arena-input min-h-[34px] min-w-0 flex-1 px-2 text-xs"
               />
               <button
                 type="button"
                 onClick={() => handleAddTurningPoint()}
                 disabled={!turningPointInput.trim()}
-                className="arena-btn min-h-8 shrink-0 rounded-lg px-2.5 text-[11px] font-bold disabled:opacity-50"
+                className="arena-btn min-h-[34px] shrink-0 px-3 text-[11px] font-bold uppercase disabled:opacity-50"
               >
                 {t.selfReview.addTurningPointBtn}
               </button>
@@ -430,8 +412,8 @@ export function SelfReviewPanel({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => handleToggleTurningPoint(label)}
-                    className={`min-h-7 rounded-md px-2 text-[10px] font-semibold ${
-                      selected ? 'arena-btn--active-warning' : 'arena-chip'
+                    className={`editorial-filter-chip${
+                      selected ? ' editorial-filter-chip--active' : ''
                     }`}
                   >
                     {label}
@@ -448,7 +430,7 @@ export function SelfReviewPanel({
                     type="button"
                     aria-label={t.selfReview.removeTurningPointAria(tag)}
                     onClick={() => handleToggleTurningPoint(tag)}
-                    className="arena-btn--active-warning min-h-7 rounded-md px-2 text-[10px] font-bold"
+                    className="editorial-filter-chip editorial-filter-chip--active"
                   >
                     {tag} ×
                   </button>
@@ -457,9 +439,8 @@ export function SelfReviewPanel({
             )}
           </div>
 
-          {/* Optional Move-12 Silman Imbalances */}
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="arena-text-soft text-[11px] font-semibold">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="editorial-lesson-card__kicker">
               {t.selfReview.imbalancesLabel}
             </span>
             <div
@@ -475,8 +456,8 @@ export function SelfReviewPanel({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => handleToggleImbalance(key)}
-                    className={`min-h-7 rounded-md px-2 text-[10px] font-semibold ${
-                      selected ? 'arena-chip--selected' : 'arena-chip'
+                    className={`editorial-filter-chip${
+                      selected ? ' editorial-filter-chip--active' : ''
                     }`}
                   >
                     {t.selfReview.imbalanceLabels[key]}
@@ -486,13 +467,12 @@ export function SelfReviewPanel({
             </div>
           </div>
 
-          {/* Submit & Cancel Actions */}
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             <button
               type="submit"
               disabled={!hasAnyContent || isSaving}
               aria-busy={isSaving}
-              className="arena-btn--primary min-h-9 flex-1 rounded-xl px-3 text-xs font-bold disabled:opacity-50"
+              className="arena-btn--primary editorial-display min-h-[38px] flex-1 px-3 text-[13px] tracking-wider disabled:opacity-50"
             >
               {isSaving ? t.selfReview.savingBtn : t.selfReview.saveBtn}
             </button>
@@ -506,7 +486,7 @@ export function SelfReviewPanel({
                   setMove12Imbalances(persistedReview.move12Imbalances);
                   setIsEditing(false);
                 }}
-                className="arena-btn min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold"
+                className="arena-btn min-h-[38px] shrink-0 px-3 text-xs font-bold uppercase"
               >
                 {t.selfReview.cancelEditBtn}
               </button>
@@ -515,16 +495,17 @@ export function SelfReviewPanel({
         </form>
       )}
 
-      {/* Engine Debrief Gate (Locked prior to save/reveal; Unlocked afterward) */}
       <div
         data-testid="self-review-engine-gate"
         data-engine-locked={String(!engineRevealed)}
-        className={`flex min-w-0 flex-col gap-1.5 rounded-lg border p-2.5 text-[11px] ${
-          engineRevealed ? 'arena-surface-card--accent' : 'arena-surface-subtle'
+        className={`editorial-selfreview-card ${
+          engineRevealed
+            ? 'editorial-selfreview-card--accent'
+            : 'editorial-selfreview-card--bg'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <strong className={engineRevealed ? 'arena-panel-accent' : 'arena-text'}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <strong className="font-extrabold uppercase tracking-wider text-[var(--ink)]">
             {engineRevealed
               ? t.selfReview.engineUnlockedTitle
               : t.selfReview.engineLockedTitle}
@@ -534,7 +515,7 @@ export function SelfReviewPanel({
             <button
               type="button"
               onClick={handleRevealEngineBeforeSave}
-              className="arena-btn--active-warning min-h-7 shrink-0 rounded-lg px-2 text-[10px] font-bold"
+              className="arena-btn--active-warning min-h-[28px] shrink-0 px-2.5 text-[10px] font-bold uppercase"
             >
               {t.selfReview.revealEngineBeforeSaveBtn}
             </button>
@@ -542,7 +523,7 @@ export function SelfReviewPanel({
             <button
               type="button"
               onClick={onOpenRadar}
-              className="arena-btn--accent min-h-7 shrink-0 rounded-lg px-2 text-[10px] font-bold"
+              className="arena-btn min-h-[28px] shrink-0 px-2.5 text-[10px] font-bold uppercase"
             >
               {t.selfReview.openRadarBtn}
             </button>
@@ -550,31 +531,39 @@ export function SelfReviewPanel({
         </div>
 
         {!engineRevealed ? (
-          <p className="arena-text-muted m-0 text-[10px]">{t.selfReview.engineLockedHint}</p>
+          <p className="m-0 text-[10.5px] text-[var(--muted)]">{t.selfReview.engineLockedHint}</p>
         ) : (
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-2">
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              <div className="arena-card--success min-w-0 rounded-md border p-1.5">
-                <strong className="arena-text-success block text-[10px]">{t.bestMoveLbl}</strong>
-                <div className="arena-text mt-0.5 break-words">{summary.highlightMove}</div>
+              <div className="border border-[var(--panel-success-border)] bg-[var(--bg)] p-2">
+                <strong className="editorial-lesson-card__kicker block text-[var(--panel-success-text)]">
+                  {t.bestMoveLbl}
+                </strong>
+                <div className="mt-0.5 break-words text-[11.5px] font-semibold text-[var(--ink)]">
+                  {summary.highlightMove}
+                </div>
               </div>
-              <div className="arena-card--warning min-w-0 rounded-md border p-1.5">
-                <strong className="arena-text-warning block text-[10px]">{t.turningPtLbl}</strong>
-                <div className="arena-text mt-0.5 break-words">{summary.turningPoint}</div>
+              <div className="border border-[var(--panel-warning-border)] bg-[var(--bg)] p-2">
+                <strong className="editorial-lesson-card__kicker block text-[var(--panel-warning-text)]">
+                  {t.turningPtLbl}
+                </strong>
+                <div className="mt-0.5 break-words text-[11.5px] font-semibold text-[var(--ink)]">
+                  {summary.turningPoint}
+                </div>
               </div>
             </div>
 
             {debriefNotes.length > 0 ? (
-              <ul className="arena-text-soft m-0 space-y-0.5 pl-4">
+              <ul className="m-0 space-y-0.5 pl-4 text-[11px] text-[var(--muted)]">
                 {debriefNotes.map((item) => (
                   <li key={item.id}>
-                    <span className="arena-text font-bold">{item.moveSan}</span>:{' '}
+                    <span className="font-bold text-[var(--ink)]">{item.moveSan}</span>:{' '}
                     {item.summary}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="arena-text-muted m-0 text-[10px]">{t.selfReview.noDebriefNotes}</p>
+              <p className="m-0 text-[10.5px] text-[var(--muted)]">{t.selfReview.noDebriefNotes}</p>
             )}
           </div>
         )}

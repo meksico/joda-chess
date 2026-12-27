@@ -1,6 +1,15 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { BOARD_THEME_BY_ID } from '../src/shared/boardThemes';
 import { assertZeroOverflow, NINE_VIEWPORTS, openSettingsFromMenu } from './navHelpers';
+
+function hexToRgbString(hex: string): string {
+  const clean = hex.replace('#', '');
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
 
 function parseColorChannels(color: string): [number, number, number] {
   const rgbMatch = color.match(/rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/);
@@ -80,7 +89,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
       ({ mainId }) => {
         const root = document.getElementById(mainId);
         const header = root?.querySelector('header');
-        const panel = root?.querySelector('.arena-hub-panel');
+        const panel = root?.querySelector('.editorial-scorecard-card');
         const radarPoly = root?.querySelector('[data-testid="scorecard-radar-polygon"]');
         return {
           theme: document.documentElement.dataset.boardTheme,
@@ -96,25 +105,33 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
 
     expect(lightState.theme).toBe('forest');
     expect(lightState.mood).toBe('light');
-    expect(lightState.mainBg).toBe('rgb(216, 230, 217)');
-    expect(lightState.topbarBg).toBe('rgb(11, 14, 20)');
+    expect(lightState.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.bg));
+    expect(lightState.topbarBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.bg));
     expect(relativeLuminance(lightState.panelBg)).toBeGreaterThan(0.6);
-    expect(lightState.radarStroke).toBe('rgb(47, 107, 63)');
+    expect(lightState.radarStroke).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.accent));
 
     // Switch live via Account Menu -> Settings to obsidian and sand dark themes
     const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
 
     for (const item of [
-      { theme: 'obsidian', moodBg: 'rgb(18, 18, 18)', stroke: 'rgb(203, 213, 225)' },
-      { theme: 'sand', moodBg: 'rgb(66, 119, 111)', stroke: 'rgb(227, 194, 107)' },
-    ] as const) {
+      {
+        theme: 'obsidian' as const,
+        bg: hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.bg),
+        stroke: hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.accent),
+      },
+      {
+        theme: 'sand' as const,
+        bg: hexToRgbString(BOARD_THEME_BY_ID.sand.editorial.bg),
+        stroke: hexToRgbString(BOARD_THEME_BY_ID.sand.editorial.accent),
+      },
+    ]) {
       await modal.locator(`[data-board-theme-option="${item.theme}"]`).click();
       await page.waitForTimeout(260);
       const darkState = await page.evaluate(
         ({ mainId }) => {
           const root = document.getElementById(mainId);
-          const panel = root?.querySelector('.arena-hub-panel');
+          const panel = root?.querySelector('.editorial-scorecard-card');
           const radarPoly = root?.querySelector('[data-testid="scorecard-radar-polygon"]');
           return {
             mood: document.documentElement.dataset.boardMood,
@@ -127,7 +144,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
       );
 
       expect(darkState.mood).toBe('dark');
-      expect(darkState.mainBg).toBe(item.moodBg);
+      expect(darkState.mainBg).toBe(item.bg);
       expect(relativeLuminance(darkState.panelBg)).toBeLessThan(0.35);
       expect(darkState.radarStroke).toBe(item.stroke);
     }
@@ -141,7 +158,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
     await page.waitForTimeout(260);
     const reviewDarkPanel = await page
-      .locator(`#${ANCHORS.scorecardView} .arena-hub-panel`)
+      .locator(`#${ANCHORS.scorecardView} .editorial-selfreview-card`)
       .first()
       .evaluate((el) => window.getComputedStyle(el).backgroundColor);
     expect(relativeLuminance(reviewDarkPanel)).toBeLessThan(0.35);
@@ -152,7 +169,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);
     const reviewLightPanel = await page
-      .locator(`#${ANCHORS.scorecardView} .arena-hub-panel`)
+      .locator(`#${ANCHORS.scorecardView} .editorial-selfreview-card`)
       .first()
       .evaluate((el) => window.getComputedStyle(el).backgroundColor);
     expect(relativeLuminance(reviewLightPanel)).toBeGreaterThan(0.6);

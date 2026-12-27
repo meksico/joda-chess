@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertEditorialContract,
   assertZeroOverflow,
   navigateViaMenu,
   NINE_VIEWPORTS,
@@ -311,6 +312,15 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
           expect(colWidth).toBeLessThanOrEqual(430.5);
         } else {
           await expect(page.locator(`#${ANCHORS.learnArena}`)).toBeVisible();
+          await assertEditorialContract(page, {
+            rootSelector: `#${ANCHORS.learnArena}`,
+            topbarVariant: 'editorial-game',
+            bottomNav: 'hidden',
+            hasBoard: true,
+            hasActionBar: true,
+            checkVerticalOverflow: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+            label: `/learn/mg_1_1_1 ${vp.name}`,
+          });
         }
         await assertZeroOverflow(page, {
           checkVertical: vp.isPortrait || (vp.width === 568 && vp.height === 320),

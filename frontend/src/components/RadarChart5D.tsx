@@ -8,6 +8,8 @@ import type { Scores5D } from '../shared/types';
 interface RadarChart5DProps {
   scores: Scores5D;
   t: CopyDictionary;
+  variant?: 'default' | 'editorial';
+  className?: string;
 }
 
 const AXES: readonly ScorecardDimensionKey[] = [
@@ -38,8 +40,15 @@ function buildRingPoints(scale: number): string {
   }).join(' ');
 }
 
-export function RadarChart5D({ scores, t }: RadarChart5DProps) {
+export function RadarChart5D({
+  scores,
+  t,
+  variant = 'default',
+  className,
+}: RadarChart5DProps) {
   const overall = computeOverallScore(scores);
+  const isEditorial = variant === 'editorial';
+  const innerRingScales = isEditorial ? [0.75, 0.5, 0.25] : [0.66, 0.33];
 
   const dataVertices = AXES.map((key, idx) => {
     const clamped = Math.max(0, Math.min(100, scores[key]));
@@ -62,7 +71,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
       role="img"
       aria-label={t.scorecardRadarAria(overall)}
       data-testid="scorecard-radar-svg"
-      className="h-[112px] w-[112px] shrink-0 sm:h-[132px] sm:w-[132px]"
+      className={className ?? 'h-[112px] w-[112px] shrink-0 sm:h-[132px] sm:w-[132px]'}
     >
       <title>{t.scorecardRadarAria(overall)}</title>
 
@@ -73,20 +82,16 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
         stroke="var(--radar-grid)"
         strokeWidth="1"
       />
-      <polygon
-        points={buildRingPoints(0.66)}
-        fill="none"
-        stroke="var(--radar-grid)"
-        strokeWidth="0.8"
-        strokeDasharray="2,2"
-      />
-      <polygon
-        points={buildRingPoints(0.33)}
-        fill="none"
-        stroke="var(--radar-grid)"
-        strokeWidth="0.8"
-        strokeDasharray="2,2"
-      />
+      {innerRingScales.map((scale) => (
+        <polygon
+          key={`ring-${scale}`}
+          points={buildRingPoints(scale)}
+          fill="none"
+          stroke="var(--radar-grid)"
+          strokeWidth="0.8"
+          strokeDasharray={isEditorial ? undefined : '2,2'}
+        />
+      ))}
 
       {/* Radial axis spokes */}
       {dataVertices.map((vertex) => (
@@ -108,7 +113,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
         fill="var(--radar-fill)"
         stroke="var(--radar-stroke)"
         strokeWidth="2"
-        strokeLinejoin="round"
+        strokeLinejoin={isEditorial ? 'miter' : 'round'}
       />
 
       {/* Vertex dots */}
@@ -130,7 +135,8 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
         y={CY + 4}
         textAnchor="middle"
         fill="var(--radar-score-text)"
-        fontSize="13"
+        fontFamily={isEditorial ? 'var(--font-display)' : undefined}
+        fontSize={isEditorial ? '15' : '13'}
         fontWeight="800"
       >
         {overall}
@@ -144,6 +150,7 @@ export function RadarChart5D({ scores, t }: RadarChart5DProps) {
           y={vertex.labelPos.y + 3}
           textAnchor="middle"
           fill="var(--radar-label-text)"
+          fontFamily={isEditorial ? 'var(--font-ui)' : undefined}
           fontSize="9.5"
           fontWeight="700"
         >

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertEditorialContract,
   assertZeroOverflow,
   NINE_VIEWPORTS,
   resetDevProfilePrefs,
@@ -182,6 +183,14 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
         expect(stacking.svgBottom).toBeLessThanOrEqual(stacking.barsTop + 1);
       }
 
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.scorecardView}`,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasActionBar: true,
+        checkVerticalOverflow: vp.isPortrait,
+        label: `/scorecard/demo-game ${vp.name}`,
+      });
       await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     });
   }
@@ -252,7 +261,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
       .locator(`#${ANCHORS.scorecardViewSelfReviewVariations}`)
       .fill('12. Nd5 Nxd5 13. exd5\n15. Bxf6 gxf6 16. Qh5\n19. Re1+ Kf8 20. Qh6+');
     await expect(page.getByTestId('self-review-variation-counter')).toContainText('3/3 lines');
-    await expect(page.getByTestId('self-review-strk08-status')).toContainText(/STRK-08 Ready/i);
+    await expect(page.getByTestId('self-review-strk08-status')).toContainText(/Unassisted Ready/i);
 
     await page.locator(`#${ANCHORS.scorecardViewSelfReviewTurningPoint}`).fill('12. Nd5');
     await page.getByRole('button', { name: /^Add$/i }).click();
@@ -292,7 +301,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await expect(page.getByTestId('self-review-saved-card')).toContainText(
       'Controlled the d5 outpost',
     );
-    await expect(page.getByTestId('self-review-lock-banner')).toContainText(/STRK-08 Verified/i);
+    await expect(page.getByTestId('self-review-lock-banner')).toContainText(/Unassisted Verified/i);
 
     // Switch to 5D Radar tab (?tab=radar) and verify Back/Forward history parity
     await page.getByRole('tab', { name: /5d radar/i }).click();
@@ -307,7 +316,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     await switchMenuLanguage(page, 'uk');
     await expect(page.getByRole('tab', { name: /самоаналіз/i })).toBeVisible();
     await expect(page.getByTestId('self-review-lock-banner')).toContainText(
-      /STRK-08 підтверджено/i,
+      /Самоаналіз підтверджено/i,
     );
 
     expect(consoleErrors).toEqual([]);
@@ -340,6 +349,14 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
         expect(stacking.mainBottom).toBeLessThanOrEqual(stacking.pulseTop + 1);
       }
 
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.scorecardView}`,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasActionBar: true,
+        checkVerticalOverflow: vp.isPortrait,
+        label: `/scorecard/demo-game?tab=review ${vp.name}`,
+      });
       await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
     }
   });

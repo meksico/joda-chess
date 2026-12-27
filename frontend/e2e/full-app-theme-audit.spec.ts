@@ -292,10 +292,10 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
 
     // Spot-check all remaining screen groups under representative themes (lavender light, sand dark)
     const crossRoutes: ReadonlyArray<{ path: string; anchor: string; isEditorial?: boolean }> = [
-      { path: '/learn/mg_1_1_1?tab=lesson', anchor: ANCHORS.learnArena },
+      { path: '/learn/mg_1_1_1?tab=lesson', anchor: ANCHORS.learnArena, isEditorial: true },
       { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
       { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
-      { path: `/scorecard/${gameId}`, anchor: ANCHORS.scorecardView },
+      { path: `/scorecard/${gameId}`, anchor: ANCHORS.scorecardView, isEditorial: true },
       { path: '/profile/badges', anchor: ANCHORS.badgeCabinet },
       { path: '/profile/diary', anchor: ANCHORS.annotatedDiary },
       { path: '/admin/feedback?filter=all', anchor: ANCHORS.adminFeedback },
