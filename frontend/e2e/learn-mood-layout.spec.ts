@@ -1,18 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { BOARD_THEMES } from '../src/shared/boardThemes';
+import { assertEditorialContract, NINE_VIEWPORTS } from './navHelpers';
 
 interface ArenaRouteSpec {
   name: string;
   path: string;
   rootId: string;
   boardId: string;
-}
-
-interface ViewportAuditSpec {
-  name: string;
-  width: number;
-  height: number;
-  isPortrait: boolean;
 }
 
 const LEARN_ARENAS: readonly ArenaRouteSpec[] = [
@@ -42,28 +37,19 @@ const LEARN_ARENAS: readonly ArenaRouteSpec[] = [
   },
 ];
 
-const MOOD_CASES = [
-  { theme: 'forest', mood: 'light', bg: 'rgb(216, 230, 217)' },
-  { theme: 'nordic', mood: 'light', bg: 'rgb(211, 227, 243)' },
-  { theme: 'sand', mood: 'dark', bg: 'rgb(66, 119, 111)' },
-  { theme: 'obsidian', mood: 'dark', bg: 'rgb(18, 18, 18)' },
+const EDITORIAL_THEME_CASES = [
+  BOARD_THEMES.find((m) => m.id === 'forest')!,
+  BOARD_THEMES.find((m) => m.id === 'nordic')!,
+  BOARD_THEMES.find((m) => m.id === 'sand')!,
+  BOARD_THEMES.find((m) => m.id === 'obsidian')!,
 ] as const;
 
-const NINE_VIEWPORTS: readonly ViewportAuditSpec[] = [
-  { name: 'SE Portrait', width: 320, height: 568, isPortrait: true },
-  { name: 'Phone Portrait 375', width: 375, height: 667, isPortrait: true },
-  { name: 'Phone Portrait 390', width: 390, height: 844, isPortrait: true },
-  { name: 'Tablet Portrait', width: 768, height: 1024, isPortrait: true },
-  { name: 'SE Landscape', width: 568, height: 320, isPortrait: false },
-  { name: 'Phone Landscape 667', width: 667, height: 375, isPortrait: false },
-  { name: 'Phone Landscape 844', width: 844, height: 390, isPortrait: false },
-  { name: 'Tablet Landscape', width: 1024, height: 768, isPortrait: false },
-  { name: 'Desktop', width: 1280, height: 800, isPortrait: false },
-];
-
-function parseRgb(rgb: string): [number, number, number] {
-  const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : [-1, -1, -1];
+function hexToRgbString(hex: string): string {
+  const clean = hex.replace('#', '');
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 async function mockPopulatedMistakeVault(page: Page): Promise<void> {
@@ -107,59 +93,8 @@ async function mockPopulatedMistakeVault(page: Page): Promise<void> {
   });
 }
 
-async function assertZeroOverflowAndBounds(page: Page, checkVertical: boolean): Promise<void> {
-  const audit = await page.evaluate((shouldCheckVertical) => {
-    const docOverflow =
-      document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    const verticalOverflow = shouldCheckVertical
-      ? document.documentElement.scrollHeight > document.documentElement.clientHeight
-      : false;
-    const vw = window.innerWidth;
-    const outOfBounds: Array<{ tag: string; id: string; left: number; right: number }> = [];
-
-    for (const el of document.querySelectorAll('*')) {
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') {
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) {
-        continue;
-      }
-      if (rect.right > vw + 0.5 || rect.left < -0.5) {
-        outOfBounds.push({
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-        });
-      }
-    }
-
-    return {
-      docOverflow,
-      verticalOverflow,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-      scrollHeight: document.documentElement.scrollHeight,
-      clientHeight: document.documentElement.clientHeight,
-      outOfBounds,
-    };
-  }, checkVertical);
-
-  expect(
-    audit.docOverflow,
-    `Horizontal overflow: ${audit.scrollWidth} > ${audit.clientWidth}`,
-  ).toBe(false);
-  expect(
-    audit.verticalOverflow,
-    `Vertical overflow: ${audit.scrollHeight} > ${audit.clientHeight}`,
-  ).toBe(false);
-  expect(audit.outOfBounds, JSON.stringify(audit.outOfBounds)).toEqual([]);
-}
-
-test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel Across All 8 Learn Arenas (#101)', () => {
-  test('matches mood bg, dark topbar, adaptive light/dark polarity, and 4-side breathing room at 1280x800', async ({
+test.describe('Editorial Contract & Theme Sync Across Phase 4–6 & Mistake Vault Arenas (#156)', () => {
+  test('matches editorial tokens, 0px radius, 216x324 satin pieces, and 2-column desktop layout at 1280x800', async ({
     page,
   }) => {
     await mockPopulatedMistakeVault(page);
@@ -169,91 +104,64 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
       await page.goto(arena.path);
       await expect(page.locator(`#${arena.rootId}`)).toBeVisible();
       await expect(page.locator(`#${arena.boardId}`)).toBeVisible();
+      await page.addStyleTag({
+        content: '*, *::before, *::after { transition: none !important; }',
+      });
 
-      for (const moodCase of MOOD_CASES) {
+      for (const meta of EDITORIAL_THEME_CASES) {
         await page.evaluate((theme) => {
-          window.localStorage.setItem('jodachess.boardTheme', theme);
-        }, moodCase.theme);
-        await page.reload();
-
-        await expect(page.locator('html')).toHaveAttribute('data-board-theme', moodCase.theme);
-        await expect(page.locator('html')).toHaveAttribute('data-board-mood', moodCase.mood);
-        await expect(page.locator(`#${arena.rootId}`)).toBeVisible();
-        await expect(page.locator(`#${arena.boardId}`)).toBeVisible();
+          window.localStorage.setItem('jodachess.boardTheme', theme.id);
+          document.documentElement.dataset.boardTheme = theme.id;
+          document.documentElement.dataset.boardMood = theme.moodSurface;
+        }, meta);
 
         const snapshot = await page.evaluate(
           ({ rootId, boardId }) => {
             const root = document.getElementById(rootId);
-            const topbar = root?.querySelector('.arena-topbar') as HTMLElement | null;
             const board = document.getElementById(boardId);
-            const panel = root?.querySelector('aside.arena-panel-card') as HTMLElement | null;
+            const panel = root?.querySelector('aside.editorial-arena-side-panel') as HTMLElement | null;
             const rootStyle = root ? window.getComputedStyle(root) : null;
+            const topbar = root?.querySelector('.arena-topbar.editorial-topbar') as HTMLElement | null;
             const topbarStyle = topbar ? window.getComputedStyle(topbar) : null;
-            const panelStyle = panel ? window.getComputedStyle(panel) : null;
             return {
-              vw: window.innerWidth,
-              vh: window.innerHeight,
               rootBg: rootStyle?.backgroundColor ?? '',
+              rootInk: rootStyle?.color ?? '',
               topbarBg: topbarStyle?.backgroundColor ?? '',
-              topbarRect: topbar ? topbar.getBoundingClientRect().toJSON() : null,
-              boardRect: board ? board.getBoundingClientRect().toJSON() : null,
-              panelRect: panel ? panel.getBoundingClientRect().toJSON() : null,
-              panelColor: panelStyle?.color ?? '',
-              panelRadius: panelStyle ? parseFloat(panelStyle.borderTopLeftRadius) : 0,
+              boardRight: board ? board.getBoundingClientRect().right : -1,
+              panelLeft: panel ? panel.getBoundingClientRect().left : -1,
+              panelRadius: panel ? window.getComputedStyle(panel).borderRadius : '',
             };
           },
           { rootId: arena.rootId, boardId: arena.boardId },
         );
 
-        expect(snapshot.topbarBg, `${arena.name} topbar bg`).toBe('rgb(11, 14, 20)');
-        expect(snapshot.topbarRect.width, `${arena.name} full-width topbar`).toBeGreaterThanOrEqual(
-          snapshot.vw - 1,
+        expect(snapshot.rootBg, `${arena.name} ${meta.id} bg`).toBe(
+          hexToRgbString(meta.editorial.bg),
         );
-        expect(snapshot.rootBg, `${arena.name} ${moodCase.theme} mood bg`).toBe(moodCase.bg);
+        expect(snapshot.rootInk, `${arena.name} ${meta.id} ink`).toBe(
+          hexToRgbString(meta.editorial.ink),
+        );
+        expect(snapshot.topbarBg, `${arena.name} ${meta.id} topbar bg`).toBe(
+          hexToRgbString(meta.editorial.bg),
+        );
+        expect(snapshot.panelRadius, `${arena.name} sharp 0px side panel`).toBe('0px');
+        expect(snapshot.boardRight, `${arena.name} board left of side panel`).toBeLessThan(
+          snapshot.panelLeft,
+        );
 
-        const [tr, tg, tb] = parseRgb(snapshot.panelColor);
-        const textLum = (tr + tg + tb) / 3;
-        if (moodCase.mood === 'light') {
-          expect(textLum, `${arena.name} light mood ${moodCase.theme} text`).toBeLessThan(90);
-        } else {
-          expect(textLum, `${arena.name} dark mood ${moodCase.theme} text`).toBeGreaterThan(200);
-        }
-
-        expect(snapshot.panelRadius, `${arena.name} rounded floating card`).toBeGreaterThanOrEqual(
-          12,
-        );
-        expect(
-          snapshot.boardRect.top - snapshot.topbarRect.bottom,
-          `${arena.name} board top breathing room`,
-        ).toBeGreaterThanOrEqual(36);
-        expect(
-          snapshot.vh - snapshot.boardRect.bottom,
-          `${arena.name} board bottom breathing room`,
-        ).toBeGreaterThanOrEqual(36);
-        expect(snapshot.boardRect.left, `${arena.name} board left margin`).toBeGreaterThanOrEqual(
-          36,
-        );
-        expect(
-          snapshot.panelRect.left - snapshot.boardRect.right,
-          `${arena.name} board-to-panel gutter`,
-        ).toBeGreaterThanOrEqual(24);
-        expect(
-          snapshot.panelRect.width,
-          `${arena.name} panel narrower than board`,
-        ).toBeLessThan(snapshot.boardRect.width);
-        expect(
-          snapshot.panelRect.top,
-          `${arena.name} panel floating top gap`,
-        ).toBeGreaterThan(snapshot.topbarRect.bottom + 20);
-        expect(
-          snapshot.vh - snapshot.panelRect.bottom,
-          `${arena.name} panel floating bottom gap`,
-        ).toBeGreaterThan(20);
+        await assertEditorialContract(page, {
+          rootSelector: `#${arena.rootId}`,
+          topbarVariant: 'editorial-game',
+          bottomNav: 'hidden',
+          hasBoard: true,
+          hasActionBar: true,
+          label: `${arena.name} | 1280x800 | ${meta.id}`,
+        });
       }
     }
   });
 
-  test('renders centered adaptive floating card for empty MistakeVaultView (#101)', async ({
+  test('renders centered 0px editorial empty card for MistakeVaultView (#156)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -265,30 +173,32 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
 
     const root = page.locator(`#${ANCHORS.mistakeVault}`);
     await expect(root).toBeVisible();
-    const card = root.locator('.arena-panel-card--centered');
+    const card = root.locator('.editorial-vault-empty-card');
     await expect(card).toBeVisible();
+    const forest = BOARD_THEMES.find((m) => m.id === 'forest')!;
 
     const styles = await page.evaluate((rootId) => {
       const el = document.getElementById(rootId);
-      const topbar = el?.querySelector('.arena-topbar');
-      const cardEl = el?.querySelector('.arena-panel-card--centered');
+      const cardEl = el?.querySelector('.editorial-vault-empty-card');
       return {
         rootBg: el ? window.getComputedStyle(el).backgroundColor : '',
-        topbarBg: topbar ? window.getComputedStyle(topbar).backgroundColor : '',
-        cardColor: cardEl ? window.getComputedStyle(cardEl).color : '',
-        cardRadius: cardEl ? parseFloat(window.getComputedStyle(cardEl).borderTopLeftRadius) : 0,
+        cardRadius: cardEl ? window.getComputedStyle(cardEl).borderRadius : '',
       };
     }, ANCHORS.mistakeVault);
 
-    expect(styles.rootBg).toBe('rgb(216, 230, 217)');
-    expect(styles.topbarBg).toBe('rgb(11, 14, 20)');
-    expect(styles.cardRadius).toBeGreaterThanOrEqual(12);
-    const [r, g, b] = parseRgb(styles.cardColor);
-    expect((r + g + b) / 3).toBeLessThan(90);
+    expect(styles.rootBg).toBe(hexToRgbString(forest.editorial.bg));
+    expect(styles.cardRadius).toBe('0px');
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.mistakeVault}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasActionBar: true,
+      label: 'MistakeVaultView empty 1280x800',
+    });
   });
 
   for (const vp of NINE_VIEWPORTS) {
-    test(`9-viewport zero-overflow audit across all 8 learn arenas at ${vp.name} (${vp.width}x${vp.height})`, async ({
+    test(`9-viewport editorial audit across Phase 4–6 & Vault arenas at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
       const consoleErrors: string[] = [];
@@ -310,36 +220,24 @@ test.describe('Unified Mood Stage, Dark Top Bar & Floating Adaptive Side Panel A
         await expect(page.locator('#portrait-guard')).toHaveCount(0);
         await expect(page.locator(`#${arena.rootId}`)).toBeVisible();
         await expect(page.locator(`#${arena.boardId}`)).toBeVisible();
-        if (vp.isPortrait) {
-          const stack = await page.evaluate(
-            ({ rootId, boardId }) => {
-              const root = document.getElementById(rootId);
-              const panel = root?.querySelector('aside.arena-panel-card');
-              const board = document.getElementById(boardId);
-              const boardRect = board?.getBoundingClientRect();
-              return {
-                panelBottom: panel?.getBoundingClientRect().bottom ?? -1,
-                boardTop: boardRect?.top ?? -1,
-                boardWidth: boardRect?.width ?? 0,
-              };
-            },
-            { rootId: arena.rootId, boardId: arena.boardId },
-          );
+        if (vp.isPortrait && vp.width <= 480) {
+          const boardWidth = await page
+            .locator(`#${arena.boardId}`)
+            .evaluate((el) => el.getBoundingClientRect().width);
           expect(
-            stack.panelBottom,
-            `${arena.name} @ ${vp.name}: panel should sit above board`,
-          ).toBeLessThanOrEqual(stack.boardTop + 1);
-          if (vp.width <= 480) {
-            expect(
-              stack.boardWidth,
-              `${arena.name} @ ${vp.name}: board should be near full-bleed`,
-            ).toBeGreaterThanOrEqual(vp.width - 12);
-          }
+            boardWidth,
+            `${arena.name} @ ${vp.name}: board should be near full-bleed`,
+          ).toBeGreaterThanOrEqual(vp.width - 12);
         }
-        await assertZeroOverflowAndBounds(
-          page,
-          vp.isPortrait || (vp.width === 568 && vp.height === 320),
-        );
+        await assertEditorialContract(page, {
+          rootSelector: `#${arena.rootId}`,
+          topbarVariant: 'editorial-game',
+          bottomNav: 'hidden',
+          hasBoard: true,
+          hasActionBar: true,
+          checkVerticalOverflow: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+          label: `${arena.name} @ ${vp.name}`,
+        });
       }
 
       expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);

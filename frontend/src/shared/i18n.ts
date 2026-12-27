@@ -1059,6 +1059,17 @@ export interface CopyDictionary {
     hybridHeaderSubtitle: (phaseOrder: number, kindLabel: string) => string;
     drillMovesCompact: (moves: number) => string;
     drillScoreCompact: (score: number) => string;
+    imbalanceHeaderSubtitle: (phaseOrder: number, kindLabel: string) => string;
+    woodpeckerHeaderSubtitle: (phaseOrder: number, modeLabel: string) => string;
+    woodpeckerKpiSolved: string;
+    woodpeckerKpiAccuracy: string;
+    woodpeckerKpiAvg: string;
+    examHeaderSubtitle: (bookNumber: number, tierLabel: string, zeroHintsLabel: string) => string;
+    examTargetPointsLabel: (passPts: number, maxPts: number) => string;
+    examQuestionPointsMeta: (slot: number, maxPts: number) => string;
+    examChapterLabel: (bookNumber: number, chapterNumber: number) => string;
+    vaultHeaderSubtitle: string;
+    vaultFilteredBadge: string;
     scorecardTabRadar: string;
     scorecardTabReview: string;
     scorecardOutcomeWin: string;
@@ -1670,7 +1681,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       imbalanceZeroHintBanner:
         'Zero-hint diagnostic gate: tag top 2 imbalances, favored side & plan within 60s/pos.',
       imbalanceBossBanner:
-        'IM-4.4.6 Synthesis Boss: 15 unseen positions across all 7 Silman imbalances · 0 hints · >=80% to pass.',
+        'Phase 4 Synthesis Boss: 15 unseen positions across all 7 Silman imbalances · 0 hints · >=80% to pass.',
       imbalanceStep1Label: (selected, max) => `1. Top ${max} Imbalances (${selected}/${max})`,
       imbalanceStep1Aria: 'Select top 2 positional imbalances',
       imbalanceStep2Label: '2. Favored Side',
@@ -1711,7 +1722,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       imbalanceFinishSetBtn: 'Finish & Score →',
       imbalanceResultTitlePassed: 'Imbalance Module Passed — Gate Cleared!',
       imbalanceResultTitleRetry: 'Imbalance Session Complete — Review & Retry',
-      imbalanceBossMasteredBanner: 'IM-4.4.6 Phase 4 Synthesis Boss Mastered!',
+      imbalanceBossMasteredBanner: 'Phase 4 Synthesis Boss Mastered!',
       imbalanceSummaryLine: (solved, total, accuracyPct, blunders) =>
         `Solved ${solved}/${total} (${accuracyPct}%) · Tactical blunders: ${blunders}`,
       imbalanceSessionSavedToast: (score, stars, passed) =>
@@ -1956,7 +1967,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       compressionChartAria: 'Cycles 1 through 7 speed compression chart',
       compressionRatioValue: (ratio) => `${ratio.toFixed(2)}×`,
       targetAccuracyLine: (pct) => `Target >= ${pct}%`,
-      strk06ExemptBadge: 'STRK-06 Sprint Exempt',
+      strk06ExemptBadge: 'Sprint Exempt',
       strk06ExemptNote:
         'Cycle 6 & 7 single-day runs emit sessionType="woodpecker_sprint" — exempt from the 90-min daily fatigue credit cap.',
       startCycleBtn: (cycleNum) => `Start Cycle ${cycleNum} →`,
@@ -1983,8 +1994,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       arenaAria: 'Phase 5 Woodpecker compression sprint arena',
       boardAria: 'Phase 5 Woodpecker tactical chessboard',
       cycleBadge: (cycleNum, duration) => `Cycle ${cycleNum} · ${duration}`,
-      bottleneck522Badge: 'WP-5.2.2 Bottleneck Queue (Slowest 15% + Missed)',
-      bottleneck533Badge: 'WP-5.3.3 Sticky Blitz (>15s Outliers)',
+      bottleneck522Badge: 'Bottleneck Queue (Slowest 15% + Missed)',
+      bottleneck533Badge: 'Sticky Blitz (>15s Outliers)',
       bottleneckLiveSourceNote: (missed, slow, outliers) =>
         `Live telemetry queue: ${missed} missed · ${slow} slowest-15% · ${outliers} >15s outliers.`,
       bottleneckFallbackSourceNote:
@@ -2018,25 +2029,25 @@ export const COPY: Record<Lang, CopyDictionary> = {
       resultSummaryLine: (solved, total, accuracyPct, avgSec) =>
         `Solved ${solved}/${total} (${accuracyPct}%) · Avg ${avgSec}/puzzle`,
       resultSprintExemptConfirmed:
-        'STRK-06 Fatigue-Cap Exemption applied (sessionType="woodpecker_sprint").',
+        'Sprint Fatigue-Cap Exemption applied (single-day sprint credited).',
       resultPenaltyNote: (count, pts) =>
         `Anti-guessing deductions: ${count}× <1.5s miss (-${pts} pts).`,
       transfer546Title: 'WP-5.4.6 · Unseen Transfer Boss',
       transfer546GateVerifiedBadge: 'Cycle 6/7 >=85% Verified ✓',
       transfer546GateLockedBadge: 'Requires Cycle 6/7 >=85%',
       transfer546BossBannerVerified:
-        'WP-5.4.6 Unseen Transfer Boss · Cycle 6/7 >=85% verified · Solve 26/30 (>=85%) within 10:00 (0 hints) to unlock Phase 6 & ACH-PH-07.',
+        'Unseen Transfer Boss · Cycle 6/7 >=85% verified · Solve 26/30 (>=85%) within 10:00 (0 hints) to unlock Phase 6 Mastery.',
       transfer546BossBannerLocked:
-        'Cycle 6/7 >=85% Gate Locked: complete Cycle 6 (24h) or Cycle 7 (6h) at >=85% first to unlock official Phase 6 graduation & ACH-PH-07.',
+        'Cycle 6/7 >=85% Gate Locked: complete Cycle 6 (24h) or Cycle 7 (6h) at >=85% first to unlock official Phase 6 graduation.',
       transfer546VerifyCycleBtn: 'Verify Cycle 6/7 →',
       transfer546BossClockLabel: (formatted) => `Boss ${formatted}`,
       transfer542Banner: (bankedText) =>
         `⏱ Clock Economy · 3:00 per middlegame segment · Banked ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
         '⚔ Lv 7 (~1650) Conversion Sprint · Convert 5/6 (>=83.3%) cleanly under 5:00 clock · 0 hints',
-      transfer545BannerTitle: 'WP-5.4.5 · 8-Game Rapid Speed-vs-Calculation Audit',
+      transfer545BannerTitle: '8-Game Rapid Speed-vs-Calculation Audit',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
-        `STRK-07 Rapid: ${rapidCount}/${target} · STRK-08 Self-Reviews: ${reviewCount}/${target}`,
+        `Rapid: ${rapidCount}/${target} · Self-Reviews: ${reviewCount}/${target}`,
       transfer545LaunchRapidBtn: 'Start 10+5 Rapid Audit',
       transferPhase6UnlockedBanner: 'Phase 6 (Yusupov Mastery School) Unlocked!',
       transferOpenPhase6Btn: 'Open Phase 6 Roadmap →',
@@ -2118,8 +2129,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
         `Score fell below ${partialMin}/24. ${count} module(s) in this study block have been reset so you can rebuild full tactical accuracy.`,
       resetStartFromBtn: (code) => `Restart from ${code} →`,
       grandGradPendingRapidNote: (done, required) =>
-        `Your YU-6.3.18 exam met >=18/24, with no cooldown penalty! Complete ${required - done} more annotated Rapid game(s) (${done}/${required}) to unlock ACH-PH-08.`,
-      grandGradAchievedBanner: 'ACH-PH-08 Mastery School Graduate Unlocked!',
+        `Your graduation exam met >=18/24, with no cooldown penalty! Complete ${required - done} more annotated Rapid game(s) (${done}/${required}) to graduate.`,
+      grandGradAchievedBanner: 'Mastery School Graduate Unlocked!',
       breakdownHeading: '24-Point Partial-Credit Breakdown',
       breakdownRowPoints: (earned, max) => `${earned}/${max} pt${max === 1 ? '' : 's'}`,
       breakdownSubmittedLabel: 'Your line',
@@ -2472,6 +2483,19 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Phase ${phaseOrder} · ${kindLabel}`,
       drillMovesCompact: (moves) => `Moves: ${moves}`,
       drillScoreCompact: (score) => `Score: ${score}/100`,
+      imbalanceHeaderSubtitle: (phaseOrder, kindLabel) => `Phase ${phaseOrder} · ${kindLabel}`,
+      woodpeckerHeaderSubtitle: (phaseOrder, modeLabel) => `Phase ${phaseOrder} · ${modeLabel}`,
+      woodpeckerKpiSolved: 'SOLVED',
+      woodpeckerKpiAccuracy: 'ACCURACY',
+      woodpeckerKpiAvg: 'AVG',
+      examHeaderSubtitle: (bookNumber, tierLabel, zeroHintsLabel) =>
+        `Book ${bookNumber} · ${tierLabel} · ${zeroHintsLabel}`,
+      examTargetPointsLabel: (passPts, maxPts) => `TARGET ${passPts} / ${maxPts} PTS`,
+      examQuestionPointsMeta: (slot, maxPts) =>
+        `Q${slot} · ${maxPts} PT${maxPts === 1 ? '' : 'S'}`,
+      examChapterLabel: (bookNumber, chapterNumber) => `Book ${bookNumber} · Ch. ${chapterNumber}`,
+      vaultHeaderSubtitle: 'Spaced Repetition Queue',
+      vaultFilteredBadge: 'Filtered ×',
       scorecardTabRadar: 'Radar',
       scorecardTabReview: 'Review',
       scorecardOutcomeWin: 'VICTORY',
@@ -3081,7 +3105,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       imbalanceZeroHintBanner:
         'Діагностичні ворота без підказок: оберіть 2 дисбаланси, сторону та план за 60с.',
       imbalanceBossBanner:
-        'Фінальний іспит IM-4.4.6: 15 позицій з усіх 7 дисбалансів Сільмана · 0 підказок · >=80%.',
+        'Фінальний іспит Етапу 4: 15 позицій з усіх 7 дисбалансів Сільмана · 0 підказок · >=80%.',
       imbalanceStep1Label: (selected, max) => `1. Головні ${max} дисбаланси (${selected}/${max})`,
       imbalanceStep1Aria: 'Оберіть 2 головні позиційні дисбаланси',
       imbalanceStep2Label: '2. Кому вигідно',
@@ -3122,7 +3146,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       imbalanceFinishSetBtn: 'Завершити й оцінити →',
       imbalanceResultTitlePassed: 'Модуль дисбалансів пройдено — ворота відкрито!',
       imbalanceResultTitleRetry: 'Сесію завершено — перегляньте й спробуйте ще',
-      imbalanceBossMasteredBanner: 'Фінального боса Етапу 4 IM-4.4.6 опановано!',
+      imbalanceBossMasteredBanner: 'Фінального боса Етапу 4 опановано!',
       imbalanceSummaryLine: (solved, total, accuracyPct, blunders) =>
         `Розвʼязано ${solved}/${total} (${accuracyPct}%) · Тактичних позіхів: ${blunders}`,
       imbalanceSessionSavedToast: (score, stars, passed) =>
@@ -3367,7 +3391,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       compressionChartAria: 'Графік стиснення швидкості для циклів 1–7',
       compressionRatioValue: (ratio) => `${ratio.toFixed(2)}×`,
       targetAccuracyLine: (pct) => `Ціль >= ${pct}%`,
-      strk06ExemptBadge: 'Виняток STRK-06 (Спринт)',
+      strk06ExemptBadge: 'Виняток спринту',
       strk06ExemptNote:
         'Одноденні спринти Циклів 6 і 7 надсилають sessionType="woodpecker_sprint" — без блокування 90-хвилинним лімітом втоми.',
       startCycleBtn: (cycleNum) => `Почати Цикл ${cycleNum} →`,
@@ -3394,8 +3418,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       arenaAria: 'Арена стиснення методу Вудпекера (Етап 5)',
       boardAria: 'Тактична дошка методу Вудпекера (Етап 5)',
       cycleBadge: (cycleNum, duration) => `Цикл ${cycleNum} · ${duration}`,
-      bottleneck522Badge: 'WP-5.2.2 Черга вузьких місць (15% + помилки)',
-      bottleneck533Badge: 'WP-5.3.3 Бліц «липких» задач (>15с)',
+      bottleneck522Badge: 'Черга вузьких місць (15% + помилки)',
+      bottleneck533Badge: 'Бліц «липких» задач (>15с)',
       bottleneckLiveSourceNote: (missed, slow, outliers) =>
         `Жива черга телеметрії: ${missed} помил. · ${slow} повіл. 15% · ${outliers} >15с.`,
       bottleneckFallbackSourceNote:
@@ -3429,25 +3453,25 @@ export const COPY: Record<Lang, CopyDictionary> = {
       resultSummaryLine: (solved, total, accuracyPct, avgSec) =>
         `Розвʼязано ${solved}/${total} (${accuracyPct}%) · Сер. ${avgSec}/задачу`,
       resultSprintExemptConfirmed:
-        'Застосовано виняток ліміту втоми STRK-06 (sessionType="woodpecker_sprint").',
+        'Застосовано виняток ліміту втоми для спринту (одноденний забіг зараховано).',
       resultPenaltyNote: (count, pts) =>
         `Штраф за вгадування: ${count}× промах <1.5с (-${pts} б.).`,
       transfer546Title: 'WP-5.4.6 · Бос переносу (нові задачі)',
       transfer546GateVerifiedBadge: 'Цикл 6/7 >=85% підтверджено ✓',
       transfer546GateLockedBadge: 'Потрібен Цикл 6/7 >=85%',
       transfer546BossBannerVerified:
-        'Бос переносу WP-5.4.6 · Цикл 6/7 >=85% підтверджено · Розвʼяжіть 26/30 (>=85%) за 10:00 (0 підказок) для Етапу 6 та ACH-PH-07.',
+        'Бос переносу · Цикл 6/7 >=85% підтверджено · Розвʼяжіть 26/30 (>=85%) за 10:00 (0 підказок), щоб відкрити Етап 6.',
       transfer546BossBannerLocked:
-        'Рубіж Циклу 6/7 >=85% закрито: спершу пройдіть Цикл 6 (24 год) або Цикл 7 (6 год) із >=85% для випуску в Етап 6 та ACH-PH-07.',
+        'Рубіж Циклу 6/7 >=85% закрито: спершу пройдіть Цикл 6 (24 год) або Цикл 7 (6 год) із >=85% для офіційного випуску в Етап 6.',
       transfer546VerifyCycleBtn: 'Підтвердити Цикл 6/7 →',
       transfer546BossClockLabel: (formatted) => `Бос ${formatted}`,
       transfer542Banner: (bankedText) =>
         `⏱ Економія часу · 3:00 на сегмент · Заощаджено ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
         '⚔ Спаринг Lv 7 (~1650) · Реалізуйте 5/6 (>=83.3%) під таймером 5:00 · 0 підказок',
-      transfer545BannerTitle: 'WP-5.4.5 · Аудит швидкості й розрахунку (8 рапід-партій)',
+      transfer545BannerTitle: 'Аудит швидкості й розрахунку (8 рапід-партій)',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
-        `STRK-07 Рапід: ${rapidCount}/${target} · STRK-08 Самоаналіз: ${reviewCount}/${target}`,
+        `Рапід: ${rapidCount}/${target} · Самоаналіз: ${reviewCount}/${target}`,
       transfer545LaunchRapidBtn: 'Почати Рапід 10+5 для аудиту',
       transferPhase6UnlockedBanner: 'Етап 6 (Школа майстерності Юсупова) відкрито!',
       transferOpenPhase6Btn: 'Відкрити Етап 6 у Дорожній карті →',
@@ -3529,8 +3553,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
         `Результат нижчий за ${partialMin}/24. Скинуто ${count} модул(ів) цього блоку для повторного глибокого опрацювання.`,
       resetStartFromBtn: (code) => `Почати заново з ${code} →`,
       grandGradPendingRapidNote: (done, required) =>
-        `Іспит YU-6.3.18 набрав >=18/24 без штрафу паузи! Завершіть ще ${required - done} анотованих рапід-партій (${done}/${required}) для ACH-PH-08.`,
-      grandGradAchievedBanner: 'Відзнаку ACH-PH-08 «Випускник Школи майстерності» отримано!',
+        `Випускний іспит набрав >=18/24 без штрафу паузи! Завершіть ще ${required - done} анотованих рапід-партій (${done}/${required}), щоб отримати випуск.`,
+      grandGradAchievedBanner: 'Відзнаку «Випускник Школи майстерності» отримано!',
       breakdownHeading: '24-бальна розбивка з частковим заліком',
       breakdownRowPoints: (earned, max) => `${earned}/${max} б.`,
       breakdownSubmittedLabel: 'Ваш варіант',
@@ -3884,6 +3908,18 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Етап ${phaseOrder} · ${kindLabel}`,
       drillMovesCompact: (moves) => `Ходів: ${moves}`,
       drillScoreCompact: (score) => `Бал: ${score}/100`,
+      imbalanceHeaderSubtitle: (phaseOrder, kindLabel) => `Етап ${phaseOrder} · ${kindLabel}`,
+      woodpeckerHeaderSubtitle: (phaseOrder, modeLabel) => `Етап ${phaseOrder} · ${modeLabel}`,
+      woodpeckerKpiSolved: 'РОЗВʼЯЗАНО',
+      woodpeckerKpiAccuracy: 'ТОЧНІСТЬ',
+      woodpeckerKpiAvg: 'СЕР.',
+      examHeaderSubtitle: (bookNumber, tierLabel, zeroHintsLabel) =>
+        `Книга ${bookNumber} · ${tierLabel} · ${zeroHintsLabel}`,
+      examTargetPointsLabel: (passPts, maxPts) => `ЦІЛЬ ${passPts} / ${maxPts} Б.`,
+      examQuestionPointsMeta: (slot, maxPts) => `№${slot} · ${maxPts} Б.`,
+      examChapterLabel: (bookNumber, chapterNumber) => `Кн. ${bookNumber} · Розд. ${chapterNumber}`,
+      vaultHeaderSubtitle: 'Черга інтервального повторення',
+      vaultFilteredBadge: 'Фільтр ×',
       scorecardTabRadar: 'Радар',
       scorecardTabReview: 'Аналіз',
       scorecardOutcomeWin: 'ПЕРЕМОГА',

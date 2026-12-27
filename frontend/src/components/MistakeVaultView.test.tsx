@@ -148,7 +148,7 @@ describe('MistakeVaultView component (#40)', () => {
     });
 
     expect(screen.getByText('Graduation 1/2')).toBeInTheDocument();
-    expect(screen.getByText('Hanging Piece')).toBeInTheDocument();
+    expect(screen.getAllByText('Hanging Piece').length).toBeGreaterThanOrEqual(1);
 
     // Solve c4 -> e5
     fireEvent.click(screen.getByRole('button', { name: 'c4' }));
@@ -189,5 +189,37 @@ describe('MistakeVaultView component (#40)', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onBackToRoadmap).toHaveBeenCalledWith('phase_2');
+  });
+
+  it('renders on EditorialArenaShell with horizontal queue strip, progress bar, hidden bottom nav & zero visible dev IDs (#156)', async () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    const api = createVaultApi();
+
+    render(
+      <MistakeVaultView
+        t={COPY.en}
+        lang="en"
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={api}
+        onClearModuleFilter={vi.fn()}
+        onOpenModule={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onToggleLang={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.mistakeVaultList)).not.toBeNull();
+    });
+
+    const root = document.getElementById(ANCHORS.mistakeVault)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    const list = document.getElementById(ANCHORS.mistakeVaultList)!;
+    expect(list).toHaveAttribute('data-scroll-x', 'true');
+    expect(root.querySelector('.editorial-drill-progress-track')).not.toBeNull();
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
 });

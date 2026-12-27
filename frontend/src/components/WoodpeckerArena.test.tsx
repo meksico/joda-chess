@@ -251,7 +251,7 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
 
     const arenaEl = document.getElementById(ANCHORS.learnArenaWoodpecker);
     expect(arenaEl).toHaveAttribute('data-session-type', 'woodpecker_sprint');
-    expect(screen.getByTestId('woodpecker-arena-strk06')).toHaveTextContent(/STRK-06/i);
+    expect(screen.getByTestId('woodpecker-arena-strk06')).toHaveTextContent(/Sprint Exempt/i);
 
     // Puzzle 1: Immediate wrong move (<1.5s) -> triggers Anti-Guessing alert & blindGuessFlagged
     fireEvent.click(screen.getByRole('button', { name: 'a1' }));
@@ -474,5 +474,63 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Open Phase 6 Roadmap/i }));
     expect(onBackToRoadmap).toHaveBeenCalledWith('phase_6');
+  });
+
+  it('renders on EditorialArenaShell with KPI strip, hidden bottom nav & zero visible dev IDs (#156)', async () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    const cleanMod: ModuleSpec = {
+      ...makeModule('wp_5_3_2', 'WP-5.3.2'),
+      title: { en: 'Cycle 6 Sprint', uk: 'Спринт Циклу 6' },
+    };
+    const api = {
+      getWoodpeckerCycles: vi.fn(
+        async (): Promise<WoodpeckerCyclesListResponse> => ({
+          cycles: [],
+          activeCycleNumber: null,
+          latestCompletedCycleNumber: 5,
+          recommendedNextCycleNumber: 6,
+          totalCycles: 7,
+          targetWindows: [...WOODPECKER_WINDOW_SPECS],
+          bottleneckQueueIds: [],
+          cycle1BaselineAvgSec: 18,
+          bestSpeedCompressionRatio: 2.0,
+          singleDaySprintVerified: false,
+        }),
+      ),
+      submitCurriculumSession: vi.fn(),
+    } as unknown as ApiPort;
+
+    render(
+      <WoodpeckerArena
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_5}
+        module={cleanMod}
+        progress={makeProgress('wp_5_3_2')}
+        exercises={[makeExercise('wp_c6_1', 1)]}
+        visualAids={{ ...DEFAULT_VISUAL_AIDS, sound: false }}
+        api={api}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.learnArenaWoodpecker)).not.toBeNull();
+    });
+
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    expect(root.querySelector('.editorial-kpi-strip')).not.toBeNull();
+    const wpEl = document.getElementById(ANCHORS.learnArenaWoodpecker)!;
+    expect(wpEl).toHaveAttribute('data-module-id', 'wp_5_3_2');
+    expect(wpEl).toHaveAttribute('data-module-code', 'WP-5.3.2');
+    expect(screen.getByTestId('woodpecker-arena-strk06')).toHaveTextContent('Sprint Exempt');
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
 });

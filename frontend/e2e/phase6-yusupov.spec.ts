@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
+import { assertEditorialContract, assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
 
 test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-Tier UX (#81)', () => {
   test('hydrates resumable 60m clock, syncs PUT checkpoints, enforces 0 hints & renders 24-pt partial-credit breakdown', async ({
@@ -175,6 +175,14 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     await expect(page.locator(`#${ANCHORS.learnArenaTimer}`)).toContainText(/00:51:40|00:51:3/);
     await expect(page.getByRole('button', { name: /^Hint/i })).toHaveCount(0);
     await expect(page.locator(`#${ANCHORS.learnArenaExamNav} button`)).toHaveCount(12);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArenaExam}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/yu_6_1_1?tab=practice',
+    });
 
     // 2. Play partial-credit move on Question 2 (resumed automatically onto Question 2)
     const q2Partial = modData.exercises[1].partialCreditLines[0].uciMoves[0];
@@ -193,7 +201,7 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     await expect(page.locator('[data-exam-slot="3"]')).toHaveAttribute('data-exam-points', '0');
 
     // Click remedial lesson link from breakdown row #3
-    await page.getByRole('button', { name: /Study YU-6\.1\.2/i }).first().click();
+    await page.getByRole('button', { name: /Study Book 1 · Ch\. 2/i }).first().click();
     await expect(page).toHaveURL(/\/learn\/yu_6_1_2\?tab=lesson$/);
   });
 
@@ -296,11 +304,19 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     await expect(page.locator(`#${ANCHORS.examCooldownBanner}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.examCooldownBanner}`)).toContainText(/21-Day Lockout/i);
     await expect(page.getByRole('button', { name: /Submit Exam/i })).toHaveCount(0);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArenaExam}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/yu_6_1_6 cooldown',
+    });
 
     // Click remedial lesson link inside cooldown banner
     await page
       .locator(`#${ANCHORS.examCooldownBanner}`)
-      .getByRole('button', { name: /Study YU-6\.1\./i })
+      .getByRole('button', { name: /Study Book 1 · Ch\./i })
       .first()
       .click();
     await expect(page).toHaveURL(/\/learn\/yu_6_1_\d\?tab=lesson$/);
@@ -310,11 +326,19 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     await page.goto('/learn/yu_6_1_6?tab=practice');
     await expect(page.locator(`#${ANCHORS.learnArenaExamNav} button`)).toHaveCount(24);
     await expect(page.locator(`#${ANCHORS.learnArenaTimer}`)).toContainText(/01:30:00|01:29:5/);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArenaExam}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/yu_6_1_6 active',
+    });
 
     await page.getByRole('button', { name: /Submit Exam \(0\/24\)/i }).click();
     await expect(page.getByTestId('exam-reset-notice')).toBeVisible();
     await expect(page.getByTestId('exam-reset-notice')).toContainText(/Block Reset Triggered/i);
-    await page.getByRole('button', { name: /Restart from YU-6\.1\.1/i }).click();
+    await page.getByRole('button', { name: /Restart from Book 1 · Ch\. 1/i }).click();
     await expect(page).toHaveURL(/\/learn\/yu_6_1_1\?tab=lesson$/);
   });
 
@@ -474,6 +498,14 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     await expect(page).toHaveURL(/\/learn\/yu_6_3_18\?tab=practice$/);
     await expect(page.locator(`#${ANCHORS.learnArenaTimer}`)).toContainText(/03:00:00|02:59:5/);
     await expect(page.locator(`#${ANCHORS.learnArenaExamNav} button`)).toHaveCount(24);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArenaExam}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/yu_6_3_18?tab=practice',
+    });
 
     await page.getByRole('button', { name: /Submit Exam \(0\/24\)/i }).click();
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Mastery School Graduate/i);

@@ -30,8 +30,11 @@ import {
   type ToastTone,
   type VisualAidsState,
 } from '../shared/types';
+import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
+import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
 
@@ -426,301 +429,387 @@ export function MistakeVaultView({
   };
 
   const c = t.curriculum;
+  const isPortrait = usePortraitLayout();
+  const graduationPct = activeVaultItem
+    ? Math.min(
+        100,
+        Math.round((activeVaultItem.state.streakCount / MISTAKE_VAULT_GRADUATION_STREAK) * 100),
+      )
+    : 0;
 
-  return (
-    <main
-      id={ANCHORS.mistakeVault}
-      aria-label={c.mistakeVaultAria}
-      className="arena-shell"
-    >
-      <AppTopBar
-        t={t}
-        lang={lang}
-        gamificationSummary={gamificationSummary}
-        onToggleLang={onToggleLang}
-        onOpenSettings={onOpenSettings}
-        leftSlot={
-          <>
-            {moduleIdFilter && (
-              <button
-                type="button"
-                onClick={() => onOpenModule(moduleIdFilter, 'practice')}
-                className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-2 text-[10px] font-bold"
-              >
-                {t.backToModuleBtn}
-              </button>
-            )}
-            <h1 className="min-w-0 truncate text-[11px] font-extrabold text-[var(--topbar-text)] sm:text-xs">
-              {c.mistakeVaultTitle}
-            </h1>
-            <span className="arena-topbar-pill--warning shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">
-              {c.mistakeVaultQueueCount(items.length)}
-            </span>
-            {moduleIdFilter && (
-              <button
-                type="button"
-                onClick={onClearModuleFilter}
-                aria-label={`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
-                className="arena-topbar-pill--accent inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-              >
-                <span className="max-w-[72px] truncate sm:max-w-none">
-                  {c.mistakeVaultFilteredByModule(moduleIdFilter)}
-                </span>
-                <span aria-hidden="true">×</span>
-              </button>
-            )}
+  const getQueueEntryLabel = (entry: MistakeVaultItem): string => {
+    const firstTag = entry.exercise?.themeTags?.[0];
+    if (firstTag) {
+      return formatThemeTag(firstTag, lang);
+    }
+    return entry.moduleTitle?.[lang] ?? entry.state.exerciseId;
+  };
+
+  const topBarNode = (
+    <AppTopBar
+      variant="editorial-game"
+      t={t}
+      lang={lang}
+      gamificationSummary={gamificationSummary}
+      onToggleLang={onToggleLang}
+      onOpenSettings={onOpenSettings}
+      onBack={
+        moduleIdFilter
+          ? () => onOpenModule(moduleIdFilter, 'practice')
+          : () => onBackToRoadmap('phase_2')
+      }
+      backAriaLabel={moduleIdFilter ? t.backToModuleBtn : c.learnBackRoadmap}
+      showMenuButton={true}
+      leftSlot={
+        <div className="flex min-w-0 flex-col justify-center">
+          <h1 className="editorial-header-title m-0">{c.mistakeVaultTitle}</h1>
+          <span className="editorial-header-subtitle">{t.editorial.vaultHeaderSubtitle}</span>
+        </div>
+      }
+      rightSlot={
+        <div className="editorial-topbar-badge-group">
+          {moduleIdFilter && (
             <button
               type="button"
-              onClick={() => void loadVault()}
-              aria-label={c.mistakeVaultRefreshBtn}
-              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
+              onClick={onClearModuleFilter}
+              aria-label={`${c.mistakeVaultFilteredByModule(moduleIdFilter)} · ${c.mistakeVaultClearFilterBtn}`}
+              className="editorial-topbar-badge editorial-topbar-badge--interactive"
             >
-              {t.unifiedRefreshBtn}
+              {t.editorial.vaultFilteredBadge}
             </button>
-          </>
-        }
-      />
+          )}
+          <span className="editorial-topbar-badge editorial-tabular">
+            {c.mistakeVaultQueueCount(items.length)}
+          </span>
+        </div>
+      }
+    />
+  );
 
-      {loading ? (
-        <>
-          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-          <div className="arena-stage">
-            <div className="arena-panel-card arena-panel-card--centered items-center justify-center p-5 text-center text-xs font-semibold arena-text-soft">
+  if (loading || loadError || items.length === 0) {
+    const emptyStateNode = (
+      <>
+        <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+        <div className="editorial-vault-empty-card">
+          {loading ? (
+            <p className="m-0 text-[12px] font-semibold text-[var(--muted)]">
               {c.mistakeVaultLoading}
-            </div>
-          </div>
-        </>
-      ) : loadError ? (
-        <>
-          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-          <div className="arena-stage">
-            <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-3 p-5 text-center">
-              <p className="text-xs font-semibold arena-text-danger">{c.mistakeVaultLoadError}</p>
+            </p>
+          ) : loadError ? (
+            <>
+              <p className="m-0 text-[12px] font-semibold text-[var(--panel-danger-text)]">
+                {c.mistakeVaultLoadError}
+              </p>
               <button
                 type="button"
                 onClick={() => void loadVault()}
-                className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
+                className="editorial-inline-btn"
               >
                 {c.roadmapRetryBtn}
               </button>
-            </div>
-          </div>
-        </>
-      ) : items.length === 0 ? (
-        <>
-          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-          <div className="arena-stage">
-            <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2.5 p-5 text-center">
-              <h2 className="text-sm font-extrabold arena-text-success">{c.mistakeVaultEmptyTitle}</h2>
-              <p className="max-w-md text-xs arena-text-soft">{c.mistakeVaultEmptyDesc}</p>
+            </>
+          ) : (
+            <>
+              <h2 className="editorial-display m-0 text-[22px] text-[var(--ink)]">
+                {c.mistakeVaultEmptyTitle}
+              </h2>
+              <p className="m-0 max-w-md text-[12px] text-[var(--muted)]">
+                {c.mistakeVaultEmptyDesc}
+              </p>
               {graduatedIds.length > 0 && (
-                <span className="arena-card--success rounded-full border px-2.5 py-0.5 text-[11px] font-bold">
+                <EditorialTag tone="success" className="editorial-tabular">
                   {c.mistakeVaultGraduatedBadge} ({graduatedIds.length})
-                </span>
+                </EditorialTag>
               )}
-              <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-                {moduleIdFilter && (
-                  <button
-                    type="button"
-                    onClick={onClearModuleFilter}
-                    className="arena-btn--info rounded-lg px-3 py-1.5 text-xs font-bold"
-                  >
-                    {c.mistakeVaultClearFilterBtn}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onBackToRoadmap('phase_2')}
-                  className="arena-btn--primary rounded-lg px-3 py-1.5 text-xs font-bold"
-                >
-                  {c.learnBackRoadmap}
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
+            </>
+          )}
+        </div>
+      </>
+    );
+
+    const emptyActionBar = (
+      <EditorialArenaActionBar columns={moduleIdFilter && !loading ? 3 : 2}>
+        <button
+          type="button"
+          onClick={() => void loadVault()}
+          className="editorial-play-action-btn"
+        >
+          {c.mistakeVaultRefreshBtn}
+        </button>
+        {moduleIdFilter && !loading && (
+          <button
+            type="button"
+            onClick={onClearModuleFilter}
+            className="editorial-play-action-btn"
+          >
+            {c.mistakeVaultClearFilterBtn}
+          </button>
+        )}
+        {loadError ? (
+          <button
+            type="button"
+            onClick={() => void loadVault()}
+            className="editorial-play-action-btn arena-btn--primary"
+          >
+            {c.roadmapRetryBtn}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onBackToRoadmap('phase_2')}
+            className="editorial-play-action-btn arena-btn--primary"
+          >
+            {c.learnBackRoadmap}
+          </button>
+        )}
+      </EditorialArenaActionBar>
+    );
+
+    return (
+      <EditorialArenaShell
+        id={ANCHORS.mistakeVault}
+        ariaLabel={c.mistakeVaultAria}
+        isPortrait={isPortrait}
+        topBar={topBarNode}
+        board={null}
+        desktopSidePanel={null}
+        emptyState={emptyStateNode}
+        portraitActionBar={emptyActionBar}
+      />
+    );
+  }
+
+  const queueTabsNode = (
+    <section
+      id={ANCHORS.mistakeVaultList}
+      aria-label={c.mistakeVaultTitle}
+      data-scroll-x="true"
+      className="editorial-vault-queue-tabs"
+    >
+      {items.map((entry) => {
+        const isSelected = activeVaultItem?.state.exerciseId === entry.state.exerciseId;
+        return (
+          <button
+            key={entry.state.exerciseId}
+            type="button"
+            aria-pressed={isSelected}
+            data-module-id={entry.state.moduleId}
+            onClick={() => setSelectedExerciseId(entry.state.exerciseId)}
+            className={`editorial-filter-chip${isSelected ? ' editorial-filter-chip--active' : ''}`}
+          >
+            <span>{getQueueEntryLabel(entry)}</span>
+            <span className="editorial-tabular">
+              {entry.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
+            </span>
+          </button>
+        );
+      })}
+    </section>
+  );
+
+  const graduationBarNode = activeVaultItem ? (
+    <div className="editorial-vault-grad-bar flex flex-col gap-1 border-b border-[var(--border)] bg-[var(--bg)]">
+      <div className="flex flex-nowrap items-center justify-between gap-2 text-[10px]">
+        <span className="editorial-tabular shrink-0 font-extrabold uppercase text-[var(--ink)]">
+          {c.mistakeVaultStreakBadge(
+            activeVaultItem.state.streakCount,
+            MISTAKE_VAULT_GRADUATION_STREAK,
+          )}
+        </span>
+        <span className="min-w-0 truncate text-[var(--muted)]">{c.mistakeVaultNextReviewNote}</span>
+      </div>
+      <div className="editorial-drill-progress-track">
+        <div
+          className="editorial-drill-progress-fill"
+          style={{ width: `${graduationPct}%` }}
+        />
+      </div>
+    </div>
+  ) : null;
+
+  const boardNode = activePhase2Exercise ? (
+    <ChessBoard
+      t={t}
+      tacticalSummary={tacticalSummary}
+      selectedSquare={selectedSquare}
+      legalTargets={legalTargets}
+      lastMove={
+        activePuzzleItem?.lastMove
+          ? { from: activePuzzleItem.lastMove.from, to: activePuzzleItem.lastMove.to }
+          : null
+      }
+      pendingBlunder={null}
+      arrows={activeArrows}
+      visualAids={{ ...visualAids, arrows: true }}
+      onTapSquare={handleTapSquare}
+      onClearSelection={() => setSelectedSquare(null)}
+      suppressEscape={false}
+      boardId={ANCHORS.mistakeVaultBoard}
+      arrowsId={ANCHORS.mistakeVaultArrows}
+      ariaLabel={c.mistakeVaultBoardAria}
+    />
+  ) : (
+    <div className="editorial-vault-empty-card">
+      <p className="m-0 text-[12px] font-semibold text-[var(--muted)]">
+        {c.mistakeVaultSandboxNote}
+      </p>
+      {activeVaultItem && (
+        <button
+          type="button"
+          onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
+          className="editorial-inline-btn"
+        >
+          {c.mistakeVaultOpenSandboxBtn}
+        </button>
+      )}
+    </div>
+  );
+
+  const statusBarNode = (
+    <div className="editorial-play-status-bar">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="truncate font-bold text-[var(--ink)]">
+          {activeVaultItem?.moduleTitle?.[lang] ?? t.editorial.vaultHeaderSubtitle}
+        </span>
+        {activeVaultItem && (
+          <span className="editorial-tabular shrink-0 text-[var(--muted)]">
+            {c.puzzleItemTimeSec(activeVaultItem.state.avgSolveTimeMs)}
+          </span>
+        )}
+      </div>
+      <span className="editorial-tabular shrink-0 text-[var(--muted)]">
+        {activePhase2Exercise
+          ? c.turnToMoveLabel(activePhase2Exercise.playerColor)
+          : c.mistakeVaultQueueCount(items.length)}
+      </span>
+    </div>
+  );
+
+  const actionBarNode = (
+    <EditorialArenaActionBar columns={3}>
+      <button
+        type="button"
+        disabled={
+          saving ||
+          !activePhase2Exercise ||
+          !activePuzzleItem ||
+          activePuzzleItem.status !== 'active' ||
+          activePuzzleItem.hintsUsed >= 1
+        }
+        onClick={handleHint}
+        className="editorial-play-action-btn"
+      >
+        {c.microCheckHintBtn}
+      </button>
+      {activePhase2Exercise ? (
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleResetActive}
+          className="editorial-play-action-btn"
+        >
+          {c.learnResetBoard}
+        </button>
       ) : (
-        <div className="arena-stage">
-          <div className="arena-stage__grid">
-            <section className="arena-board-zone">
-              {activePhase2Exercise ? (
-                <ChessBoard
-                  t={t}
-                  tacticalSummary={tacticalSummary}
-                  selectedSquare={selectedSquare}
-                  legalTargets={legalTargets}
-                  lastMove={
-                    activePuzzleItem?.lastMove
-                      ? { from: activePuzzleItem.lastMove.from, to: activePuzzleItem.lastMove.to }
-                      : null
-                  }
-                  pendingBlunder={null}
-                  arrows={activeArrows}
-                  visualAids={{ ...visualAids, arrows: true }}
-                  onTapSquare={handleTapSquare}
-                  onClearSelection={() => setSelectedSquare(null)}
-                  suppressEscape={false}
-                  boardId={ANCHORS.mistakeVaultBoard}
-                  arrowsId={ANCHORS.mistakeVaultArrows}
-                  ariaLabel={c.mistakeVaultBoardAria}
-                />
-              ) : (
-                <div className="arena-panel-card arena-panel-card--centered items-center justify-center gap-2 p-4 text-center">
-                  <p className="text-xs font-semibold arena-text-soft">{c.mistakeVaultSandboxNote}</p>
-                  {activeVaultItem && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                      className="arena-btn--primary rounded-lg px-3 py-1 text-xs font-extrabold"
-                    >
-                      {c.mistakeVaultOpenSandboxBtn}
-                    </button>
-                  )}
-                </div>
-              )}
-            </section>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => void loadVault()}
+          className="editorial-play-action-btn"
+        >
+          {c.mistakeVaultRefreshBtn}
+        </button>
+      )}
+      {activeVaultItem ? (
+        <button
+          type="button"
+          onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
+          className="editorial-play-action-btn arena-btn--primary"
+        >
+          {activePhase2Exercise ? c.mistakeVaultOpenModuleBtn : c.mistakeVaultOpenSandboxBtn}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onBackToRoadmap('phase_2')}
+          className="editorial-play-action-btn arena-btn--primary"
+        >
+          {c.learnBackRoadmap}
+        </button>
+      )}
+    </EditorialArenaActionBar>
+  );
 
-            <aside className="arena-panel-card">
-              <div className="arena-panel-header compact-coach-header flex h-[38px] shrink-0 items-center justify-between gap-2 px-3">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="arena-card--warning shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-extrabold">
-                    {activeVaultItem?.state.moduleId.toUpperCase() ?? c.mistakeVaultTitle}
-                  </span>
-                  <span className="truncate text-[11px] font-bold arena-text">
-                    {activeVaultItem?.moduleTitle?.[lang] ?? activeVaultItem?.state.moduleId ?? ''}
-                  </span>
-                </div>
-                {activeVaultItem && (
-                  <span className="arena-card--success shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-extrabold">
-                    {c.mistakeVaultStreakBadge(
-                      activeVaultItem.state.streakCount,
-                      MISTAKE_VAULT_GRADUATION_STREAK,
-                    )}
-                  </span>
-                )}
-              </div>
+  const promptDetailNode = (
+    <div className="flex min-w-0 flex-col gap-2">
+      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
 
-              <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-
-              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-2">
-                {activeVaultItem && (
-                  <div className="arena-surface-card p-2.5">
-                    {activePhase2Exercise && (
-                      <>
-                        <p className="text-[11px] font-semibold arena-text">
-                          {activePhase2Exercise.prompt[lang]}
-                        </p>
-                        {activePhase2Exercise.themeTags.length > 0 && (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {activePhase2Exercise.themeTags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="arena-card--purple rounded border px-1.5 py-0.5 text-[9px] font-bold"
-                              >
-                                {formatThemeTag(tag, lang)}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        {activePuzzleItem?.hintRevealed && activePhase2Exercise.hintText && (
-                          <p className="arena-card--info mt-1.5 rounded border px-2 py-1 text-[10px]">
-                            {activePhase2Exercise.hintText[lang]}
-                          </p>
-                        )}
-                        {activePuzzleItem?.lastWrongMoveSan && (
-                          <p
-                            role="status"
-                            className="arena-card--warning mt-1.5 rounded border px-2 py-1 text-[10px] font-bold"
-                          >
-                            {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
-                          </p>
-                        )}
-                      </>
-                    )}
-
-                    <p className="mt-1.5 text-[10px] arena-text-muted">{c.mistakeVaultNextReviewNote}</p>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {activePhase2Exercise && activePuzzleItem?.status === 'active' && (
-                        <button
-                          type="button"
-                          disabled={saving || activePuzzleItem.hintsUsed >= 1}
-                          onClick={handleHint}
-                          className="arena-btn--info min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold disabled:opacity-45"
-                        >
-                          {c.microCheckHintBtn}
-                        </button>
-                      )}
-                      {activePhase2Exercise && (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={handleResetActive}
-                          className="arena-btn min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold disabled:opacity-45"
-                        >
-                          {c.learnResetBoard}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenModule(activeVaultItem.state.moduleId, 'practice')}
-                        className="arena-btn--primary min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold"
-                      >
-                        {c.mistakeVaultOpenModuleBtn}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <section
-                  id={ANCHORS.mistakeVaultList}
-                  aria-label={c.mistakeVaultTitle}
-                  className="flex flex-col gap-1"
-                >
-                  {items.map((entry) => {
-                    const isSelected = activeVaultItem?.state.exerciseId === entry.state.exerciseId;
-                    return (
-                      <button
-                        key={entry.state.exerciseId}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSelectedExerciseId(entry.state.exerciseId)}
-                        className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left ${
-                          isSelected ? 'arena-option-card--warning' : 'arena-option-card'
-                        }`}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-[10px] font-extrabold">
-                            <span className="arena-text-warning">
-                              {entry.state.moduleId.toUpperCase()}
-                            </span>
-                            <span className="truncate font-semibold arena-text-soft">
-                              {entry.moduleTitle?.[lang] ?? entry.state.exerciseId}
-                            </span>
-                          </div>
-                          {entry.exercise && (
-                            <p className="truncate text-[10px] arena-text-muted">
-                              {entry.exercise.prompt[lang]}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1 text-[9px] font-bold">
-                          <span className="arena-card--success rounded border px-1.5 py-0.5">
-                            {entry.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
-                          </span>
-                          <span className="arena-panel-badge rounded px-1.5 py-0.5">
-                            {c.puzzleItemTimeSec(entry.state.avgSolveTimeMs)}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </section>
-              </div>
-            </aside>
+      {activeVaultItem && activePhase2Exercise && (
+        <div className="editorial-drill-card">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.05em] text-[var(--muted)]">
+              {activeVaultItem.moduleTitle?.[lang] ?? t.editorial.vaultHeaderSubtitle}
+            </span>
+            <EditorialTag tone="success" className="editorial-tabular">
+              {activeVaultItem.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
+            </EditorialTag>
           </div>
+          <p className="m-0 text-[11.5px] font-semibold text-[var(--ink)]">
+            {activePhase2Exercise.prompt[lang]}
+          </p>
+          {activePhase2Exercise.themeTags.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {activePhase2Exercise.themeTags.map((tag) => (
+                <EditorialTag key={tag} tone="info">
+                  {formatThemeTag(tag, lang)}
+                </EditorialTag>
+              ))}
+            </div>
+          )}
+          {activePuzzleItem?.hintRevealed && activePhase2Exercise.hintText && (
+            <p className="editorial-drill-banner editorial-drill-banner--info m-0 font-semibold">
+              {activePhase2Exercise.hintText[lang]}
+            </p>
+          )}
+          {activePuzzleItem?.lastWrongMoveSan && (
+            <p
+              role="status"
+              className="editorial-drill-banner editorial-drill-banner--warning m-0 font-bold"
+            >
+              {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
+            </p>
+          )}
         </div>
       )}
-    </main>
+    </div>
+  );
+
+  return (
+    <EditorialArenaShell
+      id={ANCHORS.mistakeVault}
+      ariaLabel={c.mistakeVaultAria}
+      isPortrait={isPortrait}
+      topBar={topBarNode}
+      portraitTopSlot={
+        <>
+          {queueTabsNode}
+          {graduationBarNode}
+          <div className="editorial-drill-strip editorial-drill-strip--vault">
+            {promptDetailNode}
+          </div>
+        </>
+      }
+      board={boardNode}
+      statusBar={statusBarNode}
+      portraitActionBar={actionBarNode}
+      desktopSidePanel={
+        <aside className="editorial-arena-side-panel">
+          {queueTabsNode}
+          {graduationBarNode}
+          <div className="editorial-drill-side-body">{promptDetailNode}</div>
+          {actionBarNode}
+        </aside>
+      }
+    />
   );
 }

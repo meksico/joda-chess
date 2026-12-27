@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
+import { assertEditorialContract, assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
 
 test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#72, #115)', () => {
   test('redirects /woodpecker?cycle=6 to unified Roadmap, verifies Cycles 1–7, Back/Forward, and STRK-06 sprint runner', async ({
@@ -39,6 +39,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     );
     await expect(page.getByTestId('woodpecker-arena-strk06')).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaWoodpeckerBatchBar}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_3_2?tab=practice',
+    });
 
     // 4. Skip first puzzle to stage pending batch & checkpoint manually to live backend
     await page.getByRole('button', { name: /Reveal & Skip/i }).click();
@@ -59,6 +67,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     await expect(page.getByTestId('woodpecker-bottleneck-banner')).toContainText(
       /Live telemetry queue/i,
     );
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_2_2?tab=practice',
+    });
   });
 
   test('wires Tier 5.4 Practical Transfer inside unified Phase 5 Roadmap (#73, #115)', async ({
@@ -82,6 +98,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
       /Item 03:00|Item 02:5/,
     );
     await expect(page.getByRole('button', { name: /^Hint/i })).toHaveCount(0);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_4_6?tab=practice',
+    });
 
     // 3. Navigate to WP-5.4.4 (6 x Lv 7 ~1650 conversion sparring drills, 5:00 segment clock, 0 hints)
     await page.goto('/learn/wp_5_4_4?tab=practice');
@@ -92,6 +116,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
       /Item 05:00|Item 04:5/,
     );
     await expect(page.getByRole('button', { name: /^Hint/i })).toHaveCount(0);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_4_6?tab=practice',
+    });
 
     // 4. Navigate to WP-5.4.5 Lesson & verify 8-game Rapid Speed-vs-Calculation Self-Review Audit launcher
     await page.goto('/learn/wp_5_4_5?tab=lesson');
@@ -111,6 +143,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     await expect(page).toHaveURL(/\/learn\/wp_5_4_5\?tab=practice$/);
     await expect(page.locator(`#${ANCHORS.learnArenaWoodpecker}`)).toBeVisible();
     await expect(page.getByTestId('wp545-rapid-audit-banner')).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_4_5?tab=practice',
+    });
   });
 
   test('verifies ACH-PH-06 (WP-5.1.6), WP-5.4.6 Cycle 6/7 gate, ACH-PH-07 toast & Phase 6 unlock (#73)', async ({
@@ -142,6 +182,14 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
       /Boss 10:00|Boss 09:5/,
     );
     await expect(page.getByRole('button', { name: /^Hint/i })).toHaveCount(0);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/wp_5_4_6?tab=practice',
+    });
 
     // 2. Verify ACH-PH-06 unlock toast when clearing WP-5.1.6 Cycle 1 Gate
     await page.route('**/api/curriculum/modules/wp_5_1_6', async (route) => {

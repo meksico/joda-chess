@@ -291,7 +291,7 @@ describe('LessonExamArena (#81, REQ-YUS-003)', () => {
     expect(onBadgesUnlocked).toHaveBeenCalledWith(sessionResp.newlyUnlockedBadges);
 
     // Remedial link clickable
-    const studyButtons = screen.getAllByRole('button', { name: /Study YU-6\.1\.2/i });
+    const studyButtons = screen.getAllByRole('button', { name: /Study Book 1 · Ch\. 2/i });
     await user.click(studyButtons[0]);
     expect(onOpenModule).toHaveBeenCalledWith('yu_6_1_2', 'lesson');
   });
@@ -339,7 +339,7 @@ describe('LessonExamArena (#81, REQ-YUS-003)', () => {
     expect(screen.getByText(/21-Day Lockout/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Submit Exam/i })).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: /Study YU-6\.1\.2/i }));
+    await user.click(screen.getByRole('button', { name: /Study Book 1 · Ch\. 2/i }));
     expect(onOpenModule).toHaveBeenCalledWith('yu_6_1_2', 'lesson');
   });
 
@@ -397,7 +397,48 @@ describe('LessonExamArena (#81, REQ-YUS-003)', () => {
       expect(screen.getByTestId('exam-reset-notice')).toBeInTheDocument();
     });
     expect(screen.getByTestId('exam-reset-notice')).toHaveTextContent(/обовʼязкове скидання блоку/i);
-    await user.click(screen.getByRole('button', { name: /Почати заново з YU-6\.1\.1/i }));
+    await user.click(screen.getByRole('button', { name: /Почати заново з Кн\. 1 · Розд\. 1/i }));
     expect(onOpenModule).toHaveBeenCalledWith('yu_6_1_1', 'lesson');
+  });
+
+  it('renders on EditorialArenaShell with inverted clock, preserved attrs, hidden bottom nav & zero visible dev IDs (#156)', async () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    const api = makeMockApi();
+
+    render(
+      <LessonExamArena
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_6}
+        module={makeExamModule()}
+        progress={makeProgress()}
+        exercises={makeExamExercises(12, 2)}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={api}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onOpenModule={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.learnArenaExam)).not.toBeNull();
+    });
+
+    const root = document.getElementById(ANCHORS.learnArenaExam)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(root).toHaveAttribute('data-color-tier', 'Orange');
+    expect(root).toHaveAttribute('data-book-number', '1');
+    expect(root).toHaveAttribute('data-module-id', 'yu_6_1_6');
+    expect(root).toHaveAttribute('data-module-code', 'YU-6.1.6');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    expect(document.getElementById(ANCHORS.learnArenaTimer)).toHaveClass(
+      'editorial-topbar-badge--inverted',
+    );
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
 });

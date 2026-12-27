@@ -222,6 +222,10 @@ EDITORIAL_CONTRACT_SCREENS: tuple[str, ...] = (
     "MiniGameArena.tsx",
     "PuzzleArena.tsx",
     "HybridPracticeRunner.tsx",
+    "ImbalanceTaggerArena.tsx",
+    "WoodpeckerArena.tsx",
+    "LessonExamArena.tsx",
+    "MistakeVaultView.tsx",
 )
 EDITORIAL_SHELL_FILES: tuple[str, ...] = (
     "EditorialArenaShell.tsx",

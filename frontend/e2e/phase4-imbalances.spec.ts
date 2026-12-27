@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertEditorialContract,
   assertZeroOverflow,
   navigateViaMenu,
   NINE_VIEWPORTS,
@@ -42,6 +43,14 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await page.getByRole('tab', { name: /Practice/i }).click();
     await expect(page).toHaveURL(/\/learn\/im_4_1_1\?tab=practice/);
     await expect(page.locator(`#${ANCHORS.learnArenaImbalance}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/im_4_1_1?tab=practice',
+    });
     await expect(page.getByText(/Position 1\/12/i)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaTimer}`)).toContainText(/Item 01:00|Item 00:5/);
 
@@ -103,7 +112,15 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     // Verify seeded IM-4.4.6 15-item Boss HUD & 15:00 clock
     await expect(page.getByText(/Boss 1\/15 · 0 hints/i)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaTimer}`)).toContainText(/Clock 15:00|Clock 14:5/);
-    await expect(page.getByText(/IM-4\.4\.6 Synthesis Boss/i)).toBeVisible();
+    await expect(page.getByText(/Phase 4 Synthesis Boss: 15 unseen positions/i)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/im_4_4_6?tab=practice',
+    });
 
     // Run a fast 3-item Boss completion & verify session payload + Boss Mastered celebration
     await page.route('**/api/curriculum/modules/im_4_4_6', async (route) => {
@@ -195,13 +212,20 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     }
 
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
-    await expect(page.getByText(/IM-4\.4\.6 Phase 4 Synthesis Boss Mastered!/i)).toBeVisible();
+    await expect(page.getByText(/Phase 4 Synthesis Boss Mastered!/i)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/IM-4\.4\.6 Phase 4 Boss mastered/i);
 
     // Verify Mistake Vault navigation via global ☰ menu & Back/Forward history parity
     await navigateViaMenu(page, /mistake vault/i);
     await expect(page).toHaveURL(/\/mistake-vault$/);
     await expect(page.locator(`#${ANCHORS.mistakeVault}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.mistakeVault}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasActionBar: true,
+      label: '/mistake-vault',
+    });
 
     await page.goBack();
     await expect(page).toHaveURL(/\/learn\/im_4_4_6\?tab=practice/);

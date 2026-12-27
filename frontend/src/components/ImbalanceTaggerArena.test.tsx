@@ -384,7 +384,7 @@ describe('ImbalanceTaggerArena UI (#64, REQ-IMB-002, REQ-UX-009)', () => {
     );
 
     expect(screen.getByText(/Boss 1\/15 · 0 hints/i)).toBeInTheDocument();
-    expect(screen.getByText(/IM-4\.4\.6 Synthesis Boss/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 4 Synthesis Boss: 15 unseen positions/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Hint/i })).toBeNull();
 
     // Switch to UK and verify bilingual labels
@@ -515,5 +515,44 @@ describe('ImbalanceTaggerArena UI (#64, REQ-IMB-002, REQ-UX-009)', () => {
     expect(submitted[0].attempts[0].pointsEarned).toBe(100);
     expect(submitted[0].attempts[1].solved).toBe(true);
     expect(submitted[0].attempts[1].pointsEarned).toBe(100);
+  });
+
+  it('renders on EditorialArenaShell with hidden bottom nav, preserved module data attrs & zero visible dev IDs (#156)', () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    const bossExercises: ImbalanceExerciseSpec[] = Array.from({ length: 15 }, (_, idx) => ({
+      ...TAGGER_EX,
+      exerciseId: `ex_im_4_4_6_${String(idx + 1).padStart(3, '0')}`,
+      moduleId: 'im_4_4_6',
+      hintText: null,
+      isDiagnostic: true,
+    }));
+
+    render(
+      <ImbalanceTaggerArena
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_4}
+        module={BOSS_MODULE}
+        progress={{ ...DEFAULT_PROGRESS, moduleId: 'im_4_4_6' }}
+        exercises={bossExercises}
+        mistakeVaultExerciseIds={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={createMockApi()}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    const practice = document.getElementById(ANCHORS.learnArenaPractice)!;
+    expect(practice).toHaveAttribute('data-module-id', 'im_4_4_6');
+    expect(practice).toHaveAttribute('data-module-code', 'IM-4.4.6');
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
 });

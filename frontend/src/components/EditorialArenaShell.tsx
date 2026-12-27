@@ -12,6 +12,8 @@ export interface EditorialArenaShellProps {
   desktopSidePanel: ReactNode;
   columnOverlays?: ReactNode;
   overlays?: ReactNode;
+  emptyState?: ReactNode;
+  mainDataAttrs?: Readonly<Record<string, string | undefined>>;
   isPortrait?: boolean;
   emitPlayLayoutAttr?: boolean;
   className?: string;
@@ -28,6 +30,8 @@ export function EditorialArenaShell({
   desktopSidePanel,
   columnOverlays,
   overlays,
+  emptyState,
+  mainDataAttrs,
   isPortrait,
   emitPlayLayoutAttr = false,
   className,
@@ -39,6 +43,15 @@ export function EditorialArenaShell({
   const columnClass = resolvedPortrait
     ? 'editorial-column editorial-play-column'
     : 'editorial-column editorial-column--wide editorial-play-column editorial-play-column--landscape';
+
+  const resolvedDataAttrs: Record<string, string> = {};
+  if (mainDataAttrs) {
+    for (const [key, value] of Object.entries(mainDataAttrs)) {
+      if (value !== undefined) {
+        resolvedDataAttrs[key] = value;
+      }
+    }
+  }
 
   const boardSection = (
     <section className="editorial-play-board-zone">
@@ -54,12 +67,18 @@ export function EditorialArenaShell({
       data-editorial-shell="arena"
       data-arena-layout={layout}
       {...(emitPlayLayoutAttr ? { 'data-play-layout': layout } : {})}
+      {...resolvedDataAttrs}
       className={mainClass}
     >
       <div className={columnClass}>
         {topBar}
         {columnOverlays}
-        {resolvedPortrait ? (
+        {emptyState !== undefined ? (
+          <>
+            <div className="editorial-arena-empty-body">{emptyState}</div>
+            {portraitActionBar}
+          </>
+        ) : resolvedPortrait ? (
           <div className="editorial-play-portrait-body">
             {portraitTopSlot}
             {boardSection}

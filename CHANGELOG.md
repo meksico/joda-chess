@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.3] - 2026-12-27
+
+### Added
+- Migrated Screen `09` (`ImbalanceTaggerArena.tsx`), Screen `10` (`WoodpeckerArena.tsx`), Screen `11` (`LessonExamArena.tsx`), and Screen `12` (`MistakeVaultView.tsx`) onto `EditorialArenaShell` (`AppTopBar variant="editorial-game"`, preserved 3D `ChessBoard` `216×324` luxury satin WebP pieces & `Tray`/`Slab` frames, sharp 7-imbalance chip grid & 3-way favored-side bar, `EditorialKpiStrip` flush readout & batch strip, inverted tabular exam clock & `6`/`12`-col question stepper grid, horizontal `data-scroll-x` Mistake Vault queue tabs & `1/2` graduation bar, centered `0px` empty/loading/error state, hidden bottom nav, zero visible dev IDs) with zero backend or logic changes (`Closes #156`, completes Feature `#154`, `REQ-MLP-011`).
+- Extended `EditorialArenaShell.tsx` additively with optional `mainDataAttrs` and `emptyState` props and added `#156` editorial CSS rules in `frontend/src/index.css` (inverted/danger/interactive `32px` topbar badges, imbalance chips/plans, exam stepper grid, vault queue tabs, empty-state containment, compact portrait strip height caps for near full-bleed boards across `320×568`/`375×667`, and wrapping `.editorial-tag`).
+- Registered `ImbalanceTaggerArena.tsx`, `WoodpeckerArena.tsx`, `LessonExamArena.tsx`, and `MistakeVaultView.tsx` in `EDITORIAL_CONTRACT_SCREENS` (`12/16` — all 9 board arenas locked) in `scripts/quality_check.py` and wired `assertEditorialContract()` across `phase4-imbalances.spec.ts`, `phase5-woodpecker.spec.ts`, `phase6-yusupov.spec.ts`, `learn-mood-layout.spec.ts`, and `mlp-editorial-core.spec.ts` (`12` screens × `9` viewports × `9` themes) (`REQ-MLP-014`).
+
+### Changed
+- Added EN/UK editorial subtitles, KPI labels, exam chapter formatters, and vault labels in `frontend/src/shared/i18n.ts` and sanitized visible `IM-4.4.6`, `STRK-06` (`Sprint Exempt`), `WP-5.2.2`/`5.3.3`/`5.4.5`/`5.4.6`, `YU-6.3.18`, and `ACH-PH-07`/`08` dev IDs across the 4 migrated arenas.
+- Migrated `frontend/e2e/learn-mood-layout.spec.ts` from retired floating rounded card assertions to full Editorial Contract verification; skipped `#streak-hud-pill` on editorial-game `/mistake-vault` in `unified-header-menu.spec.ts`.
+- Added editorial contract unit tests to `ImbalanceTaggerArena.test.tsx`, `WoodpeckerArena.test.tsx`, `LessonExamArena.test.tsx`, and `MistakeVaultView.test.tsx`.
+- Bumped unified SemVer to `0.12.3` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.2] - 2026-12-27
 
 ### Added
