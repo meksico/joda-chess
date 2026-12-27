@@ -102,4 +102,27 @@ describe('SettingsModal (2-tab layout)', () => {
     const note = screen.getByText(COPY.en.gamification.settingsVisualAidsZeroHintNote);
     expect(note).toHaveClass('arena-text-warning');
   });
+
+  it('enforces editorial 0px chrome, segmented tabs, and tabular numeric inputs (#158)', () => {
+    const { container } = render(
+      <SettingsModal
+        t={COPY.en}
+        isOpen
+        initialTab="schedule"
+        initialSettings={DEFAULT_USER_SETTINGS}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        persona="academy"
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+
+    const modal = container.querySelector('#settings-modal');
+    expect(modal).toHaveClass('editorial-modal', 'editorial-settings-modal');
+    expect(modal?.querySelector('.editorial-segmented')).not.toBeNull();
+    expect(modal?.querySelector('h2')).toHaveClass('editorial-display');
+    expect(modal?.querySelector('#settings-modal__daily-goal')).toHaveClass('editorial-tabular');
+    expect(modal?.querySelector('#settings-modal__fatigue-cap')).toHaveClass('editorial-tabular');
+    expect(modal?.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
+  });
 });

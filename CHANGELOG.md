@@ -2,6 +2,20 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.4] - 2026-12-27
+
+### Added
+- Migrated Screen `01` (`SignInView.tsx`) onto `EditorialPageShell` (`.editorial-signin-topbar` with `32×32px` crown mark, `JODA CHESS`, sharp `v0.12.4` badge, `32px` `EN / UK` toggle, bold condensed display headline, 3 hairline feature rows, sharp `--surface` member card with subtle king silhouette, full-width `--accent` Google CTA with square `G` badge, hidden bottom nav) preserving Firebase/dev auth flows and accessible config alerts verbatim (`Closes #158`, `REQ-MLP-012`).
+- Aligned all 4 shared overlays (`SettingsModal.tsx`, `Move12CheckInModal.tsx`, `FatigueBanner.tsx`, `ToastBanner.tsx`) to self-contained `0px` editorial chrome, `Barlow Condensed` / `Inter` typography, `32px`/`46px` control heights, tabular numerals, and opaque WCAG AA contrast across all 9 themes while preserving `useDismissibleOverlay`, swipe-down dismissal, 60s Move-12 auto-pause/resume, timezone canonicalization, rest-day validation, and live 9-theme swatch preview.
+- Added EN/UK editorial Sign-In copy (`signinHeadline`, `signinKicker`, `signinCardHeading`) in `frontend/src/shared/i18n.ts` and scoped `#158` editorial CSS (plus global `0px` radius coverage for overlays outside `.editorial-shell`) in `frontend/src/index.css`.
+- Registered `SignInView.tsx` in `EDITORIAL_CONTRACT_SCREENS` (`13/16`) in `scripts/quality_check.py`, added `requireDisplayFont?` & `.editorial-signin-topbar` support in `frontend/e2e/navHelpers.ts`, and wired `assertEditorialContract()` across `auth-signin-gate.spec.ts`, `global-theme-overlays.spec.ts`, `phase4-imbalances.spec.ts`, and `mlp-editorial-core.spec.ts` (`13` screens × `9` viewports × `9` themes) (`REQ-MLP-014`).
+
+### Changed
+- Scoped legacy portrait `#signin-view` scroll rule to `#signin-view:not(.editorial-shell)` in `frontend/src/index.css` so `EditorialPageShell` owns inner scrolling.
+- Sanitized visible `IM-4.4.5` prefix from `move12.modalTitle` (`EN`/`UK`) in `frontend/src/shared/i18n.ts`.
+- Updated `SignInView.test.tsx`, `SettingsModal.test.tsx`, `Move12CheckInModal.test.tsx`, and `GamificationUi.test.tsx` with editorial contract assertions (incl. `ToastBanner`).
+- Bumped unified SemVer to `0.12.4` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.3] - 2026-12-27
 
 ### Added

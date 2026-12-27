@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
+import { assertEditorialContract, NINE_VIEWPORTS } from './navHelpers';
 
 test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
   test('exposes /api/auth/config and supports dev sign-in and sign-out round-trip', async ({
@@ -20,6 +20,11 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
     await page.goto('/signin');
     await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();
     await expect(page.getByTestId('signin-provider-badge')).toContainText(/offline dev mode/i);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.signinView}`,
+      bottomNav: 'hidden',
+      label: '/signin dev 844x390',
+    });
 
     await page.getByRole('button', { name: /continue with google/i }).click();
     await expect(page).toHaveURL(/\/hub$/);
@@ -57,6 +62,12 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
     const alert = page.getByTestId('signin-error-alert');
     await expect(alert).toHaveAttribute('role', 'alert');
     await expect(alert).toContainText(/FIREBASE_WEB_API_KEY/i);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.signinView}`,
+      bottomNav: 'hidden',
+      checkVerticalOverflow: true,
+      label: '/signin firebase alert 844x390',
+    });
   });
 
   for (const vp of NINE_VIEWPORTS) {
@@ -79,7 +90,12 @@ test.describe('Firebase Auth Sign-In Gate & Runtime Config E2E', () => {
       await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.signinView}`)).toBeVisible();
       await expect(page.getByTestId('signin-error-alert')).toBeVisible();
-      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.signinView}`,
+        bottomNav: 'hidden',
+        checkVerticalOverflow: vp.isPortrait || (vp.width === 568 && vp.height === 320),
+        label: `/signin ${vp.name} (${vp.width}x${vp.height})`,
+      });
     });
   }
 });

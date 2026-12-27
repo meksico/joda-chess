@@ -207,4 +207,25 @@ describe('Move12CheckInModal (IM-4.4.5, REQ-IMB-003)', () => {
     fireEvent.touchEnd(window);
     expect(onDismiss).toHaveBeenCalledWith('dismissed');
   });
+
+  it('enforces editorial 0px modal chrome, display title, tabular timer, and chips (#158)', () => {
+    render(
+      <Move12CheckInModal
+        t={COPY.en}
+        isOpen
+        triggerMove={12}
+        currentMove={12}
+        currentFen="8/8/8/8/8/8/8/8 w - - 0 1"
+        onSubmit={vi.fn()}
+        onDismiss={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('editorial-modal', 'editorial-move12-modal');
+    expect(dialog.querySelector('h2')).toHaveClass('editorial-display');
+    expect(screen.getByTestId('move12-countdown')).toHaveClass('editorial-tabular');
+    expect(dialog.querySelector('.editorial-imbalance-chip')).not.toBeNull();
+    expect(dialog.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
+  });
 });

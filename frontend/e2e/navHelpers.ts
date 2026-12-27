@@ -139,6 +139,7 @@ export interface EditorialContractOptions {
   rootSelector: string;
   hasBoard?: boolean;
   hasTopBar?: boolean;
+  requireDisplayFont?: boolean;
   topbarVariant?: 'editorial-hub' | 'editorial-roadmap' | 'editorial-game';
   bottomNav?: 'visible' | 'hidden';
   hasActionBar?: boolean;
@@ -181,7 +182,9 @@ export async function assertEditorialContract(
         return rect.width > 0 && rect.height > 0;
       };
 
-      const topbar = root.querySelector<HTMLElement>('.arena-topbar.editorial-topbar');
+      const topbar = root.querySelector<HTMLElement>(
+        '.arena-topbar.editorial-topbar, .editorial-signin-topbar',
+      );
       const topbarRect = topbar && isVisible(topbar) ? topbar.getBoundingClientRect() : null;
       const topbarVariant = topbar?.getAttribute('data-topbar-variant') ?? null;
       const controlSelector =
@@ -388,7 +391,9 @@ export async function assertEditorialContract(
   }
 
   expect(snap.uiFontFamily, `UI font family${ctx}`).toMatch(/inter/i);
-  expect(snap.displayFonts.length, `display font elements${ctx}`).toBeGreaterThanOrEqual(1);
+  if (opts.requireDisplayFont !== false) {
+    expect(snap.displayFonts.length, `display font elements${ctx}`).toBeGreaterThanOrEqual(1);
+  }
   for (const df of snap.displayFonts) {
     expect(df.fontFamily, `display font (${df.cls})${ctx}`).toMatch(/barlow condensed/i);
   }

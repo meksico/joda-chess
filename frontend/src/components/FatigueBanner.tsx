@@ -38,16 +38,18 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
       role="status"
       aria-live="polite"
       data-fatigue-level={level}
-      className={`flex shrink-0 min-w-0 items-center justify-between gap-2 border-b px-2.5 py-1 text-[10px] leading-snug ${
-        isCap ? 'arena-card--danger' : 'arena-card--warning'
+      className={`editorial-fatigue-banner ${
+        isCap
+          ? 'editorial-fatigue-banner--cap arena-card--danger'
+          : 'editorial-fatigue-banner--warning arena-card--warning'
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <span aria-hidden="true" className="shrink-0 text-xs">
           {isCap ? '🛑' : '⏱️'}
         </span>
-        <p className="m-0 min-w-0 truncate">
-          <strong className="font-extrabold">
+        <p className="editorial-tabular m-0 min-w-0 truncate">
+          <strong className="editorial-display editorial-fatigue-banner__title">
             {isCap ? g.fatigueCapTitle : g.fatigueWarningTitle}:
           </strong>{' '}
           {isCap ? g.fatigueCapBody(minutes, cap) : g.fatigueWarningBody(minutes, cap)}
@@ -58,7 +60,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
           <button
             type="button"
             onClick={() => onOpenSettings('schedule')}
-            className="arena-btn min-h-[24px] rounded px-1.5 py-0.5 text-[10px] font-bold"
+            className="editorial-fatigue-banner__btn"
           >
             {g.fatigueAdjustBtn}
           </button>
@@ -67,7 +69,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
           type="button"
           onClick={() => setDismissedLevel(level)}
           aria-label={g.fatigueDismissAria}
-          className="arena-btn inline-flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold"
+          className="editorial-fatigue-banner__close"
         >
           ✕
         </button>
