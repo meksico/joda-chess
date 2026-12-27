@@ -129,3 +129,57 @@ def test_single_topbar_guard_flags_missing_import_and_legacy_headers(tmp_path: P
     assert any("RogueHeader.tsx" in item and "AppPageTopBar" in item for item in errors)
     assert any("RogueHeader.tsx" in item and "ArenaHudBar" in item for item in errors)
     assert not any("ToastBanner.tsx" in item for item in errors)
+
+
+def _seed_valid_editorial_fixture(root: Path, module: ModuleType) -> Path:
+    """Populate a minimal valid frontend tree passing the editorial contract guard."""
+    comp_dir = root / "frontend" / "src" / "components"
+    comp_dir.mkdir(parents=True)
+    for shell_file in module.EDITORIAL_SHELL_FILES:
+        (comp_dir / shell_file).write_text(
+            '<main className="arena-shell editorial-shell" />', encoding="utf-8"
+        )
+    for name in module.EDITORIAL_CONTRACT_SCREENS:
+        if name in module.REQUIRED_BOARD_CONSUMERS:
+            content = (
+                "import { EditorialArenaShell } from './EditorialArenaShell';\n"
+                "<EditorialArenaShell />\n"
+            )
+        else:
+            content = (
+                "import { EditorialPageShell } from './EditorialPageShell';\n"
+                "<EditorialPageShell />\n"
+            )
+        (comp_dir / name).write_text(content, encoding="utf-8")
+    css_path = root / "frontend" / "src" / "index.css"
+    css_tokens = "\n".join(f"  {tok} 1px;" for tok in module.EDITORIAL_HEIGHT_TOKENS)
+    css_path.write_text(f":root {{\n{css_tokens}\n}}\n", encoding="utf-8")
+    return comp_dir
+
+
+def test_editorial_contract_guard_passes_on_repo() -> None:
+    """Repository satisfies shared editorial shell adoption and --ed-* height tokens (#152)."""
+    module = _load_quality_check_module()
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    assert module._check_editorial_contract_invariant(repo_root) == []
+
+
+def test_editorial_contract_guard_flags_violations(tmp_path: Path) -> None:
+    """Guard flags missing shell imports, board bottom nav imports, and missing tokens."""
+    module = _load_quality_check_module()
+    comp_dir = _seed_valid_editorial_fixture(tmp_path, module)
+    (comp_dir / "HubView.tsx").write_text('<main className="arena-shell" />', encoding="utf-8")
+    (comp_dir / "PlayArenaShell.tsx").write_text(
+        "import { EditorialBottomNav } from './EditorialBottomNav';\n"
+        '<main className="arena-shell" />\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "frontend" / "src" / "index.css").write_text(
+        ":root { --ed-topbar-h: 52px; }\n", encoding="utf-8"
+    )
+
+    errors: list[str] = module._check_editorial_contract_invariant(tmp_path)
+    assert any("HubView.tsx" in item and "EditorialPageShell" in item for item in errors)
+    assert any("PlayArenaShell.tsx" in item and "EditorialArenaShell" in item for item in errors)
+    assert any("PlayArenaShell.tsx" in item and "EditorialBottomNav" in item for item in errors)
+    assert any("--ed-control-h:" in item for item in errors)

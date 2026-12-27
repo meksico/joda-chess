@@ -131,3 +131,277 @@ export async function navigateViaMenu(page: Page, nameRegex: RegExp): Promise<vo
   const popover = await openAccountMenu(page);
   await popover.getByRole('button', { name: nameRegex }).click();
 }
+
+export const EDITORIAL_DEV_ID_PATTERN =
+  /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+
+export interface EditorialContractOptions {
+  rootSelector: string;
+  hasBoard?: boolean;
+  hasTopBar?: boolean;
+  topbarVariant?: 'editorial-hub' | 'editorial-roadmap' | 'editorial-game';
+  bottomNav?: 'visible' | 'hidden';
+  hasActionBar?: boolean;
+  checkVerticalOverflow?: boolean;
+  label?: string;
+}
+
+export async function assertEditorialContract(
+  page: Page,
+  opts: EditorialContractOptions,
+): Promise<void> {
+  const ctx = opts.label ? ` [${opts.label}]` : ` [${opts.rootSelector}]`;
+  const hasTopBar = opts.hasTopBar !== false;
+
+  if (opts.hasBoard) {
+    await expect
+      .poll(
+        () =>
+          page.evaluate((sel) => {
+            const img = document.querySelector<HTMLImageElement>(`${sel} .cboard-stage img.piece-img`);
+            return Boolean(img && img.complete && img.naturalWidth === 216 && img.naturalHeight === 324);
+          }, opts.rootSelector),
+        { message: `Expected 216x324 satin WebP piece image inside ${opts.rootSelector}${ctx}` },
+      )
+      .toBe(true);
+  }
+
+  const snap = await page.evaluate(
+    ({ rootSelector, hasBoard, bottomNavId }) => {
+      const root = document.querySelector<HTMLElement>(rootSelector);
+      if (!root) {
+        return { missingRoot: true as const };
+      }
+      const isVisible = (el: Element): boolean => {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+          return false;
+        }
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+
+      const topbar = root.querySelector<HTMLElement>('.arena-topbar.editorial-topbar');
+      const topbarRect = topbar && isVisible(topbar) ? topbar.getBoundingClientRect() : null;
+      const topbarVariant = topbar?.getAttribute('data-topbar-variant') ?? null;
+      const controlSelector =
+        '.editorial-brand-mark, .editorial-back-btn, .editorial-avatar-btn, .editorial-menu-btn, .editorial-topbar-badge, .editorial-streak-pill';
+      const squareSet = new Set([
+        'editorial-brand-mark',
+        'editorial-back-btn',
+        'editorial-avatar-btn',
+        'editorial-menu-btn',
+      ]);
+      const topbarControls = topbar
+        ? Array.from(topbar.querySelectorAll<HTMLElement>(controlSelector))
+            .filter(isVisible)
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              const isSquare = Array.from(el.classList).some((c) => squareSet.has(c));
+              return {
+                cls: el.className,
+                height: Math.round(r.height * 10) / 10,
+                width: Math.round(r.width * 10) / 10,
+                isSquare,
+              };
+            })
+        : [];
+
+      const bottomNav = root.querySelector<HTMLElement>(`#${bottomNavId}`);
+      const bottomNavVisible = Boolean(bottomNav && isVisible(bottomNav));
+      const bottomNavTabHeights = bottomNavVisible
+        ? Array.from(bottomNav!.querySelectorAll<HTMLElement>('.editorial-bottom-nav__tab'))
+            .filter(isVisible)
+            .map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10)
+        : [];
+
+      const actionBar = root.querySelector<HTMLElement>('.editorial-play-action-bar');
+      const actionBarInDesktopGrid = Boolean(actionBar?.closest('.editorial-play-desktop-grid'));
+      const actionBarBtnHeights =
+        actionBar && isVisible(actionBar)
+          ? Array.from(actionBar.querySelectorAll<HTMLElement>('.editorial-play-action-btn'))
+              .filter(isVisible)
+              .map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10)
+          : [];
+
+      const stripToggleHeights = Array.from(
+        root.querySelectorAll<HTMLElement>('.editorial-play-coach-toggle'),
+      )
+        .filter(isVisible)
+        .map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10);
+
+      const statusBar = root.querySelector<HTMLElement>('.editorial-play-status-bar');
+      const statusBarVisible = Boolean(statusBar && isVisible(statusBar));
+      const statusBarInDesktopGrid = Boolean(statusBar?.closest('.editorial-play-desktop-grid'));
+      const statusBarHeight = statusBarVisible
+        ? Math.round(statusBar!.getBoundingClientRect().height * 10) / 10
+        : null;
+
+      const uiFontFamily = window.getComputedStyle(root).fontFamily;
+      const displaySelector =
+        '.editorial-display, .editorial-brand-title, .editorial-header-title, .editorial-bottom-nav__tab, .editorial-play-action-btn, .editorial-play-coach-title';
+      const displayFonts = Array.from(root.querySelectorAll<HTMLElement>(displaySelector))
+        .filter(isVisible)
+        .map((el) => ({
+          cls: el.className,
+          fontFamily: window.getComputedStyle(el).fontFamily,
+        }));
+
+      const nonZeroRadiusEls: Array<{ tag: string; cls: string; radius: string }> = [];
+      for (const el of root.querySelectorAll<HTMLElement>('*')) {
+        if (el.closest('.cboard-stage') || !isVisible(el)) {
+          continue;
+        }
+        const radius = window.getComputedStyle(el).borderRadius;
+        if (radius !== '0px') {
+          nonZeroRadiusEls.push({
+            tag: el.tagName.toLowerCase(),
+            cls: el.className,
+            radius,
+          });
+        }
+      }
+
+      const stage = hasBoard ? root.querySelector<HTMLElement>('.cboard-stage') : null;
+      const stageRect = stage ? stage.getBoundingClientRect() : null;
+      const pieces = hasBoard
+        ? Array.from(root.querySelectorAll<HTMLImageElement>('.cboard-stage img.piece-img'))
+        : [];
+      const pieceSrcRe = /\/pieces\/luxury-satin\/[wb][KQRBNP]\.webp$/;
+      const invalidPieces = pieces
+        .filter(
+          (img) =>
+            !img.complete ||
+            img.naturalWidth !== 216 ||
+            img.naturalHeight !== 324 ||
+            !pieceSrcRe.test(img.getAttribute('src') ?? ''),
+        )
+        .map((img) => ({
+          src: img.getAttribute('src') ?? '',
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          complete: img.complete,
+        }));
+
+      return {
+        missingRoot: false as const,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        topbarHeight: topbarRect ? Math.round(topbarRect.height * 10) / 10 : null,
+        topbarVariant,
+        topbarControls,
+        bottomNavVisible,
+        bottomNavTabHeights,
+        actionBarInDesktopGrid,
+        actionBarBtnHeights,
+        stripToggleHeights,
+        statusBarInDesktopGrid,
+        statusBarHeight,
+        uiFontFamily,
+        displayFonts,
+        nonZeroRadiusEls,
+        boardStageWidth: stageRect ? Math.round(stageRect.width) : 0,
+        boardStageHeight: stageRect ? Math.round(stageRect.height) : 0,
+        pieceCount: pieces.length,
+        invalidPieces,
+        rootText: root.innerText,
+      };
+    },
+    {
+      rootSelector: opts.rootSelector,
+      hasBoard: Boolean(opts.hasBoard),
+      bottomNavId: ANCHORS.editorialBottomNav,
+    },
+  );
+
+  expect(snap.missingRoot, `Missing root ${opts.rootSelector}${ctx}`).toBe(false);
+  if (snap.missingRoot) {
+    return;
+  }
+
+  if (hasTopBar) {
+    const effectiveVariant = opts.topbarVariant ?? snap.topbarVariant;
+    const expectedTopbar =
+      snap.vh <= 360 && effectiveVariant === 'editorial-game' ? 38 : snap.vh <= 430 ? 42 : 52;
+    expect(snap.topbarHeight, `topbar height${ctx}`).not.toBeNull();
+    expect(snap.topbarHeight!, `topbar height${ctx}`).toBeGreaterThanOrEqual(expectedTopbar - 1);
+    expect(snap.topbarHeight!, `topbar height${ctx}`).toBeLessThanOrEqual(expectedTopbar + 1);
+    if (opts.topbarVariant) {
+      expect(snap.topbarVariant, `topbar variant${ctx}`).toBe(opts.topbarVariant);
+    }
+    expect(snap.topbarControls.length, `topbar controls count${ctx}`).toBeGreaterThanOrEqual(1);
+    for (const ctrl of snap.topbarControls) {
+      expect(ctrl.height, `control height (${ctrl.cls})${ctx}`).toBeGreaterThanOrEqual(31);
+      expect(ctrl.height, `control height (${ctrl.cls})${ctx}`).toBeLessThanOrEqual(33);
+      if (ctrl.isSquare) {
+        expect(ctrl.width, `square control width (${ctrl.cls})${ctx}`).toBeGreaterThanOrEqual(31);
+        expect(ctrl.width, `square control width (${ctrl.cls})${ctx}`).toBeLessThanOrEqual(33);
+      }
+    }
+  }
+
+  if (opts.bottomNav === 'visible') {
+    const expectedTabH = snap.vh <= 430 ? 36 : 46;
+    expect(snap.bottomNavVisible, `bottom nav visible${ctx}`).toBe(true);
+    expect(snap.bottomNavTabHeights.length, `bottom nav tabs${ctx}`).toBe(3);
+    for (const h of snap.bottomNavTabHeights) {
+      expect(h, `bottom nav tab height${ctx}`).toBeGreaterThanOrEqual(expectedTabH - 1);
+      expect(h, `bottom nav tab height${ctx}`).toBeLessThanOrEqual(expectedTabH + 2);
+    }
+  } else if (opts.bottomNav === 'hidden') {
+    expect(snap.bottomNavVisible, `bottom nav hidden${ctx}`).toBe(false);
+  }
+
+  if (opts.hasActionBar) {
+    const expectedBtnH = snap.actionBarInDesktopGrid
+      ? snap.vh <= 360
+        ? 30
+        : snap.vw <= 899 || snap.vh <= 430
+          ? 34
+          : 46
+      : snap.vh <= 430
+        ? 36
+        : 46;
+    expect(snap.actionBarBtnHeights.length, `action bar buttons${ctx}`).toBeGreaterThanOrEqual(2);
+    for (const h of snap.actionBarBtnHeights) {
+      expect(h, `action bar button height${ctx}`).toBeGreaterThanOrEqual(expectedBtnH - 1);
+      expect(h, `action bar button height${ctx}`).toBeLessThanOrEqual(expectedBtnH + 2);
+    }
+  }
+
+  for (const h of snap.stripToggleHeights) {
+    expect(h, `strip toggle height${ctx}`).toBeGreaterThanOrEqual(35);
+    expect(h, `strip toggle height${ctx}`).toBeLessThanOrEqual(38);
+  }
+
+  if (snap.statusBarHeight !== null) {
+    const expectedStatusH = snap.statusBarInDesktopGrid
+      ? snap.vh <= 360
+        ? 24
+        : snap.vw <= 899 || snap.vh <= 430
+          ? 26
+          : 34
+      : 34;
+    expect(snap.statusBarHeight, `status bar height${ctx}`).toBeGreaterThanOrEqual(
+      expectedStatusH - 1,
+    );
+  }
+
+  expect(snap.uiFontFamily, `UI font family${ctx}`).toMatch(/inter/i);
+  expect(snap.displayFonts.length, `display font elements${ctx}`).toBeGreaterThanOrEqual(1);
+  for (const df of snap.displayFonts) {
+    expect(df.fontFamily, `display font (${df.cls})${ctx}`).toMatch(/barlow condensed/i);
+  }
+
+  expect(snap.nonZeroRadiusEls, `non-zero border-radius outside .cboard-stage${ctx}`).toEqual([]);
+
+  if (opts.hasBoard) {
+    expect(snap.boardStageWidth, `board stage width${ctx}`).toBeGreaterThan(100);
+    expect(snap.boardStageHeight, `board stage height${ctx}`).toBeGreaterThan(100);
+    expect(snap.pieceCount, `piece image count${ctx}`).toBeGreaterThan(0);
+    expect(snap.invalidPieces, `invalid satin WebP pieces${ctx}`).toEqual([]);
+  }
+
+  expect(snap.rootText, `visible dev IDs${ctx}`).not.toMatch(EDITORIAL_DEV_ID_PATTERN);
+  await assertZeroOverflow(page, { checkVertical: Boolean(opts.checkVerticalOverflow) });
+}

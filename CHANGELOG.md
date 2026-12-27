@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-27
+
+### Added
+- Implemented `#152` (Parent Feature `#151`, Epic `#150`, Milestone `v1.0.0` — Shared Editorial Layout Shells, Primitives, Height Tokens & Geometry Contract): added the 5 locked `--ed-*` CSS height tokens (`--ed-topbar-h: 52px`, `--ed-control-h: 32px`, `--ed-bottom-bar-h: 46px`, `--ed-status-bar-h: 34px`, `--ed-strip-toggle-h: 36px` plus compact/ultra-compact overrides) in `frontend/src/index.css` (`REQ-MLP-009`).
+- Created shared `EditorialPageShell.tsx`, `EditorialArenaShell.tsx` (with `EditorialCollapsibleStrip` & `EditorialArenaActionBar`), and `EditorialPrimitives.tsx` (`EditorialKpiStrip`, `EditorialFilterRow`, `EditorialSegmentedToggle`, `EditorialTag`) plus unit and CSS-contract tests in `frontend/src/components/EditorialShells.test.tsx`.
+- Added `assertEditorialContract()` and `EDITORIAL_DEV_ID_PATTERN` (including `ST-*`) in `frontend/e2e/navHelpers.ts` and wired it across `/hub`, `/roadmap`, and `/play` in `frontend/e2e/mlp-editorial-core.spec.ts` (including the 9-viewport × 9-theme matrix) (`REQ-MLP-014`).
+- Added opt-in `EDITORIAL_CONTRACT_SCREENS` enforcement (seeded with `HubView.tsx`, `RoadmapView.tsx`, `PlayArenaShell.tsx`) and `--ed-*` token checks in `scripts/quality_check.py`, plus unit tests in `backend/tests/test_theme_quality_guard.py`.
+
+### Changed
+- Adopted `EditorialPageShell`, `EditorialArenaShell`, and `EditorialKpiStrip` in `HubView.tsx`, `RoadmapView.tsx`, and `PlayArenaShell.tsx` with zero visual or behavioral regression and zero edits to controller hooks, `ChessBoard.tsx`, `RoadmapZigzagMap.tsx`, `gameStore.ts`, or backend runtime code.
+- Updated `scripts/quality_check.py` `_check_global_theme_shell_invariant` to accept shared editorial shell imports (`EditorialPageShell` / `EditorialArenaShell`) while verifying the shells themselves carry `arena-shell` and `editorial-shell`.
+- Bumped unified SemVer to `0.12.0` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.11.5] - 2026-12-27
 
 ### Deployed

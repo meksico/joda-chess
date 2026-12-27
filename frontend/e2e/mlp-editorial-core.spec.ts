@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEMES } from '../src/shared/boardThemes';
-import { assertZeroOverflow, NINE_VIEWPORTS, resetDevProfilePrefs } from './navHelpers';
+import {
+  assertEditorialContract,
+  EDITORIAL_DEV_ID_PATTERN,
+  NINE_VIEWPORTS,
+  resetDevProfilePrefs,
+} from './navHelpers';
 
 function hexToRgbString(hex: string): string {
   const clean = hex.replace('#', '');
@@ -39,9 +44,7 @@ function wcagContrast(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const DEV_ID_PATTERN = /\b(?:MG|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
-
-test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008)', () => {
+test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-MLP-008, REQ-MLP-009)', () => {
   test.beforeEach(async ({ request }) => {
     await resetDevProfilePrefs(request);
   });
@@ -67,36 +70,41 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page).toHaveURL(/\/hub$/);
-    await expect(page.locator(`#${ANCHORS.appTopbar}`)).toHaveAttribute(
-      'data-topbar-variant',
-      'editorial-hub',
-    );
-    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toBeVisible();
-    expect(await page.locator(`#${ANCHORS.hubView}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.hubView}`,
+      topbarVariant: 'editorial-hub',
+      bottomNav: 'visible',
+      checkVerticalOverflow: true,
+      label: '/hub 390x844',
+    });
 
     await page
       .locator(`#${ANCHORS.editorialBottomNav}`)
       .getByRole('button', { name: 'ROADMAP' })
       .click();
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
-    await expect(page.locator(`#${ANCHORS.appTopbar}`)).toHaveAttribute(
-      'data-topbar-variant',
-      'editorial-roadmap',
-    );
-    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toBeVisible();
-    expect(await page.locator(`#${ANCHORS.roadmapDrawer}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.roadmapDrawer}`,
+      topbarVariant: 'editorial-roadmap',
+      bottomNav: 'visible',
+      checkVerticalOverflow: true,
+      label: '/roadmap 390x844',
+    });
 
     await page
       .locator(`#${ANCHORS.editorialBottomNav}`)
       .getByRole('button', { name: 'PLAY' })
       .click();
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
-    await expect(page.locator(`#${ANCHORS.playArenaHud}`)).toHaveAttribute(
-      'data-topbar-variant',
-      'editorial-game',
-    );
-    await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
-    expect(await page.locator(`#${ANCHORS.playArena}`).innerText()).not.toMatch(DEV_ID_PATTERN);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.playArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      checkVerticalOverflow: true,
+      label: '/play 390x844',
+    });
 
     // Mode/level popover opens, exposes scenario select & Lv cycler, and closes on Escape
     await page.getByTestId('play-mode-switcher-btn').click();
@@ -180,7 +188,15 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
       timeout: 15_000,
     });
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await assertZeroOverflow(page, { checkVertical: true });
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.playArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      checkVerticalOverflow: true,
+      label: '/play blunder expanded',
+    });
 
     // Rewind via Back button in 4-col footer
     await footer.getByRole('button', { name: 'Back' }).click();
@@ -195,7 +211,15 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
     await expect(page.getByTestId('rapid-move12-toggle')).toBeVisible();
     await expect(footer.getByRole('button', { name: /resign/i })).toBeVisible();
     await expect(footer.getByRole('button', { name: 'Finish' })).toBeVisible();
-    await assertZeroOverflow(page, { checkVertical: true });
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.playArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      checkVerticalOverflow: true,
+      label: '/play rapid 390x844',
+    });
   });
 
   test('renders adaptive 2-column editorial desktop stage at 1280x800 with 380px zero-radius COACH NOTE', async ({
@@ -242,7 +266,14 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
     expect(geometry.coachWidth).toBeGreaterThanOrEqual(360);
     expect(geometry.coachWidth).toBeLessThanOrEqual(400);
     expect(geometry.coachRadius).toBe('0px');
-    await assertZeroOverflow(page);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.playArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/play desktop 1280x800',
+    });
   });
 
   test('audits /hub, /roadmap, and /play across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
@@ -261,16 +292,32 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
     });
 
     const coreRoutes = [
-      { path: '/hub', anchor: ANCHORS.hubView, chromeSelector: `#${ANCHORS.hubHeroCard}` },
+      {
+        path: '/hub',
+        anchor: ANCHORS.hubView,
+        chromeSelector: `#${ANCHORS.hubHeroCard}`,
+        topbarVariant: 'editorial-hub' as const,
+        bottomNav: 'visible' as const,
+        hasBoard: false,
+        hasActionBar: false,
+      },
       {
         path: '/roadmap?phase=phase_1',
         anchor: ANCHORS.roadmapDrawer,
         chromeSelector: `#${ANCHORS.roadmapDrawerModuleCard}`,
+        topbarVariant: 'editorial-roadmap' as const,
+        bottomNav: 'visible' as const,
+        hasBoard: false,
+        hasActionBar: false,
       },
       {
         path: '/play?mode=sparring&level=1',
         anchor: ANCHORS.playArena,
         chromeSelector: `#${ANCHORS.coachCornerFooter}`,
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
       },
     ] as const;
 
@@ -332,11 +379,20 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, REQ-MLP-007, REQ-MLP-008
             ).toBeGreaterThanOrEqual(4.5);
           }
           expect(snap.chromeRadius, `radius ${label}`).toBe('0px');
-          await assertZeroOverflow(page, { checkVertical });
+          await assertEditorialContract(page, {
+            rootSelector: `#${route.anchor}`,
+            topbarVariant: route.topbarVariant,
+            bottomNav: route.bottomNav,
+            hasBoard: route.hasBoard,
+            hasActionBar: route.hasActionBar,
+            checkVerticalOverflow: checkVertical,
+            label,
+          });
         }
       }
     }
 
+    expect(EDITORIAL_DEV_ID_PATTERN.test('ST-2.1.1')).toBe(true);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
