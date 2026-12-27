@@ -110,7 +110,9 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
         path !== '/play?mode=sparring&level=1' &&
         path !== '/learn/mg_1_1_1?tab=lesson' &&
         path !== '/mistake-vault' &&
-        path !== '/scorecard/demo-game'
+        path !== '/scorecard/demo-game' &&
+        path !== '/profile/diary' &&
+        path !== '/admin/feedback?filter=all'
       ) {
         await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
       }

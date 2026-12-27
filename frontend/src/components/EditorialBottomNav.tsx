@@ -4,7 +4,7 @@ import type { CopyDictionary } from '../shared/i18n';
 export type EditorialBottomNavTab = 'hub' | 'roadmap' | 'play';
 
 export interface EditorialBottomNavProps {
-  activeTab: EditorialBottomNavTab;
+  activeTab?: EditorialBottomNavTab | null;
   t: CopyDictionary;
   onSelectTab: (tab: EditorialBottomNavTab) => void;
   hidden?: boolean;
@@ -12,7 +12,7 @@ export interface EditorialBottomNavProps {
 }
 
 export function EditorialBottomNav({
-  activeTab,
+  activeTab = null,
   t,
   onSelectTab,
   hidden = false,

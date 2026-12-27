@@ -22,7 +22,16 @@ import type {
   PulseRating,
   ToastTone,
 } from '../shared/types';
-import { AppTopBar } from './AppTopBar';
+import { APP_VERSION } from '../shared/version';
+import { AppTopBar, useAppChrome } from './AppTopBar';
+import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBottomNav';
+import { EditorialPageShell } from './EditorialPageShell';
+import {
+  EditorialFilterRow,
+  EditorialKpiStrip,
+  EditorialTag,
+  type EditorialTagTone,
+} from './EditorialPrimitives';
 import type { SettingsTab } from './SettingsModal';
 
 const PAGE_SIZE_PRESETS = [10, 25, 50, 100] as const;
@@ -45,32 +54,32 @@ interface AdminFeedbackShellProps {
 
 type LoadState = 'loading' | 'ready' | 'forbidden' | 'error';
 
-function getReactionBadgeStyle(reaction?: FeedbackReaction): string {
+function getReactionTagTone(reaction?: FeedbackReaction): EditorialTagTone {
   switch (reaction) {
     case 'helpful':
-      return 'arena-card--success';
+      return 'success';
     case 'confusing':
-      return 'arena-card--danger';
+      return 'danger';
     case 'arrows':
-      return 'arena-card--info';
+      return 'info';
     case 'simpler':
     case 'harder':
-      return 'arena-card--warning';
+      return 'warning';
     default:
-      return 'arena-panel-badge';
+      return 'muted';
   }
 }
 
-function getPulseBadgeStyle(rating?: PulseRating | null): string {
+function getPulseTagTone(rating?: PulseRating | null): EditorialTagTone {
   switch (rating) {
     case 'just_right':
-      return 'arena-card--success';
+      return 'success';
     case 'brain_fried':
-      return 'arena-card--danger';
+      return 'danger';
     case 'too_easy':
-      return 'arena-card--warning';
+      return 'warning';
     default:
-      return 'arena-panel-badge';
+      return 'muted';
   }
 }
 
@@ -143,6 +152,7 @@ export function AdminFeedbackShell({
   onOpenScorecard,
   onNotify,
 }: AdminFeedbackShellProps) {
+  const chrome = useAppChrome();
   const [data, setData] = useState<AdminFeedbackData | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [isPageLoading, setIsPageLoading] = useState(false);
@@ -349,617 +359,567 @@ export function AdminFeedbackShell({
     [selectedGame],
   );
 
+  const handleSelectNavTab = (tab: EditorialBottomNavTab) => {
+    if (tab === 'hub') {
+      chrome?.onNavigate({ name: 'hub' });
+    } else if (tab === 'roadmap') {
+      chrome?.onNavigate({ name: 'roadmap', phase: 'phase_1' });
+    } else if (chrome) {
+      chrome.onNavigate(chrome.lastPlayRoute);
+    } else {
+      onBackToBoard();
+    }
+  };
+
   return (
-    <main
+    <EditorialPageShell
       id={ANCHORS.adminFeedback}
-      aria-label={t.adminAria}
-      className="arena-shell"
-    >
-      <AppTopBar
-        t={t}
-        lang={lang}
-        onToggleLang={onToggleLang}
-        onOpenSettings={onOpenSettings}
-        leftSlot={
-          <>
-            <span aria-hidden="true" className="shrink-0 text-sm">
-              🛡️
-            </span>
-            <h1 className="m-0 truncate text-xs font-extrabold text-[var(--topbar-text)] sm:text-sm">
-              {t.adminTitle}
-            </h1>
-            {loadState === 'ready' && (
-              <span className="arena-topbar-pill--accent hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline-block">
-                {t.adminSavedGamesCount(data?.kpis.totalGames ?? games.length)}
+      ariaLabel={t.adminAria}
+      wide={true}
+      bodyClassName="editorial-admin-scroll"
+      topBar={
+        <AppTopBar
+          variant="editorial-roadmap"
+          t={t}
+          lang={lang}
+          onToggleLang={onToggleLang}
+          onOpenSettings={onOpenSettings}
+          onBack={() => (chrome ? chrome.onNavigate({ name: 'hub' }) : onBackToBoard())}
+          backAriaLabel={t.editorial.backToHubAria}
+          showMenuButton={true}
+          leftSlot={
+            <div className="flex min-w-0 flex-col justify-center">
+              <h1 className="editorial-header-title m-0">{t.adminTitle}</h1>
+              <span className="editorial-header-subtitle">
+                {t.editorial.adminSubtitle(APP_VERSION)}
               </span>
-            )}
-            <button
-              type="button"
-              onClick={handleRefresh}
-              aria-label={t.adminRefreshAria}
-              className="arena-topbar-pill min-h-[26px] md:min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-1.5 sm:px-2 text-[10px] font-bold"
-            >
-              ↻ <span className="hidden sm:inline">{t.adminRefreshBtn}</span>
-            </button>
-          </>
-        }
-      />
-
-      <div className="arena-admin-scroll">
-        <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-2">
-          {loadState === 'ready' && (
-            <div className="arena-hub-panel flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 text-[11px]">
-              <div className="flex flex-wrap items-center gap-1">
-                {filterButtons.map((btn) => (
-                  <button
-                    key={btn.value}
-                    type="button"
-                    aria-pressed={filter === btn.value}
-                    onClick={() => handleFilterClick(btn.value)}
-                    className={`min-h-7 rounded-lg px-2 text-[11px] font-bold ${
-                      filter === btn.value ? 'arena-btn--primary' : 'arena-btn'
-                    }`}
-                  >
-                    {btn.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <label
-                    htmlFor={ANCHORS.adminFeedbackFromDate}
-                    className="arena-text-soft text-[10px] font-semibold"
-                  >
-                    {t.adminFromDateLabel}
-                  </label>
-                  <input
-                    id={ANCHORS.adminFeedbackFromDate}
-                    type="date"
-                    value={effectiveFromDate}
-                    onChange={(e) => handleFromDateChange(e.target.value)}
-                    className="arena-input min-h-7 max-w-[140px] min-w-0 rounded-lg px-2 text-[11px]"
-                  />
-                  {effectiveFromDate && (
-                    <button
-                      type="button"
-                      onClick={() => handleFromDateChange('')}
-                      className="arena-btn min-h-7 rounded-lg px-2 text-[10px] font-semibold"
-                    >
-                      ✕ {t.adminClearDateBtn}
-                    </button>
-                  )}
-                </div>
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <label
-                    htmlFor={ANCHORS.adminFeedbackLimit}
-                    className="arena-text-soft text-[10px] font-semibold"
-                  >
-                    {t.adminLimitLabel}
-                  </label>
-                  <select
-                    id={ANCHORS.adminFeedbackLimit}
-                    value={effectiveLimit}
-                    onChange={(e) => handleLimitChange(Number.parseInt(e.target.value, 10))}
-                    className="arena-input min-h-7 rounded-lg px-2 text-[11px] font-semibold"
-                  >
-                    {limitOptions.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {t.adminLimitOption(opt)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
-          )}
-
-          {loadState === 'forbidden' ? (
-            <section
-              role="alert"
-              data-testid="admin-forbidden-alert"
-              className="arena-hub-panel arena-card--danger mx-auto my-6 flex max-w-md flex-col items-start gap-2 border p-4 text-xs"
-            >
-              <h2 className="m-0 text-sm font-bold">{t.adminForbiddenTitle}</h2>
-              <p className="m-0 leading-relaxed">{t.adminForbiddenDesc}</p>
-              <button
-                type="button"
-                onClick={onBackToBoard}
-                className="arena-btn--primary mt-1 min-h-8 rounded-lg px-3 text-xs font-bold"
-              >
-                {t.backBtn}
-              </button>
-            </section>
-          ) : loadState === 'error' ? (
-            <section
-              role="alert"
-              data-testid="admin-error-alert"
-              className="arena-hub-panel arena-card--warning mx-auto my-6 flex max-w-md flex-col items-start gap-2 border p-4 text-xs"
-            >
-              <p className="m-0 font-semibold">{t.adminLoadError}</p>
+          }
+          rightSlot={
+            <div className="editorial-topbar-badge-group">
+              {loadState === 'ready' && (
+                <span className="editorial-topbar-badge hidden sm:inline-flex">
+                  {t.adminSavedGamesCount(data?.kpis.totalGames ?? games.length)}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="arena-btn--primary min-h-8 rounded-lg px-3 text-xs font-bold"
+                aria-label={t.adminRefreshAria}
+                className="editorial-topbar-badge editorial-topbar-badge--interactive"
               >
-                {t.adminRetryBtn}
+                ↻ <span className="hidden sm:inline">{t.adminRefreshBtn}</span>
               </button>
-            </section>
-          ) : loadState === 'loading' && data === null ? (
-            <div className="arena-text-muted flex flex-1 items-center justify-center py-12 text-xs">
-              {t.adminLoading}
             </div>
-          ) : (
-            <>
-              <section
-                id={ANCHORS.adminFeedbackKpis}
-                aria-label={t.adminTitle}
-                className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2"
-              >
-                <div className="arena-hub-panel min-w-0 p-2">
-                  <div
-                    data-testid="kpi-total-events"
-                    className="arena-panel-accent text-base font-extrabold tabular-nums"
-                  >
-                    {data?.kpis.totalEvents ?? 0}
-                  </div>
-                  <div className="arena-text-muted truncate text-[10px]">{t.kpiSessions}</div>
-                </div>
-                <div className="arena-hub-panel min-w-0 p-2">
-                  <div
-                    data-testid="kpi-helpful-rate"
-                    className="arena-text-success text-base font-extrabold tabular-nums"
-                  >
-                    {Math.round((data?.kpis.helpfulRate ?? 0) * 100)}%
-                  </div>
-                  <div className="arena-text-muted truncate text-[10px]">{t.kpiHelpful}</div>
-                </div>
-                <div className="arena-hub-panel min-w-0 p-2">
-                  <div
-                    data-testid="kpi-just-right"
-                    className="arena-text-info text-base font-extrabold tabular-nums"
-                  >
-                    {data?.kpis.justRightCount ?? 0}
-                  </div>
-                  <div className="arena-text-muted truncate text-[10px]">{t.kpiRight}</div>
-                </div>
-                <div className="arena-hub-panel min-w-0 p-2">
-                  <div
-                    data-testid="kpi-confusing-count"
-                    className="arena-text-danger text-base font-extrabold tabular-nums"
-                  >
-                    {data?.kpis.confusingCount ?? 0}
-                  </div>
-                  <div className="arena-text-muted truncate text-[10px]">{t.kpiConfused}</div>
-                </div>
-              </section>
+          }
+        />
+      }
+      bottomBar={<EditorialBottomNav activeTab={null} t={t} onSelectTab={handleSelectNavTab} />}
+    >
+      {loadState === 'forbidden' ? (
+        <section
+          role="alert"
+          data-testid="admin-forbidden-alert"
+          className="editorial-admin-alert arena-card--danger"
+        >
+          <h2 className="editorial-display m-0 text-base">{t.adminForbiddenTitle}</h2>
+          <p className="m-0 text-xs leading-relaxed">{t.adminForbiddenDesc}</p>
+          <button
+            type="button"
+            onClick={onBackToBoard}
+            className="arena-btn--primary editorial-state-cta"
+          >
+            {t.backBtn}
+          </button>
+        </section>
+      ) : loadState === 'error' ? (
+        <section
+          role="alert"
+          data-testid="admin-error-alert"
+          className="editorial-admin-alert arena-card--warning"
+        >
+          <p className="m-0 text-xs font-semibold">{t.adminLoadError}</p>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="arena-btn--primary editorial-state-cta"
+          >
+            {t.adminRetryBtn}
+          </button>
+        </section>
+      ) : loadState === 'loading' && data === null ? (
+        <div role="status" aria-busy="true" className="editorial-page-state">
+          {t.adminLoading}
+        </div>
+      ) : (
+        <>
+          <EditorialKpiStrip
+            id={ANCHORS.adminFeedbackKpis}
+            ariaLabel={t.adminTitle}
+            columns={4}
+            className="editorial-admin-kpis"
+            items={[
+              {
+                key: 'events',
+                label: t.kpiSessions,
+                value: data?.kpis.totalEvents ?? 0,
+                testId: 'kpi-total-events',
+              },
+              {
+                key: 'helpful',
+                label: t.kpiHelpful,
+                value: `${Math.round((data?.kpis.helpfulRate ?? 0) * 100)}%`,
+                testId: 'kpi-helpful-rate',
+              },
+              {
+                key: 'justRight',
+                label: t.kpiRight,
+                value: data?.kpis.justRightCount ?? 0,
+                testId: 'kpi-just-right',
+              },
+              {
+                key: 'confusing',
+                label: t.kpiConfused,
+                value: data?.kpis.confusingCount ?? 0,
+                testId: 'kpi-confusing-count',
+              },
+            ]}
+          />
 
-              <section
-                id={ANCHORS.adminFeedbackDistributions}
-                aria-label={t.adminDistributionsAria}
-                className="admin-distributions-grid grid shrink-0 grid-cols-1 gap-2 min-[540px]:grid-cols-2"
-              >
-                <div
-                  data-testid="admin-pulse-distribution"
-                  className="arena-hub-panel min-w-0 p-2.5"
-                >
-                  <h2 className="arena-text m-0 mb-1.5 text-[11px] font-bold">
-                    {t.adminPulseDistTitle}
-                  </h2>
-                  <div className="grid gap-1.5">
-                    {pulseBars.map((item) => (
-                      <div key={item.key} className="space-y-0.5 text-[10px]">
-                        <div className="arena-text-soft flex items-center justify-between gap-2">
-                          <span className="truncate font-semibold">
-                            {getPulseLabel(item.key, t)}
-                          </span>
-                          <span className="arena-text-muted shrink-0 tabular-nums">
-                            {item.count} ({item.percent}%)
-                          </span>
-                        </div>
-                        <div className="arena-progress-track h-1.5 w-full overflow-hidden rounded-full">
-                          <div
-                            className={`h-full rounded-full ${getPulseBarColor(item.key)}`}
-                            style={{ width: `${item.percent}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  data-testid="admin-reaction-breakdown"
-                  className="arena-hub-panel min-w-0 p-2.5"
-                >
-                  <h2 className="arena-text m-0 mb-1.5 text-[11px] font-bold">
-                    {t.adminReactionBreakdownTitle}
-                  </h2>
-                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                    {reactionBars.map((item) => (
-                      <div key={item.key} className="min-w-0 space-y-0.5 text-[10px]">
-                        <div className="arena-text-soft flex items-center justify-between gap-1">
-                          <span className="truncate font-semibold">
-                            {t.reactionAriaLabels[item.key]}
-                          </span>
-                          <span className="arena-text-muted shrink-0 tabular-nums">
-                            {item.count} ({item.percent}%)
-                          </span>
-                        </div>
-                        <div className="arena-progress-track h-1.5 w-full overflow-hidden rounded-full">
-                          <div
-                            className={`h-full rounded-full ${getReactionBarColor(item.key)}`}
-                            style={{ width: `${item.percent}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              <div className="admin-main-split grid min-h-0 flex-1 grid-cols-1 gap-2 min-[640px]:grid-cols-[1.15fr_0.85fr]">
-                <section
-                  id={ANCHORS.adminFeedbackList}
-                  aria-label={t.kpiSessions}
-                  className="arena-hub-panel flex min-h-0 min-w-0 flex-col gap-1.5 p-2.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <h2 className="arena-text m-0 text-[11px] font-bold">
-                      {t.kpiSessions} ({visibleEvents.length})
-                    </h2>
-                    {gameFilterId && (
-                      <div className="arena-chip--selected flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold">
-                        <span className="max-w-36 truncate">
-                          {t.adminFilteringGameLabel(gameFilterId)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setGameFilterId(null)}
-                          className="rounded px-1 text-[10px] font-bold hover:opacity-80"
-                        >
-                          ✕ {t.adminClearGameFilterBtn}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {visibleEvents.length === 0 ? (
-                    <div className="arena-surface-subtle arena-text-muted flex flex-1 items-center justify-center border-dashed p-4 text-center text-xs">
-                      {t.adminNoEvents}
+          <section
+            id={ANCHORS.adminFeedbackDistributions}
+            aria-label={t.adminDistributionsAria}
+            className="editorial-admin-distributions"
+          >
+            <div data-testid="admin-pulse-distribution" className="editorial-admin-panel">
+              <div className="editorial-admin-panel__head">
+                <h2 className="editorial-display editorial-admin-panel__title">
+                  {t.adminPulseDistTitle}
+                </h2>
+              </div>
+              <div className="editorial-admin-bars">
+                {pulseBars.map((item) => (
+                  <div key={item.key} className="editorial-admin-bar-row">
+                    <span className="editorial-admin-bar-label">{getPulseLabel(item.key, t)}</span>
+                    <div className="editorial-admin-bar-track">
+                      <div
+                        className={`editorial-admin-bar-fill ${getPulseBarColor(item.key)}`}
+                        style={{ width: `${item.percent}%` }}
+                      />
                     </div>
-                  ) : (
-                    <div className="admin-list-scroll grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-0.5">
-                      {visibleEvents.map((evt) => {
-                        const localizedLabel = getEventLocalizedLabel(evt, t);
-                        const badgeStyle =
-                          evt.kind === 'pulse'
-                            ? getPulseBadgeStyle(evt.pulseRating)
-                            : getReactionBadgeStyle(evt.reaction);
-                        const hasMatchingGame = Boolean(evt.gameId && gameIdSet.has(evt.gameId));
-                        const shortTime = formatShortTimestamp(evt.createdAt);
-                        const displayMove =
-                          evt.kind === 'pulse' ? t.adminGameEndLabel : evt.moveSan;
-
-                        return (
-                          <article
-                            key={evt.eventId}
-                            data-testid="admin-feedback-item"
-                            className="arena-surface-card flex min-w-0 flex-col gap-1 p-2 text-[11px]"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                                <span
-                                  className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${badgeStyle}`}
-                                >
-                                  {localizedLabel}
-                                </span>
-                                <span className="arena-text font-bold">{displayMove}</span>
-                                {evt.kind === 'reaction' && (
-                                  <span className="arena-text-muted text-[10px]">
-                                    {evt.lang.toUpperCase()} · {t.coachNames[evt.persona]}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="arena-text-muted flex shrink-0 items-center gap-1.5 text-[10px]">
-                                {evt.userEmail && (
-                                  <span className="max-w-36 truncate">{evt.userEmail}</span>
-                                )}
-                                {shortTime && <span className="tabular-nums">{shortTime}</span>}
-                              </div>
-                            </div>
-
-                            {evt.note && (
-                              <p className="arena-text-soft m-0 break-words text-[11px] leading-snug">
-                                {evt.note}
-                              </p>
-                            )}
-
-                            <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              {evt.fen && evt.fen !== '—' ? (
-                                <code className="arena-code-block min-w-0 max-w-full flex-1 truncate rounded px-1.5 py-0.5 text-[10px]">
-                                  {evt.fen}
-                                </code>
-                              ) : (
-                                <span className="arena-text-muted text-[10px]">
-                                  {evt.gameId ?? '—'}
-                                </span>
-                              )}
-
-                              <div className="flex shrink-0 items-center gap-1">
-                                {evt.fen && evt.fen !== '—' && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleCopyText(evt.fen, t.toasts.copiedFen)
-                                    }
-                                    className="arena-btn min-h-6 rounded px-1.5 text-[10px] font-semibold"
-                                  >
-                                    {t.adminCopyFenBtn}
-                                  </button>
-                                )}
-                                {hasMatchingGame && evt.gameId && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedGameId(evt.gameId ?? null);
-                                    }}
-                                    className="arena-btn--accent min-h-6 rounded px-1.5 text-[10px] font-semibold"
-                                  >
-                                    {t.adminInspectGameBtn}
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <nav
-                    id={ANCHORS.adminFeedbackPagination}
-                    aria-label={t.adminPaginationAria}
-                    aria-busy={isPageLoading}
-                    className="arena-divider flex flex-wrap items-center justify-between gap-1.5 border-t pt-1.5 text-[10px]"
-                  >
-                    <button
-                      type="button"
-                      disabled={activePageIndex === 0 || isPageLoading}
-                      onClick={handlePrevPage}
-                      className="arena-btn min-h-7 rounded-lg px-2 font-bold disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {t.adminPrevPageBtn}
-                    </button>
-                    <span
-                      data-testid="admin-page-indicator"
-                      className="arena-text-soft font-semibold tabular-nums"
-                    >
-                      {isPageLoading
-                        ? t.adminLoadingPage
-                        : `${t.adminPageIndicator(activePageIndex + 1)}${
-                            !data?.nextCursor ? ` · ${t.adminEndOfResults}` : ''
-                          }`}
+                    <span className="editorial-tabular editorial-admin-bar-val">
+                      {item.count} ({item.percent}%)
                     </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div data-testid="admin-reaction-breakdown" className="editorial-admin-panel">
+              <div className="editorial-admin-panel__head">
+                <h2 className="editorial-display editorial-admin-panel__title">
+                  {t.adminReactionBreakdownTitle}
+                </h2>
+              </div>
+              <div className="editorial-admin-bars">
+                {reactionBars.map((item) => (
+                  <div key={item.key} className="editorial-admin-bar-row">
+                    <span className="editorial-admin-bar-label">
+                      {t.reactionAriaLabels[item.key]}
+                    </span>
+                    <div className="editorial-admin-bar-track">
+                      <div
+                        className={`editorial-admin-bar-fill ${getReactionBarColor(item.key)}`}
+                        style={{ width: `${item.percent}%` }}
+                      />
+                    </div>
+                    <span className="editorial-tabular editorial-admin-bar-val">
+                      {item.count} ({item.percent}%)
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="editorial-admin-toolbar" aria-label={t.kpiSessions}>
+            <EditorialFilterRow
+              ariaLabel={t.kpiSessions}
+              value={filter}
+              onChange={handleFilterClick}
+              options={filterButtons}
+            />
+
+            <div className="editorial-admin-query-controls">
+              <div className="editorial-admin-field">
+                <label htmlFor={ANCHORS.adminFeedbackFromDate} className="editorial-admin-label">
+                  {t.adminFromDateLabel}
+                </label>
+                <input
+                  id={ANCHORS.adminFeedbackFromDate}
+                  type="date"
+                  value={effectiveFromDate}
+                  onChange={(e) => handleFromDateChange(e.target.value)}
+                  className="arena-input editorial-admin-input"
+                />
+                {effectiveFromDate && (
+                  <button
+                    type="button"
+                    onClick={() => handleFromDateChange('')}
+                    className="arena-btn editorial-reset-btn"
+                  >
+                    ✕ {t.adminClearDateBtn}
+                  </button>
+                )}
+              </div>
+
+              <div className="editorial-admin-field">
+                <label htmlFor={ANCHORS.adminFeedbackLimit} className="editorial-admin-label">
+                  {t.adminLimitLabel}
+                </label>
+                <select
+                  id={ANCHORS.adminFeedbackLimit}
+                  value={effectiveLimit}
+                  onChange={(e) => handleLimitChange(Number.parseInt(e.target.value, 10))}
+                  className="arena-input editorial-admin-input"
+                >
+                  {limitOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {t.adminLimitOption(opt)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div className="editorial-admin-split">
+            <section
+              id={ANCHORS.adminFeedbackList}
+              aria-label={t.kpiSessions}
+              className="editorial-admin-panel"
+            >
+              <div className="editorial-admin-panel__head">
+                <h2 className="editorial-display editorial-admin-panel__title">
+                  {t.kpiSessions} ({visibleEvents.length})
+                </h2>
+                {gameFilterId && (
+                  <div className="editorial-admin-active-game">
+                    <span className="truncate">{t.adminFilteringGameLabel(gameFilterId)}</span>
                     <button
                       type="button"
-                      disabled={!data?.nextCursor || isPageLoading}
-                      onClick={handleNextPage}
-                      className="arena-btn--accent min-h-7 rounded-lg px-2 font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                      onClick={() => setGameFilterId(null)}
+                      className="editorial-admin-chip-clear"
                     >
-                      {t.adminNextPageBtn}
+                      ✕ {t.adminClearGameFilterBtn}
                     </button>
-                  </nav>
-                </section>
-
-                <section
-                  id={ANCHORS.adminFeedbackTranscript}
-                  aria-label={t.adminTranscriptAria}
-                  className="arena-hub-panel flex min-h-0 min-w-0 flex-col gap-2 p-2.5"
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <h2 className="arena-text m-0 text-[11px] font-bold">
-                      {t.adminTranscriptTitle} ({games.length})
-                    </h2>
                   </div>
+                )}
+              </div>
 
-                  {games.length === 0 || !selectedGame ? (
-                    <div className="arena-surface-subtle arena-text-muted flex flex-1 items-center justify-center border-dashed p-4 text-center text-xs">
-                      {t.adminNoGames}
-                    </div>
-                  ) : (
-                    <div className="admin-transcript-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
-                      <div
-                        role="group"
-                        aria-label={t.adminTranscriptTitle}
-                        className="flex flex-wrap gap-1"
+              {visibleEvents.length === 0 ? (
+                <div className="editorial-page-state">{t.adminNoEvents}</div>
+              ) : (
+                <div className="editorial-admin-list">
+                  {visibleEvents.map((evt) => {
+                    const localizedLabel = getEventLocalizedLabel(evt, t);
+                    const tagTone =
+                      evt.kind === 'pulse'
+                        ? getPulseTagTone(evt.pulseRating)
+                        : getReactionTagTone(evt.reaction);
+                    const hasMatchingGame = Boolean(evt.gameId && gameIdSet.has(evt.gameId));
+                    const shortTime = formatShortTimestamp(evt.createdAt);
+                    const displayMove = evt.kind === 'pulse' ? t.adminGameEndLabel : evt.moveSan;
+
+                    return (
+                      <article
+                        key={evt.eventId}
+                        data-testid="admin-feedback-item"
+                        className="editorial-admin-event-row"
                       >
-                        {games.map((game) => {
-                          const isSelected = selectedGame.gameId === game.gameId;
-                          const overall = computeOverallScore(game.scores5d);
-                          return (
-                            <button
-                              key={game.gameId}
-                              type="button"
-                              aria-pressed={isSelected}
-                              onClick={() => setSelectedGameId(game.gameId)}
-                              className={`flex min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[10px] font-semibold ${
-                                isSelected ? 'arena-chip--selected' : 'arena-chip'
-                              }`}
-                            >
-                              <span className="truncate">{getGameScenarioLabel(game, t)}</span>
-                              <span className="arena-panel-accent shrink-0 tabular-nums">
-                                {overall}
+                        <div className="editorial-admin-event-row__top">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <EditorialTag tone={tagTone}>{localizedLabel}</EditorialTag>
+                            <span className="editorial-admin-event-move">{displayMove}</span>
+                            {evt.kind === 'reaction' && (
+                              <span className="editorial-admin-event-meta">
+                                {evt.lang.toUpperCase()} · {t.coachNames[evt.persona]}
                               </span>
-                              {game.confusingCount > 0 && (
-                                <span className="arena-card--danger shrink-0 rounded border px-1 text-[9px]">
-                                  {t.adminConfusingCountBadge(game.confusingCount)}
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div
-                        data-testid="admin-transcript-detail"
-                        className="arena-surface-card flex min-w-0 flex-col gap-2 p-2.5 text-[11px]"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <div className="min-w-0">
-                            <div className="arena-text truncate font-bold">
-                              {getGameScenarioLabel(selectedGame, t)}
-                            </div>
-                            <div className="arena-text-muted flex flex-wrap items-center gap-1.5 text-[10px]">
-                              {selectedGame.userEmail && (
-                                <span className="truncate">{selectedGame.userEmail}</span>
-                              )}
-                              <span>{t.adminReactionCountBadge(selectedGame.reactionCount)}</span>
-                              {formatShortTimestamp(selectedGame.savedAt) && (
-                                <span className="tabular-nums">
-                                  {formatShortTimestamp(selectedGame.savedAt)}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <span className="arena-chip--selected shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
-                            {t.scorecardOverallLbl}: {computeOverallScore(selectedGame.scores5d)}/100
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-5 gap-1 text-center text-[10px]">
-                          {(
-                            [
-                              ['material', t.dimShortLabels.material, selectedGame.scores5d.material],
-                              ['tactics', t.dimShortLabels.tactics, selectedGame.scores5d.tactics],
-                              [
-                                'calculation',
-                                t.dimShortLabels.calculation,
-                                selectedGame.scores5d.calculation,
-                              ],
-                              [
-                                'kingSafety',
-                                t.dimShortLabels.kingSafety,
-                                selectedGame.scores5d.kingSafety,
-                              ],
-                              ['tempo', t.dimShortLabels.tempo, selectedGame.scores5d.tempo],
-                            ] as const
-                          ).map(([dimKey, shortLabel, val]) => (
-                            <div
-                              key={dimKey}
-                              className="arena-surface-subtle min-w-0 rounded-lg px-1 py-1"
-                            >
-                              <div className="arena-text-muted truncate text-[9px]">{shortLabel}</div>
-                              <div className="arena-text font-extrabold tabular-nums">{val}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="admin-highlights-grid grid grid-cols-2 gap-1.5 text-[10px]">
-                          <div className="arena-card--success min-w-0 rounded-lg border p-1.5">
-                            <strong className="block">{t.bestMoveLbl}</strong>
-                            <div className="arena-text break-words">
-                              {selectedGame.highlightMove || '—'}
-                            </div>
-                          </div>
-                          <div className="arena-card--warning min-w-0 rounded-lg border p-1.5">
-                            <strong className="block">{t.turningPtLbl}</strong>
-                            <div className="arena-text break-words">
-                              {selectedGame.turningPoint || '—'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {selectedGame.pulseRating && (
-                          <div className="arena-surface-subtle rounded-lg p-1.5 text-[10px]">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <strong className="arena-text-soft">{t.adminPulseSummaryTitle}:</strong>
-                              <span
-                                className={`rounded border px-1.5 py-0.5 text-[9px] font-bold ${getPulseBadgeStyle(
-                                  selectedGame.pulseRating,
-                                )}`}
-                              >
-                                {getPulseLabel(selectedGame.pulseRating, t)}
-                              </span>
-                            </div>
-                            {selectedGame.pulseNote && (
-                              <p className="arena-text m-0 mt-1 break-words">
-                                {selectedGame.pulseNote}
-                              </p>
                             )}
                           </div>
-                        )}
+                          <div className="editorial-admin-event-meta">
+                            {evt.userEmail && <span className="truncate">{evt.userEmail}</span>}
+                            {shortTime && <span className="editorial-tabular">{shortTime}</span>}
+                          </div>
+                        </div>
 
-                        <div className="arena-code-block rounded-lg p-2">
-                          <div className="mb-1 flex items-center justify-between gap-1.5">
-                            <strong className="arena-text-soft text-[10px]">
-                              {t.adminPgnMovesTitle}
-                            </strong>
-                            {selectedGame.pgn && (
+                        {evt.note && <p className="editorial-admin-event-note">{evt.note}</p>}
+
+                        <div className="editorial-admin-event-row__foot">
+                          {evt.fen && evt.fen !== '—' ? (
+                            <code className="arena-code-block editorial-admin-code">{evt.fen}</code>
+                          ) : (
+                            <span className="editorial-admin-event-meta">{evt.gameId ?? '—'}</span>
+                          )}
+
+                          <div className="flex shrink-0 items-center gap-1">
+                            {evt.fen && evt.fen !== '—' && (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  void handleCopyText(selectedGame.pgn, t.toasts.copiedPgn)
-                                }
-                                className="arena-btn min-h-6 rounded px-1.5 text-[10px] font-semibold"
+                                onClick={() => void handleCopyText(evt.fen, t.toasts.copiedFen)}
+                                className="arena-btn editorial-admin-mini-btn"
                               >
-                                {t.adminCopyPgnBtn}
+                                {t.adminCopyFenBtn}
+                              </button>
+                            )}
+                            {hasMatchingGame && evt.gameId && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedGameId(evt.gameId ?? null)}
+                                className="editorial-diary-link-btn"
+                              >
+                                {t.adminInspectGameBtn} →
                               </button>
                             )}
                           </div>
-                          {selectedPgnPairs.length === 0 ? (
-                            <div className="arena-text-muted text-[10px]">{t.adminNoPgnMoves}</div>
-                          ) : (
-                            <ol
-                              data-testid="admin-pgn-move-list"
-                              className="arena-text m-0 flex max-h-24 list-none flex-wrap gap-x-2.5 gap-y-1 overflow-y-auto p-0 font-mono text-[10px]"
-                            >
-                              {selectedPgnPairs.map((pair) => (
-                                <li key={pair.moveNumber} className="whitespace-nowrap">
-                                  <span className="arena-text-muted">{pair.moveNumber}.</span>{' '}
-                                  <span>{pair.white}</span>
-                                  {pair.black ? ` ${pair.black}` : ''}
-                                </li>
-                              ))}
-                            </ol>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              <nav
+                id={ANCHORS.adminFeedbackPagination}
+                aria-label={t.adminPaginationAria}
+                aria-busy={isPageLoading}
+                className="editorial-admin-pagination"
+              >
+                <button
+                  type="button"
+                  disabled={activePageIndex === 0 || isPageLoading}
+                  onClick={handlePrevPage}
+                  className="arena-btn editorial-admin-mini-btn disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {t.adminPrevPageBtn}
+                </button>
+                <span
+                  data-testid="admin-page-indicator"
+                  className="editorial-tabular editorial-admin-page-indicator"
+                >
+                  {isPageLoading
+                    ? t.adminLoadingPage
+                    : `${t.adminPageIndicator(activePageIndex + 1)}${
+                        !data?.nextCursor ? ` · ${t.adminEndOfResults}` : ''
+                      }`}
+                </span>
+                <button
+                  type="button"
+                  disabled={!data?.nextCursor || isPageLoading}
+                  onClick={handleNextPage}
+                  className="arena-btn editorial-admin-mini-btn disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {t.adminNextPageBtn}
+                </button>
+              </nav>
+            </section>
+
+            <section
+              id={ANCHORS.adminFeedbackTranscript}
+              aria-label={t.adminTranscriptAria}
+              className="editorial-admin-panel"
+            >
+              <div className="editorial-admin-panel__head">
+                <h2 className="editorial-display editorial-admin-panel__title">
+                  {t.adminTranscriptTitle} ({games.length})
+                </h2>
+              </div>
+
+              {games.length === 0 || !selectedGame ? (
+                <div className="editorial-page-state">{t.adminNoGames}</div>
+              ) : (
+                <div className="editorial-admin-transcript">
+                  <div
+                    role="group"
+                    aria-label={t.adminTranscriptTitle}
+                    className="editorial-admin-game-pills"
+                  >
+                    {games.map((game) => {
+                      const isSelected = selectedGame.gameId === game.gameId;
+                      const overall = computeOverallScore(game.scores5d);
+                      return (
+                        <button
+                          key={game.gameId}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => setSelectedGameId(game.gameId)}
+                          className={`editorial-filter-chip${
+                            isSelected ? ' editorial-filter-chip--active' : ''
+                          }`}
+                        >
+                          <span className="truncate">{getGameScenarioLabel(game, t)}</span>
+                          <span className="editorial-tabular">{overall}</span>
+                          {game.confusingCount > 0 && (
+                            <span className="editorial-tabular">
+                              ({t.adminConfusingCountBadge(game.confusingCount)})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div data-testid="admin-transcript-detail" className="editorial-admin-detail">
+                    <div className="editorial-admin-detail__head">
+                      <div className="min-w-0">
+                        <div className="editorial-display editorial-admin-detail__title">
+                          {getGameScenarioLabel(selectedGame, t)}
+                        </div>
+                        <div className="editorial-admin-event-meta">
+                          {selectedGame.userEmail && (
+                            <span className="truncate">{selectedGame.userEmail}</span>
+                          )}
+                          <span>{t.adminReactionCountBadge(selectedGame.reactionCount)}</span>
+                          {formatShortTimestamp(selectedGame.savedAt) && (
+                            <span className="editorial-tabular">
+                              {formatShortTimestamp(selectedGame.savedAt)}
+                            </span>
                           )}
                         </div>
+                      </div>
+                      <EditorialTag tone="accent">
+                        <span className="editorial-tabular">
+                          {t.scorecardOverallLbl}: {computeOverallScore(selectedGame.scores5d)}/100
+                        </span>
+                      </EditorialTag>
+                    </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <EditorialKpiStrip
+                      compact
+                      columns={5}
+                      items={[
+                        {
+                          key: 'material',
+                          label: t.dimShortLabels.material,
+                          value: selectedGame.scores5d.material,
+                        },
+                        {
+                          key: 'tactics',
+                          label: t.dimShortLabels.tactics,
+                          value: selectedGame.scores5d.tactics,
+                        },
+                        {
+                          key: 'calculation',
+                          label: t.dimShortLabels.calculation,
+                          value: selectedGame.scores5d.calculation,
+                        },
+                        {
+                          key: 'kingSafety',
+                          label: t.dimShortLabels.kingSafety,
+                          value: selectedGame.scores5d.kingSafety,
+                        },
+                        {
+                          key: 'tempo',
+                          label: t.dimShortLabels.tempo,
+                          value: selectedGame.scores5d.tempo,
+                        },
+                      ]}
+                    />
+
+                    <div className="editorial-admin-highlights">
+                      <div className="editorial-admin-highlight-cell arena-card--success">
+                        <strong>{t.bestMoveLbl}</strong>
+                        <div className="break-words">{selectedGame.highlightMove || '—'}</div>
+                      </div>
+                      <div className="editorial-admin-highlight-cell arena-card--warning">
+                        <strong>{t.turningPtLbl}</strong>
+                        <div className="break-words">{selectedGame.turningPoint || '—'}</div>
+                      </div>
+                    </div>
+
+                    {selectedGame.pulseRating && (
+                      <div className="editorial-admin-pulse-box">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <strong>{t.adminPulseSummaryTitle}:</strong>
+                          <EditorialTag tone={getPulseTagTone(selectedGame.pulseRating)}>
+                            {getPulseLabel(selectedGame.pulseRating, t)}
+                          </EditorialTag>
+                        </div>
+                        {selectedGame.pulseNote && (
+                          <p className="m-0 mt-1 break-words">{selectedGame.pulseNote}</p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="arena-code-block editorial-admin-pgn-box">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <strong className="text-[10px] uppercase tracking-wide">
+                          {t.adminPgnMovesTitle}
+                        </strong>
+                        {selectedGame.pgn && (
                           <button
                             type="button"
                             onClick={() =>
-                              setGameFilterId((prev) =>
-                                prev === selectedGame.gameId ? null : selectedGame.gameId,
-                              )
+                              void handleCopyText(selectedGame.pgn, t.toasts.copiedPgn)
                             }
-                            aria-pressed={gameFilterId === selectedGame.gameId}
-                            className={`min-h-7 rounded-lg px-2 text-[10px] font-bold ${
-                              gameFilterId === selectedGame.gameId
-                                ? 'arena-btn--primary'
-                                : 'arena-btn'
-                            }`}
+                            className="arena-btn editorial-admin-mini-btn"
                           >
-                            {gameFilterId === selectedGame.gameId
-                              ? t.adminClearGameFilterBtn
-                              : t.adminFilterByGameBtn}
+                            {t.adminCopyPgnBtn}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenScorecard(selectedGame.gameId)}
-                            className="arena-btn--primary min-h-7 rounded-lg px-2.5 text-[10px] font-bold"
-                          >
-                            {t.adminOpenScorecardBtn}
-                          </button>
-                        </div>
+                        )}
                       </div>
+                      {selectedPgnPairs.length === 0 ? (
+                        <div className="editorial-admin-event-meta">{t.adminNoPgnMoves}</div>
+                      ) : (
+                        <ol
+                          data-testid="admin-pgn-move-list"
+                          className="editorial-admin-pgn-list editorial-tabular"
+                        >
+                          {selectedPgnPairs.map((pair) => (
+                            <li key={pair.moveNumber} className="whitespace-nowrap">
+                              <span className="editorial-admin-pgn-num">{pair.moveNumber}.</span>{' '}
+                              <span>{pair.white}</span>
+                              {pair.black ? ` ${pair.black}` : ''}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                     </div>
-                  )}
-                </section>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </main>
+
+                    <div className="editorial-admin-detail__foot">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGameFilterId((prev) =>
+                            prev === selectedGame.gameId ? null : selectedGame.gameId,
+                          )
+                        }
+                        aria-pressed={gameFilterId === selectedGame.gameId}
+                        className={
+                          gameFilterId === selectedGame.gameId
+                            ? 'arena-btn--primary editorial-admin-action-btn'
+                            : 'arena-btn editorial-admin-action-btn'
+                        }
+                      >
+                        {gameFilterId === selectedGame.gameId
+                          ? t.adminClearGameFilterBtn
+                          : t.adminFilterByGameBtn}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenScorecard(selectedGame.gameId)}
+                        className="arena-btn--primary editorial-admin-action-btn"
+                      >
+                        {t.adminOpenScorecardBtn}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+    </EditorialPageShell>
   );
 }

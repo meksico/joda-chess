@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEMES } from '../src/shared/boardThemes';
 import {
@@ -42,6 +42,92 @@ function wcagContrast(fg: string, bg: string): number {
   const hi = Math.max(l1, l2);
   const lo = Math.min(l1, l2);
   return (hi + 0.05) / (lo + 0.05);
+}
+
+interface EditorialMatrixRoute {
+  path: string;
+  anchor: string;
+  chromeSelector: string;
+  topbarVariant?: 'editorial-hub' | 'editorial-roadmap' | 'editorial-game';
+  bottomNav: 'visible' | 'hidden';
+  hasBoard: boolean;
+  hasActionBar: boolean;
+}
+
+async function runEditorialMatrix(
+  page: Page,
+  routes: readonly EditorialMatrixRoute[],
+): Promise<void> {
+  for (const route of routes) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route.path);
+    await expect(page.locator(`#${route.anchor}`)).toBeVisible();
+    await page.addStyleTag({
+      content: '*, *::before, *::after { transition: none !important; }',
+    });
+
+    for (const vp of NINE_VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+
+      for (const meta of BOARD_THEMES) {
+        await page.evaluate((themeId) => {
+          window.localStorage.setItem('jodachess.boardTheme', themeId);
+          document.documentElement.dataset.boardTheme = themeId;
+          document.documentElement.dataset.boardMood =
+            themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+        }, meta.id);
+
+        const snap = await page.evaluate(
+          ({ anchorId, chromeSel }) => {
+            const root = document.getElementById(anchorId);
+            const primary = root?.querySelector('.arena-btn--primary');
+            const chrome = document.querySelector(chromeSel);
+            const rootStyle = root ? window.getComputedStyle(root) : null;
+            const primaryStyle = primary ? window.getComputedStyle(primary) : null;
+            const chromeStyle = chrome ? window.getComputedStyle(chrome) : null;
+            return {
+              bg: rootStyle?.backgroundColor ?? '',
+              ink: rootStyle?.color ?? '',
+              primaryBg: primaryStyle?.backgroundColor ?? '',
+              primaryFg: primaryStyle?.color ?? '',
+              chromeRadius: chromeStyle?.borderRadius ?? '',
+            };
+          },
+          { anchorId: route.anchor, chromeSel: route.chromeSelector },
+        );
+
+        const label = `${route.path} | ${vp.name} | ${meta.id}`;
+        expect(snap.bg, `bg ${label}`).toBe(hexToRgbString(meta.editorial.bg));
+        expect(snap.ink, `ink ${label}`).toBe(hexToRgbString(meta.editorial.ink));
+        expect(wcagContrast(snap.ink, snap.bg), `body contrast ${label}`).toBeGreaterThanOrEqual(
+          4.5,
+        );
+        if (snap.primaryBg) {
+          expect(snap.primaryBg, `primaryBg ${label}`).toBe(
+            hexToRgbString(meta.editorial.accent),
+          );
+          expect(snap.primaryFg, `primaryFg ${label}`).toBe(
+            hexToRgbString(meta.editorial.accentInk),
+          );
+          expect(
+            wcagContrast(snap.primaryFg, snap.primaryBg),
+            `cta contrast ${label}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(snap.chromeRadius, `radius ${label}`).toBe('0px');
+        await assertEditorialContract(page, {
+          rootSelector: `#${route.anchor}`,
+          topbarVariant: route.topbarVariant,
+          bottomNav: route.bottomNav,
+          hasBoard: route.hasBoard,
+          hasActionBar: route.hasActionBar,
+          checkVerticalOverflow: checkVertical,
+          label,
+        });
+      }
+    }
+  }
 }
 
 test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-MLP-008, REQ-MLP-009)', () => {
@@ -276,7 +362,7 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
   });
 
-  test('audits all 13 editorial screens (SignIn, Hub, Roadmap, Play, Lesson, Scorecard, Phases 1–6 & Mistake Vault) across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+  test('audits 12 core & board arena editorial screens (SignIn, Hub, Roadmap, Play, Lesson, Phases 1–6 & Mistake Vault) across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
     page,
   }) => {
     test.setTimeout(600_000);
@@ -347,13 +433,12 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       });
     });
 
-    const coreRoutes = [
+    const coreRoutes: readonly EditorialMatrixRoute[] = [
       {
         path: '/signin',
         anchor: ANCHORS.signinView,
         chromeSelector: `#${ANCHORS.signinViewCard}`,
-        topbarVariant: undefined,
-        bottomNav: 'hidden' as const,
+        bottomNav: 'hidden',
         hasBoard: false,
         hasActionBar: false,
       },
@@ -361,8 +446,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/hub',
         anchor: ANCHORS.hubView,
         chromeSelector: `#${ANCHORS.hubHeroCard}`,
-        topbarVariant: 'editorial-hub' as const,
-        bottomNav: 'visible' as const,
+        topbarVariant: 'editorial-hub',
+        bottomNav: 'visible',
         hasBoard: false,
         hasActionBar: false,
       },
@@ -370,8 +455,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/roadmap?phase=phase_1',
         anchor: ANCHORS.roadmapDrawer,
         chromeSelector: `#${ANCHORS.roadmapDrawerModuleCard}`,
-        topbarVariant: 'editorial-roadmap' as const,
-        bottomNav: 'visible' as const,
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
         hasBoard: false,
         hasActionBar: false,
       },
@@ -379,8 +464,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/play?mode=sparring&level=1',
         anchor: ANCHORS.playArena,
         chromeSelector: `#${ANCHORS.coachCornerFooter}`,
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -388,26 +473,17 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/mg_1_1_1?tab=lesson',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
-        hasActionBar: true,
-      },
-      {
-        path: '/scorecard/demo-game',
-        anchor: ANCHORS.scorecardView,
-        chromeSelector: '.editorial-scorecard-hero',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
-        hasBoard: false,
         hasActionBar: true,
       },
       {
         path: '/learn/mg_1_1_3?tab=practice',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -415,8 +491,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/st_2_1_5?tab=practice',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -424,8 +500,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/eg_3_1_1?tab=practice',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -433,8 +509,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/im_4_1_1?tab=practice',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -442,8 +518,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/wp_5_1_6?tab=practice',
         anchor: ANCHORS.learnArena,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -451,8 +527,8 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/learn/yu_6_1_1?tab=practice',
         anchor: ANCHORS.learnArenaExam,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
@@ -460,83 +536,123 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         path: '/mistake-vault?moduleId=st_2_1_5',
         anchor: ANCHORS.mistakeVault,
         chromeSelector: '.editorial-play-action-bar',
-        topbarVariant: 'editorial-game' as const,
-        bottomNav: 'hidden' as const,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
         hasBoard: true,
         hasActionBar: true,
       },
-    ] as const;
+    ];
 
-    for (const route of coreRoutes) {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(route.path);
-      await expect(page.locator(`#${route.anchor}`)).toBeVisible();
-      await page.addStyleTag({
-        content: '*, *::before, *::after { transition: none !important; }',
-      });
+    await runEditorialMatrix(page, coreRoutes);
 
-      for (const vp of NINE_VIEWPORTS) {
-        await page.setViewportSize({ width: vp.width, height: vp.height });
-        const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+    expect(EDITORIAL_DEV_ID_PATTERN.test('ST-2.1.1')).toBe(true);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 
-        for (const meta of BOARD_THEMES) {
-          await page.evaluate((themeId) => {
-            window.localStorage.setItem('jodachess.boardTheme', themeId);
-            document.documentElement.dataset.boardTheme = themeId;
-            document.documentElement.dataset.boardMood =
-              themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
-          }, meta.id);
-
-          const snap = await page.evaluate(
-            ({ anchorId, chromeSel }) => {
-              const root = document.getElementById(anchorId);
-              const primary = root?.querySelector('.arena-btn--primary');
-              const chrome = document.querySelector(chromeSel);
-              const rootStyle = root ? window.getComputedStyle(root) : null;
-              const primaryStyle = primary ? window.getComputedStyle(primary) : null;
-              const chromeStyle = chrome ? window.getComputedStyle(chrome) : null;
-              return {
-                bg: rootStyle?.backgroundColor ?? '',
-                ink: rootStyle?.color ?? '',
-                primaryBg: primaryStyle?.backgroundColor ?? '',
-                primaryFg: primaryStyle?.color ?? '',
-                chromeRadius: chromeStyle?.borderRadius ?? '',
-              };
-            },
-            { anchorId: route.anchor, chromeSel: route.chromeSelector },
-          );
-
-          const label = `${route.path} | ${vp.name} | ${meta.id}`;
-          expect(snap.bg, `bg ${label}`).toBe(hexToRgbString(meta.editorial.bg));
-          expect(snap.ink, `ink ${label}`).toBe(hexToRgbString(meta.editorial.ink));
-          expect(wcagContrast(snap.ink, snap.bg), `body contrast ${label}`).toBeGreaterThanOrEqual(
-            4.5,
-          );
-          if (snap.primaryBg) {
-            expect(snap.primaryBg, `primaryBg ${label}`).toBe(
-              hexToRgbString(meta.editorial.accent),
-            );
-            expect(snap.primaryFg, `primaryFg ${label}`).toBe(
-              hexToRgbString(meta.editorial.accentInk),
-            );
-            expect(
-              wcagContrast(snap.primaryFg, snap.primaryBg),
-              `cta contrast ${label}`,
-            ).toBeGreaterThanOrEqual(4.5);
-          }
-          expect(snap.chromeRadius, `radius ${label}`).toBe('0px');
-          await assertEditorialContract(page, {
-            rootSelector: `#${route.anchor}`,
-            topbarVariant: route.topbarVariant,
-            bottomNav: route.bottomNav,
-            hasBoard: route.hasBoard,
-            hasActionBar: route.hasActionBar,
-            checkVerticalOverflow: checkVertical,
-            label,
-          });
-        }
+  test('audits 4 post-game, profile & admin editorial pages (Scorecard, Badges, Diary & Admin) across full 9 viewports x 9 themes matrix plus Review tab', async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
       }
-    }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    const authHeaders = { Authorization: 'Bearer dev:player@jodachess.local' };
+    const seededGameRes = await page.request.post('/api/games', {
+      headers: authHeaders,
+      data: {
+        mode: 'rapid_training',
+        level: 4,
+        timeControl: '15+10',
+        result: 'win',
+        movesCount: 28,
+        pgn: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6',
+        scores5d: { material: 88, tactics: 84, calculation: 80, kingSafety: 86, tempo: 82 },
+        highlightMove: '3. Bb5',
+        turningPoint: '2... Nc6',
+        selfReview: {
+          unassistedNotes: 'Pressured e5 cleanly after Nc6.',
+          turningPoints: ['opening_transition'],
+          move12Imbalances: ['minor_pieces'],
+          variationCount: 2,
+          completedBeforeEngine: true,
+        },
+        durationSec: 480,
+      },
+    });
+    expect(seededGameRes.status()).toBe(201);
+    const { gameId: seededGameId } = (await seededGameRes.json()) as { gameId: string };
+    const rxRes = await page.request.post('/api/feedback/reaction', {
+      headers: authHeaders,
+      data: {
+        gameId: seededGameId,
+        fen: 'r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
+        moveSan: 'Bb5',
+        persona: 'academy',
+        lang: 'en',
+        coachText: 'Pin pressure against e5 defender.',
+        reaction: 'helpful',
+      },
+    });
+    expect(rxRes.status()).toBe(201);
+    const pulseRes = await page.request.post('/api/feedback/pulse', {
+      headers: authHeaders,
+      data: {
+        gameId: seededGameId,
+        rating: 'just_right',
+        note: 'Great editorial telemetry audit!',
+      },
+    });
+    expect(pulseRes.status()).toBe(201);
+
+    const pageRoutes: readonly EditorialMatrixRoute[] = [
+      {
+        path: '/scorecard/demo-game',
+        anchor: ANCHORS.scorecardView,
+        chromeSelector: '.editorial-scorecard-hero',
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasBoard: false,
+        hasActionBar: true,
+      },
+      {
+        path: '/profile/badges',
+        anchor: ANCHORS.badgeCabinet,
+        chromeSelector: '.editorial-badge-card',
+        topbarVariant: 'editorial-hub',
+        bottomNav: 'visible',
+        hasBoard: false,
+        hasActionBar: false,
+      },
+      {
+        path: '/profile/diary',
+        anchor: ANCHORS.annotatedDiary,
+        chromeSelector: '.editorial-diary-card',
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
+        hasBoard: false,
+        hasActionBar: false,
+      },
+      {
+        path: '/admin/feedback?filter=all&limit=5',
+        anchor: ANCHORS.adminFeedback,
+        chromeSelector: '.editorial-admin-panel',
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
+        hasBoard: false,
+        hasActionBar: false,
+      },
+    ];
+
+    await runEditorialMatrix(page, pageRoutes);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/scorecard/demo-game?tab=review');
@@ -561,7 +677,6 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       });
     }
 
-    expect(EDITORIAL_DEV_ID_PATTERN.test('ST-2.1.1')).toBe(true);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });

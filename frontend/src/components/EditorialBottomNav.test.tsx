@@ -40,6 +40,18 @@ describe('EditorialBottomNav (#136)', () => {
     expect(screen.getByRole('button', { name: 'ГРАТИ' })).not.toHaveAttribute('aria-current');
   });
 
+  it('renders all tabs neutral when activeTab is null (#159)', () => {
+    render(<EditorialBottomNav activeTab={null} t={COPY.en} onSelectTab={vi.fn()} />);
+
+    const nav = document.getElementById(ANCHORS.editorialBottomNav);
+    expect(nav).not.toBeNull();
+    for (const label of ['HUB', 'ROADMAP', 'PLAY']) {
+      const btn = screen.getByRole('button', { name: label });
+      expect(btn).not.toHaveAttribute('aria-current');
+      expect(btn).not.toHaveClass('editorial-bottom-nav__tab--active');
+    }
+  });
+
   it('returns null when hidden is true', () => {
     const { container } = render(
       <EditorialBottomNav activeTab="play" t={COPY.en} onSelectTab={vi.fn()} hidden />,
