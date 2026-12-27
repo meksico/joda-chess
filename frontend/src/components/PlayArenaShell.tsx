@@ -12,6 +12,7 @@ import { RAPID_TIME_CONTROLS } from '../shared/routes';
 import { AppTopBar } from './AppTopBar';
 import { BoardAdPill, ChessBoard } from './ChessBoard';
 import { CoachActionBar, CoachCorner } from './CoachCorner';
+import { EditorialArenaShell } from './EditorialArenaShell';
 import { Move12CheckInModal } from './Move12CheckInModal';
 
 export type { PlayArenaShellProps };
@@ -123,79 +124,77 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
     );
   };
 
-  const renderBoardSection = () => (
-    <section className="editorial-play-board-zone">
-      <div className="editorial-play-board-canvas">
-        <ChessBoard
-          t={t}
-          tacticalSummary={tacticalSummary}
-          selectedSquare={gameState.selectedSquare}
-          legalTargets={gameState.legalTargets}
-          lastMove={gameState.lastMove}
-          pendingBlunder={gameState.pendingBlunder}
-          arrows={activeArrows}
-          visualAids={visualAids}
-          onTapSquare={actions.handleTapSquare}
-          onClearSelection={actions.handleClearSelection}
-          suppressEscape={move12ModalOpen || modePopoverOpen}
-          hideAdPill={true}
+  const boardNode = (
+    <ChessBoard
+      t={t}
+      tacticalSummary={tacticalSummary}
+      selectedSquare={gameState.selectedSquare}
+      legalTargets={gameState.legalTargets}
+      lastMove={gameState.lastMove}
+      pendingBlunder={gameState.pendingBlunder}
+      arrows={activeArrows}
+      visualAids={visualAids}
+      onTapSquare={actions.handleTapSquare}
+      onClearSelection={actions.handleClearSelection}
+      suppressEscape={move12ModalOpen || modePopoverOpen}
+      hideAdPill={true}
+    />
+  );
+
+  const statusBarNode = (
+    <div id={ANCHORS.playArenaBoardBar} className="editorial-play-status-bar">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className={`editorial-turn-swatch${
+            tacticalSummary.turn === 'b' ? ' editorial-turn-swatch--black' : ''
+          }`}
         />
+        <span
+          className={
+            showInlineAdPill
+              ? 'hidden truncate font-semibold sm:inline'
+              : 'truncate font-semibold'
+          }
+        >
+          {turnLabel}
+        </span>
       </div>
 
-      <div id={ANCHORS.playArenaBoardBar} className="editorial-play-status-bar">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`editorial-turn-swatch${
-              tacticalSummary.turn === 'b' ? ' editorial-turn-swatch--black' : ''
-            }`}
-          />
-          <span
-            className={
-              showInlineAdPill
-                ? 'hidden truncate font-semibold sm:inline'
-                : 'truncate font-semibold'
-            }
-          >
-            {turnLabel}
-          </span>
-        </div>
+      {showInlineAdPill && inspectedControl && (
+        <BoardAdPill
+          t={t}
+          control={inspectedControl}
+          onClearSelection={actions.handleClearSelection}
+          className="editorial-ad-pill min-w-0 shrink"
+        />
+      )}
 
-        {showInlineAdPill && inspectedControl && (
-          <BoardAdPill
-            t={t}
-            control={inspectedControl}
-            onClearSelection={actions.handleClearSelection}
-            className="editorial-ad-pill min-w-0 shrink"
-          />
-        )}
-
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span
-            id={ANCHORS.playArenaMaterialBar}
-            aria-label={materialText}
-            className="editorial-play-stat editorial-tabular"
-          >
-            <span>{t.editorial.playMatLabel(tacticalSummary.materialBalance)}</span>
-            {captured.capturedByWhite.length > 0 && (
-              <span
-                id={ANCHORS.playArenaCapturedStrip}
-                aria-label={t.capturedPiecesAria}
-                className="editorial-play-captured"
-              >
-                {captured.capturedByWhite.map((piece) => CAPTURE_GLYPHS_BLACK[piece]).join('')}
-              </span>
-            )}
-          </span>
-          <span
-            data-testid="play-move-counter"
-            className="editorial-play-move editorial-tabular"
-          >
-            {t.editorial.playMoveCounter(fullMoveNumber)}
-          </span>
-        </div>
+      <div className="flex shrink-0 items-center gap-2.5">
+        <span
+          id={ANCHORS.playArenaMaterialBar}
+          aria-label={materialText}
+          className="editorial-play-stat editorial-tabular"
+        >
+          <span>{t.editorial.playMatLabel(tacticalSummary.materialBalance)}</span>
+          {captured.capturedByWhite.length > 0 && (
+            <span
+              id={ANCHORS.playArenaCapturedStrip}
+              aria-label={t.capturedPiecesAria}
+              className="editorial-play-captured"
+            >
+              {captured.capturedByWhite.map((piece) => CAPTURE_GLYPHS_BLACK[piece]).join('')}
+            </span>
+          )}
+        </span>
+        <span
+          data-testid="play-move-counter"
+          className="editorial-play-move editorial-tabular"
+        >
+          {t.editorial.playMoveCounter(fullMoveNumber)}
+        </span>
       </div>
-    </section>
+    </div>
   );
 
   const modeHeading =
@@ -203,20 +202,87 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
       ? t.editorial.playModeRapidTitle(route.tc)
       : t.editorial.playModeSparringTitle;
 
-  return (
-    <main
-      id={ANCHORS.playArena}
-      aria-label={t.playArenaAria}
-      data-play-layout={isPortrait ? 'portrait' : 'desktop'}
-      className="arena-shell editorial-shell editorial-play-shell"
+  const modePopover = modePopoverOpen ? (
+    <div
+      ref={modePopoverRef}
+      role="dialog"
+      data-testid="play-mode-popover"
+      aria-label={t.editorial.playModeSwitcherAria}
+      className="arena-popover-card editorial-popover editorial-play-mode-popover"
     >
-      <div
-        className={
-          isPortrait
-            ? 'editorial-column editorial-play-column'
-            : 'editorial-column editorial-column--wide editorial-play-column editorial-play-column--landscape'
-        }
-      >
+      <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+        <span className="editorial-display text-[13px]">
+          {t.editorial.playModeSwitcherTitle}
+        </span>
+        <button
+          type="button"
+          onClick={closeModePopover}
+          aria-label={t.editorial.playModeSwitcherAria}
+          className="editorial-roadmap-info-btn"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor={ANCHORS.playArenaScenarioSelect}
+          className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase"
+        >
+          {t.scenarioAria}
+        </label>
+        <select
+          id={ANCHORS.playArenaScenarioSelect}
+          aria-label={t.scenarioAria}
+          value={currentScenarioValue}
+          onChange={(event) => {
+            closeModePopover();
+            actions.handleScenarioChange(event.target.value);
+          }}
+          className="arena-input min-h-[34px] w-full px-2 text-xs font-semibold"
+        >
+          <option value="sparring">{t.sparringOption}</option>
+          {RAPID_TIME_CONTROLS.map((tc) => (
+            <option key={tc} value={`rapid:${tc}`}>
+              {t.rapidOption(tc)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">
+            {t.editorial.playLevelLabel}
+          </span>
+          <span className="truncate text-[11px] font-medium text-[var(--ink)] editorial-tabular">
+            {BOT_LEVEL_ELO_LABELS[displayLevel]}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={actions.handleCycleLevel}
+          aria-label={
+            route.mode === 'rapid_training'
+              ? t.rapid.cycleRapidLevelAria(displayLevel, BOT_LEVEL_ELO_LABELS[displayLevel])
+              : t.cycleDifficultyAria
+          }
+          className="arena-btn min-h-[32px] shrink-0 px-3 text-xs font-bold editorial-tabular"
+        >
+          Lv{displayLevel}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <EditorialArenaShell
+      id={ANCHORS.playArena}
+      ariaLabel={t.playArenaAria}
+      isPortrait={isPortrait}
+      emitPlayLayoutAttr={true}
+      className="editorial-play-shell"
+      topBar={
         <AppTopBar
           id={ANCHORS.playArenaHud}
           variant="editorial-game"
@@ -256,104 +322,25 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
           }
           rightSlot={renderTopbarBadge()}
         />
-
-        {modePopoverOpen && (
-          <div
-            ref={modePopoverRef}
-            role="dialog"
-            data-testid="play-mode-popover"
-            aria-label={t.editorial.playModeSwitcherAria}
-            className="arena-popover-card editorial-popover editorial-play-mode-popover"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
-              <span className="editorial-display text-[13px]">
-                {t.editorial.playModeSwitcherTitle}
-              </span>
-              <button
-                type="button"
-                onClick={closeModePopover}
-                aria-label={t.editorial.playModeSwitcherAria}
-                className="editorial-roadmap-info-btn"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor={ANCHORS.playArenaScenarioSelect}
-                className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase"
-              >
-                {t.scenarioAria}
-              </label>
-              <select
-                id={ANCHORS.playArenaScenarioSelect}
-                aria-label={t.scenarioAria}
-                value={currentScenarioValue}
-                onChange={(event) => {
-                  closeModePopover();
-                  actions.handleScenarioChange(event.target.value);
-                }}
-                className="arena-input min-h-[34px] w-full px-2 text-xs font-semibold"
-              >
-                <option value="sparring">{t.sparringOption}</option>
-                {RAPID_TIME_CONTROLS.map((tc) => (
-                  <option key={tc} value={`rapid:${tc}`}>
-                    {t.rapidOption(tc)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex min-w-0 flex-col">
-                <span className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">
-                  {t.editorial.playLevelLabel}
-                </span>
-                <span className="truncate text-[11px] font-medium text-[var(--ink)] editorial-tabular">
-                  {BOT_LEVEL_ELO_LABELS[displayLevel]}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={actions.handleCycleLevel}
-                aria-label={
-                  route.mode === 'rapid_training'
-                    ? t.rapid.cycleRapidLevelAria(displayLevel, BOT_LEVEL_ELO_LABELS[displayLevel])
-                    : t.cycleDifficultyAria
-                }
-                className="arena-btn min-h-[32px] shrink-0 px-3 text-xs font-bold editorial-tabular"
-              >
-                Lv{displayLevel}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {isPortrait ? (
-          <div className="editorial-play-portrait-body">
-            <CoachCorner {...coachProps} collapsible={true} hideFooter={true} />
-            {renderBoardSection()}
-            <CoachActionBar {...coachProps} />
-          </div>
-        ) : (
-          <div className="editorial-play-desktop-grid">
-            {renderBoardSection()}
-            <CoachCorner {...coachProps} collapsible={false} hideFooter={false} />
-          </div>
-        )}
-      </div>
-
-      <Move12CheckInModal
-        t={t}
-        isOpen={move12ModalOpen}
-        triggerMove={move12TriggerMove}
-        currentMove={Math.max(move12TriggerMove, completedFullMoves)}
-        currentFen={activeFen}
-        initialCapture={move12Capture}
-        onSubmit={actions.handleMove12Submit}
-        onDismiss={actions.handleMove12Dismiss}
-      />
-    </main>
+      }
+      columnOverlays={modePopover}
+      portraitTopSlot={<CoachCorner {...coachProps} collapsible={true} hideFooter={true} />}
+      board={boardNode}
+      statusBar={statusBarNode}
+      portraitActionBar={<CoachActionBar {...coachProps} />}
+      desktopSidePanel={<CoachCorner {...coachProps} collapsible={false} hideFooter={false} />}
+      overlays={
+        <Move12CheckInModal
+          t={t}
+          isOpen={move12ModalOpen}
+          triggerMove={move12TriggerMove}
+          currentMove={Math.max(move12TriggerMove, completedFullMoves)}
+          currentFen={activeFen}
+          initialCapture={move12Capture}
+          onSubmit={actions.handleMove12Submit}
+          onDismiss={actions.handleMove12Dismiss}
+        />
+      }
+    />
   );
 }

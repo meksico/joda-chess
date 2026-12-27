@@ -1,0 +1,300 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  EditorialArenaActionBar,
+  EditorialArenaShell,
+  EditorialCollapsibleStrip,
+} from './EditorialArenaShell';
+import { EditorialPageShell } from './EditorialPageShell';
+import {
+  EditorialFilterRow,
+  EditorialKpiStrip,
+  EditorialSegmentedToggle,
+  EditorialTag,
+} from './EditorialPrimitives';
+
+describe('EditorialPageShell (#152)', () => {
+  it('renders scrollable editorial column with topBar, subHeader, bottomBar, and overlays', () => {
+    render(
+      <EditorialPageShell
+        id="test-page"
+        ariaLabel="Test Page"
+        topBar={<header data-testid="top">Top</header>}
+        subHeader={<div data-testid="sub">Sub</div>}
+        bottomBar={<footer data-testid="bottom">Bottom</footer>}
+        overlays={<div data-testid="overlay">Overlay</div>}
+        bodyClassName="custom-scroll"
+      >
+        <p>Page Body</p>
+      </EditorialPageShell>,
+    );
+
+    const root = document.getElementById('test-page')!;
+    expect(root).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(root).toHaveAttribute('data-editorial-shell', 'page');
+    expect(root.querySelector('.editorial-column')).not.toHaveClass('editorial-column--wide');
+    expect(root.querySelector('.editorial-page-scroll')).toHaveClass('custom-scroll');
+    expect(screen.getByTestId('top')).toBeInTheDocument();
+    expect(screen.getByTestId('sub')).toBeInTheDocument();
+    expect(screen.getByText('Page Body')).toBeInTheDocument();
+    expect(screen.getByTestId('bottom')).toBeInTheDocument();
+    expect(screen.getByTestId('overlay')).toBeInTheDocument();
+  });
+
+  it('supports scrollable={false} and wide column layout', () => {
+    render(
+      <EditorialPageShell id="wide-page" ariaLabel="Wide Page" scrollable={false} wide>
+        <div data-testid="inner">Inner</div>
+      </EditorialPageShell>,
+    );
+
+    const root = document.getElementById('wide-page')!;
+    expect(root.querySelector('.editorial-column')).toHaveClass('editorial-column--wide');
+    expect(root.querySelector('.editorial-page-scroll')).toBeNull();
+    expect(screen.getByTestId('inner')).toBeInTheDocument();
+  });
+});
+
+describe('EditorialArenaShell (#152)', () => {
+  it('renders portrait arena layout without bottom nav and preserves .cboard-stage', () => {
+    render(
+      <EditorialArenaShell
+        id="arena-root"
+        ariaLabel="Arena"
+        isPortrait
+        emitPlayLayoutAttr
+        topBar={<header data-testid="arena-top">Top</header>}
+        portraitTopSlot={<div data-testid="portrait-strip">Strip</div>}
+        board={<div className="cboard-stage">Board</div>}
+        statusBar={<div data-testid="status-bar">Status</div>}
+        portraitActionBar={<div data-testid="action-bar">Actions</div>}
+        desktopSidePanel={<aside data-testid="desktop-panel">Panel</aside>}
+        columnOverlays={<div data-testid="col-overlay">Popover</div>}
+      />,
+    );
+
+    const root = document.getElementById('arena-root')!;
+    expect(root).toHaveClass('arena-shell', 'editorial-shell', 'editorial-arena-shell');
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(root).toHaveAttribute('data-arena-layout', 'portrait');
+    expect(root).toHaveAttribute('data-play-layout', 'portrait');
+    expect(root.querySelector('.editorial-play-portrait-body')).not.toBeNull();
+    expect(root.querySelector('.editorial-play-desktop-grid')).toBeNull();
+    expect(root.querySelector('.cboard-stage')).not.toBeNull();
+    expect(screen.getByTestId('portrait-strip')).toBeInTheDocument();
+    expect(screen.getByTestId('status-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('action-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('col-overlay')).toBeInTheDocument();
+    expect(screen.queryByTestId('desktop-panel')).toBeNull();
+    expect(document.getElementById('editorial-bottom-nav')).toBeNull();
+  });
+
+  it('renders adaptive 2-column desktop layout without play-specific attribute by default', () => {
+    render(
+      <EditorialArenaShell
+        id="arena-desktop"
+        ariaLabel="Desktop Arena"
+        isPortrait={false}
+        topBar={<header>Top</header>}
+        portraitTopSlot={<div data-testid="portrait-strip">Strip</div>}
+        board={<div className="cboard-stage">Board</div>}
+        statusBar={<div data-testid="status-bar">Status</div>}
+        portraitActionBar={<div data-testid="action-bar">Actions</div>}
+        desktopSidePanel={<aside data-testid="desktop-panel">Panel</aside>}
+      />,
+    );
+
+    const root = document.getElementById('arena-desktop')!;
+    expect(root).toHaveAttribute('data-arena-layout', 'desktop');
+    expect(root).not.toHaveAttribute('data-play-layout');
+    expect(root.querySelector('.editorial-column')).toHaveClass('editorial-column--wide');
+    expect(root.querySelector('.editorial-play-desktop-grid')).not.toBeNull();
+    expect(screen.getByTestId('desktop-panel')).toBeInTheDocument();
+    expect(screen.queryByTestId('portrait-strip')).toBeNull();
+    expect(screen.queryByTestId('action-bar')).toBeNull();
+  });
+
+  it('toggles EditorialCollapsibleStrip in uncontrolled and controlled modes and sets action bar columns', () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(
+      <>
+        <EditorialCollapsibleStrip
+          title="PROMPT"
+          meta="Step 1"
+          panelId="strip-panel"
+          toggleTestId="strip-toggle"
+          expandAriaLabel="Expand prompt"
+          collapseAriaLabel="Collapse prompt"
+        >
+          <p>Prompt details</p>
+        </EditorialCollapsibleStrip>
+        <EditorialArenaActionBar id="arena-actions" columns={3}>
+          <button type="button" className="editorial-play-action-btn">
+            A
+          </button>
+        </EditorialArenaActionBar>
+      </>,
+    );
+
+    const toggle = screen.getByTestId('strip-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', 'strip-panel');
+    expect(screen.queryByText('Prompt details')).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Prompt details')).toBeInTheDocument();
+    expect(document.getElementById('arena-actions')?.style.getPropertyValue('--ed-action-cols')).toBe(
+      '3',
+    );
+
+    rerender(
+      <EditorialCollapsibleStrip
+        title="PROMPT"
+        panelId="strip-panel-ctrl"
+        toggleTestId="strip-toggle"
+        expanded={false}
+        onToggle={onToggle}
+      >
+        <p>Controlled body</p>
+      </EditorialCollapsibleStrip>,
+    );
+    fireEvent.click(screen.getByTestId('strip-toggle'));
+    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(screen.queryByText('Controlled body')).toBeNull();
+  });
+});
+
+describe('EditorialPrimitives (#152)', () => {
+  it('renders EditorialKpiStrip with tabular values and compact modifier', () => {
+    render(
+      <EditorialKpiStrip
+        id="kpi"
+        ariaLabel="Metrics"
+        compact
+        items={[
+          { key: 'a', label: 'Games', value: 12, testId: 'kpi-games' },
+          { key: 'b', label: 'Wins', value: 8, testId: 'kpi-wins' },
+        ]}
+      />,
+    );
+
+    const strip = document.getElementById('kpi')!;
+    expect(strip).toHaveClass('editorial-kpi-strip', 'editorial-kpi-strip--compact');
+    expect(strip.style.getPropertyValue('--ed-kpi-cols')).toBe('2');
+    expect(screen.getByTestId('kpi-games')).toHaveTextContent('12');
+    expect(screen.getByTestId('kpi-wins')).toHaveTextContent('8');
+  });
+
+  it('renders EditorialFilterRow with horizontal scroll attribute, counts, and disabled handling', () => {
+    const onChange = vi.fn();
+    render(
+      <EditorialFilterRow
+        id="filters"
+        ariaLabel="Filters"
+        value="all"
+        onChange={onChange}
+        options={[
+          { value: 'all', label: 'All', count: 10 },
+          { value: 'open', label: 'Open', count: 4 },
+          { value: 'locked', label: 'Locked', disabled: true },
+        ]}
+      />,
+    );
+
+    const row = document.getElementById('filters')!;
+    expect(row).toHaveAttribute('data-scroll-x', 'true');
+    expect(screen.getByRole('button', { name: /All/i })).toHaveAttribute('aria-pressed', 'true');
+    const openBtn = screen.getByRole('button', { name: /Open/i });
+    expect(openBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(openBtn);
+    expect(onChange).toHaveBeenCalledWith('open');
+    expect(screen.getByRole('button', { name: /Locked/i })).toBeDisabled();
+  });
+
+  it('supports EditorialSegmentedToggle keyboard nav in tablist mode and aria-pressed in group mode', () => {
+    const onTabChange = vi.fn();
+    const { rerender } = render(
+      <EditorialSegmentedToggle
+        ariaLabel="View mode"
+        value="lesson"
+        onChange={onTabChange}
+        fullWidth
+        options={[
+          { value: 'lesson', label: 'Lesson', controlsId: 'p-lesson' },
+          { value: 'practice', label: 'Practice', controlsId: 'p-practice' },
+        ]}
+      />,
+    );
+
+    const lessonTab = screen.getByRole('tab', { name: 'Lesson' });
+    const practiceTab = screen.getByRole('tab', { name: 'Practice' });
+    expect(lessonTab).toHaveAttribute('aria-selected', 'true');
+    expect(lessonTab).toHaveAttribute('aria-controls', 'p-lesson');
+    expect(practiceTab).toHaveAttribute('tabindex', '-1');
+
+    fireEvent.keyDown(lessonTab, { key: 'ArrowRight' });
+    expect(onTabChange).toHaveBeenCalledWith('practice');
+    fireEvent.keyDown(practiceTab, { key: 'Home' });
+    expect(onTabChange).toHaveBeenCalledWith('lesson');
+    fireEvent.keyDown(lessonTab, { key: 'End' });
+    expect(onTabChange).toHaveBeenCalledWith('practice');
+
+    const onGroupChange = vi.fn();
+    rerender(
+      <EditorialSegmentedToggle
+        ariaLabel="Sort"
+        roleMode="group"
+        value="new"
+        onChange={onGroupChange}
+        options={[
+          { value: 'new', label: 'New' },
+          { value: 'old', label: 'Old' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Old' }));
+    expect(onGroupChange).toHaveBeenCalledWith('old');
+  });
+
+  it('renders EditorialTag with tone modifiers and accessible label', () => {
+    render(
+      <>
+        <EditorialTag tone="accent" testId="tag-accent" ariaLabel="Active badge">
+          Active
+        </EditorialTag>
+        <EditorialTag tone="warning" testId="tag-warning">
+          Cooldown
+        </EditorialTag>
+      </>,
+    );
+
+    expect(screen.getByTestId('tag-accent')).toHaveClass('editorial-tag', 'editorial-tag--accent');
+    expect(screen.getByTestId('tag-accent')).toHaveAttribute('aria-label', 'Active badge');
+    expect(screen.getByTestId('tag-warning')).toHaveClass('editorial-tag', 'editorial-tag--warning');
+  });
+});
+
+describe('UI_CONTRACT.md CSS height tokens (#152)', () => {
+  it('locks all 5 --ed-* default tokens and compact/ultra-compact overrides in index.css', () => {
+    const cssPath = path.resolve(__dirname, '..', 'index.css');
+    const css = fs.readFileSync(cssPath, 'utf-8');
+
+    expect(css).toMatch(/--ed-topbar-h:\s*52px;/);
+    expect(css).toMatch(/--ed-control-h:\s*32px;/);
+    expect(css).toMatch(/--ed-bottom-bar-h:\s*46px;/);
+    expect(css).toMatch(/--ed-status-bar-h:\s*34px;/);
+    expect(css).toMatch(/--ed-strip-toggle-h:\s*36px;/);
+
+    expect(css).toMatch(/--ed-topbar-h:\s*42px;/);
+    expect(css).toMatch(/--ed-bottom-bar-h:\s*36px;/);
+    expect(css).toMatch(/--ed-topbar-h:\s*38px;/);
+    expect(css).toMatch(/--ed-status-bar-h:\s*26px;/);
+    expect(css).toMatch(/--ed-bottom-bar-h:\s*34px;/);
+    expect(css).toMatch(/--ed-status-bar-h:\s*24px;/);
+    expect(css).toMatch(/--ed-bottom-bar-h:\s*30px;/);
+  });
+});

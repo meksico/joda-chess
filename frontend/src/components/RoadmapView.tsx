@@ -26,6 +26,7 @@ import type { WoodpeckerCycleNumber } from '../shared/routes';
 import type { ModuleWithProgress } from '../shared/types';
 import { AppTopBar, useAppChrome } from './AppTopBar';
 import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBottomNav';
+import { EditorialPageShell } from './EditorialPageShell';
 import { FatigueBanner } from './FatigueBanner';
 import { RoadmapZigzagMap } from './RoadmapZigzagMap';
 
@@ -326,12 +327,11 @@ export function RoadmapView(props: RoadmapViewProps) {
       : null;
 
   return (
-    <main
+    <EditorialPageShell
       id={ANCHORS.roadmapDrawer}
-      aria-label={c.roadmapAria}
-      className="arena-shell editorial-shell"
-    >
-      <div className="editorial-column">
+      ariaLabel={c.roadmapAria}
+      scrollable={false}
+      topBar={
         <AppTopBar
           variant="editorial-roadmap"
           t={t}
@@ -387,8 +387,14 @@ export function RoadmapView(props: RoadmapViewProps) {
             ) : null
           }
         />
-
+      }
+      subHeader={
         <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+      }
+      bottomBar={
+        <EditorialBottomNav activeTab="roadmap" t={t} onSelectTab={handleSelectNavTab} />
+      }
+    >
 
         {loading ? (
           <div className="flex flex-1 items-center justify-center p-4">
@@ -1081,8 +1087,6 @@ export function RoadmapView(props: RoadmapViewProps) {
           </>
         )}
 
-        <EditorialBottomNav activeTab="roadmap" t={t} onSelectTab={handleSelectNavTab} />
-      </div>
-    </main>
+    </EditorialPageShell>
   );
 }

@@ -133,23 +133,25 @@ def _check_secrets(path: Path, content: str, root: Path) -> list[str]:
     return errors
 
 
+REQUIRED_BOARD_CONSUMERS: tuple[str, ...] = (
+    "PlayArenaShell.tsx",
+    "LessonCardRunner.tsx",
+    "MiniGameArena.tsx",
+    "PuzzleArena.tsx",
+    "HybridPracticeRunner.tsx",
+    "ImbalanceTaggerArena.tsx",
+    "WoodpeckerArena.tsx",
+    "LessonExamArena.tsx",
+    "MistakeVaultView.tsx",
+)
+
+
 def _check_single_chessboard_invariant(root: Path) -> list[str]:
     """Ensure only ChessBoard.tsx renders boards across frontend/src/components (#97)."""
     components_dir = root / "frontend" / "src" / "components"
     if not components_dir.is_dir():
         return []
 
-    required_consumers = (
-        "PlayArenaShell.tsx",
-        "LessonCardRunner.tsx",
-        "MiniGameArena.tsx",
-        "PuzzleArena.tsx",
-        "HybridPracticeRunner.tsx",
-        "ImbalanceTaggerArena.tsx",
-        "WoodpeckerArena.tsx",
-        "LessonExamArena.tsx",
-        "MistakeVaultView.tsx",
-    )
     forbidden_tokens = ('role="grid"', "PIECE_GLYPHS", "<BoardArrowsOverlay")
 
     errors: list[str] = []
@@ -164,7 +166,7 @@ def _check_single_chessboard_invariant(root: Path) -> list[str]:
                     f"{rel}: forbidden board token '{token}' outside ChessBoard.tsx (#97)"
                 )
 
-    for consumer_name in required_consumers:
+    for consumer_name in REQUIRED_BOARD_CONSUMERS:
         consumer_path = components_dir / consumer_name
         if not consumer_path.is_file():
             errors.append(f"Missing expected board consumer component: {consumer_name}")
@@ -211,6 +213,29 @@ HARDCODED_DARK_SHELL_RE: re.Pattern[str] = re.compile(
 )
 
 
+EDITORIAL_CONTRACT_SCREENS: tuple[str, ...] = (
+    "HubView.tsx",
+    "RoadmapView.tsx",
+    "PlayArenaShell.tsx",
+)
+EDITORIAL_SHELL_FILES: tuple[str, ...] = (
+    "EditorialArenaShell.tsx",
+    "EditorialPageShell.tsx",
+)
+EDITORIAL_HEIGHT_TOKENS: tuple[str, ...] = (
+    "--ed-topbar-h:",
+    "--ed-control-h:",
+    "--ed-bottom-bar-h:",
+    "--ed-status-bar-h:",
+    "--ed-strip-toggle-h:",
+)
+
+
+def _imports_editorial_shell(text: str, shell_name: str) -> bool:
+    """Return True when text imports the given shared editorial shell module."""
+    return f"from './{shell_name}'" in text or f'from "./{shell_name}"' in text
+
+
 def _check_global_theme_shell_invariant(root: Path) -> list[str]:
     """Block hardcoded dark slate shells and enforce arena-shell/primary CTAs (#108)."""
     components_dir = root / "frontend" / "src" / "components"
@@ -224,7 +249,12 @@ def _check_global_theme_shell_invariant(root: Path) -> list[str]:
             errors.append(f"Missing expected themed screen component: {screen_name}")
             continue
         text = screen_path.read_text(encoding="utf-8")
-        if "arena-shell" not in text:
+        has_shell = (
+            "arena-shell" in text
+            or _imports_editorial_shell(text, "EditorialPageShell")
+            or _imports_editorial_shell(text, "EditorialArenaShell")
+        )
+        if not has_shell:
             errors.append(
                 f"frontend/src/components/{screen_name}: must use .arena-shell (#108)"
             )
@@ -321,6 +351,71 @@ def _check_single_topbar_invariant(root: Path) -> list[str]:
     return errors
 
 
+def _check_editorial_contract_invariant(root: Path) -> list[str]:
+    """Enforce shared editorial shell adoption and --ed-* tokens (#152, REQ-MLP-009)."""
+    components_dir = root / "frontend" / "src" / "components"
+    if not components_dir.is_dir():
+        return []
+
+    errors: list[str] = []
+    for shell_file in EDITORIAL_SHELL_FILES:
+        shell_path = components_dir / shell_file
+        if not shell_path.is_file():
+            errors.append(f"Missing shared editorial shell component: {shell_file} (#152)")
+            continue
+        shell_text = shell_path.read_text(encoding="utf-8")
+        if "arena-shell" not in shell_text or "editorial-shell" not in shell_text:
+            errors.append(
+                f"frontend/src/components/{shell_file}: must include arena-shell and "
+                "editorial-shell (#152)"
+            )
+
+    for screen_name in EDITORIAL_CONTRACT_SCREENS:
+        screen_path = components_dir / screen_name
+        if not screen_path.is_file():
+            errors.append(f"Missing editorial contract screen: {screen_name} (#152)")
+            continue
+        text = screen_path.read_text(encoding="utf-8")
+        if screen_name in REQUIRED_BOARD_CONSUMERS:
+            if (
+                not _imports_editorial_shell(text, "EditorialArenaShell")
+                or "<EditorialArenaShell" not in text
+            ):
+                errors.append(
+                    f"frontend/src/components/{screen_name}: board arena must use "
+                    "EditorialArenaShell (#152)"
+                )
+            if _imports_editorial_shell(text, "EditorialBottomNav"):
+                errors.append(
+                    f"frontend/src/components/{screen_name}: board arena must not import "
+                    "EditorialBottomNav (#152)"
+                )
+        else:
+            uses_page = (
+                _imports_editorial_shell(text, "EditorialPageShell")
+                and "<EditorialPageShell" in text
+            )
+            uses_arena = (
+                _imports_editorial_shell(text, "EditorialArenaShell")
+                and "<EditorialArenaShell" in text
+            )
+            if not (uses_page or uses_arena):
+                errors.append(
+                    f"frontend/src/components/{screen_name}: must use EditorialPageShell "
+                    "or EditorialArenaShell (#152)"
+                )
+
+    index_css = root / "frontend" / "src" / "index.css"
+    if index_css.is_file():
+        css_text = index_css.read_text(encoding="utf-8")
+        for token in EDITORIAL_HEIGHT_TOKENS:
+            if token not in css_text:
+                errors.append(
+                    f"frontend/src/index.css: missing editorial height token '{token}' (#152)"
+                )
+    return errors
+
+
 def _check_semver_parity(root: Path) -> list[str]:
     """Verify SemVer single source of truth across pyproject, init, SRS, and .env.example."""
     errors: list[str] = []
@@ -399,6 +494,7 @@ def run_quality_checks(root: Path) -> list[str]:
     errors.extend(_check_single_chessboard_invariant(root))
     errors.extend(_check_global_theme_shell_invariant(root))
     errors.extend(_check_single_topbar_invariant(root))
+    errors.extend(_check_editorial_contract_invariant(root))
     errors.extend(_check_semver_parity(root))
     return errors
 
@@ -416,7 +512,7 @@ def main() -> int:
     print(
         f"QUALITY GATE PASSED: {len(py_files)} Python files checked "
         "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, "
-        "global-theme, single-topbar, SemVer, secrets)."
+        "global-theme, single-topbar, editorial-contract, SemVer, secrets)."
     )
     return 0
 
