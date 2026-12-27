@@ -365,12 +365,25 @@ def _check_single_topbar_invariant(root: Path) -> list[str]:
 
 
 def _check_editorial_contract_invariant(root: Path) -> list[str]:
-    """Enforce shared editorial shell adoption and --ed-* tokens (#152, REQ-MLP-009)."""
+    """Enforce 16/16 editorial shell adoption and --ed-* tokens (#152, #160, REQ-MLP-014)."""
     components_dir = root / "frontend" / "src" / "components"
     if not components_dir.is_dir():
         return []
 
     errors: list[str] = []
+    missing = sorted(set(REQUIRED_THEME_SCREENS) - set(EDITORIAL_CONTRACT_SCREENS))
+    extra = sorted(set(EDITORIAL_CONTRACT_SCREENS) - set(REQUIRED_THEME_SCREENS))
+    if missing:
+        errors.append(
+            "scripts/quality_check.py: EDITORIAL_CONTRACT_SCREENS missing required screens: "
+            f"{', '.join(missing)} (#160)"
+        )
+    if extra:
+        errors.append(
+            "scripts/quality_check.py: EDITORIAL_CONTRACT_SCREENS has unexpected screens: "
+            f"{', '.join(extra)} (#160)"
+        )
+
     for shell_file in EDITORIAL_SHELL_FILES:
         shell_path = components_dir / shell_file
         if not shell_path.is_file():

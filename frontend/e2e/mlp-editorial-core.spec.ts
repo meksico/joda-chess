@@ -654,27 +654,134 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
 
     await runEditorialMatrix(page, pageRoutes);
 
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('audits all 4 bonus states (SettingsModal, Hub 5D Radar Modal, Review tab & Play Rapid 15+10) across full 9 viewports x 9 themes matrix (#160, REQ-MLP-014)', async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    const bonusRoutes: readonly EditorialMatrixRoute[] = [
+      {
+        path: '/scorecard/demo-game?tab=review',
+        anchor: ANCHORS.scorecardView,
+        chromeSelector: `#${ANCHORS.scorecardViewSelfReview}`,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasBoard: false,
+        hasActionBar: true,
+      },
+      {
+        path: '/play?mode=rapid_training&tc=15%2B10&level=4',
+        anchor: ANCHORS.playArena,
+        chromeSelector: `#${ANCHORS.playArenaClock}`,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasBoard: true,
+        hasActionBar: true,
+      },
+    ];
+
+    await runEditorialMatrix(page, bonusRoutes);
+
+    // Bonus 17: SettingsModal across 9 viewports x 9 themes
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/scorecard/demo-game?tab=review');
-    await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
+    await page.goto('/hub?settings=open');
+    const settingsModal = page.locator(`#${ANCHORS.settingsModal}`);
+    await expect(settingsModal).toBeVisible();
     await page.addStyleTag({
       content: '*, *::before, *::after { transition: none !important; }',
     });
-    for (const meta of BOARD_THEMES) {
-      await page.evaluate((themeId) => {
-        window.localStorage.setItem('jodachess.boardTheme', themeId);
-        document.documentElement.dataset.boardTheme = themeId;
-        document.documentElement.dataset.boardMood =
-          themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
-      }, meta.id);
-      await assertEditorialContract(page, {
-        rootSelector: `#${ANCHORS.scorecardView}`,
-        topbarVariant: 'editorial-game',
-        bottomNav: 'hidden',
-        hasActionBar: true,
-        checkVerticalOverflow: true,
-        label: `/scorecard/demo-game?tab=review | 390x844 | ${meta.id}`,
-      });
+    for (const vp of NINE_VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+      for (const meta of BOARD_THEMES) {
+        await page.evaluate((themeId) => {
+          window.localStorage.setItem('jodachess.boardTheme', themeId);
+          document.documentElement.dataset.boardTheme = themeId;
+          document.documentElement.dataset.boardMood =
+            themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+        }, meta.id);
+        const snap = await page.evaluate((modalId) => {
+          const modalEl = document.getElementById(modalId);
+          const primary = modalEl?.querySelector('.arena-btn--primary');
+          const ms = modalEl ? window.getComputedStyle(modalEl) : null;
+          const ps = primary ? window.getComputedStyle(primary) : null;
+          return {
+            bg: ms?.backgroundColor ?? '',
+            fg: ms?.color ?? '',
+            radius: ms?.borderRadius ?? '',
+            primaryBg: ps?.backgroundColor ?? '',
+            primaryFg: ps?.color ?? '',
+          };
+        }, ANCHORS.settingsModal);
+        const label = `SettingsModal | ${vp.name} | ${meta.id}`;
+        expect(snap.radius, `radius ${label}`).toBe('0px');
+        expect(wcagContrast(snap.fg, snap.bg), `contrast ${label}`).toBeGreaterThanOrEqual(4.5);
+        if (snap.primaryBg) {
+          expect(
+            wcagContrast(snap.primaryFg, snap.primaryBg),
+            `cta contrast ${label}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        await assertEditorialContract(page, {
+          rootSelector: `#${ANCHORS.settingsModal}`,
+          hasTopBar: false,
+          checkVerticalOverflow: checkVertical,
+          label,
+        });
+      }
+    }
+
+    // Bonus 18: Hub 5D Radar Modal across 9 viewports x 9 themes
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/hub');
+    await page.locator('.editorial-hub-radar-btn').click();
+    await expect(page.locator(`#${ANCHORS.hubRadarModal}`)).toBeVisible();
+    await page.addStyleTag({
+      content: '*, *::before, *::after { transition: none !important; }',
+    });
+    for (const vp of NINE_VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+      for (const meta of BOARD_THEMES) {
+        await page.evaluate((themeId) => {
+          window.localStorage.setItem('jodachess.boardTheme', themeId);
+          document.documentElement.dataset.boardTheme = themeId;
+          document.documentElement.dataset.boardMood =
+            themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+        }, meta.id);
+        const snap = await page.evaluate(() => {
+          const panel = document.querySelector<HTMLElement>('.editorial-radar-modal__panel');
+          const ps = panel ? window.getComputedStyle(panel) : null;
+          return {
+            bg: ps?.backgroundColor ?? '',
+            fg: ps?.color ?? '',
+            radius: ps?.borderRadius ?? '',
+          };
+        });
+        const label = `HubRadarModal | ${vp.name} | ${meta.id}`;
+        expect(snap.radius, `radius ${label}`).toBe('0px');
+        expect(wcagContrast(snap.fg, snap.bg), `contrast ${label}`).toBeGreaterThanOrEqual(4.5);
+        await assertEditorialContract(page, {
+          rootSelector: '.editorial-radar-modal__panel',
+          hasTopBar: false,
+          checkVerticalOverflow: checkVertical,
+          label,
+        });
+      }
     }
 
     expect(consoleErrors).toEqual([]);

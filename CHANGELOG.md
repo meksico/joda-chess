@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-27
+
+### Added
+- Enforced hard static equality `set(EDITORIAL_CONTRACT_SCREENS) == set(REQUIRED_THEME_SCREENS)` (`16/16`) inside `scripts/quality_check.py` (`_check_editorial_contract_invariant`) with regression tests in `backend/tests/test_theme_quality_guard.py` (`Closes #160`, completes Feature `#157` & Epic `#150`, `REQ-MLP-014`).
+- Expanded `frontend/e2e/mlp-editorial-core.spec.ts` to audit all `4` bonus states (`SettingsModal`, `Hub` 5D Radar modal, Scorecard Self-Review tab, Rapid `15+10` Play Arena) across the full `9` viewports × `9` themes matrix alongside all `16` base screens (`WCAG AA >= 4.5:1`, `0px` radius outside `.cboard-stage`, `216×324` luxury satin WebP pieces on all 9 board views, zero visible dev IDs, zero console/page errors, zero overflow).
+
+### Changed
+- Refreshed all `40` live `v1.0.0` PNG captures (`20` mobile `390×844` @2x + `20` desktop `1280×800` @1x, `forest` / `tray`) in `docs/MLP/screenshots/` and updated `docs/MLP/screenshots/manifest.json`, `docs/MLP/base-screens-lookbook.html`, and `docs/MLP/README.md` to `16 / 16 EDITORIAL SHIPPED (v1.0.0)` with zero broken images.
+- Sanitized visible `STRK-07` dev IDs in `rapid.welcomeText` and `rapid.strk07Qualified` (EN/UK) in `frontend/src/shared/i18n.ts` surfaced by the new `Play Rapid 15+10` 9×9 editorial audit (and recaptured `20-play-rapid.png`).
+- Updated `README.md` top version banner to `1.0.0` and linked `docs/MLP/UI_CONTRACT.md` and `docs/MLP/base-screens-lookbook.html`.
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `SRS.md`, `.env.example`, `frontend/package.json` + `package-lock.json`, `frontend/src/shared/version.ts`) to `1.0.0` and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.5] - 2026-12-27
 
 ### Added

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JodaChess MLP — Base Screens Lookbook (v0.11.5)</title>
+  <title>JodaChess MLP — Base Screens Lookbook (v1.0.0)</title>
   <style>
     :root {
       --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -788,7 +788,7 @@
         </div>
         <div class="brand-text">
           <h1>Joda Chess · MLP Lookbook</h1>
-          <div class="brand-sub">All 16 base screens + 4 bonus modals/states · Captured on live v0.11.5 (Botanical Forest)</div>
+          <div class="brand-sub">All 16 base screens + 4 bonus modals/states · Captured on live v1.0.0 (Botanical Forest)</div>
         </div>
       </div>
 
@@ -818,13 +818,13 @@
       </div>
       <div class="kpi-cell">
         <div class="kpi-label">Editorial Shipped</div>
-        <div class="kpi-val">3 / 16</div>
-        <div class="kpi-note">v0.11.5 live core</div>
+        <div class="kpi-val">16 / 16</div>
+        <div class="kpi-note">v1.0.0 GA complete</div>
       </div>
       <div class="kpi-cell">
         <div class="kpi-label">Editorial Mockups</div>
         <div class="kpi-val">13 PNGs</div>
-        <div class="kpi-note">Remaining redesign targets</div>
+        <div class="kpi-note">Archived IA references</div>
       </div>
       <div class="kpi-cell">
         <div class="kpi-label">Live Captures</div>
@@ -855,9 +855,9 @@
       <div class="toolbar-row">
         <div class="filter-group" role="group" aria-label="Category filters">
           <button type="button" class="pill-btn" data-category="all" aria-pressed="true">All (16)</button>
-          <button type="button" class="pill-btn" data-category="editorial_shipped" aria-pressed="false">Editorial Shipped (3)</button>
-          <button type="button" class="pill-btn" data-category="board_arena" aria-pressed="false">Board Arenas (8)</button>
-          <button type="button" class="pill-btn" data-category="hub_profile_auth" aria-pressed="false">Hub / Profile / Auth (5)</button>
+          <button type="button" class="pill-btn" data-category="editorial_shipped" aria-pressed="false">Editorial Shipped (16)</button>
+          <button type="button" class="pill-btn" data-category="board_arena" aria-pressed="false">Board Arenas (9)</button>
+          <button type="button" class="pill-btn" data-category="hub_profile_auth" aria-pressed="false">Hub / Profile / Auth (7)</button>
           <button type="button" class="bonus-toggle" id="bonus-toggle" aria-pressed="false">+ Bonus Modals &amp; States (4)</button>
         </div>
 
@@ -900,26 +900,26 @@
 
   <script>
     const SCREENS = [
-      { num: '01', slug: 'signin', title: 'Sign-In Gate', component: 'SignInView.tsx', route: '/signin', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/01-signin.png', desktopPng: './screenshots/desktop/01-signin.png', mockupPng: './mockups/01-signin-editorial.png', notes: 'Editorial masthead, sharp EN/UK toggle, 3 hairline feature rows, square Google button.' },
-      { num: '02', slug: 'hub', title: 'Editorial Hub Dashboard', component: 'HubView.tsx', route: '/hub', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/02-hub.png', desktopPng: './screenshots/desktop/02-hub.png', mockupPng: null, notes: 'Shipped v0.11.2 — Inverted 5D Skill Index card, W/D/L strip, shield-clipped epics carousel.' },
-      { num: '03', slug: 'roadmap', title: '3D Zigzag Roadmap', component: 'RoadmapView.tsx', route: '/roadmap?phase=phase_1', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/03-roadmap.png', desktopPng: './screenshots/desktop/03-roadmap.png', mockupPng: null, notes: 'Shipped v0.11.3 — Isometric diamond lattice, horizon scroll perspective, NEXT callout.' },
-      { num: '04', slug: 'play', title: 'Play Arena (Sparring)', component: 'PlayArenaShell.tsx', route: '/play?mode=sparring&level=1', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/04-play.png', desktopPng: './screenshots/desktop/04-play.png', mockupPng: null, notes: 'Shipped v0.11.4 — Slim eval topbar, collapsed Coach Note strip, 4-column action bar.' },
+      { num: '01', slug: 'signin', title: 'Sign-In Gate', component: 'SignInView.tsx', route: '/signin', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/01-signin.png', desktopPng: './screenshots/desktop/01-signin.png', mockupPng: './mockups/01-signin-editorial.png', notes: 'Shipped v0.12.4 — Editorial masthead, sharp EN/UK toggle, 3 hairline feature rows, square Google button.' },
+      { num: '02', slug: 'hub', title: 'Editorial Hub Dashboard', component: 'HubView.tsx', route: '/hub', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/02-hub.png', desktopPng: './screenshots/desktop/02-hub.png', mockupPng: null, notes: 'Shipped v0.11.2 — Inverted 5D Skill Index card, W/D/L strip, shield-clipped epics carousel.' },
+      { num: '03', slug: 'roadmap', title: '3D Zigzag Roadmap', component: 'RoadmapView.tsx', route: '/roadmap?phase=phase_1', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/03-roadmap.png', desktopPng: './screenshots/desktop/03-roadmap.png', mockupPng: null, notes: 'Shipped v0.11.3 — Isometric diamond lattice, horizon scroll perspective, NEXT callout.' },
+      { num: '04', slug: 'play', title: 'Play Arena (Sparring)', component: 'PlayArenaShell.tsx', route: '/play?mode=sparring&level=1', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/04-play.png', desktopPng: './screenshots/desktop/04-play.png', mockupPng: null, notes: 'Shipped v0.11.4 — Slim eval topbar, collapsed Coach Note strip, 4-column action bar.' },
       { num: '05', slug: 'lesson-card', title: 'Lesson Card Runner', component: 'LessonCardRunner.tsx', route: '/learn/mg_1_1_1?tab=lesson', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/05-lesson-card.png', desktopPng: './screenshots/desktop/05-lesson-card.png', mockupPng: './mockups/05-lesson-card-editorial.png', notes: 'Shipped v0.12.1 — Sharp segmented LESSON|PRACTICE toggle, concept card, 8×8 board micro-check.' },
-      { num: '06', slug: 'minigame-arena', title: 'Mini-Game Arena', component: 'MiniGameArena.tsx', route: '/learn/mg_1_1_3?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/06-minigame-arena.png', desktopPng: './screenshots/desktop/06-minigame-arena.png', mockupPng: './mockups/06-minigame-arena-editorial.png', notes: 'Phase 1 Rook Gem Maze sandbox with gem counter pill and 4-column action bar.' },
-      { num: '07', slug: 'puzzle-arena', title: 'Puzzle Arena', component: 'PuzzleArena.tsx', route: '/learn/st_2_1_5?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/07-puzzle-arena.png', desktopPng: './screenshots/desktop/07-puzzle-arena.png', mockupPng: './mockups/07-puzzle-arena-editorial.png', notes: 'Phase 2 Steps Method guided puzzle runner with tabular timer and streak strip.' },
-      { num: '08', slug: 'hybrid-endgame', title: 'Hybrid Endgame Arena', component: 'HybridPracticeRunner.tsx', route: '/learn/eg_3_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/08-hybrid-endgame.png', desktopPng: './screenshots/desktop/08-hybrid-endgame.png', mockupPng: './mockups/08-hybrid-endgame-editorial.png', notes: 'Phase 3 endgame puzzle+sparring drill with SPARRING badge and move counter.' },
-      { num: '09', slug: 'imbalance-tagger', title: 'Imbalance Tagger Arena', component: 'ImbalanceTaggerArena.tsx', route: '/learn/im_4_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/09-imbalance-tagger.png', desktopPng: './screenshots/desktop/09-imbalance-tagger.png', mockupPng: './mockups/09-imbalance-tagger-editorial.png', notes: 'Phase 4 Silman 7-imbalance chip grid, favored side bar, and plan commitment.' },
-      { num: '10', slug: 'woodpecker-arena', title: 'Woodpecker Sprint Arena', component: 'WoodpeckerArena.tsx', route: '/learn/wp_5_1_6?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/10-woodpecker-arena.png', desktopPng: './screenshots/desktop/10-woodpecker-arena.png', mockupPng: './mockups/10-woodpecker-arena-editorial.png', notes: 'Phase 5 speed-encoding sprint with 3-col KPI strip and batch checkpoint bar.' },
-      { num: '11', slug: 'lesson-exam', title: 'Yusupov Lesson Exam', component: 'LessonExamArena.tsx', route: '/learn/yu_6_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/11-lesson-exam.png', desktopPng: './screenshots/desktop/11-lesson-exam.png', mockupPng: './mockups/11-lesson-exam-editorial.png', notes: 'Phase 6 60m exam with inverted clock, 12-box question stepper, and 24-pt target.' },
-      { num: '12', slug: 'mistake-vault', title: 'Mistake Vault', component: 'MistakeVaultView.tsx', route: '/mistake-vault?moduleId=st_2_1_5', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/12-mistake-vault.png', desktopPng: './screenshots/desktop/12-mistake-vault.png', mockupPng: './mockups/12-mistake-vault-editorial.png', notes: 'Spaced repetition re-drill queue with sharp tabs and graduation progress.' },
+      { num: '06', slug: 'minigame-arena', title: 'Mini-Game Arena', component: 'MiniGameArena.tsx', route: '/learn/mg_1_1_3?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/06-minigame-arena.png', desktopPng: './screenshots/desktop/06-minigame-arena.png', mockupPng: './mockups/06-minigame-arena-editorial.png', notes: 'Shipped v0.12.2 — Phase 1 Rook Gem Maze sandbox with gem counter pill and 4-column action bar.' },
+      { num: '07', slug: 'puzzle-arena', title: 'Puzzle Arena', component: 'PuzzleArena.tsx', route: '/learn/st_2_1_5?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/07-puzzle-arena.png', desktopPng: './screenshots/desktop/07-puzzle-arena.png', mockupPng: './mockups/07-puzzle-arena-editorial.png', notes: 'Shipped v0.12.2 — Phase 2 Steps Method guided puzzle runner with tabular timer and streak strip.' },
+      { num: '08', slug: 'hybrid-endgame', title: 'Hybrid Endgame Arena', component: 'HybridPracticeRunner.tsx', route: '/learn/eg_3_1_1?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/08-hybrid-endgame.png', desktopPng: './screenshots/desktop/08-hybrid-endgame.png', mockupPng: './mockups/08-hybrid-endgame-editorial.png', notes: 'Shipped v0.12.2 — Phase 3 endgame puzzle+sparring drill with SPARRING badge and move counter.' },
+      { num: '09', slug: 'imbalance-tagger', title: 'Imbalance Tagger Arena', component: 'ImbalanceTaggerArena.tsx', route: '/learn/im_4_1_1?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/09-imbalance-tagger.png', desktopPng: './screenshots/desktop/09-imbalance-tagger.png', mockupPng: './mockups/09-imbalance-tagger-editorial.png', notes: 'Shipped v0.12.3 — Phase 4 Silman 7-imbalance chip grid, favored side bar, and plan commitment.' },
+      { num: '10', slug: 'woodpecker-arena', title: 'Woodpecker Sprint Arena', component: 'WoodpeckerArena.tsx', route: '/learn/wp_5_1_6?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/10-woodpecker-arena.png', desktopPng: './screenshots/desktop/10-woodpecker-arena.png', mockupPng: './mockups/10-woodpecker-arena-editorial.png', notes: 'Shipped v0.12.3 — Phase 5 speed-encoding sprint with 3-col KPI strip and batch checkpoint bar.' },
+      { num: '11', slug: 'lesson-exam', title: 'Yusupov Lesson Exam', component: 'LessonExamArena.tsx', route: '/learn/yu_6_1_1?tab=practice', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/11-lesson-exam.png', desktopPng: './screenshots/desktop/11-lesson-exam.png', mockupPng: './mockups/11-lesson-exam-editorial.png', notes: 'Shipped v0.12.3 — Phase 6 60m exam with inverted clock, 12-box question stepper, and 24-pt target.' },
+      { num: '12', slug: 'mistake-vault', title: 'Mistake Vault', component: 'MistakeVaultView.tsx', route: '/mistake-vault?moduleId=st_2_1_5', category: 'board_arena', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/12-mistake-vault.png', desktopPng: './screenshots/desktop/12-mistake-vault.png', mockupPng: './mockups/12-mistake-vault-editorial.png', notes: 'Shipped v0.12.3 — Spaced repetition re-drill queue with sharp tabs and graduation progress.' },
       { num: '13', slug: 'scorecard', title: 'Post-Game Scorecard (Radar)', component: 'ScorecardViewShell.tsx', route: '/scorecard/:gameId?tab=radar', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/13-scorecard.png', desktopPng: './screenshots/desktop/13-scorecard.png', mockupPng: './mockups/13-scorecard-editorial.png', notes: 'Shipped v0.12.1 — Inverted hero result card, crisp 5D radar chart, and 5-second pulse row.' },
-      { num: '14', slug: 'badge-cabinet', title: 'Badge Cabinet', component: 'BadgeCabinetView.tsx', route: '/profile/badges', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/14-badge-cabinet.png', desktopPng: './screenshots/desktop/14-badge-cabinet.png', mockupPng: './mockups/14-badge-cabinet-editorial.png', notes: '2-row hairline filters, monochrome chess crest cards, tabular progress bars.' },
-      { num: '15', slug: 'annotated-diary', title: 'Annotated Diary', component: 'AnnotatedDiaryView.tsx', route: '/profile/diary', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/15-annotated-diary.png', desktopPng: './screenshots/desktop/15-annotated-diary.png', mockupPng: './mockups/15-annotated-diary-editorial.png', notes: '3-col KPI strip, filter pills, unassisted game journal cards with tags.' },
-      { num: '16', slug: 'admin-feedback', title: 'Admin Feedback Dashboard', component: 'AdminFeedbackShell.tsx', route: '/admin/feedback?filter=all', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/16-admin-feedback.png', desktopPng: './screenshots/desktop/16-admin-feedback.png', mockupPng: './mockups/16-admin-feedback-editorial.png', notes: '4-col KPI strip, horizontal reaction bars, hairline feedback event rows.' },
-      { num: '17', slug: 'settings-modal', title: 'Settings Modal', component: 'SettingsModal.tsx', route: '/hub?settings=open', category: 'bonus', status: 'bonus', bonus: true, mobilePng: './screenshots/mobile/17-settings-modal.png', desktopPng: './screenshots/desktop/17-settings-modal.png', mockupPng: null, notes: 'Bonus shared overlay — 2-tab settings modal with 9 board themes & Tray/Slab frames.' },
-      { num: '18', slug: 'hub-radar-modal', title: 'Hub 5D Radar Modal', component: 'HubView.tsx', route: '/hub (Radar Modal)', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/18-hub-radar-modal.png', desktopPng: './screenshots/desktop/18-hub-radar-modal.png', mockupPng: null, notes: 'Bonus editorial modal — sharp 0px 5D Radar dialog opened from Hub hero card.' },
+      { num: '14', slug: 'badge-cabinet', title: 'Badge Cabinet', component: 'BadgeCabinetView.tsx', route: '/profile/badges', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/14-badge-cabinet.png', desktopPng: './screenshots/desktop/14-badge-cabinet.png', mockupPng: './mockups/14-badge-cabinet-editorial.png', notes: 'Shipped v0.12.5 — 2-row hairline filters, monochrome chess crest cards, tabular progress bars.' },
+      { num: '15', slug: 'annotated-diary', title: 'Annotated Diary', component: 'AnnotatedDiaryView.tsx', route: '/profile/diary', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/15-annotated-diary.png', desktopPng: './screenshots/desktop/15-annotated-diary.png', mockupPng: './mockups/15-annotated-diary-editorial.png', notes: 'Shipped v0.12.5 — 3-col KPI strip, filter pills, unassisted game journal cards with tags.' },
+      { num: '16', slug: 'admin-feedback', title: 'Admin Feedback Dashboard', component: 'AdminFeedbackShell.tsx', route: '/admin/feedback?filter=all', category: 'hub_profile_auth', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/16-admin-feedback.png', desktopPng: './screenshots/desktop/16-admin-feedback.png', mockupPng: './mockups/16-admin-feedback-editorial.png', notes: 'Shipped v0.12.5 — 4-col KPI strip, horizontal reaction bars, hairline feedback event rows.' },
+      { num: '17', slug: 'settings-modal', title: 'Settings Modal', component: 'SettingsModal.tsx', route: '/hub?settings=open', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/17-settings-modal.png', desktopPng: './screenshots/desktop/17-settings-modal.png', mockupPng: null, notes: 'Shipped v0.12.4 — 2-tab editorial settings modal with 9 board themes & Tray/Slab frames.' },
+      { num: '18', slug: 'hub-radar-modal', title: 'Hub 5D Radar Modal', component: 'HubView.tsx', route: '/hub (Radar Modal)', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/18-hub-radar-modal.png', desktopPng: './screenshots/desktop/18-hub-radar-modal.png', mockupPng: null, notes: 'Shipped v0.11.2 — Sharp 0px 5D Radar dialog opened from Hub hero card.' },
       { num: '19', slug: 'scorecard-review', title: 'Scorecard Self-Review Tab', component: 'SelfReviewPanel.tsx', route: '/scorecard/:gameId?tab=review', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/19-scorecard-review.png', desktopPng: './screenshots/desktop/19-scorecard-review.png', mockupPng: null, notes: 'Shipped v0.12.1 — Unassisted post-game self-review & imbalance tagging panel.' },
-      { num: '20', slug: 'play-rapid', title: 'Play Arena (Rapid 15+10)', component: 'PlayArenaShell.tsx', route: '/play?mode=rapid_training&tc=15%2B10&level=4', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/20-play-rapid.png', desktopPng: './screenshots/desktop/20-play-rapid.png', mockupPng: null, notes: 'Bonus state — editorial Rapid arena with Fischer clock & M12/Pause/Resign bar.' }
+      { num: '20', slug: 'play-rapid', title: 'Play Arena (Rapid 15+10)', component: 'PlayArenaShell.tsx', route: '/play?mode=rapid_training&tc=15%2B10&level=4', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/20-play-rapid.png', desktopPng: './screenshots/desktop/20-play-rapid.png', mockupPng: null, notes: 'Shipped v0.11.4 — Editorial Rapid arena with Fischer clock & M12/Pause/Resign bar.' }
     ];
 
     const state = {
@@ -955,7 +955,13 @@
       const q = state.query.trim().toLowerCase();
       return SCREENS.filter((s) => {
         if (s.bonus && !state.showBonus) return false;
-        if (state.category !== 'all' && !s.bonus && s.category !== state.category) return false;
+        if (state.category !== 'all' && !s.bonus) {
+          if (state.category === 'editorial_shipped') {
+            if (s.status !== 'editorial') return false;
+          } else if (s.category !== state.category) {
+            return false;
+          }
+        }
         if (state.category !== 'all' && s.bonus) {
           if (state.category === 'editorial_shipped' && s.status !== 'editorial') return false;
           if (state.category === 'board_arena' && s.slug !== 'play-rapid') return false;
@@ -1066,15 +1072,15 @@
                 screen.mobilePng,
                 `${screen.title} live mobile capture`,
                 'Live Mobile',
-                'v0.11.5',
+                'v1.0.0',
                 false,
                 () => openLightbox(idx, 'mobile')
               ),
               createPreviewButton(
                 screen.mockupPng,
                 `${screen.title} editorial concept mockup`,
-                'Editorial Mockup',
-                'Target',
+                'Archived Mockup',
+                'IA Ref',
                 false,
                 () => openLightbox(idx, 'mockup')
               )
@@ -1094,7 +1100,7 @@
                 screen.desktopPng,
                 `${screen.title} live desktop capture`,
                 'Live Desktop',
-                screen.status === 'editorial' ? 'SHIPPED v0.11' : '1280×800',
+                screen.status === 'editorial' ? 'SHIPPED v1.0.0' : '1280×800',
                 true,
                 () => openLightbox(idx, 'desktop')
               )
@@ -1143,7 +1149,7 @@
                 screen.mobilePng,
                 `${screen.title} live editorial capture`,
                 screen.status === 'editorial' ? 'Shipped Editorial' : 'Live State',
-                'v0.11.5',
+                'v1.0.0',
                 false,
                 () => openLightbox(idx, 'mobile')
               )
