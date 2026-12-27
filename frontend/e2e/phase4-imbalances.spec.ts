@@ -311,7 +311,11 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await expect(modal).toBeVisible();
     await expect(clock).toHaveAttribute('data-running', 'false');
     await expect(page.getByTestId('move12-countdown')).toContainText(/60s|59s|58s/);
-    await assertZeroOverflow(page);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.move12CheckinModal}`,
+      hasTopBar: false,
+      label: 'Move12CheckInModal',
+    });
 
     // 3. Verify Escape dismisses cleanly and resumes Rapid clock (RULE-OVERLAY-DISMISS)
     await page.keyboard.press('Escape');

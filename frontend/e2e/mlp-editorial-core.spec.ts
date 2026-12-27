@@ -276,7 +276,7 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
   });
 
-  test('audits all 12 editorial screens (Hub, Roadmap, Play, Lesson, Scorecard, Phases 1–6 & Mistake Vault) across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+  test('audits all 13 editorial screens (SignIn, Hub, Roadmap, Play, Lesson, Scorecard, Phases 1–6 & Mistake Vault) across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
     page,
   }) => {
     test.setTimeout(600_000);
@@ -348,6 +348,15 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
 
     const coreRoutes = [
+      {
+        path: '/signin',
+        anchor: ANCHORS.signinView,
+        chromeSelector: `#${ANCHORS.signinViewCard}`,
+        topbarVariant: undefined,
+        bottomNav: 'hidden' as const,
+        hasBoard: false,
+        hasActionBar: false,
+      },
       {
         path: '/hub',
         anchor: ANCHORS.hubView,

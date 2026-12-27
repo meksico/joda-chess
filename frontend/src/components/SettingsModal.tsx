@@ -26,6 +26,7 @@ import {
   type UserSettingsPatch,
   type VisualAidsState,
 } from '../shared/types';
+import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 
 export type SettingsTab = 'board' | 'schedule';
 
@@ -158,85 +159,73 @@ export function SettingsModal({
   };
 
   return (
-    <div className="arena-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2">
+    <div className="arena-modal-backdrop editorial-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2">
       <div
         ref={dialogRef}
         id={ANCHORS.settingsModal}
         role="dialog"
         aria-modal="true"
         aria-label={g.settingsModalAria}
-        className="arena-modal-card flex max-h-[calc(100dvh-1rem)] w-full max-w-md flex-col gap-2 overflow-y-auto rounded-2xl p-3"
+        className="arena-modal-card editorial-modal editorial-settings-modal"
       >
-        <div className="arena-divider flex items-center justify-between gap-2 border-b pb-2">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span aria-hidden="true">⚙️</span>
-            <h2 className="arena-text m-0 truncate text-sm font-extrabold">
-              {g.settingsModalTitle}
-            </h2>
+        <div className="editorial-modal__head">
+          <div className="flex min-w-0 items-center gap-2">
+            <span aria-hidden="true" className="text-sm">
+              ⚙️
+            </span>
+            <h2 className="editorial-display editorial-modal__title">{g.settingsModalTitle}</h2>
           </div>
           <button
             type="button"
             disabled={isSaving}
             onClick={onClose}
             aria-label={g.closeSettingsAria}
-            className="arena-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold disabled:opacity-60"
+            className="editorial-menu-btn disabled:opacity-60"
           >
             ✕
           </button>
         </div>
 
-        <div
-          role="tablist"
-          aria-label={g.settingsTabsAria}
-          className="arena-surface-subtle grid shrink-0 grid-cols-2 gap-1 rounded-xl p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'board'}
-            aria-controls={ANCHORS.settingsModalBoardPanel}
-            onClick={() => setActiveTab('board')}
-            className={`min-h-[30px] rounded-lg px-2 text-[11px] font-bold transition-colors ${
-              activeTab === 'board' ? 'arena-btn--primary' : 'arena-tab'
-            }`}
-          >
-            {g.settingsTabBoard}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'schedule'}
-            aria-controls={ANCHORS.settingsModalSchedulePanel}
-            onClick={() => setActiveTab('schedule')}
-            className={`min-h-[30px] rounded-lg px-2 text-[11px] font-bold transition-colors ${
-              activeTab === 'schedule' ? 'arena-btn--primary' : 'arena-tab'
-            }`}
-          >
-            {g.settingsTabSchedule}
-          </button>
-        </div>
+        <EditorialSegmentedToggle
+          ariaLabel={g.settingsTabsAria}
+          value={activeTab}
+          onChange={setActiveTab}
+          fullWidth
+          options={[
+            {
+              value: 'board',
+              label: g.settingsTabBoard,
+              controlsId: ANCHORS.settingsModalBoardPanel,
+            },
+            {
+              value: 'schedule',
+              label: g.settingsTabSchedule,
+              controlsId: ANCHORS.settingsModalSchedulePanel,
+            },
+          ]}
+        />
 
         {activeTab === 'board' ? (
           <div
             id={ANCHORS.settingsModalBoardPanel}
             role="tabpanel"
             aria-label={g.settingsTabBoard}
-            className="flex flex-col gap-2.5"
+            className="editorial-modal__body"
           >
             <section
               id={ANCHORS.settingsModalBoardStyle}
               aria-label={g.settingsBoardStyleTitle}
-              className="arena-divider flex flex-col gap-1.5 border-b pb-2"
+              className="editorial-modal__section"
             >
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <span className="arena-text-soft text-[11px] font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="editorial-modal__section-title">
                   {g.settingsBoardStyleTitle}
                 </span>
                 <div
                   id={ANCHORS.settingsModalBoardFrame}
                   role="group"
                   aria-label={g.settingsBoardFrameLabel}
-                  className="arena-surface-subtle inline-flex items-center gap-1 rounded-lg p-0.5"
+                  className="editorial-settings-frame-group"
                 >
                   {BOARD_FRAME_MODES.map((mode) => {
                     const active = boardStyle.frame === mode;
@@ -247,10 +236,8 @@ export function SettingsModal({
                         aria-pressed={active}
                         data-board-frame-option={mode}
                         onClick={() => handleSelectBoardFrame(mode)}
-                        className={`min-h-[24px] rounded-md px-2 text-[10px] font-bold transition-colors ${
-                          active
-                            ? 'arena-chip--selected'
-                            : 'arena-chip border-transparent bg-transparent'
+                        className={`editorial-settings-frame-btn${
+                          active ? ' editorial-settings-frame-btn--active' : ''
                         }`}
                       >
                         {g.settingsBoardFrameLabels[mode]}
@@ -262,7 +249,7 @@ export function SettingsModal({
 
               <fieldset id={ANCHORS.settingsModalBoardThemes} className="m-0 border-0 p-0">
                 <legend className="sr-only">{g.settingsBoardThemesLabel}</legend>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="editorial-settings-theme-grid">
                   {BOARD_THEMES.map((meta) => {
                     const selected = boardStyle.theme === meta.id;
                     const label = g.settingsBoardThemeLabels[meta.id];
@@ -274,13 +261,13 @@ export function SettingsModal({
                         data-board-theme-option={meta.id}
                         title={label}
                         onClick={() => handleSelectBoardTheme(meta.id)}
-                        className={`flex min-h-[32px] min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors ${
-                          selected ? 'arena-chip--selected' : 'arena-option-card'
+                        className={`editorial-settings-theme-btn${
+                          selected ? ' editorial-settings-theme-btn--active' : ''
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className="inline-grid h-5 w-5 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-[4px] border-2"
+                          className="editorial-settings-swatch"
                           style={{
                             borderColor:
                               boardStyle.frame === 'tray'
@@ -294,24 +281,22 @@ export function SettingsModal({
                           <span style={{ backgroundColor: meta.swatches.dark }} />
                           <span style={{ backgroundColor: meta.swatches.light }} />
                         </span>
-                        <span className="min-w-0 truncate text-[10px] font-bold leading-tight">
-                          {label}
-                        </span>
+                        <span className="min-w-0 truncate">{label}</span>
                       </button>
                     );
                   })}
                 </div>
               </fieldset>
 
-              <p className="arena-text-muted m-0 text-[10px]">{g.settingsBoardStyleHint}</p>
+              <p className="editorial-modal__hint">{g.settingsBoardStyleHint}</p>
             </section>
 
             <section
               id={ANCHORS.settingsModalVisualAids}
               aria-label={g.settingsVisualAidsTitle}
-              className="arena-divider flex flex-col gap-1.5 border-b pb-2"
+              className="editorial-modal__section"
             >
-              <span className="arena-text-soft text-[11px] font-bold">
+              <span className="editorial-modal__section-title">
                 {g.settingsVisualAidsTitle}
               </span>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -325,24 +310,22 @@ export function SettingsModal({
                       data-visual-aid-option={key}
                       disabled={!onToggleVisualAid}
                       onClick={() => onToggleVisualAid?.(key)}
-                      className="arena-option-card flex min-h-[30px] items-center justify-between gap-1.5 rounded-lg px-2 py-1 text-left text-[10px] font-semibold disabled:opacity-60"
+                      className="editorial-settings-aid-btn disabled:opacity-60"
                     >
                       <span className="min-w-0 truncate">{t.aidLabels[key]}</span>
-                      <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                          enabled ? 'arena-btn--primary' : 'arena-panel-badge'
-                        }`}
-                      >
+                      <EditorialTag tone={enabled ? 'accent' : 'muted'}>
                         {enabled ? 'ON' : 'OFF'}
-                      </span>
+                      </EditorialTag>
                     </button>
                   );
                 })}
               </div>
               <p
-                className={`m-0 text-[10px] leading-snug ${
-                  isZeroHintContext ? 'arena-text-warning font-semibold' : 'arena-text-muted'
-                }`}
+                className={
+                  isZeroHintContext
+                    ? 'arena-text-warning editorial-modal__hint editorial-modal__hint--strong'
+                    : 'editorial-modal__hint'
+                }
               >
                 {g.settingsVisualAidsZeroHintNote}
               </p>
@@ -351,11 +334,9 @@ export function SettingsModal({
             <section
               id={ANCHORS.settingsModalPersona}
               aria-label={g.settingsPersonaTitle}
-              className="flex flex-col gap-1.5"
+              className="editorial-modal__section editorial-modal__section--last"
             >
-              <span className="arena-text-soft text-[11px] font-bold">
-                {g.settingsPersonaTitle}
-              </span>
+              <span className="editorial-modal__section-title">{g.settingsPersonaTitle}</span>
               <div
                 role="group"
                 aria-label={g.settingsPersonaTitle}
@@ -371,8 +352,8 @@ export function SettingsModal({
                       data-persona-option={option}
                       disabled={!onSelectPersona}
                       onClick={() => onSelectPersona?.(option)}
-                      className={`flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors disabled:opacity-60 ${
-                        selected ? 'arena-chip--selected' : 'arena-option-card'
+                      className={`editorial-settings-persona-btn disabled:opacity-60${
+                        selected ? ' editorial-settings-persona-btn--active' : ''
                       }`}
                     >
                       <span aria-hidden="true">{option === 'academy' ? '🎓' : '🕶️'}</span>
@@ -381,7 +362,7 @@ export function SettingsModal({
                   );
                 })}
               </div>
-              <p className="arena-text-muted m-0 text-[10px]">{g.settingsPersonaHint}</p>
+              <p className="editorial-modal__hint">{g.settingsPersonaHint}</p>
             </section>
           </div>
         ) : (
@@ -393,154 +374,156 @@ export function SettingsModal({
             <form
               id={ANCHORS.settingsModalForm}
               onSubmit={handleSubmit}
-              className="flex flex-col gap-2.5"
+              className="editorial-modal__form"
             >
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor={ANCHORS.settingsModalTimezone}
-                    className="arena-text-soft text-[11px] font-bold"
-                  >
-                    {g.settingsTimezoneLabel}
-                  </label>
-                  {browserTimezone && browserTimezone !== timezone && (
-                    <button
-                      type="button"
-                      disabled={isSaving}
-                      onClick={() => setTimezone(browserTimezone)}
-                      className="arena-btn--accent rounded px-1.5 py-0.5 text-[10px] font-bold disabled:opacity-60"
-                    >
-                      {g.settingsDetectTzBtn} ({browserTimezone})
-                    </button>
-                  )}
-                </div>
-                <select
-                  id={ANCHORS.settingsModalTimezone}
-                  value={timezone}
-                  disabled={isSaving}
-                  onChange={(event) => setTimezone(event.target.value)}
-                  className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
-                >
-                  {timezoneOptions.map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
-                <p className="arena-text-muted m-0 text-[10px]">{g.settingsTimezoneHint}</p>
-              </div>
-
-              <fieldset
-                id={ANCHORS.settingsModalRestDays}
-                className="m-0 flex flex-col gap-1 border-0 p-0"
-              >
-                <legend className="arena-text-soft mb-1 text-[11px] font-bold">
-                  {g.settingsRestDaysLabel}
-                </legend>
-                <div className="grid grid-cols-7 gap-1">
-                  {g.weekdayShortNames.map((shortLabel, idx) => {
-                    const selected = restDays.includes(idx);
-                    return (
-                      <button
-                        key={shortLabel}
-                        type="button"
-                        disabled={isSaving}
-                        aria-pressed={selected}
-                        aria-label={g.weekdayFullNames[idx]}
-                        onClick={() => handleToggleRestDay(idx)}
-                        className={`min-h-[32px] rounded-lg px-1 text-[11px] font-bold transition-colors ${
-                          selected ? 'arena-btn--active-success' : 'arena-chip'
-                        }`}
-                      >
-                        {shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="arena-text-muted m-0 text-[10px]">{g.settingsRestDaysHint}</p>
-                {restDayNotice && (
-                  <p role="alert" className="arena-text-warning m-0 text-[10px] font-semibold">
-                    {restDayNotice === 'min'
-                      ? g.settingsRestDaysMinError
-                      : g.settingsRestDaysMaxError}
-                  </p>
-                )}
-              </fieldset>
-
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="editorial-modal__body">
                 <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor={ANCHORS.settingsModalDailyGoal}
-                    className="arena-text-soft text-[11px] font-bold"
-                  >
-                    {g.settingsDailyGoalLabel}
-                  </label>
-                  <input
-                    id={ANCHORS.settingsModalDailyGoal}
-                    type="number"
-                    min={5}
-                    max={180}
-                    step={5}
-                    disabled={isSaving}
-                    value={dailyGoalMin}
-                    onChange={(event) => setDailyGoalMin(Number(event.target.value))}
-                    className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
-                  />
-                  <div className="flex flex-wrap gap-1">
-                    {DAILY_GOAL_PRESETS.map((preset) => (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={ANCHORS.settingsModalTimezone}
+                      className="editorial-modal__section-title"
+                    >
+                      {g.settingsTimezoneLabel}
+                    </label>
+                    {browserTimezone && browserTimezone !== timezone && (
                       <button
-                        key={preset}
                         type="button"
                         disabled={isSaving}
-                        aria-pressed={dailyGoalMin === preset}
-                        onClick={() => setDailyGoalMin(preset)}
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                          dailyGoalMin === preset ? 'arena-chip--selected' : 'arena-chip'
-                        }`}
+                        onClick={() => setTimezone(browserTimezone)}
+                        className="editorial-inline-btn"
                       >
-                        {preset}m
+                        {g.settingsDetectTzBtn} ({browserTimezone})
                       </button>
+                    )}
+                  </div>
+                  <select
+                    id={ANCHORS.settingsModalTimezone}
+                    value={timezone}
+                    disabled={isSaving}
+                    onChange={(event) => setTimezone(event.target.value)}
+                    className="editorial-modal__input"
+                  >
+                    {timezoneOptions.map((tz) => (
+                      <option key={tz} value={tz}>
+                        {tz}
+                      </option>
                     ))}
+                  </select>
+                  <p className="editorial-modal__hint">{g.settingsTimezoneHint}</p>
+                </div>
+
+                <fieldset
+                  id={ANCHORS.settingsModalRestDays}
+                  className="m-0 flex flex-col gap-1 border-0 p-0"
+                >
+                  <legend className="editorial-modal__section-title mb-1">
+                    {g.settingsRestDaysLabel}
+                  </legend>
+                  <div className="editorial-settings-days-grid">
+                    {g.weekdayShortNames.map((shortLabel, idx) => {
+                      const selected = restDays.includes(idx);
+                      return (
+                        <button
+                          key={shortLabel}
+                          type="button"
+                          disabled={isSaving}
+                          aria-pressed={selected}
+                          aria-label={g.weekdayFullNames[idx]}
+                          onClick={() => handleToggleRestDay(idx)}
+                          className={`editorial-settings-day-btn${
+                            selected ? ' editorial-settings-day-btn--active' : ''
+                          }`}
+                        >
+                          {shortLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="editorial-modal__hint">{g.settingsRestDaysHint}</p>
+                  {restDayNotice && (
+                    <p role="alert" className="arena-text-warning m-0 text-[10.5px] font-semibold">
+                      {restDayNotice === 'min'
+                        ? g.settingsRestDaysMinError
+                        : g.settingsRestDaysMaxError}
+                    </p>
+                  )}
+                </fieldset>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor={ANCHORS.settingsModalDailyGoal}
+                      className="editorial-modal__section-title"
+                    >
+                      {g.settingsDailyGoalLabel}
+                    </label>
+                    <input
+                      id={ANCHORS.settingsModalDailyGoal}
+                      type="number"
+                      min={5}
+                      max={180}
+                      step={5}
+                      disabled={isSaving}
+                      value={dailyGoalMin}
+                      onChange={(event) => setDailyGoalMin(Number(event.target.value))}
+                      className="editorial-modal__input editorial-tabular"
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {DAILY_GOAL_PRESETS.map((preset) => {
+                        const active = dailyGoalMin === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            disabled={isSaving}
+                            aria-pressed={active}
+                            onClick={() => setDailyGoalMin(preset)}
+                            className={`editorial-settings-preset-btn editorial-tabular${
+                              active ? ' editorial-settings-preset-btn--active' : ''
+                            }`}
+                          >
+                            {preset}m
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor={ANCHORS.settingsModalFatigueCap}
+                      className="editorial-modal__section-title"
+                    >
+                      {g.settingsFatigueCapLabel}
+                    </label>
+                    <input
+                      id={ANCHORS.settingsModalFatigueCap}
+                      type="number"
+                      min={30}
+                      max={240}
+                      step={15}
+                      disabled={isSaving}
+                      value={fatigueCapMin}
+                      onChange={(event) => setFatigueCapMin(Number(event.target.value))}
+                      className="editorial-modal__input editorial-tabular"
+                    />
+                    <p className="editorial-modal__hint">{g.settingsFatigueCapHint}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor={ANCHORS.settingsModalFatigueCap}
-                    className="arena-text-soft text-[11px] font-bold"
-                  >
-                    {g.settingsFatigueCapLabel}
-                  </label>
-                  <input
-                    id={ANCHORS.settingsModalFatigueCap}
-                    type="number"
-                    min={30}
-                    max={240}
-                    step={15}
-                    disabled={isSaving}
-                    value={fatigueCapMin}
-                    onChange={(event) => setFatigueCapMin(Number(event.target.value))}
-                    className="arena-input min-h-[34px] w-full rounded-lg px-2.5 text-xs font-semibold"
-                  />
-                  <p className="arena-text-muted m-0 text-[10px]">{g.settingsFatigueCapHint}</p>
-                </div>
+                {saveError && (
+                  <p role="alert" className="arena-card--danger editorial-modal__alert">
+                    {saveError}
+                  </p>
+                )}
               </div>
 
-              {saveError && (
-                <p
-                  role="alert"
-                  className="arena-card--danger m-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold"
-                >
-                  {saveError}
-                </p>
-              )}
-
-              <div className="arena-divider flex items-center justify-end gap-2 border-t pt-2">
+              <div className="editorial-modal__footer">
                 <button
                   type="button"
                   disabled={isSaving}
                   onClick={onClose}
-                  className="arena-btn min-h-[32px] rounded-lg px-3 text-xs font-bold disabled:opacity-60"
+                  className="editorial-modal__footer-btn"
                 >
                   {g.settingsCancelBtn}
                 </button>
@@ -548,7 +531,7 @@ export function SettingsModal({
                   type="submit"
                   disabled={isSaving}
                   aria-busy={isSaving}
-                  className="arena-btn--primary min-h-[32px] rounded-lg px-3.5 text-xs font-extrabold disabled:opacity-60"
+                  className="arena-btn--primary editorial-modal__footer-btn"
                 >
                   {isSaving ? g.settingsSavingBtn : g.settingsSaveBtn}
                 </button>

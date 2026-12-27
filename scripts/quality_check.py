@@ -214,6 +214,7 @@ HARDCODED_DARK_SHELL_RE: re.Pattern[str] = re.compile(
 
 
 EDITORIAL_CONTRACT_SCREENS: tuple[str, ...] = (
+    "SignInView.tsx",
     "HubView.tsx",
     "RoadmapView.tsx",
     "PlayArenaShell.tsx",

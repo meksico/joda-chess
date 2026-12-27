@@ -25,6 +25,7 @@ import { ChessBoard } from './ChessBoard';
 import { FatigueBanner } from './FatigueBanner';
 import { SettingsModal } from './SettingsModal';
 import { StreakHudPill } from './StreakHudPill';
+import { ToastBanner } from './ToastBanner';
 
 function buildRichSummary(overrides?: Partial<GamificationSummaryResponse>): GamificationSummaryResponse {
   const base = buildDemoGamificationSummary(
@@ -180,14 +181,39 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     rerender(<FatigueBanner t={COPY.en} summary={capSummary} onOpenSettings={onOpenSettings} />);
     const capEl = screen.getByRole('status');
     expect(capEl).toHaveAttribute('data-fatigue-level', 'cap');
+    expect(capEl).toHaveClass('editorial-fatigue-banner', 'editorial-fatigue-banner--cap');
+    expect(capEl.querySelector('strong')).toHaveClass('editorial-display');
     expect(capEl).toHaveTextContent(/Daily Fatigue Cap Reached/i);
     expect(capEl).toHaveTextContent(/95m \/ 90m/i);
+    expect(capEl.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
 
     await user.click(screen.getByRole('button', { name: /Schedule/i }));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('button', { name: /Dismiss fatigue notice/i }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('renders ToastBanner with sharp 0px editorial styling and accessible dismiss (#158)', async () => {
+    const user = userEvent.setup();
+    const onDismiss = vi.fn();
+
+    render(
+      <ToastBanner
+        t={COPY.en}
+        toast={{ id: 1, message: 'Settings saved.', tone: 'success' }}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    const toast = screen.getByRole('status');
+    expect(toast).toHaveAttribute('id', ANCHORS.toastBanner);
+    expect(toast).toHaveClass('arena-toast', 'editorial-toast', 'editorial-toast--success');
+    expect(toast).toHaveTextContent('Settings saved.');
+    expect(toast.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
+
+    await user.click(screen.getByRole('button', { name: COPY.en.dismissNotification }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('validates timezone, 1-2 rest days, dailyGoalMin and dismisses SettingsModal on click-outside & Escape', async () => {

@@ -1080,6 +1080,9 @@ export interface CopyDictionary {
     scorecardPlayAgainCta: string;
     scorecardSelfReviewBottomBtn: string;
     scorecardRadarBottomBtn: string;
+    signinHeadline: string;
+    signinKicker: string;
+    signinCardHeading: string;
   };
 }
 
@@ -1350,7 +1353,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     move12: {
       modalAria: 'IM-4.4.5 Move-12 Rapid Check-In Protocol',
-      modalTitle: 'IM-4.4.5 · Move-12 Check-In',
+      modalTitle: 'Move-12 Check-In',
       moveBadge: (moveNum) => `Move ${moveNum}`,
       countdownAria: (secondsLeft) => `Check-in countdown: ${secondsLeft} seconds remaining`,
       countdownLabel: (secondsLeft) => `${secondsLeft}s`,
@@ -2506,6 +2509,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       scorecardPlayAgainCta: 'Play Again →',
       scorecardSelfReviewBottomBtn: 'Self-Review',
       scorecardRadarBottomBtn: '5D Radar',
+      signinHeadline: 'Structured Chess Mastery',
+      signinKicker: 'Member Access',
+      signinCardHeading: 'Continue Your Training',
     },
   },
   uk: {
@@ -2774,7 +2780,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     move12: {
       modalAria: 'Протокол оцінки IM-4.4.5 на 12-му ході рапіду',
-      modalTitle: 'IM-4.4.5 · Оцінка на 12-му ході',
+      modalTitle: 'Оцінка на 12-му ході',
       moveBadge: (moveNum) => `Хід ${moveNum}`,
       countdownAria: (secondsLeft) => `Таймер перевірки: залишилось ${secondsLeft} секунд`,
       countdownLabel: (secondsLeft) => `${secondsLeft}с`,
@@ -3930,6 +3936,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       scorecardPlayAgainCta: 'Грати ще →',
       scorecardSelfReviewBottomBtn: 'Самоаналіз',
       scorecardRadarBottomBtn: '5D-радар',
+      signinHeadline: 'Системна шахова майстерність',
+      signinKicker: 'Доступ учасника',
+      signinCardHeading: 'Продовжуйте тренування',
     },
   },
 };

@@ -193,4 +193,26 @@ describe('Upfront Google Sign-In Gate (REQ-INFRA-002)', () => {
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeEnabled();
     expect(api.getMe).not.toHaveBeenCalled();
   });
+
+  it('renders SignInView inside EditorialPageShell with 0px chrome and editorial landmarks (#158)', async () => {
+    const auth = createFakeFirebaseAuthPort();
+    const api = createStubApi();
+
+    const { container } = render(<App auth={auth} api={api} />);
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/signin');
+    });
+    const root = container.querySelector('#signin-view');
+    expect(root).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(root?.querySelector('.editorial-column')).not.toBeNull();
+    expect(root?.querySelector('.editorial-signin-topbar')).not.toBeNull();
+    expect(root?.querySelector('.editorial-brand-mark')).not.toBeNull();
+    expect(root?.querySelector('.editorial-signin-version')).toHaveTextContent(/^v\d+\.\d+\.\d+$/);
+    expect(root?.querySelector('.editorial-signin-card')).not.toBeNull();
+    expect(root?.querySelector('.editorial-signin-king-silhouette')).not.toBeNull();
+    expect(root?.querySelector('#editorial-bottom-nav')).toBeNull();
+    expect(screen.getByTestId('signin-provider-badge')).toBeInTheDocument();
+    expect(root?.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
+  });
 });
