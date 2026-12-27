@@ -24,6 +24,9 @@ frontend/public/engine/
 *service-account*.json
 .wbs/.active_watermark.json
 
+# Local release bundles
+docs/MLP/*.zip
+
 # OS / IDE
 .DS_Store
 .vscode/

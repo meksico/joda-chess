@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JodaChess MLP — Base Screens Lookbook (v0.11.5)</title>
+  <style>
+    :root {
+      --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="forest"] {
+      --bg: #F4F8F4;
+      --ink: #172A1A;
+      --surface: #E5EFE6;
+      --muted: #526B56;
+      --border: #C9DBC9;
+      --border-strong: #2E5E35;
+      --accent: #2E5E35;
+      --accent-ink: #FFFFFF;
+      --board-light: #EEF3DF;
+      --board-dark: #7C9B66;
+    }
+
+    html[data-theme="monochrome"] {
+      --bg: #FFFFFF;
+      --ink: #111111;
+      --surface: #F7F7F7;
+      --muted: #6E6E6E;
+      --border: #E5E5E5;
+      --border-strong: #111111;
+      --accent: #111111;
+      --accent-ink: #FFFFFF;
+      --board-light: #FFFFFF;
+      --board-dark: #D6D6D6;
+    }
+
+    html[data-theme="sand"] {
+      --bg: #152A27;
+      --ink: #F4F1EA;
+      --surface: #1F3A36;
+      --muted: #9EB3AE;
+      --border: #2D4D48;
+      --border-strong: #E8C56E;
+      --accent: #E8C56E;
+      --accent-ink: #152A27;
+      --board-light: #EFE2C6;
+      --board-dark: #B88B58;
+    }
+
+    html[data-theme="berry"] {
+      --bg: #FCF4F7;
+      --ink: #2D1420;
+      --surface: #F4E3E9;
+      --muted: #7A5465;
+      --border: #E5C6D2;
+      --border-strong: #8B294E;
+      --accent: #8B294E;
+      --accent-ink: #FFFFFF;
+      --board-light: #F9E6EC;
+      --board-dark: #C27A94;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== MASTHEAD ===== */
+    .masthead {
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .masthead-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    .theme-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid var(--border-strong);
+    }
+
+    .theme-btn {
+      padding: 7px 12px;
+      border: 0;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .theme-btn:last-child {
+      border-right: 0;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ===== PAGE BODY ===== */
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ===== KPI STRIP ===== */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      margin-bottom: 18px;
+    }
+
+    .kpi-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child {
+      border-right: 0;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .kpi-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ===== TOOLBAR ===== */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 20px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-btn {
+      padding: 8px 14px;
+      border: 0;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .seg-btn:last-child {
+      border-right: 0;
+    }
+
+    .seg-btn:hover {
+      background: var(--surface);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      border-color: var(--border-strong);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .bonus-toggle {
+      padding: 7px 12px;
+      border: 1px dashed var(--border-strong);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .bonus-toggle[aria-pressed="true"] {
+      border-style: solid;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      min-width: 260px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--muted);
+    }
+
+    .result-meta {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ===== GRID ===== */
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.mode-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.mode-mobile,
+    .grid.mode-editorial {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.mode-desktop {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1200px) {
+      .grid.mode-side { grid-template-columns: 1fr; }
+      .grid.mode-mobile, .grid.mode-editorial { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell { border-bottom: 1px solid var(--border); }
+      .grid.mode-mobile, .grid.mode-editorial, .grid.mode-desktop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .grid.mode-mobile, .grid.mode-editorial, .grid.mode-desktop { grid-template-columns: 1fr; }
+      .masthead-inner { padding: 12px; }
+      .shell { padding: 12px; }
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card.is-editorial {
+      border-color: var(--border-strong);
+    }
+
+    .card-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-num-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stamp {
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .stamp.shipped {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .stamp.legacy {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .stamp.bonus {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-body.pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-body.pair-wide {
+      grid-template-columns: 0.42fr 0.58fr;
+    }
+
+    .card-body.single {
+      grid-template-columns: 1fr;
+    }
+
+    .preview-frame {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .preview-frame:hover {
+      border-color: var(--border-strong);
+    }
+
+    .preview-cap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .preview-cap strong {
+      color: var(--ink);
+    }
+
+    .img-box {
+      width: 100%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .img-box.portrait {
+      aspect-ratio: 390 / 844;
+    }
+
+    .img-box.landscape {
+      aspect-ratio: 1280 / 800;
+    }
+
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .card-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+    }
+
+    .card-notes {
+      font-size: 11px;
+      color: var(--muted);
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .quick-links {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .quick-btn {
+      padding: 4px 8px;
+      border: 0;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .quick-btn:last-child {
+      border-right: 0;
+    }
+
+    .quick-btn:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .empty-state {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 36px 20px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== LIGHTBOX MODAL ===== */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 25, 18, 0.86);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-backdrop[hidden] {
+      display: none;
+    }
+
+    .lightbox {
+      width: min(1240px, 100%);
+      max-height: 92vh;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lightbox-top {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lb-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lb-btn:hover {
+      background: var(--surface);
+    }
+
+    .lb-btn[aria-pressed="true"],
+    .lb-btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      display: block;
+    }
+
+    .lightbox-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      background: var(--bg);
+    }
+
+    .lightbox-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-bar {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 18h20v2H2v-2zm2-2L2 7l5 4 5-7 5 7 5-4-2 9H4z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Joda Chess · MLP Lookbook</h1>
+          <div class="brand-sub">All 16 base screens + 4 bonus modals/states · Captured on live v0.11.5 (Botanical Forest)</div>
+        </div>
+      </div>
+
+      <div class="theme-bar" role="group" aria-label="Lookbook theme switcher">
+        <button type="button" class="theme-btn" data-theme-choice="forest" aria-pressed="true">
+          <span class="swatch" style="background:#2E5E35"></span>Forest
+        </button>
+        <button type="button" class="theme-btn" data-theme-choice="monochrome" aria-pressed="false">
+          <span class="swatch" style="background:#111111"></span>Mono
+        </button>
+        <button type="button" class="theme-btn" data-theme-choice="sand" aria-pressed="false">
+          <span class="swatch" style="background:#E8C56E"></span>Sand
+        </button>
+        <button type="button" class="theme-btn" data-theme-choice="berry" aria-pressed="false">
+          <span class="swatch" style="background:#8B294E"></span>Berry
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="kpi-strip tabular" aria-label="Lookbook summary metrics">
+      <div class="kpi-cell">
+        <div class="kpi-label">Base Screens</div>
+        <div class="kpi-val">16 Base</div>
+        <div class="kpi-note">Canonical inventory</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Editorial Shipped</div>
+        <div class="kpi-val">3 / 16</div>
+        <div class="kpi-note">v0.11.5 live core</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Editorial Mockups</div>
+        <div class="kpi-val">13 PNGs</div>
+        <div class="kpi-note">Remaining redesign targets</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Live Captures</div>
+        <div class="kpi-val">40 PNGs</div>
+        <div class="kpi-note">20 mobile + 20 desktop</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Bonus States</div>
+        <div class="kpi-val">+4 States</div>
+        <div class="kpi-note">Modals, review &amp; rapid</div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Gallery controls">
+      <div class="toolbar-row">
+        <div class="seg-group" role="group" aria-label="View mode">
+          <button type="button" class="seg-btn" data-mode="side" aria-pressed="true">Side-by-Side</button>
+          <button type="button" class="seg-btn" data-mode="mobile" aria-pressed="false">Live Mobile (390×844)</button>
+          <button type="button" class="seg-btn" data-mode="desktop" aria-pressed="false">Live Desktop (1280×800)</button>
+          <button type="button" class="seg-btn" data-mode="editorial" aria-pressed="false">Editorial Vision (16/16)</button>
+        </div>
+
+        <label class="search-wrap" aria-label="Search screens">
+          <input id="search-input" type="search" placeholder="Search screen #, title, component, or route..." />
+        </label>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-group" role="group" aria-label="Category filters">
+          <button type="button" class="pill-btn" data-category="all" aria-pressed="true">All (16)</button>
+          <button type="button" class="pill-btn" data-category="editorial_shipped" aria-pressed="false">Editorial Shipped (3)</button>
+          <button type="button" class="pill-btn" data-category="board_arena" aria-pressed="false">Board Arenas (8)</button>
+          <button type="button" class="pill-btn" data-category="hub_profile_auth" aria-pressed="false">Hub / Profile / Auth (5)</button>
+          <button type="button" class="bonus-toggle" id="bonus-toggle" aria-pressed="false">+ Bonus Modals &amp; States (4)</button>
+        </div>
+
+        <div id="result-meta" class="result-meta tabular">Showing 16 screens</div>
+      </div>
+    </section>
+
+    <section id="gallery-grid" class="grid mode-side" aria-live="polite"></section>
+
+    <footer class="footer-bar">
+      <div>Assets: <code>./screenshots/mobile/</code> · <code>./screenshots/desktop/</code> · <code>./mockups/</code> · <code>./screenshots/manifest.json</code></div>
+      <div>Keyboard inside lightbox: <strong>←</strong> / <strong>→</strong> navigate · <strong>Esc</strong> close</div>
+    </footer>
+  </main>
+
+  <div id="lightbox-backdrop" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="lightbox">
+      <div class="lightbox-top">
+        <h2 id="lb-title" class="lightbox-title">Screen Preview</h2>
+        <div class="lightbox-controls">
+          <div id="lb-variants" class="seg-group" role="group" aria-label="Preview variant"></div>
+          <button type="button" id="lb-prev" class="lb-btn" aria-label="Previous screen">← Prev</button>
+          <button type="button" id="lb-next" class="lb-btn" aria-label="Next screen">Next →</button>
+          <button type="button" id="lb-close" class="lb-btn primary" aria-label="Close preview">Close [Esc]</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lb-img" alt="" />
+      </div>
+      <div class="lightbox-foot">
+        <div class="lightbox-meta-row">
+          <span id="lb-stamp" class="stamp"></span>
+          <span id="lb-component" class="code-inline"></span>
+          <span id="lb-route" class="code-inline"></span>
+        </div>
+        <div id="lb-notes" style="color: var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCREENS = [
+      { num: '01', slug: 'signin', title: 'Sign-In Gate', component: 'SignInView.tsx', route: '/signin', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/01-signin.png', desktopPng: './screenshots/desktop/01-signin.png', mockupPng: './mockups/01-signin-editorial.png', notes: 'Editorial masthead, sharp EN/UK toggle, 3 hairline feature rows, square Google button.' },
+      { num: '02', slug: 'hub', title: 'Editorial Hub Dashboard', component: 'HubView.tsx', route: '/hub', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/02-hub.png', desktopPng: './screenshots/desktop/02-hub.png', mockupPng: null, notes: 'Shipped v0.11.2 — Inverted 5D Skill Index card, W/D/L strip, shield-clipped epics carousel.' },
+      { num: '03', slug: 'roadmap', title: '3D Zigzag Roadmap', component: 'RoadmapView.tsx', route: '/roadmap?phase=phase_1', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/03-roadmap.png', desktopPng: './screenshots/desktop/03-roadmap.png', mockupPng: null, notes: 'Shipped v0.11.3 — Isometric diamond lattice, horizon scroll perspective, NEXT callout.' },
+      { num: '04', slug: 'play', title: 'Play Arena (Sparring)', component: 'PlayArenaShell.tsx', route: '/play?mode=sparring&level=1', category: 'editorial_shipped', status: 'editorial', bonus: false, mobilePng: './screenshots/mobile/04-play.png', desktopPng: './screenshots/desktop/04-play.png', mockupPng: null, notes: 'Shipped v0.11.4 — Slim eval topbar, collapsed Coach Note strip, 4-column action bar.' },
+      { num: '05', slug: 'lesson-card', title: 'Lesson Card Runner', component: 'LessonCardRunner.tsx', route: '/learn/mg_1_1_1?tab=lesson', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/05-lesson-card.png', desktopPng: './screenshots/desktop/05-lesson-card.png', mockupPng: './mockups/05-lesson-card-editorial.png', notes: 'Sharp segmented LESSON|PRACTICE toggle, concept card, 8×8 board micro-check.' },
+      { num: '06', slug: 'minigame-arena', title: 'Mini-Game Arena', component: 'MiniGameArena.tsx', route: '/learn/mg_1_1_3?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/06-minigame-arena.png', desktopPng: './screenshots/desktop/06-minigame-arena.png', mockupPng: './mockups/06-minigame-arena-editorial.png', notes: 'Phase 1 Rook Gem Maze sandbox with gem counter pill and 4-column action bar.' },
+      { num: '07', slug: 'puzzle-arena', title: 'Puzzle Arena', component: 'PuzzleArena.tsx', route: '/learn/st_2_1_5?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/07-puzzle-arena.png', desktopPng: './screenshots/desktop/07-puzzle-arena.png', mockupPng: './mockups/07-puzzle-arena-editorial.png', notes: 'Phase 2 Steps Method guided puzzle runner with tabular timer and streak strip.' },
+      { num: '08', slug: 'hybrid-endgame', title: 'Hybrid Endgame Arena', component: 'HybridPracticeRunner.tsx', route: '/learn/eg_3_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/08-hybrid-endgame.png', desktopPng: './screenshots/desktop/08-hybrid-endgame.png', mockupPng: './mockups/08-hybrid-endgame-editorial.png', notes: 'Phase 3 endgame puzzle+sparring drill with SPARRING badge and move counter.' },
+      { num: '09', slug: 'imbalance-tagger', title: 'Imbalance Tagger Arena', component: 'ImbalanceTaggerArena.tsx', route: '/learn/im_4_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/09-imbalance-tagger.png', desktopPng: './screenshots/desktop/09-imbalance-tagger.png', mockupPng: './mockups/09-imbalance-tagger-editorial.png', notes: 'Phase 4 Silman 7-imbalance chip grid, favored side bar, and plan commitment.' },
+      { num: '10', slug: 'woodpecker-arena', title: 'Woodpecker Sprint Arena', component: 'WoodpeckerArena.tsx', route: '/learn/wp_5_1_6?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/10-woodpecker-arena.png', desktopPng: './screenshots/desktop/10-woodpecker-arena.png', mockupPng: './mockups/10-woodpecker-arena-editorial.png', notes: 'Phase 5 speed-encoding sprint with 3-col KPI strip and batch checkpoint bar.' },
+      { num: '11', slug: 'lesson-exam', title: 'Yusupov Lesson Exam', component: 'LessonExamArena.tsx', route: '/learn/yu_6_1_1?tab=practice', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/11-lesson-exam.png', desktopPng: './screenshots/desktop/11-lesson-exam.png', mockupPng: './mockups/11-lesson-exam-editorial.png', notes: 'Phase 6 60m exam with inverted clock, 12-box question stepper, and 24-pt target.' },
+      { num: '12', slug: 'mistake-vault', title: 'Mistake Vault', component: 'MistakeVaultView.tsx', route: '/mistake-vault?moduleId=st_2_1_5', category: 'board_arena', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/12-mistake-vault.png', desktopPng: './screenshots/desktop/12-mistake-vault.png', mockupPng: './mockups/12-mistake-vault-editorial.png', notes: 'Spaced repetition re-drill queue with sharp tabs and graduation progress.' },
+      { num: '13', slug: 'scorecard', title: 'Post-Game Scorecard (Radar)', component: 'ScorecardViewShell.tsx', route: '/scorecard/:gameId?tab=radar', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/13-scorecard.png', desktopPng: './screenshots/desktop/13-scorecard.png', mockupPng: './mockups/13-scorecard-editorial.png', notes: 'Inverted hero result card, crisp 5D radar chart, and 5-second pulse row.' },
+      { num: '14', slug: 'badge-cabinet', title: 'Badge Cabinet', component: 'BadgeCabinetView.tsx', route: '/profile/badges', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/14-badge-cabinet.png', desktopPng: './screenshots/desktop/14-badge-cabinet.png', mockupPng: './mockups/14-badge-cabinet-editorial.png', notes: '2-row hairline filters, monochrome chess crest cards, tabular progress bars.' },
+      { num: '15', slug: 'annotated-diary', title: 'Annotated Diary', component: 'AnnotatedDiaryView.tsx', route: '/profile/diary', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/15-annotated-diary.png', desktopPng: './screenshots/desktop/15-annotated-diary.png', mockupPng: './mockups/15-annotated-diary-editorial.png', notes: '3-col KPI strip, filter pills, unassisted game journal cards with tags.' },
+      { num: '16', slug: 'admin-feedback', title: 'Admin Feedback Dashboard', component: 'AdminFeedbackShell.tsx', route: '/admin/feedback?filter=all', category: 'hub_profile_auth', status: 'legacy', bonus: false, mobilePng: './screenshots/mobile/16-admin-feedback.png', desktopPng: './screenshots/desktop/16-admin-feedback.png', mockupPng: './mockups/16-admin-feedback-editorial.png', notes: '4-col KPI strip, horizontal reaction bars, hairline feedback event rows.' },
+      { num: '17', slug: 'settings-modal', title: 'Settings Modal', component: 'SettingsModal.tsx', route: '/hub?settings=open', category: 'bonus', status: 'bonus', bonus: true, mobilePng: './screenshots/mobile/17-settings-modal.png', desktopPng: './screenshots/desktop/17-settings-modal.png', mockupPng: null, notes: 'Bonus shared overlay — 2-tab settings modal with 9 board themes & Tray/Slab frames.' },
+      { num: '18', slug: 'hub-radar-modal', title: 'Hub 5D Radar Modal', component: 'HubView.tsx', route: '/hub (Radar Modal)', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/18-hub-radar-modal.png', desktopPng: './screenshots/desktop/18-hub-radar-modal.png', mockupPng: null, notes: 'Bonus editorial modal — sharp 0px 5D Radar dialog opened from Hub hero card.' },
+      { num: '19', slug: 'scorecard-review', title: 'Scorecard Self-Review Tab', component: 'SelfReviewPanel.tsx', route: '/scorecard/:gameId?tab=review', category: 'bonus', status: 'legacy', bonus: true, mobilePng: './screenshots/mobile/19-scorecard-review.png', desktopPng: './screenshots/desktop/19-scorecard-review.png', mockupPng: null, notes: 'Bonus tab — unassisted post-game self-review & imbalance tagging panel.' },
+      { num: '20', slug: 'play-rapid', title: 'Play Arena (Rapid 15+10)', component: 'PlayArenaShell.tsx', route: '/play?mode=rapid_training&tc=15%2B10&level=4', category: 'bonus', status: 'editorial', bonus: true, mobilePng: './screenshots/mobile/20-play-rapid.png', desktopPng: './screenshots/desktop/20-play-rapid.png', mockupPng: null, notes: 'Bonus state — editorial Rapid arena with Fischer clock & M12/Pause/Resign bar.' }
+    ];
+
+    const state = {
+      mode: 'side',
+      category: 'all',
+      showBonus: false,
+      query: '',
+      lightboxIndex: -1,
+      lightboxVariant: 'mobile'
+    };
+
+    const gridEl = document.getElementById('gallery-grid');
+    const resultMetaEl = document.getElementById('result-meta');
+    const searchInput = document.getElementById('search-input');
+    const bonusToggle = document.getElementById('bonus-toggle');
+    const lbBackdrop = document.getElementById('lightbox-backdrop');
+    const lbTitle = document.getElementById('lb-title');
+    const lbImg = document.getElementById('lb-img');
+    const lbVariants = document.getElementById('lb-variants');
+    const lbStamp = document.getElementById('lb-stamp');
+    const lbComponent = document.getElementById('lb-component');
+    const lbRoute = document.getElementById('lb-route');
+    const lbNotes = document.getElementById('lb-notes');
+
+    function getStampMeta(screen) {
+      if (screen.bonus && screen.status === 'editorial') return { label: 'BONUS · EDITORIAL', cls: 'shipped' };
+      if (screen.bonus) return { label: 'BONUS STATE', cls: 'bonus' };
+      if (screen.status === 'editorial') return { label: 'EDITORIAL SHIPPED', cls: 'shipped' };
+      return { label: 'LEGACY → MOCKUP', cls: 'legacy' };
+    }
+
+    function getFilteredScreens() {
+      const q = state.query.trim().toLowerCase();
+      return SCREENS.filter((s) => {
+        if (s.bonus && !state.showBonus) return false;
+        if (state.category !== 'all' && !s.bonus && s.category !== state.category) return false;
+        if (state.category !== 'all' && s.bonus) {
+          if (state.category === 'editorial_shipped' && s.status !== 'editorial') return false;
+          if (state.category === 'board_arena' && s.slug !== 'play-rapid') return false;
+          if (state.category === 'hub_profile_auth' && s.slug === 'play-rapid') return false;
+        }
+        if (!q) return true;
+        return (
+          s.num.toLowerCase().includes(q) ||
+          s.title.toLowerCase().includes(q) ||
+          s.component.toLowerCase().includes(q) ||
+          s.route.toLowerCase().includes(q) ||
+          s.slug.toLowerCase().includes(q) ||
+          s.notes.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function createPreviewButton(src, alt, leftCap, rightCap, isLandscape, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preview-frame';
+      btn.addEventListener('click', onClick);
+
+      const cap = document.createElement('div');
+      cap.className = 'preview-cap';
+      const strong = document.createElement('strong');
+      strong.textContent = leftCap;
+      const span = document.createElement('span');
+      span.textContent = rightCap;
+      cap.append(strong, span);
+
+      const box = document.createElement('div');
+      box.className = `img-box ${isLandscape ? 'landscape' : 'portrait'}`;
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = alt;
+      img.loading = 'eager';
+      box.append(img);
+
+      btn.append(cap, box);
+      return btn;
+    }
+
+    function renderGrid() {
+      const items = getFilteredScreens();
+      gridEl.className = `grid mode-${state.mode}`;
+      gridEl.textContent = '';
+
+      const baseCount = items.filter((i) => !i.bonus).length;
+      const bonusCount = items.filter((i) => i.bonus).length;
+      resultMetaEl.textContent = bonusCount > 0
+        ? `Showing ${baseCount} base + ${bonusCount} bonus (${items.length} total)`
+        : `Showing ${items.length} screen${items.length === 1 ? '' : 's'}`;
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No screens match the active filter.';
+        gridEl.append(empty);
+        return;
+      }
+
+      items.forEach((screen, idx) => {
+        const card = document.createElement('article');
+        card.className = `card ${screen.status === 'editorial' ? 'is-editorial' : ''}`;
+        card.dataset.screenSlug = screen.slug;
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'card-title-row';
+
+        const numTitle = document.createElement('div');
+        numTitle.className = 'card-num-title';
+        const num = document.createElement('span');
+        num.className = 'card-num tabular';
+        num.textContent = screen.num;
+        const h2 = document.createElement('h2');
+        h2.className = 'card-title';
+        h2.textContent = screen.title;
+        numTitle.append(num, h2);
+
+        const stampMeta = getStampMeta(screen);
+        const stamp = document.createElement('span');
+        stamp.className = `stamp ${stampMeta.cls}`;
+        stamp.textContent = stampMeta.label;
+        titleRow.append(numTitle, stamp);
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'card-meta';
+        const comp = document.createElement('span');
+        comp.className = 'code-inline';
+        comp.textContent = screen.component;
+        const route = document.createElement('span');
+        route.className = 'code-inline';
+        route.textContent = screen.route;
+        metaRow.append(comp, route);
+
+        head.append(titleRow, metaRow);
+
+        const body = document.createElement('div');
+        if (state.mode === 'side') {
+          if (screen.mockupPng) {
+            body.className = 'card-body pair';
+            body.append(
+              createPreviewButton(
+                screen.mobilePng,
+                `${screen.title} live mobile capture`,
+                'Live Mobile',
+                'v0.11.5',
+                false,
+                () => openLightbox(idx, 'mobile')
+              ),
+              createPreviewButton(
+                screen.mockupPng,
+                `${screen.title} editorial concept mockup`,
+                'Editorial Mockup',
+                'Target',
+                false,
+                () => openLightbox(idx, 'mockup')
+              )
+            );
+          } else {
+            body.className = 'card-body pair-wide';
+            body.append(
+              createPreviewButton(
+                screen.mobilePng,
+                `${screen.title} live mobile capture`,
+                'Live Mobile',
+                '390×844',
+                false,
+                () => openLightbox(idx, 'mobile')
+              ),
+              createPreviewButton(
+                screen.desktopPng,
+                `${screen.title} live desktop capture`,
+                'Live Desktop',
+                screen.status === 'editorial' ? 'SHIPPED v0.11' : '1280×800',
+                true,
+                () => openLightbox(idx, 'desktop')
+              )
+            );
+          }
+        } else if (state.mode === 'mobile') {
+          body.className = 'card-body single';
+          body.append(
+            createPreviewButton(
+              screen.mobilePng,
+              `${screen.title} live mobile capture`,
+              'Live Mobile',
+              '390×844',
+              false,
+              () => openLightbox(idx, 'mobile')
+            )
+          );
+        } else if (state.mode === 'desktop') {
+          body.className = 'card-body single';
+          body.append(
+            createPreviewButton(
+              screen.desktopPng,
+              `${screen.title} live desktop capture`,
+              'Live Desktop',
+              '1280×800',
+              true,
+              () => openLightbox(idx, 'desktop')
+            )
+          );
+        } else {
+          body.className = 'card-body single';
+          if (screen.mockupPng) {
+            body.append(
+              createPreviewButton(
+                screen.mockupPng,
+                `${screen.title} editorial mockup`,
+                'Editorial Concept',
+                'Mockup',
+                false,
+                () => openLightbox(idx, 'mockup')
+              )
+            );
+          } else {
+            body.append(
+              createPreviewButton(
+                screen.mobilePng,
+                `${screen.title} live editorial capture`,
+                screen.status === 'editorial' ? 'Shipped Editorial' : 'Live State',
+                'v0.11.5',
+                false,
+                () => openLightbox(idx, 'mobile')
+              )
+            );
+          }
+        }
+
+        const foot = document.createElement('div');
+        foot.className = 'card-foot';
+        const notes = document.createElement('div');
+        notes.className = 'card-notes';
+        notes.textContent = screen.notes;
+
+        const links = document.createElement('div');
+        links.className = 'quick-links';
+        const mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = 'quick-btn';
+        mBtn.textContent = 'Mobile';
+        mBtn.addEventListener('click', () => openLightbox(idx, 'mobile'));
+        const dBtn = document.createElement('button');
+        dBtn.type = 'button';
+        dBtn.className = 'quick-btn';
+        dBtn.textContent = 'Desktop';
+        dBtn.addEventListener('click', () => openLightbox(idx, 'desktop'));
+        links.append(mBtn, dBtn);
+
+        if (screen.mockupPng) {
+          const eBtn = document.createElement('button');
+          eBtn.type = 'button';
+          eBtn.className = 'quick-btn';
+          eBtn.textContent = 'Mockup';
+          eBtn.addEventListener('click', () => openLightbox(idx, 'mockup'));
+          links.append(eBtn);
+        }
+
+        foot.append(notes, links);
+        card.append(head, body, foot);
+        gridEl.append(card);
+      });
+    }
+
+    function openLightbox(filteredIdx, variant) {
+      const items = getFilteredScreens();
+      if (!items[filteredIdx]) return;
+      state.lightboxIndex = filteredIdx;
+      const screen = items[filteredIdx];
+      state.lightboxVariant = variant === 'mockup' && !screen.mockupPng ? 'mobile' : variant;
+      renderLightbox();
+      lbBackdrop.hidden = false;
+      document.getElementById('lb-close').focus();
+    }
+
+    function closeLightbox() {
+      lbBackdrop.hidden = true;
+      state.lightboxIndex = -1;
+    }
+
+    function renderLightbox() {
+      const items = getFilteredScreens();
+      const screen = items[state.lightboxIndex];
+      if (!screen) return;
+
+      const variants = [
+        { key: 'mobile', label: 'Live Mobile', src: screen.mobilePng },
+        { key: 'desktop', label: 'Live Desktop', src: screen.desktopPng }
+      ];
+      if (screen.mockupPng) {
+        variants.push({ key: 'mockup', label: 'Editorial Mockup', src: screen.mockupPng });
+      }
+      if (!variants.some((v) => v.key === state.lightboxVariant)) {
+        state.lightboxVariant = 'mobile';
+      }
+      const active = variants.find((v) => v.key === state.lightboxVariant) || variants[0];
+
+      lbTitle.textContent = `${screen.num} · ${screen.title}`;
+      lbImg.src = active.src;
+      lbImg.alt = `${screen.title} — ${active.label}`;
+
+      lbVariants.textContent = '';
+      variants.forEach((v) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'seg-btn';
+        b.textContent = v.label;
+        b.setAttribute('aria-pressed', String(v.key === active.key));
+        b.addEventListener('click', () => {
+          state.lightboxVariant = v.key;
+          renderLightbox();
+        });
+        lbVariants.append(b);
+      });
+
+      const stampMeta = getStampMeta(screen);
+      lbStamp.className = `stamp ${stampMeta.cls}`;
+      lbStamp.textContent = stampMeta.label;
+      lbComponent.textContent = screen.component;
+      lbRoute.textContent = screen.route;
+      lbNotes.textContent = screen.notes;
+    }
+
+    function stepLightbox(delta) {
+      const items = getFilteredScreens();
+      if (items.length === 0 || state.lightboxIndex < 0) return;
+      state.lightboxIndex = (state.lightboxIndex + delta + items.length) % items.length;
+      renderLightbox();
+    }
+
+    document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.themeChoice;
+        document.documentElement.dataset.theme = theme;
+        document.querySelectorAll('[data-theme-choice]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el === btn));
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el === btn));
+        });
+        renderGrid();
+      });
+    });
+
+    document.querySelectorAll('[data-category]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.category;
+        document.querySelectorAll('[data-category]').forEach((el) => {
+          el.setAttribute('aria-pressed', String(el === btn));
+        });
+        renderGrid();
+      });
+    });
+
+    bonusToggle.addEventListener('click', () => {
+      state.showBonus = !state.showBonus;
+      bonusToggle.setAttribute('aria-pressed', String(state.showBonus));
+      renderGrid();
+    });
+
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      renderGrid();
+    });
+
+    document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    lbBackdrop.addEventListener('click', (e) => {
+      if (e.target === lbBackdrop) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lbBackdrop.hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
