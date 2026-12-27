@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { BOARD_THEMES, EDITORIAL_TOKEN_CSS_VARS } from '../src/shared/boardThemes';
+import { BOARD_THEME_BY_ID, BOARD_THEMES, EDITORIAL_TOKEN_CSS_VARS } from '../src/shared/boardThemes';
 import { assertZeroOverflow, openSettingsFromMenu } from './navHelpers';
 
 const PORTRAIT_VIEWPORTS = [
@@ -155,7 +155,7 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
       ({ mainId }) => {
         const el = document.getElementById(mainId);
         const header = el?.querySelector('header');
-        const panel = el?.querySelector('.arena-hub-panel');
+        const panel = el?.querySelector('.editorial-admin-panel');
         const input = el?.querySelector('.arena-input');
         const primary = el?.querySelector('.arena-btn--primary');
         return {
@@ -174,26 +174,34 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
 
     expect(light.theme).toBe('forest');
     expect(light.mood).toBe('light');
-    expect(light.mainBg).toBe('rgb(216, 230, 217)');
-    expect(light.topbarBg).toBe('rgb(11, 14, 20)');
+    expect(light.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.bg));
+    expect(light.topbarBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.bg));
     expect(relativeLuminance(light.panelBg)).toBeGreaterThan(0.6);
     expect(relativeLuminance(light.inputBg)).toBeGreaterThan(0.6);
-    expect(light.primaryBg).toBe('rgb(47, 107, 63)');
+    expect(light.primaryBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.forest.editorial.accent));
     expect(wcagContrast(light.primaryFg, light.primaryBg)).toBeGreaterThanOrEqual(4.5);
 
     const modal = await openSettingsFromMenu(page);
     await expect(modal).toBeVisible();
 
     for (const check of [
-      { id: 'obsidian', moodBg: 'rgb(18, 18, 18)', accent: 'rgb(203, 213, 225)' },
-      { id: 'sand', moodBg: 'rgb(66, 119, 111)', accent: 'rgb(227, 194, 107)' },
+      {
+        id: 'obsidian',
+        moodBg: hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.bg),
+        accent: hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.accent),
+      },
+      {
+        id: 'sand',
+        moodBg: hexToRgbString(BOARD_THEME_BY_ID.sand.editorial.bg),
+        accent: hexToRgbString(BOARD_THEME_BY_ID.sand.editorial.accent),
+      },
     ] as const) {
       await modal.locator(`[data-board-theme-option="${check.id}"]`).click();
       await page.waitForTimeout(260);
       const dark = await page.evaluate(
         ({ mainId }) => {
           const el = document.getElementById(mainId);
-          const panel = el?.querySelector('.arena-hub-panel');
+          const panel = el?.querySelector('.editorial-admin-panel');
           const input = el?.querySelector('.arena-input');
           const primary = el?.querySelector('.arena-btn--primary');
           return {
@@ -296,9 +304,9 @@ test.describe('Full-App 9-Theme & 9-Viewport Global Theme Audit (#108)', () => {
       { path: '/roadmap?phase=phase_1', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
       { path: '/roadmap?phase=phase_5&cycle=6', anchor: ANCHORS.roadmapDrawer, isEditorial: true },
       { path: `/scorecard/${gameId}`, anchor: ANCHORS.scorecardView, isEditorial: true },
-      { path: '/profile/badges', anchor: ANCHORS.badgeCabinet },
-      { path: '/profile/diary', anchor: ANCHORS.annotatedDiary },
-      { path: '/admin/feedback?filter=all', anchor: ANCHORS.adminFeedback },
+      { path: '/profile/badges', anchor: ANCHORS.badgeCabinet, isEditorial: true },
+      { path: '/profile/diary', anchor: ANCHORS.annotatedDiary, isEditorial: true },
+      { path: '/admin/feedback?filter=all', anchor: ANCHORS.adminFeedback, isEditorial: true },
     ];
 
     for (const meta of [BOARD_THEMES[3], BOARD_THEMES[0]]) {

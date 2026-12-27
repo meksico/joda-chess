@@ -2,6 +2,21 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.5] - 2026-12-27
+
+### Added
+- Migrated Screen `14` (`BadgeCabinetView.tsx`), Screen `15` (`AnnotatedDiaryView.tsx`), and Screen `16` (`AdminFeedbackShell.tsx`) onto `EditorialPageShell` + `EditorialPrimitives` + `EditorialBottomNav` with zero backend/schema/logic changes (`Closes #159`, `REQ-MLP-013`).
+- Widened `EditorialBottomNav` `activeTab` to optional `EditorialBottomNavTab | null` so secondary hubs keep all 3 primary tabs neutral without `aria-current="page"`.
+- Added `formatEditorialBadgeDescription()` in `frontend/src/domain/gamification.ts` with clean EN/UK copy for `ACH-PH-01..08` plus regex sanitization stripping dev IDs from displayed badge descriptions while keeping `data-badge-id` attributes and backend `badges.json` unchanged.
+- Added EN/UK editorial copy (`badgeCabinetHeading`, `badgeCabinetSubKicker`, `diarySubtitle`, `diaryNewRapidCta`, `diaryKpiAvg5d`, `adminSubtitle`) in `frontend/src/shared/i18n.ts` and scoped `#159` editorial CSS in `frontend/src/index.css` (2-col badge grid `>= 360px`, sharp hairline diary cards, 4-col admin KPI strip collapsing `2×2` on `<= 430px`, sharp rectangular distribution bars, desktop-landscape `>= 900px` 2-col split preserving `768×1024` portrait stacking).
+- Registered `BadgeCabinetView.tsx`, `AnnotatedDiaryView.tsx`, and `AdminFeedbackShell.tsx` in `EDITORIAL_CONTRACT_SCREENS` (`16/16`, matching `REQUIRED_THEME_SCREENS`) in `scripts/quality_check.py` and expanded `mlp-editorial-core.spec.ts` to audit all `16` base screens × `9` viewports × `9` themes (`REQ-MLP-014`).
+
+### Changed
+- Sanitized visible `STRK-08`, `YU-6.3.18`, and `ACH-PH-04` dev IDs from `diary` strings (`EN`/`UK`) in `frontend/src/shared/i18n.ts` and omitted visible `{badge.badgeId}` on `BadgeCabinetView` cards.
+- Scoped legacy portrait `#badge-cabinet`, `#annotated-diary`, and `#admin-feedback` rules with `:not(.editorial-shell)` in `frontend/src/index.css`.
+- Harmonized unit tests (`gamification.test.ts`, `EditorialBottomNav.test.tsx`, `GamificationUi.test.tsx`, `AnnotatedDiaryView.test.tsx`, `AdminFeedbackShell.test.tsx`) and E2E specs (`gamification-badges.spec.ts`, `annotated-diary.spec.ts`, `admin-feedback-dashboard.spec.ts`, `profile-postgame-theme.spec.ts`, `full-app-theme-audit.spec.ts`, `unified-header-menu.spec.ts`, `mlp-editorial-core.spec.ts`).
+- Bumped unified SemVer to `0.12.5` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.4] - 2026-12-27
 
 ### Added

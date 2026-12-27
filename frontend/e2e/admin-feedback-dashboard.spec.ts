@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
-  assertZeroOverflow,
+  assertEditorialContract,
   NINE_VIEWPORTS,
   resetDevProfilePrefs,
   switchMenuLanguage,
@@ -106,6 +106,12 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
     await expect(page.locator(`#${ANCHORS.adminFeedbackDistributions}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.adminFeedbackList}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.adminFeedbackTranscript}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.adminFeedback}`,
+      topbarVariant: 'editorial-roadmap',
+      bottomNav: 'visible',
+      label: '/admin/feedback 1024x768',
+    });
 
     // Verify distributions and transcript detail render seeded game data
     await expect(page.getByTestId('admin-pulse-distribution')).toContainText(/just right/i);
@@ -183,6 +189,12 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
     await expect(alert).toHaveAttribute('role', 'alert');
     await expect(alert).toContainText(/admin access required \(403\)/i);
     await expect(page.getByTestId('admin-feedback-item')).toHaveCount(0);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.adminFeedback}`,
+      topbarVariant: 'editorial-roadmap',
+      bottomNav: 'visible',
+      label: '/admin/feedback 403 844x390',
+    });
 
     await alert.getByRole('button', { name: /back/i }).click();
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
@@ -293,7 +305,13 @@ test.describe('Admin Feedback & Game Transcript Review Dashboard E2E', () => {
         expect(stacking.listBottom).toBeLessThanOrEqual(stacking.transcriptTop + 1);
       }
 
-      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.adminFeedback}`,
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
+        checkVerticalOverflow: vp.isPortrait,
+        label: `/admin/feedback ${vp.width}x${vp.height}`,
+      });
     });
   }
 });

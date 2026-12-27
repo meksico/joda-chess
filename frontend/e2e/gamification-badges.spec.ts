@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertEditorialContract,
   assertZeroOverflow,
   NINE_VIEWPORTS,
   openSettingsFromMenu,
@@ -224,6 +225,12 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.badgeCabinetSummary}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.badgeCabinetFilters}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.badgeCabinet}`,
+      topbarVariant: 'editorial-hub',
+      bottomNav: 'visible',
+      label: '/profile/badges 1024x768',
+    });
 
     const cards = page.locator(`#${ANCHORS.badgeCabinetGrid} article[data-badge-id]`);
     await expect(cards).toHaveCount(32);
@@ -330,24 +337,19 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
       await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.badgeCabinet}`)).toBeVisible();
       if (vp.isPortrait) {
-        const badgeLayout = await page.evaluate((cabinetId) => {
-          const panel = document.querySelector(`#${cabinetId} .arena-hub-panel`);
-          const cards = document.querySelectorAll(`#${cabinetId}__grid .hub-card-grid > article`);
-          const c1 = cards[0]?.getBoundingClientRect();
-          const c2 = cards[1]?.getBoundingClientRect();
-          return {
-            overflowY: panel ? window.getComputedStyle(panel).overflowY : '',
-            cardCount: cards.length,
-            card1Bottom: c1?.bottom ?? -1,
-            card2Top: c2?.top ?? -1,
-          };
+        const badgeScrollOverflow = await page.evaluate((cabinetId) => {
+          const scroll = document.querySelector(`#${cabinetId} .editorial-page-scroll`);
+          return scroll ? window.getComputedStyle(scroll).overflowY : '';
         }, ANCHORS.badgeCabinet);
-        expect(badgeLayout.overflowY).toBe('auto');
-        if (badgeLayout.cardCount >= 2) {
-          expect(badgeLayout.card2Top).toBeGreaterThanOrEqual(badgeLayout.card1Bottom - 1);
-        }
+        expect(badgeScrollOverflow).toBe('auto');
       }
-      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.badgeCabinet}`,
+        topbarVariant: 'editorial-hub',
+        bottomNav: 'visible',
+        checkVerticalOverflow: vp.isPortrait,
+        label: `/profile/badges ${vp.width}x${vp.height}`,
+      });
 
       // Also check SettingsModal open on /profile/badges
       await openSettingsFromMenu(page);

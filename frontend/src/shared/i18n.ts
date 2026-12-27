@@ -1083,6 +1083,12 @@ export interface CopyDictionary {
     signinHeadline: string;
     signinKicker: string;
     signinCardHeading: string;
+    badgeCabinetHeading: string;
+    badgeCabinetSubKicker: string;
+    diarySubtitle: string;
+    diaryNewRapidCta: string;
+    diaryKpiAvg5d: string;
+    adminSubtitle: (version: string) => string;
   };
 }
 
@@ -2347,9 +2353,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       listAria: 'Annotated games list',
       paginationAria: 'Annotated diary pagination',
       kpiTotalLabel: 'Annotated',
-      kpiQualifiedLabel: 'STRK-08 / YU-6.3.18',
+      kpiQualifiedLabel: 'Qualified',
       kpiQualifiedProgress: (count, goal) => `${count}/${goal} qualified`,
-      kpiMove12Label: 'Move-12 / ACH-PH-04',
+      kpiMove12Label: 'Move-12 Audits',
       kpiMove12Progress: (count, goal) => `${count}/${goal} audited`,
       modeFilterAria: 'Filter annotated games by mode',
       modeLabels: {
@@ -2357,7 +2363,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
         rapid_training: 'Rapid Training',
         sparring: 'Sparring',
       },
-      qualifiedOnlyBtn: 'STRK-08 Qualified Only',
+      qualifiedOnlyBtn: 'Qualified Only',
       imbalanceFilterLabel: 'Move-12 Imbalance',
       imbalanceAllOption: 'All 7 Silman Imbalances',
       resetFiltersBtn: 'Reset Filters',
@@ -2371,7 +2377,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       emptyFilteredTitle: 'No annotated games match your active filters.',
       startRapidCta: 'Play Rapid 15+10 (Move-12)',
       openBadgesBtn: 'Badges',
-      qualifiedBadge: 'STRK-08 Qualified',
+      qualifiedBadge: 'Qualified',
       earlyRevealBadge: 'Engine Revealed Early',
       move12SectionLabel: 'Move-12 Imbalances',
       turningPointsSectionLabel: 'Turning Points',
@@ -2512,6 +2518,12 @@ export const COPY: Record<Lang, CopyDictionary> = {
       signinHeadline: 'Structured Chess Mastery',
       signinKicker: 'Member Access',
       signinCardHeading: 'Continue Your Training',
+      badgeCabinetHeading: 'Badge Cabinet',
+      badgeCabinetSubKicker: 'Mastery Honours',
+      diarySubtitle: 'Unassisted Game Journal',
+      diaryNewRapidCta: 'New Rapid',
+      diaryKpiAvg5d: 'Avg 5D',
+      adminSubtitle: (version) => `Admin Review · v${version}`,
     },
   },
   uk: {
@@ -3775,9 +3787,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       listAria: 'Список анотованих партій',
       paginationAria: 'Пагінація щоденника партій',
       kpiTotalLabel: 'Анотовано',
-      kpiQualifiedLabel: 'STRK-08 / YU-6.3.18',
+      kpiQualifiedLabel: 'Залікові',
       kpiQualifiedProgress: (count, goal) => `${count}/${goal} залікових`,
-      kpiMove12Label: 'Хід 12 / ACH-PH-04',
+      kpiMove12Label: 'Оцінки (Хід 12)',
       kpiMove12Progress: (count, goal) => `${count}/${goal} з аналізом`,
       modeFilterAria: 'Фільтр анотованих партій за режимом',
       modeLabels: {
@@ -3785,7 +3797,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
         rapid_training: 'Рапід-тренування',
         sparring: 'Спаринг',
       },
-      qualifiedOnlyBtn: 'Лише залікові STRK-08',
+      qualifiedOnlyBtn: 'Лише залікові',
       imbalanceFilterLabel: 'Дисбаланс (хід 12)',
       imbalanceAllOption: 'Усі 7 дисбалансів Сільмана',
       resetFiltersBtn: 'Скинути фільтри',
@@ -3799,7 +3811,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       emptyFilteredTitle: 'Жодна анотована партія не відповідає фільтрам.',
       startRapidCta: 'Грати рапід 15+10 (Хід 12)',
       openBadgesBtn: 'Нагороди',
-      qualifiedBadge: 'Залік STRK-08',
+      qualifiedBadge: 'Залік',
       earlyRevealBadge: 'Рушій відкрито раніше',
       move12SectionLabel: 'Дисбаланси на 12-му ході',
       turningPointsSectionLabel: 'Переломні моменти',
@@ -3939,6 +3951,12 @@ export const COPY: Record<Lang, CopyDictionary> = {
       signinHeadline: 'Системна шахова майстерність',
       signinKicker: 'Доступ учасника',
       signinCardHeading: 'Продовжуйте тренування',
+      badgeCabinetHeading: 'Кабінет відзнак',
+      badgeCabinetSubKicker: 'Відзнаки майстерності',
+      diarySubtitle: 'Журнал самостійного аналізу',
+      diaryNewRapidCta: 'Новий рапід',
+      diaryKpiAvg5d: 'Сер. 5D',
+      adminSubtitle: (version) => `Панель ревʼю · v${version}`,
     },
   },
 };

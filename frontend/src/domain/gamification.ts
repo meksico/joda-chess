@@ -335,6 +335,63 @@ export function getBadgeLocalizedTitle(
   return badge.title[lang] || badge.title.en;
 }
 
+const EDITORIAL_BADGE_DESCRIPTIONS: Readonly<Record<string, { en: string; uk: string }>> = {
+  'ACH-PH-01': {
+    en: 'Master the final Phase 1 Zero-Hang Gauntlet three times in a row.',
+    uk: 'Пройдіть фінальний випробувальний гаунтлет Етапу 1 тричі поспіль.',
+  },
+  'ACH-PH-02': {
+    en: 'Pass the Phase 2 Unlabeled Tactics Mix with 80%+ and zero hints.',
+    uk: 'Складіть фінальний тактичний мікс Етапу 2 з точністю 80%+ без підказок.',
+  },
+  'ACH-PH-03': {
+    en: 'Pass the K+P vs. K Two-Way Sparring Gauntlet with 80%+ accuracy.',
+    uk: 'Пройдіть двосторонній гаунтлет К+П проти К із точністю 80%+.',
+  },
+  'ACH-PH-04': {
+    en: 'Pass the Phase 4 Synthesis Boss (80%+) and complete 10 Move-12 Rapid audits.',
+    uk: 'Пройдіть фінальний іспит Етапу 4 (80%+) та 10 оцінок на 12-му ході рапіду.',
+  },
+  'ACH-PH-05': {
+    en: 'Complete the 6-round streak (3 Lucena wins + 3 Philidor draws) vs Lv6–8.',
+    uk: 'Пройдіть 6 раундів поспіль (3 Луцени + 3 Філідори) проти Lv6–8.',
+  },
+  'ACH-PH-06': {
+    en: 'Pass the Cycle 1 Completion & Accuracy Baseline Gate (700-puzzle bank).',
+    uk: 'Пройдіть рубіж завершення Циклу 1 (повний банк 700 задач).',
+  },
+  'ACH-PH-07': {
+    en: 'Pass Single-Day Cycle 6/7 (85%+) and the 26/30 Practical Transfer Boss.',
+    uk: 'Пройдіть Цикл 6/7 за день (85%+) та фінальний бос переносу (26/30).',
+  },
+  'ACH-PH-08': {
+    en: 'Master all 54 Yusupov modules, the Grand Graduation Exam (18/24+), and 10 annotated Rapid games.',
+    uk: 'Опануйте 54 модулі Юсупова, фінальний іспит (18/24+) і 10 коментованих рапідів.',
+  },
+};
+
+const PAREN_DEV_ID_RE =
+  /\s*\((?:(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+|(?:ACH|STRK)-[A-Z0-9-]+)\)/g;
+const BARE_DEV_ID_RE =
+  /\b(?:(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+|(?:ACH|STRK)-[A-Z0-9-]+)\b/g;
+
+export function formatEditorialBadgeDescription(
+  badge: Pick<AchievementSummaryItem, 'badgeId' | 'description'>,
+  lang: Lang,
+): string {
+  const override = EDITORIAL_BADGE_DESCRIPTIONS[badge.badgeId];
+  if (override) {
+    return override[lang] || override.en;
+  }
+  const raw = badge.description[lang] || badge.description.en;
+  return raw
+    .replace(PAREN_DEV_ID_RE, '')
+    .replace(BARE_DEV_ID_RE, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .trim();
+}
+
 const DEMO_CATALOG_BADGES: readonly Omit<
   AchievementSummaryItem,
   'progressValue' | 'unlocked' | 'unlockedAt'

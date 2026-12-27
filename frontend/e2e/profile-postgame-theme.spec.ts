@@ -198,7 +198,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
       ({ mainId }) => {
         const root = document.getElementById(mainId);
         const header = root?.querySelector('header');
-        const panel = root?.querySelector('.arena-hub-panel');
+        const panel = root?.querySelector('.editorial-badge-card');
         const bronze = root?.querySelector('.arena-rank--bronze');
         return {
           mood: document.documentElement.dataset.boardMood,
@@ -213,8 +213,8 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     );
 
     expect(badgesLight.mood).toBe('light');
-    expect(badgesLight.mainBg).toBe('rgb(211, 227, 243)');
-    expect(badgesLight.topbarBg).toBe('rgb(11, 14, 20)');
+    expect(badgesLight.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.nordic.editorial.bg));
+    expect(badgesLight.topbarBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.nordic.editorial.bg));
     expect(relativeLuminance(badgesLight.panelBg)).toBeGreaterThan(0.6);
 
     const modal = await openSettingsFromMenu(page);
@@ -226,7 +226,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     const badgesDark = await page.evaluate(
       ({ mainId }) => {
         const root = document.getElementById(mainId);
-        const panel = root?.querySelector('.arena-hub-panel');
+        const panel = root?.querySelector('.editorial-badge-card');
         const bronze = root?.querySelector('.arena-rank--bronze');
         return {
           mood: document.documentElement.dataset.boardMood,
@@ -240,7 +240,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     );
 
     expect(badgesDark.mood).toBe('dark');
-    expect(badgesDark.mainBg).toBe('rgb(18, 18, 18)');
+    expect(badgesDark.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.bg));
     expect(relativeLuminance(badgesDark.panelBg)).toBeLessThan(0.35);
     expect(badgesDark.bronzeBg).not.toBe(badgesLight.bronzeBg);
     expect(badgesDark.bronzeColor).not.toBe(badgesLight.bronzeColor);
@@ -261,7 +261,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
       ({ mainId }) => {
         const root = document.getElementById(mainId);
         const header = root?.querySelector('header');
-        const panel = root?.querySelector('.arena-hub-panel');
+        const panel = root?.querySelector('.editorial-diary-card');
         const select = root?.querySelector('select');
         return {
           mood: document.documentElement.dataset.boardMood,
@@ -275,8 +275,8 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     );
 
     expect(diaryLight.mood).toBe('light');
-    expect(diaryLight.mainBg).toBe('rgb(211, 227, 243)');
-    expect(diaryLight.topbarBg).toBe('rgb(11, 14, 20)');
+    expect(diaryLight.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.nordic.editorial.bg));
+    expect(diaryLight.topbarBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.nordic.editorial.bg));
     expect(relativeLuminance(diaryLight.panelBg)).toBeGreaterThan(0.6);
     expect(relativeLuminance(diaryLight.selectBg)).toBeGreaterThan(0.6);
     await expect(diaryMain.locator('article .arena-card--success').first()).toBeVisible();
@@ -289,7 +289,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     const diaryDark = await page.evaluate(
       ({ mainId }) => {
         const root = document.getElementById(mainId);
-        const panel = root?.querySelector('.arena-hub-panel');
+        const panel = root?.querySelector('.editorial-diary-card');
         const select = root?.querySelector('select');
         return {
           mood: document.documentElement.dataset.boardMood,
@@ -302,7 +302,7 @@ test.describe('Profile & Post-Game Screens Global Board Theme (#107)', () => {
     );
 
     expect(diaryDark.mood).toBe('dark');
-    expect(diaryDark.mainBg).toBe('rgb(18, 18, 18)');
+    expect(diaryDark.mainBg).toBe(hexToRgbString(BOARD_THEME_BY_ID.obsidian.editorial.bg));
     expect(relativeLuminance(diaryDark.panelBg)).toBeLessThan(0.35);
     expect(relativeLuminance(diaryDark.selectBg)).toBeLessThan(0.35);
     await assertZeroOverflow(page);

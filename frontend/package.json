@@ -1,7 +1,7 @@
 {
   "name": "jodachess-frontend",
   "private": true,
-  "version": "0.12.4",
+  "version": "0.12.5",
   "type": "module",
   "scripts": {
     "sync:engine": "node scripts/sync-stockfish.mjs",

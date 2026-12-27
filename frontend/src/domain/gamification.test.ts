@@ -5,9 +5,13 @@ import {
   computeBadgeProgressPct,
   detectBrowserTimezone,
   filterAchievements,
+  formatEditorialBadgeDescription,
   normalizeIanaTimezone,
   toggleRestDaySelection,
 } from './gamification';
+
+const EDITORIAL_DEV_ID_RE =
+  /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
 
 describe('gamification domain helpers (#46)', () => {
   afterEach(() => {
@@ -88,5 +92,29 @@ describe('gamification domain helpers (#46)', () => {
     };
     expect(computeBadgeProgressPct(unlockedBadge)).toBe(100);
     expect(computeBadgeProgressPct(partialBadge)).toBe(67);
+  });
+
+  it('sanitizes dev IDs from all 32 badge descriptions in EN and UK (#159)', () => {
+    const summary = buildDemoGamificationSummary();
+    for (const badge of summary.achievements) {
+      const en = formatEditorialBadgeDescription(badge, 'en');
+      const uk = formatEditorialBadgeDescription(badge, 'uk');
+      expect(en.length, `${badge.badgeId} en`).toBeGreaterThan(0);
+      expect(uk.length, `${badge.badgeId} uk`).toBeGreaterThan(0);
+      expect(en, `${badge.badgeId} en`).not.toMatch(EDITORIAL_DEV_ID_RE);
+      expect(uk, `${badge.badgeId} uk`).not.toMatch(EDITORIAL_DEV_ID_RE);
+    }
+
+    const fallbackSanitized = formatEditorialBadgeDescription(
+      {
+        badgeId: 'CUSTOM-TEST',
+        description: {
+          en: 'Finish MG-1.4.6 and earn credit (STRK-08).',
+          uk: 'Пройдіть YU-6.3.18 без підказок (ACH-PH-08).',
+        },
+      },
+      'en',
+    );
+    expect(fallbackSanitized).toBe('Finish and earn credit.');
   });
 });

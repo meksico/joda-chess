@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
-  assertZeroOverflow,
+  assertEditorialContract,
   NINE_VIEWPORTS,
   resetDevProfilePrefs,
   switchMenuLanguage,
@@ -62,6 +62,12 @@ test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
     await expect(page.locator(`#${ANCHORS.annotatedDiarySummary}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.annotatedDiaryFilters}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.annotatedDiaryList}`)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.annotatedDiary}`,
+      topbarVariant: 'editorial-roadmap',
+      bottomNav: 'visible',
+      label: '/profile/diary 1024x768',
+    });
 
     const card = page.locator(`article[data-game-id="${seeded.gameId}"]`);
     await expect(card).toBeVisible();
@@ -125,11 +131,11 @@ test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
       await page.goto('/profile/diary');
       await expect(page.locator('#portrait-guard')).toHaveCount(0);
       await expect(page.locator(`#${ANCHORS.annotatedDiary}`)).toBeVisible();
-      await expect(page.locator(`#${ANCHORS.annotatedDiaryList} .hub-card-grid > article`).first()).toBeVisible();
+      await expect(page.locator(`#${ANCHORS.annotatedDiaryList} .editorial-diary-list > article`).first()).toBeVisible();
       if (vp.isPortrait) {
         const diaryLayout = await page.evaluate((diaryId) => {
-          const panel = document.querySelector(`#${diaryId} .arena-hub-panel`);
-          const cards = document.querySelectorAll(`#${diaryId}__list .hub-card-grid > article`);
+          const panel = document.querySelector(`#${diaryId} .editorial-page-scroll`);
+          const cards = document.querySelectorAll(`#${diaryId}__list .editorial-diary-list > article`);
           const c1 = cards[0]?.getBoundingClientRect();
           const c2 = cards[1]?.getBoundingClientRect();
           return {
@@ -144,7 +150,13 @@ test.describe('Annotated Rapid Game Diary (/profile/diary, #84)', () => {
           expect(diaryLayout.card2Top).toBeGreaterThanOrEqual(diaryLayout.card1Bottom - 1);
         }
       }
-      await assertZeroOverflow(page, { checkVertical: vp.isPortrait });
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.annotatedDiary}`,
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
+        checkVerticalOverflow: vp.isPortrait,
+        label: `/profile/diary ${vp.width}x${vp.height}`,
+      });
     }
   });
 });

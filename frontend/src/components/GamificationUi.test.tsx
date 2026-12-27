@@ -374,7 +374,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
       expect(screen.getByText(/Showing 32 of 32 badges/i)).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /Account Menu/i }));
     await user.click(screen.getByRole('button', { name: /Settings/i }));
     await user.click(screen.getByRole('tab', { name: COPY.en.gamification.settingsTabSchedule }));
     await user.selectOptions(screen.getByLabelText(/Local Timezone/i), 'Europe/Kyiv');
@@ -623,7 +623,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     );
   });
 
-  it('uses global board theme chrome and dual-polarity rank badges in BadgeCabinetView (#107)', () => {
+  it('uses EditorialPageShell, editorial-hub topbar, bottom nav, dual-polarity rank badges, and zero dev IDs in BadgeCabinetView (#107, #159)', () => {
     const summary = buildRichSummary();
     const { container } = render(
       <BadgeCabinetView
@@ -641,12 +641,18 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     );
 
     const main = container.querySelector(`#${ANCHORS.badgeCabinet}`);
-    expect(main).toHaveClass('arena-shell');
-    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
-    expect(main?.querySelector('.arena-hub-panel')).toBeInTheDocument();
+    expect(main).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(main).toHaveAttribute('data-editorial-shell', 'page');
+    expect(main?.querySelector('header')).toHaveAttribute('data-topbar-variant', 'editorial-hub');
+    expect(main?.querySelector(`#${ANCHORS.editorialBottomNav}`)).toBeInTheDocument();
+    expect(main?.querySelector('.editorial-badges-grid')).toBeInTheDocument();
     expect(container.querySelector('.arena-rank--bronze')).toBeInTheDocument();
     expect(container.querySelector('.arena-rank--silver')).toBeInTheDocument();
     expect(container.querySelector('.arena-rank--gold')).toBeInTheDocument();
     expect(container.querySelector('.arena-rank--master')).toBeInTheDocument();
+    expect(main?.textContent ?? '').not.toMatch(
+      /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/,
+    );
+    expect(main?.innerHTML ?? '').not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
   });
 });

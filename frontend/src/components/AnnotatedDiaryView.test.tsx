@@ -278,9 +278,14 @@ describe('/profile/diary deep-link routing & AnnotatedDiaryView (#84)', () => {
     );
 
     const main = container.querySelector(`#${ANCHORS.annotatedDiary}`);
-    expect(main).toHaveClass('arena-shell');
-    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
-    expect(main?.querySelector('.arena-hub-panel')).toBeInTheDocument();
+    expect(main).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(main).toHaveAttribute('data-editorial-shell', 'page');
+    expect(main?.querySelector('header')).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-roadmap',
+    );
+    expect(main?.querySelector(`#${ANCHORS.editorialBottomNav}`)).toBeInTheDocument();
+    expect(main?.querySelector('.editorial-kpi-strip')).toBeInTheDocument();
     expect(screen.getByLabelText(/Move-12 Imbalance/i)).toHaveClass('arena-input');
 
     await waitFor(() => {
@@ -302,5 +307,9 @@ describe('/profile/diary deep-link routing & AnnotatedDiaryView (#84)', () => {
         .querySelector('[data-game-id="game-0000000000a3"]')
         ?.querySelector('.arena-card--danger'),
     ).toBeInTheDocument();
+    expect(main?.textContent ?? '').not.toMatch(
+      /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/,
+    );
+    expect(main?.innerHTML ?? '').not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
   });
 });

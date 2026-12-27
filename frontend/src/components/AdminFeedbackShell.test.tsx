@@ -441,16 +441,26 @@ describe('AdminFeedbackShell', () => {
     });
 
     const mainEl = container.querySelector('main#admin-feedback');
-    expect(mainEl).toHaveClass('arena-shell');
-    expect(container.querySelector('header')).toHaveClass('arena-topbar');
-    expect(container.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(8);
+    expect(mainEl).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(mainEl).toHaveAttribute('data-editorial-shell', 'page');
+    expect(container.querySelector('header')).toHaveAttribute(
+      'data-topbar-variant',
+      'editorial-roadmap',
+    );
+    expect(container.querySelector('#editorial-bottom-nav')).toBeInTheDocument();
+    expect(container.querySelectorAll('.editorial-kpi-strip').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.editorial-admin-panel').length).toBeGreaterThanOrEqual(4);
     expect(container.querySelectorAll('.arena-input').length).toBeGreaterThanOrEqual(2);
-    expect(container.querySelectorAll('.arena-btn--primary').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.arena-btn--primary').length).toBeGreaterThanOrEqual(1);
     expect(container.querySelectorAll('.arena-code-block').length).toBeGreaterThanOrEqual(2);
     expect(container.innerHTML).not.toMatch(/\bbg-slate-(?:950|900|800)\b/);
+    expect(mainEl?.innerHTML ?? '').not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
+    expect(mainEl?.textContent ?? '').not.toMatch(
+      /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/,
+    );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Account Menu' }));
+    await user.click(screen.getByRole('button', { name: /Account Menu/i }));
     await user.click(screen.getByRole('button', { name: COPY.en.gamification.navSettings }));
     expect(onOpenSettings).toHaveBeenCalledWith('board');
   });
