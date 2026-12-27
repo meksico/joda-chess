@@ -1,12 +1,16 @@
 # JodaChess — MLP (Minimal Lovable Product)
 
-Central input folder for the **MLP UI milestone**. Store all raw inputs here before we design, spec, or build.
+Central design-review, UI contract, and implementation folder for the **MLP Editorial UI (`v0.11.0` core + `v1.0.0` full 16-screen rollout)**.
 
-## What to drop in this folder
-- **Visual references:** Screenshots, inspiration boards, links, or style guides.
-- **Layout & flow notes:** Screen lists, wireframes, interaction ideas, and mobile/desktop priorities.
-- **Component & theme specs:** Colors, typography, board/HUD details, motion, and micro-copy.
-- **Assets & prototypes:** Mockups, icons, SVGs, fonts, or HTML prototypes.
-- **Feedback & constraints:** Must-haves, non-goals, accessibility rules, and target devices.
+## Design Contracts & Plans (`v1.0.0`)
+- **[`UI_CONTRACT.md`](./UI_CONTRACT.md)** — **Immutable source of truth** locking shipped `v0.11.5` heights, font roles, `0px` radius carve-out, 3D board art, and precedence rules over AI mockups.
+- **[`V1_IMPLEMENTATION_PLAN.md`](./V1_IMPLEMENTATION_PLAN.md)** — approved `v1.0.0` rollout plan (Milestone `#12`, Epic `#150`, Stories `#152`–`#160`, `39 SP`: Shared Shells → 2-Screen Pilot → 7 Arenas → Auth/Profile/Admin → GA Audit).
+- [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) — completed `v0.11.0` core editorial rollout plan.
+- [`joda-chess-design-system-handoff-v2.md`](./joda-chess-design-system-handoff-v2.md) — 10-token editorial design system handoff.
 
-> Note: Keep files flat here for now (matching `docs/MVP 1/` and `docs/MVP 2/`). `docs/` is already excluded from Docker builds via `.dockerignore`.
+## Base Screens Gallery (`v0.11.5`)
+- **Interactive Lookbook:** [`base-screens-lookbook.html`](./base-screens-lookbook.html) — browsable gallery of all 16 base screens + 4 bonus modals/states with Side-by-Side, Mobile, Desktop, and Editorial Vision modes plus a 4-theme switcher.
+- **Live Screenshots:** [`screenshots/`](./screenshots/) — 40 Chromium PNGs (`20` mobile `390×844` @2x + `20` desktop `1280×800` @1x, `forest` / `tray`) indexed in [`screenshots/manifest.json`](./screenshots/manifest.json).
+- **Editorial Concept Mockups (IA Reference Only):** [`mockups/`](./mockups/) — 13 Botanical Forest editorial mockups covering the remaining non-editorial screens (`01`, `05`–`16`). Mockups `01` and `05`–`15` were generated via `image-generator` (JPG→PNG via Chromium canvas); `16-admin-feedback-editorial.png` was rendered via Playwright editorial HTML with bundled `Barlow Condensed` + `Inter` fonts due to `image-generator` HTTP 429 quota.
+
+> Note: `docs/` is excluded from Docker builds via `.dockerignore`. Local `docs/MLP/*.zip` archives are gitignored.

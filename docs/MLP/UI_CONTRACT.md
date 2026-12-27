@@ -1,0 +1,75 @@
+# JodaChess — Immutable Editorial UI Contract (`v1.0.0`)
+
+**Status:** Locked Source of Truth (derived verbatim from live `v0.11.5`)  
+**Applies to:** All 16 base screens + shared overlays migrated under Milestone `v1.0.0`.
+
+---
+
+## 1. Source-of-Truth Precedence (Anti-Drift Law)
+
+When any visual detail disagrees across references, resolve strictly in this order:
+
+1. **Live code & tokens:** `frontend/src/index.css`, `frontend/src/shared/boardThemes.ts`, `AppTopBar.tsx`, `EditorialBottomNav.tsx`, `EditorialArenaShell.tsx`, `EditorialPageShell.tsx`, and 3D `ChessBoard.tsx`.
+2. **This contract:** `docs/MLP/UI_CONTRACT.md` (exact heights, font roles, radius carve-out, and anti-CRM guardrails).
+3. **AI / concept mockups:** `docs/MLP/mockups/*.png` (**information architecture and section order ONLY**). Never copy 2D mockup chess pieces, approximated font weights, or arbitrary mockup heights.
+
+---
+
+## 2. Locked Geometry & Height Table (`frontend/src/index.css`)
+
+| Element / Selector | CSS Token (Story 1) | Default | Compact Landscape (`max-height: 430px`) | Ultra-Compact (`max-height: 360px`) | Borders & Surface |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Topbar (`.arena-topbar.editorial-topbar`) | `--ed-topbar-h` | `52px` | `42px` | `38px` (game) | `padding: 0 12px`, `bg: var(--bg)`, `border-bottom: 1px solid var(--border-strong)` |
+| Topbar controls (`.editorial-brand-mark`, `.editorial-back-btn`, `.editorial-avatar-btn`, `.editorial-menu-btn`, `.editorial-topbar-badge`, `.editorial-streak-pill`) | `--ed-control-h` | `32px` | `32px` | `32px` | Square `32×32px` icons/avatar/brand mark, `1px solid var(--border-strong)` |
+| Collapsible prompt / coach toggle (`.editorial-play-coach-toggle`) | `--ed-strip-toggle-h` | `min-height: 36px` | `min-height: 36px` | `min-height: 36px` | `padding: 0 12px`, `bg: var(--surface)`, `border-bottom: 1px solid var(--border-strong)` |
+| Board status strip (`.editorial-play-status-bar`) | `--ed-status-bar-h` | `min-height: 34px` | `min-height: 26px` | `min-height: 24px` | `padding: 4px 12px`, `bg: var(--bg)` (`--surface` desktop), `border-top: 1px solid var(--border)` |
+| Bottom 3-tab nav (`.editorial-bottom-nav__tab`) | `--ed-bottom-bar-h` | `min-height: 46px` | `min-height: 36px` | `min-height: 36px` | `border-top: 1px solid var(--border-strong)`, `1px solid var(--border)` vertical dividers |
+| Bottom arena action bar (`.editorial-play-action-bar > .editorial-play-action-btn`) | `--ed-bottom-bar-h` | `min-height: 46px` | `min-height: 34px` | `min-height: 30px` | `border-top: 1px solid var(--border-strong)`, `1px` vertical dividers, single `.arena-btn--primary` |
+
+### Layout Columns & Breakpoints
+- **Shell (`.editorial-shell`):** `100dvh`, `overflow: hidden` (scroll strictly inside inner page regions).
+- **Single-column pages & portrait arenas (`.editorial-column`):** `max-width: 430px`, horizontally centered on viewports `> 430px` with hairline side borders.
+- **Wide desktop arenas (`.editorial-play-desktop-grid`, `> 1024px` landscape):** `max-width: 1120px` centered, `grid-template-columns: minmax(0, 1fr) 380px`, `gap: 24px`, `padding: 20px 24px`.
+- **Bottom 3-tab nav visibility:** Shown on Hub, Roadmap, Badge Cabinet, Annotated Diary, and Admin Feedback. **Always hidden** on all 9 board arenas (`04`–`12`) and `SignInView` (`01`).
+
+---
+
+## 3. Locked Typography & Numerals
+
+| Role | Family Token | Weight | Size | Line-Height / Case | Notes |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Brand mark title | `--font-display` (`Barlow Condensed`) | `800` | `21px` (`18px` `<= 360px`) | `0.92`, uppercase | `letter-spacing: 0.03em` |
+| Header title | `--font-display` | `800` | `18px` | `0.96`, uppercase | `letter-spacing: 0.02em`, ellipsis |
+| Page H1 (`DASHBOARD`, etc.) | `--font-display` | `800` | `clamp(32px, 8.5vw, 42px)` | `0.92`, uppercase | Primary surface title |
+| Hero score | `--font-display` | `800` | `48px` | `0.9`, tabular | Inverted `--accent-ink` |
+| KPI metric value | `--font-display` | `800` | `25px` | `0.96`, tabular | Centered inside hairline cells |
+| Section H2 | `--font-display` | `800` | `20px` | `0.92`, uppercase | Hairline section headers |
+| Bottom nav tab | `--font-display` | `700` | `14px` | uppercase | `letter-spacing: 0.08em` |
+| Arena action button | `--font-display` | `800` | `13px` (`12px` `<= 360px`) | uppercase | `letter-spacing: 0.06em` |
+| Header subtitle | `--font-ui` (`Inter`) | `500` | `11px` | `1.15` | `color: var(--muted)` |
+| Body / notes | `--font-ui` | `500` | `12px–13px` | `1.3` | Calm density |
+| Micro / kicker label | `--font-ui` | `700` | `9.5px–11px` | uppercase | `letter-spacing: 0.06–0.08em` |
+
+- **Tabular numerals:** Every clock, eval, rating, score, streak, move count, and percentage MUST use `.editorial-tabular` (`font-variant-numeric: tabular-nums`).
+
+---
+
+## 4. Board Art, Zero-Radius & Theme Invariants
+
+- **Zero-radius rule:** Apply `border-radius: 0px !important` across all `.editorial-shell` chrome, cards, buttons, badges, inputs, modals, popovers, avatars, and progress bars.
+- **Carve-out (`.cboard-stage`):** NEVER flatten internal 3D chessboard geometry, `Tray`/`Slab` frames, or circular legal-move dots.
+- **Single board renderer:** `<ChessBoard />` (`frontend/src/components/ChessBoard.tsx`) renders all 9 board views using all 12 pre-baked `216×324` luxury satin WebP figurines (`/pieces/luxury-satin/{w,b}{K,Q,R,B,N,P}.webp`).
+- **Single primary CTA per view:** Style with `.arena-btn--primary` (`background: var(--accent); color: var(--accent-ink)`).
+- **9-Theme × 10-Token Schema:** All 9 presets (`monochrome`, `forest`, `sand`, `berry`, `nordic`, `lavender`, `walnut`, `ochre`, `obsidian`) bind UI chrome and board simultaneously to `--bg`, `--ink`, `--surface`, `--muted`, `--border`, `--border-strong`, `--accent`, `--accent-ink`, `--board-light`, and `--board-dark` with WCAG AA contrast (`>= 4.5:1`).
+
+---
+
+## 5. Anti-CRM & Automated Enforcement
+
+- **Zero visible dev IDs:** Never print `MG-*`, `ST-*`, `EG-*`, `IM-*`, `WP-*`, `YU-*`, `ACH-*`, or `STRK-*` on primary surfaces. Preserve semantic `data-module-id` / `data-module-code` attributes for tests.
+- **Static checks (`scripts/quality_check.py`):**
+  - `_check_single_chessboard_invariant` (`ChessBoard.tsx` sole renderer across all 9 arenas).
+  - `_check_single_topbar_invariant` (`AppTopBar` variants across all authenticated screens).
+  - `_check_global_theme_shell_invariant` (`.arena-shell` + `.arena-btn--primary`, zero hardcoded dark slate shells).
+  - `EDITORIAL_CONTRACT_SCREENS` (added in `v1.0.0` Story 1, grows incrementally to all 16 screens by Story 7).
+- **E2E geometry checks (`frontend/e2e/navHelpers.ts`):** `assertEditorialContract()` asserts live topbar height, control heights, bottom bar height, `Barlow Condensed` / `Inter` computed font families, `0px` border-radius outside `.cboard-stage`, `216×324` satin WebP pieces on board arenas, zero dev IDs, and zero horizontal/vertical overflow across all 9 viewports × 9 themes.
