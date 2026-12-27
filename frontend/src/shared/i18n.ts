@@ -1054,6 +1054,11 @@ export interface CopyDictionary {
     lessonGrandGradTitle: string;
     lessonGrandGradDesc: (done: number, req: number) => string;
     lessonRemedialBtn: (index: number) => string;
+    sandboxHeaderSubtitle: (tabLabel: string, engineLabel: string) => string;
+    puzzleHeaderSubtitle: (phaseOrder: number, modeLabel: string) => string;
+    hybridHeaderSubtitle: (phaseOrder: number, kindLabel: string) => string;
+    drillMovesCompact: (moves: number) => string;
+    drillScoreCompact: (score: number) => string;
     scorecardTabRadar: string;
     scorecardTabReview: string;
     scorecardOutcomeWin: string;
@@ -2026,9 +2031,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       transfer546VerifyCycleBtn: 'Verify Cycle 6/7 →',
       transfer546BossClockLabel: (formatted) => `Boss ${formatted}`,
       transfer542Banner: (bankedText) =>
-        `⏱ WP-5.4.2 Clock Economy · 3:00 per middlegame segment · Banked ${bankedText} · >=80% (8/10)`,
+        `⏱ Clock Economy · 3:00 per middlegame segment · Banked ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
-        '⚔ WP-5.4.4 Lv 7 (~1650) Conversion Sprint · Convert 5/6 (>=83.3%) cleanly under 5:00 clock · 0 hints',
+        '⚔ Lv 7 (~1650) Conversion Sprint · Convert 5/6 (>=83.3%) cleanly under 5:00 clock · 0 hints',
       transfer545BannerTitle: 'WP-5.4.5 · 8-Game Rapid Speed-vs-Calculation Audit',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
         `STRK-07 Rapid: ${rapidCount}/${target} · STRK-08 Self-Reviews: ${reviewCount}/${target}`,
@@ -2462,6 +2467,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
       lessonGrandGradDesc: (done, req) =>
         `Requires >=18/24 on the 180-minute 24-puzzle exam AND ${done}/${req} annotated Rapid games.`,
       lessonRemedialBtn: (index) => `Review Chapter ${index}`,
+      sandboxHeaderSubtitle: (tabLabel, engineLabel) => `${tabLabel} · ${engineLabel}`,
+      puzzleHeaderSubtitle: (phaseOrder, modeLabel) => `Phase ${phaseOrder} · ${modeLabel}`,
+      hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Phase ${phaseOrder} · ${kindLabel}`,
+      drillMovesCompact: (moves) => `Moves: ${moves}`,
+      drillScoreCompact: (score) => `Score: ${score}/100`,
       scorecardTabRadar: 'Radar',
       scorecardTabReview: 'Review',
       scorecardOutcomeWin: 'VICTORY',
@@ -3432,9 +3442,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       transfer546VerifyCycleBtn: 'Підтвердити Цикл 6/7 →',
       transfer546BossClockLabel: (formatted) => `Бос ${formatted}`,
       transfer542Banner: (bankedText) =>
-        `⏱ WP-5.4.2 Економія часу · 3:00 на сегмент · Заощаджено ${bankedText} · >=80% (8/10)`,
+        `⏱ Економія часу · 3:00 на сегмент · Заощаджено ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
-        '⚔ WP-5.4.4 Спаринг Lv 7 (~1650) · Реалізуйте 5/6 (>=83.3%) під таймером 5:00 · 0 підказок',
+        '⚔ Спаринг Lv 7 (~1650) · Реалізуйте 5/6 (>=83.3%) під таймером 5:00 · 0 підказок',
       transfer545BannerTitle: 'WP-5.4.5 · Аудит швидкості й розрахунку (8 рапід-партій)',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
         `STRK-07 Рапід: ${rapidCount}/${target} · STRK-08 Самоаналіз: ${reviewCount}/${target}`,
@@ -3869,6 +3879,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
       lessonGrandGradDesc: (done, req) =>
         `Потрібно >=18/24 на 180-хвилинному іспиті (24 задачі) ТА ${done}/${req} анотованих рапід-партій.`,
       lessonRemedialBtn: (index) => `Повторити розділ ${index}`,
+      sandboxHeaderSubtitle: (tabLabel, engineLabel) => `${tabLabel} · ${engineLabel}`,
+      puzzleHeaderSubtitle: (phaseOrder, modeLabel) => `Етап ${phaseOrder} · ${modeLabel}`,
+      hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Етап ${phaseOrder} · ${kindLabel}`,
+      drillMovesCompact: (moves) => `Ходів: ${moves}`,
+      drillScoreCompact: (score) => `Бал: ${score}/100`,
       scorecardTabRadar: 'Радар',
       scorecardTabReview: 'Аналіз',
       scorecardOutcomeWin: 'ПЕРЕМОГА',

@@ -668,4 +668,35 @@ describe('HybridPracticeRunner & LessonCardRunner hybrid orchestration (#58)', (
       'success',
     );
   });
+
+  it('renders on EditorialArenaShell with hidden bottom nav, preserved module data attrs & zero visible dev IDs (#155)', () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    render(
+      <HybridPracticeRunner
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_3}
+        module={HYBRID_MODULE_DETAIL.module}
+        progress={HYBRID_MODULE_DETAIL.progress}
+        exercises={HYBRID_EXERCISES}
+        mistakeVaultExerciseIds={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={createMockApi(HYBRID_MODULE_DETAIL)}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    const practice = document.getElementById(ANCHORS.learnArenaPractice)!;
+    expect(practice).toHaveAttribute('data-module-id', 'eg_3_4_6');
+    expect(practice).toHaveAttribute('data-module-code', 'EG-3.4.6');
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
+  });
 });

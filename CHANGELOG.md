@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.2] - 2026-12-27
+
+### Added
+- Migrated Screen `06` (`MiniGameArena.tsx`), Screen `07` (`PuzzleArena.tsx`), and Screen `08` (`HybridPracticeRunner.tsx`) onto `EditorialArenaShell` (`AppTopBar variant="editorial-game"`, preserved 3D `ChessBoard` `216×324` luxury satin WebP pieces & `Tray`/`Slab` frames, `3px` sharp progressbar on `PuzzleArena`, `.editorial-play-status-bar`, `EditorialArenaActionBar`, `EditorialSegmentedToggle`, `EditorialTag`, hidden bottom nav, zero visible dev IDs) with zero logic or backend changes (`Closes #155`, `REQ-MLP-011`).
+- Added shared editorial drill CSS classes (`.editorial-topbar-badge-group`, `.editorial-drill-strip`, `.editorial-drill-progress-track`/`-fill`, `.editorial-drill-side-body`, `.editorial-drill-card`, `.editorial-drill-banner*`, `.editorial-drill-result*`, `.editorial-drill-pills`/`-pill*`) and EN/UK subtitles + compact status labels in `frontend/src/shared/i18n.ts`.
+- Registered `MiniGameArena.tsx`, `PuzzleArena.tsx`, and `HybridPracticeRunner.tsx` in `EDITORIAL_CONTRACT_SCREENS` (`8/16`) in `scripts/quality_check.py` and wired `assertEditorialContract()` across `minigame-sandbox.spec.ts`, `puzzle-runner.spec.ts`, `phase3-endgames.spec.ts`, and `mlp-editorial-core.spec.ts` (`8` screens × `9` viewports × `9` themes) (`REQ-MLP-014`).
+
+### Changed
+- Sanitized visible `WP-5.4.2` / `WP-5.4.4` dev IDs in `woodpecker.transfer542Banner` and `woodpecker.transfer544Banner` (`EN`/`UK`) in `frontend/src/shared/i18n.ts`.
+- Removed migrated Phase 1–3 arenas from legacy `LEARN_ARENAS` in `frontend/e2e/learn-mood-layout.spec.ts`.
+- Added editorial contract unit tests to `MiniGameArena.test.tsx`, `PuzzleArena.test.tsx`, and `HybridPracticeRunner.test.tsx`.
+- Bumped unified SemVer to `0.12.2` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.1] - 2026-12-27
 
 ### Added

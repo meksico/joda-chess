@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertEditorialContract,
   assertZeroOverflow,
   navigateViaMenu,
   NINE_VIEWPORTS,
@@ -47,6 +48,14 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page).toHaveURL(/\/learn\/eg_3_1_1\?tab=practice/);
     await expect(page.locator(`#${ANCHORS.learnArenaEndgame}`)).toBeVisible();
     await expect(page.getByText(/Drill 1\/14/i)).toBeVisible();
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/eg_3_1_1?tab=practice 844x390',
+    });
 
     // Solve Item 1 (Square Rule diagnostic puzzle a5 -> a6) and advance to Drill 2/14
     await page.getByRole('button', { name: 'a5', exact: true }).click();
@@ -60,6 +69,14 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page.locator('[data-hold-draw-band]')).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Hold Draw 0\/20/);
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Lv7/);
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      label: '/learn/eg_3_3_4?tab=practice 844x390',
+    });
 
     await switchMenuLanguage(page, 'uk');
     await expect(page.locator(`#${ANCHORS.learnArenaSandboxStatus}`)).toContainText(/Нічия 0\/20/);
@@ -277,13 +294,19 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
         await page.goto(item.path);
         await expect(page.locator('#portrait-guard')).toHaveCount(0);
         await expect(page.locator(`#${item.anchor}`)).toBeVisible();
-        await assertZeroOverflow(page);
-
-        if (vp.isPortrait || (vp.width === 568 && vp.height === 320)) {
-          const verticalOverflow = await page.evaluate(
-            () => document.documentElement.scrollHeight > document.documentElement.clientHeight,
-          );
-          expect(verticalOverflow, `Vertical overflow on ${item.path} at ${vp.name}`).toBe(false);
+        const checkVertical = vp.isPortrait || (vp.width === 568 && vp.height === 320);
+        if (item.path.startsWith('/learn/')) {
+          await assertEditorialContract(page, {
+            rootSelector: `#${ANCHORS.learnArena}`,
+            topbarVariant: 'editorial-game',
+            bottomNav: 'hidden',
+            hasBoard: true,
+            hasActionBar: true,
+            checkVerticalOverflow: checkVertical,
+            label: `${item.path} @ ${vp.name}`,
+          });
+        } else {
+          await assertZeroOverflow(page, { checkVertical });
         }
       }
 
