@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [0.11.5] - 2026-12-27
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00016-94q`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) with `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret, and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`0.11.5`, `ok`), `/api/auth/config`, `/manifest.webmanifest` (`start_url: "/hub"`, `orientation: "any"`), `/pieces/luxury-satin/wK.webp` (`200 image/webp`), `/`, `/hub`, `/roadmap`, `/play` (`200 text/html`), and `/assets/index-DQj4TpaU.css` (orthographic `transform-style:flat` on `.roadmap-zigzag-plane`/`.zigzag-slot`, no viewport `perspective`) (`Refs #147`, `REQ-INFRA-001`, `REQ-MLP-006`).
+
 ### Fixed
 - Fixed iOS Safari and iOS Chrome (WebKit) 3D roadmap tile distortion, overlap, and buried `NEXT` badge below the `55%` scroll threshold by removing viewport `perspective` / `perspective-origin` from `.roadmap-zigzag-viewport`, setting `transform-style: flat` on `.roadmap-zigzag-plane` and `.zigzag-slot`, and trimming `will-change: transform, opacity` in `frontend/src/index.css` so all browsers render identical orthographic `rotateX(48deg) rotateZ(45deg)` tiles (`1.494:1` ratio) with JS `rAF` horizon scaling/pull/fade (`Closes #147`, `Refs #138`, `REQ-MLP-006`).
 - Added CSS contract regression test in `frontend/src/components/RoadmapZigzagMap.test.tsx` and live scroll aspect-ratio / `NEXT`-badge Playwright regression test (stripping `will-change` inline to simulate WebKit) in `frontend/e2e/roadmap-lessons.spec.ts`.
