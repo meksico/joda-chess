@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -188,5 +190,30 @@ describe('RoadmapZigzagMap (#138)', () => {
       return m ? Number.parseFloat(m[1]) : 1;
     };
     expect(parseScale(topSlot)).toBeLessThan(parseScale(bottomSlot));
+  });
+
+  it('locks orthographic flat stacking in index.css to prevent iOS WebKit perspective distortion (#147)', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const getRuleBody = (selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(match, `Missing CSS rule for ${selector}`).not.toBeNull();
+      return match![1];
+    };
+
+    const viewportRule = getRuleBody('.roadmap-zigzag-viewport');
+    expect(viewportRule).not.toMatch(/\bperspective\s*:/);
+    expect(viewportRule).not.toMatch(/\bperspective-origin\s*:/);
+
+    const planeRule = getRuleBody('.roadmap-zigzag-plane');
+    expect(planeRule).toContain('transform-style: flat;');
+    expect(planeRule).not.toContain('preserve-3d');
+
+    const slotRule = getRuleBody('.zigzag-slot');
+    expect(slotRule).toContain('transform-style: flat;');
+    expect(slotRule).not.toContain('preserve-3d');
+
+    const tileRule = getRuleBody('.zigzag-tile');
+    expect(tileRule).toContain('transform: rotateX(48deg) rotateZ(45deg);');
   });
 });

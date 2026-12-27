@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/JodaChess`](https://github.com/meksico/JodaChess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`28/28 SP` · Done) — **`366 SP` cumulative** (`366 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) — **`368 SP` cumulative** (`368 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,37 +10,39 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v0.11.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-26 13:10 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-27 07:10 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
 | **Progress (`SP`)** | `██████████` `100.0%` (`363 / 363 SP` · `66/66` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
-| **Active Speed** | `30.7 min/SP` (`1.95 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
+| **Active Speed** | `30.6 min/SP` (`1.96 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.50/SP` · Loaded TCO `~$0.54/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
-| **Total Spend (TCO)** | `536.84M` tok (`29.83M/502.06M/4.95M`) · `~$190.87` · Cache `94.4%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Total Spend (TCO)** | `540.49M` tok (`30.14M/505.38M/4.97M`) · `~$191.36` · Cache `94.4%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `237.28M` | `~$76.24` | `39.9%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `169.44M` | `~$73.30` | `38.4%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `77.60M` | `~$22.08` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `52.52M` | `~$19.24` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`536.84M`** | **`~$190.87`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `239.00M` | `~$76.55` | `40.0%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `169.55M` | `~$73.31` | `38.3%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `79.38M` | `~$22.25` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `52.57M` | `~$19.25` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`540.49M`** | **`~$191.36`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** None — Milestone `v0.11.0` Complete (`28/28 SP`, Epic `#133`, Feature `#134`, Stories `#135`–`#139` Done); ready for next milestone planning.
-2. **Completed Queue (`v0.11.0` — MLP Editorial UI Core · `28/28 SP` done):**
+1. **Active Target:** None — Milestone `v0.11.0` Complete (`30/30 SP`, Epic `#133`, Feature `#134`, Stories `#135`–`#139` + Bug `#147` Done); ready for next milestone planning.
+2. **Completed Queue (`v0.11.0` — MLP Editorial UI Core · `30/30 SP` done):**
    - [`#135`](https://github.com/meksico/joda-chess/issues/135) — Story 1: Logic Lockdown & Baseline (`5 SP`, `P1`, `DONE` — shipped `v0.11.0`)
    - [`#136`](https://github.com/meksico/joda-chess/issues/136) — Story 2: Editorial Design System, `AppTopBar` Variants & `EditorialBottomNav` (`5 SP`, `P1`, `DONE` — shipped `v0.11.1`)
    - [`#137`](https://github.com/meksico/joda-chess/issues/137) — Story 3: Editorial Hub Dashboard (`/hub`), 5D Radar Modal, W/D/L Strip & Shield Epics (`5 SP`, `P1`, `DONE` — shipped `v0.11.2`)
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
-3. **Last Completed (`DONE` — `28/28 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
+3. **Last Completed (`DONE` — `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#147`](https://github.com/meksico/joda-chess/issues/147) — **[BUG] iOS Safari/Chrome 3D Roadmap tiles distort, overlap & hide `NEXT` badge below 55% scroll threshold** (`2 SP`, `P1`, Feature `#134`, `Refs #138`, `v0.11.0` — fixed in `v0.11.5`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — **Refactor `PlayArenaShell` & `CoachCorner` to Minimalist Editorial Layout (Portrait Collapsed Coach + Adaptive Desktop) & Run Full 9×9 MLP E2E Audit** (`5 SP`, `P1`, Feature `#134`, `v0.11.0` — shipped `v0.11.4`)
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — **Build 3D Perspective Zigzag Isometric Roadmap, Horizon Scroll Effect, Phase 5/6 Progressive Disclosure Drawers & Anti-CRM Cleanup** (`8 SP`, `P1`, Feature `#134`, `v0.11.0` — shipped `v0.11.3`)
    - [`#137`](https://github.com/meksico/joda-chess/issues/137) — **Build Editorial Hub Dashboard (`/hub`), Hero 5D Skill Index & Radar Modal, W/D/L Stat Strip, Shield-Clipped Epics Carousel & Root Routing** (`5 SP`, `P1`, Feature `#134`, `v0.11.0` — shipped `v0.11.2`)
@@ -82,7 +84,7 @@
 | `v0.8.0` | Single-Roadmap Phase 5 Woodpecker Unification (Option A) | Unified 6-phase `RoadmapView` with inline Cycle 1–7 compression strip, `/woodpecker` redirect & `wp_5_3_6` auto-sync | 8 | 8 |
 | `v0.9.0` | Unified `AppTopBar`, Global `☰` Menu, 2-Tab Settings & POC Cleanup | Single topbar across 14 screens, global 4-group `☰` menu, 2-tab `SettingsModal`, persisted prefs & etude deprecation | 13 | 13 |
 | `v0.10.0` | Mobile Portrait Redesign (No Forced Landscape, 2-Part Arena Split, Near Full-Bleed Board, Unified Reactions & Portrait Hubs) | Responsive portrait phones/tablets (`orientation: "any"`), 9 near full-bleed vertical arenas, board-top strip, Facebook-style reaction tray & portrait hubs | 15 | 15 |
-| `v0.11.0` | MLP Editorial UI Core (Logic Lockdown, 9-Theme 10-Token Design System, Hub `/hub`, 3D Zigzag Roadmap & Minimalist Play Arena) | Locked controller hooks, `0px` editorial system (`Barlow Condensed` + `Inter`), `/hub` landing, 3D isometric roadmap & calm Play Arena across 9×9 audit | 28 | 28 |
+| `v0.11.0` | MLP Editorial UI Core (Logic Lockdown, 9-Theme 10-Token Design System, Hub `/hub`, 3D Zigzag Roadmap & Minimalist Play Arena) | Locked controller hooks, `0px` editorial system (`Barlow Condensed` + `Inter`), `/hub` landing, 3D isometric roadmap & calm Play Arena across 9×9 audit | 30 | 30 |
 
 ---
 
@@ -195,13 +197,14 @@
 | [`#125`](https://github.com/meksico/JodaChess/issues/125) | Remove Forced Landscape, Build 2-Part Portrait Split for All 9 Board Arenas, Compact CoachCorner, Status/A-D Strip & Unified Reaction Tray *(Parent: #124)* | Story | P1 - High | 8 | DONE | — | v0.10.0 |
 | [`#126`](https://github.com/meksico/JodaChess/issues/126) | Adapt RoadmapView & Non-Board Hub Screens for Portrait and Run Full 17-Spec 9-Viewport E2E Audit *(Parent: #124)* | Story | P1 - High | 5 | DONE | — | v0.10.0 |
 | [`#130`](https://github.com/meksico/JodaChess/issues/130) | Optimize Portrait Board Width to Near Full-Bleed (4px Side Gutter & 175px Panel Floor) Across All 9 Arenas *(Refs: #124, #125)* | Story | P1 - High | 2 | DONE | — | v0.10.0 |
-| [`#133`](https://github.com/meksico/joda-chess/issues/133) | **[EPIC] JodaChess v0.11.0 MLP Editorial UI Core (Design System, Hub, 3D Roadmap & Minimalist Play Arena)** | Epic | P1 - High | Σ 28 | DONE | `3.04M (256k/2.74M/45k) · ~$0.39` | v0.11.0 |
-| [`#134`](https://github.com/meksico/joda-chess/issues/134) | **[FEAT] High-Contrast Editorial Chess Core: Logic Lockdown, 9-Theme 10-Token Design System, Hub (/hub), 3D Zigzag Roadmap & Minimalist Play Arena** *(Parent: #133)* | Feature | P1 - High | Σ 28 | DONE | `3.04M (256k/2.74M/45k) · ~$0.39` | v0.11.0 |
+| [`#133`](https://github.com/meksico/joda-chess/issues/133) | **[EPIC] JodaChess v0.11.0 MLP Editorial UI Core (Design System, Hub, 3D Roadmap & Minimalist Play Arena)** | Epic | P1 - High | Σ 30 | DONE | `3.04M (256k/2.74M/45k) · ~$0.39` | v0.11.0 |
+| [`#134`](https://github.com/meksico/joda-chess/issues/134) | **[FEAT] High-Contrast Editorial Chess Core: Logic Lockdown, 9-Theme 10-Token Design System, Hub (/hub), 3D Zigzag Roadmap & Minimalist Play Arena** *(Parent: #133)* | Feature | P1 - High | Σ 30 | DONE | `3.04M (256k/2.74M/45k) · ~$0.39` | v0.11.0 |
 | [`#135`](https://github.com/meksico/joda-chess/issues/135) | Decouple & Lock Down PlayArena and Roadmap Logic into Controller Hooks, Add Hub Stats Domain Helpers & Read-Only ApiPort.listGames *(Parent: #134)* | Story | P1 - High | 5 | DONE | `3.04M (256k/2.74M/45k) · ~$0.39` | v0.11.0 |
 | [`#136`](https://github.com/meksico/joda-chess/issues/136) | Build High-Contrast Editorial Design System (Barlow Condensed + Inter, 9-Theme 10-Token Schema, 0px Radius), AppTopBar Variants & EditorialBottomNav *(Parent: #134)* | Story | P1 - High | 5 | DONE | — | v0.11.0 |
 | [`#137`](https://github.com/meksico/joda-chess/issues/137) | Build Editorial Hub Dashboard (/hub), Hero 5D Skill Index & Radar Modal, W/D/L Stat Strip, Shield-Clipped Epics Carousel & Root Routing *(Parent: #134)* | Story | P1 - High | 5 | DONE | — | v0.11.0 |
 | [`#138`](https://github.com/meksico/joda-chess/issues/138) | Build 3D Perspective Zigzag Isometric Roadmap, Horizon Scroll Effect, Phase 5/6 Progressive Disclosure Drawers & Anti-CRM Cleanup *(Parent: #134)* | Story | P1 - High | 8 | DONE | — | v0.11.0 |
 | [`#139`](https://github.com/meksico/joda-chess/issues/139) | Refactor PlayArenaShell & CoachCorner to Minimalist Editorial Layout (Portrait Collapsed Coach + Adaptive Desktop) & Run Full 9x9 MLP E2E Audit *(Parent: #134)* | Story | P1 - High | 5 | DONE | — | v0.11.0 |
+| [`#147`](https://github.com/meksico/joda-chess/issues/147) | [BUG] iOS Safari/Chrome 3D Roadmap tiles distort, overlap & hide NEXT badge below 55% scroll threshold *(Parent: #134, Refs: #138)* | Bug | P1 - High | 2 | DONE | — | v0.11.0 |
 
 ---
 
