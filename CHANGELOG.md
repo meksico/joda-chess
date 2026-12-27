@@ -2,6 +2,13 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.11.5] - 2026-12-27
+
+### Fixed
+- Fixed iOS Safari and iOS Chrome (WebKit) 3D roadmap tile distortion, overlap, and buried `NEXT` badge below the `55%` scroll threshold by removing viewport `perspective` / `perspective-origin` from `.roadmap-zigzag-viewport`, setting `transform-style: flat` on `.roadmap-zigzag-plane` and `.zigzag-slot`, and trimming `will-change: transform, opacity` in `frontend/src/index.css` so all browsers render identical orthographic `rotateX(48deg) rotateZ(45deg)` tiles (`1.494:1` ratio) with JS `rAF` horizon scaling/pull/fade (`Closes #147`, `Refs #138`, `REQ-MLP-006`).
+- Added CSS contract regression test in `frontend/src/components/RoadmapZigzagMap.test.tsx` and live scroll aspect-ratio / `NEXT`-badge Playwright regression test (stripping `will-change` inline to simulate WebKit) in `frontend/e2e/roadmap-lessons.spec.ts`.
+- Bumped unified SemVer to `0.11.5` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.11.4] - 2026-12-26
 
 ### Deployed

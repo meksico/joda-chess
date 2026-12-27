@@ -3062,8 +3062,8 @@ a:focus-visible {
   width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  perspective: 720px;
-  perspective-origin: 50% 24%;
+  /* Refs #147 (REQ-MLP-006): Keep tiles orthographic (no viewport perspective) so
+     WebKit and Blink stay identical while computeHorizonTransform handles horizon scaling. */
   background: var(--bg);
   -webkit-overflow-scrolling: touch;
 }
@@ -3083,7 +3083,7 @@ a:focus-visible {
 .roadmap-zigzag-plane {
   position: relative;
   width: 100%;
-  transform-style: preserve-3d;
+  transform-style: flat;
 }
 
 .zigzag-slot {
@@ -3091,8 +3091,8 @@ a:focus-visible {
   width: var(--zigzag-tile-size);
   height: var(--zigzag-tile-size);
   transform: translate(-50%, -50%);
-  transform-style: preserve-3d;
-  will-change: transform, left, opacity;
+  transform-style: flat;
+  will-change: transform, opacity;
 }
 
 .zigzag-slot--bg {
