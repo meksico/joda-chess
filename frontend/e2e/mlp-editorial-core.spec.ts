@@ -276,10 +276,10 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
   });
 
-  test('audits /hub, /roadmap, /play, /learn/mg_1_1_1, /scorecard, /learn/mg_1_1_3, /learn/st_2_1_5, and /learn/eg_3_1_1 across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+  test('audits all 12 editorial screens (Hub, Roadmap, Play, Lesson, Scorecard, Phases 1–6 & Mistake Vault) across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
     page,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on('console', (msg) => {
@@ -289,6 +289,62 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
     page.on('pageerror', (err) => {
       pageErrors.push(err.message);
+    });
+
+    await page.route('**/api/curriculum/exams/yu_6_1_1/session', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          moduleId: 'yu_6_1_1',
+          phaseId: 'phase_6',
+          exists: false,
+          totalLimitSec: 3600,
+          cooldownActive: false,
+          cooldownUntil: null,
+          cooldownRemainingSec: 0,
+          resetBlockModuleIds: ['yu_6_1_1'],
+          session: null,
+        }),
+      });
+    });
+
+    const detailRes = await page.request.get('/api/curriculum/modules/st_2_1_5');
+    expect(detailRes.ok()).toBe(true);
+    const vaultDetail = (await detailRes.json()) as {
+      module: { title: { en: string; uk: string } };
+      exercises: Array<{ exerciseId: string } & Record<string, unknown>>;
+    };
+    expect(vaultDetail.exercises.length).toBeGreaterThan(0);
+    const firstVaultEx = vaultDetail.exercises[0];
+    await page.route('**/api/curriculum/mistake-vault*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          total: 1,
+          limit: 50,
+          items: [
+            {
+              state: {
+                uid: 'dev-local-player',
+                exerciseId: firstVaultEx.exerciseId,
+                moduleId: 'st_2_1_5',
+                attemptsCount: 2,
+                solvedCount: 0,
+                blunderCount: 1,
+                avgSolveTimeMs: 4200,
+                streakCount: 1,
+                inMistakeVault: true,
+                lastAttemptAt: '2026-12-24T07:00:00Z',
+                nextReviewAt: null,
+              },
+              exercise: firstVaultEx,
+              moduleTitle: vaultDetail.module.title,
+            },
+          ],
+        }),
+      });
     });
 
     const coreRoutes = [
@@ -358,6 +414,42 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       {
         path: '/learn/eg_3_1_1?tab=practice',
         anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/im_4_1_1?tab=practice',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/wp_5_1_6?tab=practice',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/yu_6_1_1?tab=practice',
+        anchor: ANCHORS.learnArenaExam,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/mistake-vault?moduleId=st_2_1_5',
+        anchor: ANCHORS.mistakeVault,
         chromeSelector: '.editorial-play-action-bar',
         topbarVariant: 'editorial-game' as const,
         bottomNav: 'hidden' as const,
