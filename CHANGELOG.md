@@ -2,6 +2,20 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-12-27
+
+### Added
+- Migrated Screen `05` (`LessonCardRunner.tsx`) onto `EditorialArenaShell` with `AppTopBar variant="editorial-game"`, compact `LESSON | PRACTICE` `EditorialSegmentedToggle`, editorial concept card, preserved 3D `ChessBoard` (`216×324` luxury satin WebP pieces), `34px` portrait micro-check status strip (and desktop micro-check card), and `46px` 3-col action bar (`HINT | RESET | START PRACTICE →`) (`Closes #153`, `REQ-MLP-010`).
+- Migrated Screen `13` / bonus `19` (`ScorecardViewShell.tsx`, `SelfReviewPanel.tsx`, `RadarChart5D.tsx`) onto `EditorialPageShell` with `RADAR | REVIEW` toggle, inverted hero result card, crisp 5D radar + 5-col `EditorialKpiStrip`, `5-SECOND PULSE` bar, sharp `0px` self-review form (preserving `completedBeforeEngine`, Move-12 prefill, and badge unlock flows), and `46px` dual bottom bar (`SELF-REVIEW | PLAY AGAIN →`).
+- Added `LessonCardRunner.tsx` and `ScorecardViewShell.tsx` to `EDITORIAL_CONTRACT_SCREENS` (`5/16`) in `scripts/quality_check.py` and wired `assertEditorialContract()` across `roadmap-lessons.spec.ts`, `scorecard-pulse.spec.ts`, and `mlp-editorial-core.spec.ts` (full 9-viewport × 9-theme matrix on 5 screens + 9-theme Review tab check) (`REQ-MLP-014`).
+- Refreshed all 6 live pilot screenshots (`05-lesson-card`, `13-scorecard`, `19-scorecard-review`, mobile + desktop) in `docs/MLP/screenshots/` and updated `docs/MLP/screenshots/manifest.json` + `docs/MLP/base-screens-lookbook.html`.
+
+### Changed
+- Added optional `ariaLabel` on `EditorialSegmentOption` in `EditorialPrimitives.tsx` and broadened `.editorial-shell .editorial-play-action-bar` scope in `frontend/src/index.css` so `EditorialPageShell` pages share locked `46px`/`36px` action-bar styling (`REQ-MLP-009`).
+- Sanitized visible `STRK-08`, `ACH-PR-02`, and `IM-4.4.5` dev IDs in `frontend/src/shared/i18n.ts` and contextual `LessonCardRunner` banners with EN/UK editorial copy.
+- Harmonized legacy E2E specs (`learn-mood-layout`, `profile-postgame-theme`, `full-app-theme-audit`, `unified-header-menu`) and unit tests (`LessonCardRunner.test.tsx`, `ScorecardViewShell.test.tsx`).
+- Bumped unified SemVer to `0.12.1` across all 6 single-source files and synced `SRS.md` / `WBS.md`.
+
 ## [0.12.0] - 2026-12-27
 
 ### Added

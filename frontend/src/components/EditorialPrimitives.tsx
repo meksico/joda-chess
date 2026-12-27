@@ -101,6 +101,7 @@ export function EditorialFilterRow<T extends string>({
 export interface EditorialSegmentOption<T extends string> {
   value: T;
   label: string;
+  ariaLabel?: string;
   controlsId?: string;
   disabled?: boolean;
   testId?: string;
@@ -175,6 +176,7 @@ export function EditorialSegmentedToggle<T extends string>({
               type="button"
               data-testid={opt.testId}
               data-segment-value={opt.value}
+              aria-label={opt.ariaLabel}
               aria-pressed={active}
               disabled={opt.disabled}
               onClick={() => onChange(opt.value)}
@@ -204,6 +206,7 @@ export function EditorialSegmentedToggle<T extends string>({
             role="tab"
             data-testid={opt.testId}
             data-segment-value={opt.value}
+            aria-label={opt.ariaLabel}
             aria-selected={active}
             aria-controls={opt.controlsId}
             tabIndex={active ? 0 : -1}

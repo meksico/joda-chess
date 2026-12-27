@@ -1041,6 +1041,29 @@ export interface CopyDictionary {
     playMoveCounter: (move: number) => string;
     playBackBtn: string;
     playResetBtn: string;
+    lessonHeaderSubtitle: (tabLabel: string, phaseOrder: number) => string;
+    lessonConceptStepper: (current: number, total: number) => string;
+    lessonStartPracticeCta: string;
+    lessonBackToLessonCta: string;
+    lessonMicroCheckPrefix: string;
+    lessonMove12Title: string;
+    lessonMove12Progress: (done: number, target: number) => string;
+    lessonWpAuditTitle: string;
+    lessonWpAuditProgress: (rapid: number, reviews: number, target: number) => string;
+    lessonWpBossNote: string;
+    lessonGrandGradTitle: string;
+    lessonGrandGradDesc: (done: number, req: number) => string;
+    lessonRemedialBtn: (index: number) => string;
+    scorecardTabRadar: string;
+    scorecardTabReview: string;
+    scorecardOutcomeWin: string;
+    scorecardOutcomeLoss: string;
+    scorecardOutcomeDraw: string;
+    scorecardOutcomeComplete: string;
+    scorecardMovesMeta: (moves: number) => string;
+    scorecardPlayAgainCta: string;
+    scorecardSelfReviewBottomBtn: string;
+    scorecardRadarBottomBtn: string;
   };
 }
 
@@ -1250,19 +1273,19 @@ export const COPY: Record<Lang, CopyDictionary> = {
       panelAria: 'Unassisted post-game self-review journal',
       heading: 'Unassisted Self-Review Journal',
       subtitle:
-        'Record your own turning points and candidate lines before checking the engine (STRK-08).',
+        'Record your own turning points and candidate lines before checking the engine.',
       lockActiveBadge: 'Engine Locked · Unassisted',
       lockActiveHint:
-        'Write >=200 words OR >=3 variation lines before engine reveal to qualify for STRK-08 & ACH-PR-02.',
+        'Write >=200 words OR >=3 variation lines before engine reveal to earn unassisted journal credit.',
       lockBypassedBadge: 'Engine Revealed Early',
       lockBypassedHint:
-        'Notes saved after revealing engine lines still save to your journal, but do not credit STRK-08 or ACH-PR-02.',
-      savedVerifiedBadge: 'STRK-08 Verified',
+        'Notes saved after revealing engine lines still save to your journal, but do not earn unassisted credit.',
+      savedVerifiedBadge: 'Unassisted Verified',
       savedAfterEngineBadge: 'Saved After Engine',
       savedDraftBadge: 'Draft Saved',
       wordCounter: (count, target) => `${count}/${target} words`,
       variationCounter: (count, target) => `${count}/${target} lines`,
-      strk08ReadyPill: 'STRK-08 Ready · ACH-PR-02',
+      strk08ReadyPill: 'Unassisted Ready',
       strk08NeededPill: 'Need 200+ words OR 3+ lines',
       notesLabel: 'Unassisted game notes',
       notesPlaceholder:
@@ -1303,7 +1326,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       engineDebriefTitle: 'Engine Debrief Comparison',
       engineLockedTitle: 'Engine Debrief Locked',
       engineLockedHint:
-        'Save your unassisted notes first to earn STRK-08 & ACH-PR-02, then compare against Stockfish.',
+        'Save your unassisted notes first to earn credit, then compare against Stockfish.',
       engineUnlockedTitle: 'Engine Debrief Unlocked',
       savedSummaryMeta: (words, variations) => `${words} words · ${variations} variation lines`,
       savedNotesEmpty: 'No free-form prose recorded (variation lines & tags saved).',
@@ -1333,7 +1356,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       triggerMoveAria: 'Configure Move-12 Check-In trigger move (10–12)',
       triggerOption: (moveNum) => `M${moveNum}`,
       loggedBadge: (moveNum) => `✓ M${moveNum}`,
-      loggedBannerTitle: (moveNum) => `IM-4.4.5 Move-${moveNum} Check-In Linked`,
+      loggedBannerTitle: (moveNum) => `Move-${moveNum} Check-In Linked`,
       loggedBannerPlanPrefix: 'Plan:',
       launchRapidCtaBtn: 'Start Move-12 Rapid (15+10)',
       progressCounter: (completed, target) => `ACH-PH-04 Move-12 Rapid: ${completed}/${target}`,
@@ -2423,6 +2446,32 @@ export const COPY: Record<Lang, CopyDictionary> = {
       playMoveCounter: (move) => `Move ${move}`,
       playBackBtn: 'Back',
       playResetBtn: 'Reset',
+      lessonHeaderSubtitle: (tabLabel, phaseOrder) => `${tabLabel} · Phase ${phaseOrder}`,
+      lessonConceptStepper: (current, total) => `CONCEPT ${current} / ${total}`,
+      lessonStartPracticeCta: 'Start Practice →',
+      lessonBackToLessonCta: '← Lesson',
+      lessonMicroCheckPrefix: 'Micro-check:',
+      lessonMove12Title: 'Move-12 Rapid Check-In',
+      lessonMove12Progress: (done, target) => `Move-12 Rapid Audits: ${done}/${target}`,
+      lessonWpAuditTitle: '8-Game Rapid Speed Audit',
+      lessonWpAuditProgress: (rapid, reviews, target) =>
+        `Rapid Games: ${rapid}/${target} · Self-Reviews: ${reviews}/${target}`,
+      lessonWpBossNote:
+        'Phase 6 graduation requires Cycle 6/7 >=85% AND 26/30 (>=85%) in 10:00 with 0 hints.',
+      lessonGrandGradTitle: 'Grand Graduation Dual Gate',
+      lessonGrandGradDesc: (done, req) =>
+        `Requires >=18/24 on the 180-minute 24-puzzle exam AND ${done}/${req} annotated Rapid games.`,
+      lessonRemedialBtn: (index) => `Review Chapter ${index}`,
+      scorecardTabRadar: 'Radar',
+      scorecardTabReview: 'Review',
+      scorecardOutcomeWin: 'VICTORY',
+      scorecardOutcomeLoss: 'DEFEAT',
+      scorecardOutcomeDraw: 'DRAW',
+      scorecardOutcomeComplete: 'SESSION COMPLETE',
+      scorecardMovesMeta: (moves) => `${moves} Moves`,
+      scorecardPlayAgainCta: 'Play Again →',
+      scorecardSelfReviewBottomBtn: 'Self-Review',
+      scorecardRadarBottomBtn: '5D Radar',
     },
   },
   uk: {
@@ -2630,19 +2679,19 @@ export const COPY: Record<Lang, CopyDictionary> = {
       panelAria: 'Щоденник самостійного післяматчевого аналізу',
       heading: 'Самостійний післяматчевий аналіз',
       subtitle:
-        'Запишіть власні ключові моменти та варіанти до відкриття рушія (STRK-08).',
+        'Запишіть власні ключові моменти та варіанти до відкриття рушія.',
       lockActiveBadge: 'Рушій заблоковано · Без підказок',
       lockActiveHint:
-        'Напишіть >=200 слів АБО >=3 варіанти до відкриття рушія для зарахування STRK-08 і ACH-PR-02.',
+        'Напишіть >=200 слів АБО >=3 варіанти до відкриття рушія для заліку самостійного аналізу.',
       lockBypassedBadge: 'Рушій відкрито заздалегідь',
       lockBypassedHint:
-        'Нотатки після відкриття рушія збережуться в щоденнику, але не зарахуються для STRK-08 та ACH-PR-02.',
-      savedVerifiedBadge: 'STRK-08 підтверджено',
+        'Нотатки після відкриття рушія збережуться в щоденнику, але без заліку самостійного аналізу.',
+      savedVerifiedBadge: 'Самоаналіз підтверджено',
       savedAfterEngineBadge: 'Збережено після рушія',
       savedDraftBadge: 'Чернетку збережено',
       wordCounter: (count, target) => `${count}/${target} слів`,
       variationCounter: (count, target) => `${count}/${target} варіантів`,
-      strk08ReadyPill: 'STRK-08 готово · ACH-PR-02',
+      strk08ReadyPill: 'Залік готовий',
       strk08NeededPill: 'Потрібно 200+ слів АБО 3+ варіанти',
       notesLabel: 'Самостійні нотатки до партії',
       notesPlaceholder:
@@ -2683,7 +2732,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       engineDebriefTitle: 'Порівняння з розбором рушія',
       engineLockedTitle: 'Розбір рушія заблоковано',
       engineLockedHint:
-        'Спочатку збережіть самостійний аналіз для STRK-08 та ACH-PR-02, а потім порівняйте зі Stockfish.',
+        'Спочатку збережіть самостійний аналіз для заліку, а потім порівняйте зі Stockfish.',
       engineUnlockedTitle: 'Розбір рушія розблоковано',
       savedSummaryMeta: (words, variations) => `${words} слів · ${variations} варіантів`,
       savedNotesEmpty: 'Текстових нотаток немає (збережено варіанти та теги).',
@@ -2713,7 +2762,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       triggerMoveAria: 'Налаштувати хід паузи для протоколу IM-4.4.5 (10–12)',
       triggerOption: (moveNum) => `Х${moveNum}`,
       loggedBadge: (moveNum) => `✓ Х${moveNum}`,
-      loggedBannerTitle: (moveNum) => `Прив’язано оцінку IM-4.4.5 (Хід ${moveNum})`,
+      loggedBannerTitle: (moveNum) => `Прив’язано оцінку (Хід ${moveNum})`,
       loggedBannerPlanPrefix: 'План:',
       launchRapidCtaBtn: 'Рапід з паузою Х12 (15+10)',
       progressCounter: (completed, target) => `ACH-PH-04 Рапід Х12: ${completed}/${target}`,
@@ -3804,6 +3853,32 @@ export const COPY: Record<Lang, CopyDictionary> = {
       playMoveCounter: (move) => `Хід ${move}`,
       playBackBtn: 'Назад',
       playResetBtn: 'Скинути',
+      lessonHeaderSubtitle: (tabLabel, phaseOrder) => `${tabLabel} · Етап ${phaseOrder}`,
+      lessonConceptStepper: (current, total) => `КОНЦЕПТ ${current} / ${total}`,
+      lessonStartPracticeCta: 'Почати практику →',
+      lessonBackToLessonCta: '← Урок',
+      lessonMicroCheckPrefix: 'Мікро-перевірка:',
+      lessonMove12Title: 'Оцінка на 12-му ході',
+      lessonMove12Progress: (done, target) => `Оцінки Рапід Х12: ${done}/${target}`,
+      lessonWpAuditTitle: 'Аудит швидкості (8 рапід-партій)',
+      lessonWpAuditProgress: (rapid, reviews, target) =>
+        `Рапід-партії: ${rapid}/${target} · Самоаналіз: ${reviews}/${target}`,
+      lessonWpBossNote:
+        'Випуск у Етап 6 вимагає Цикл 6/7 >=85% та 26/30 (>=85%) за 10:00 без підказок.',
+      lessonGrandGradTitle: 'Подвійний шлюз Великого випуску',
+      lessonGrandGradDesc: (done, req) =>
+        `Потрібно >=18/24 на 180-хвилинному іспиті (24 задачі) ТА ${done}/${req} анотованих рапід-партій.`,
+      lessonRemedialBtn: (index) => `Повторити розділ ${index}`,
+      scorecardTabRadar: 'Радар',
+      scorecardTabReview: 'Аналіз',
+      scorecardOutcomeWin: 'ПЕРЕМОГА',
+      scorecardOutcomeLoss: 'ПОРАЗКА',
+      scorecardOutcomeDraw: 'НІЧИЯ',
+      scorecardOutcomeComplete: 'ПАРТІЮ ЗАВЕРШЕНО',
+      scorecardMovesMeta: (moves) => `${moves} ходів`,
+      scorecardPlayAgainCta: 'Грати ще →',
+      scorecardSelfReviewBottomBtn: 'Самоаналіз',
+      scorecardRadarBottomBtn: '5D-радар',
     },
   },
 };

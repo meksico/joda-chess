@@ -166,11 +166,12 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(screen.getByTestId('scorecard-radar-polygon')).toHaveAttribute('points');
     expect(screen.getByTestId('scorecard-overall-badge')).toHaveTextContent('79/100');
 
-    expect(screen.getByText('92/100')).toBeInTheDocument();
-    expect(screen.getByText('80/100')).toBeInTheDocument();
-    expect(screen.getByText('60/100')).toBeInTheDocument();
-    expect(screen.getByText('95/100')).toBeInTheDocument();
-    expect(screen.getByText('70/100')).toBeInTheDocument();
+    const dimBars = screen.getByTestId('scorecard-dim-bars');
+    expect(dimBars).toHaveTextContent('92/100');
+    expect(dimBars).toHaveTextContent('80/100');
+    expect(dimBars).toHaveTextContent('60/100');
+    expect(dimBars).toHaveTextContent('95/100');
+    expect(dimBars).toHaveTextContent('70/100');
 
     expect(screen.getByTestId('scorecard-best-move')).toHaveTextContent('4. Nxe5 (+5)');
     expect(screen.getByTestId('scorecard-turning-point')).toHaveTextContent('5. Qh5');
@@ -383,7 +384,7 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
       '4. Nxe5 Nxe5 5. d4{enter}5. Qh5 g6 6. Qxe5+{enter}6. Bc4 Nf6 7. O-O',
     );
     expect(screen.getByTestId('self-review-variation-counter')).toHaveTextContent('3/3 lines');
-    expect(screen.getByTestId('self-review-strk08-status')).toHaveTextContent(/strk-08 ready/i);
+    expect(screen.getByTestId('self-review-strk08-status')).toHaveTextContent(/unassisted ready/i);
 
     await user.type(screen.getByLabelText(/turning-point tags/i), '4. Nxe5');
     await user.click(screen.getByRole('button', { name: /^add$/i }));
@@ -467,7 +468,7 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(savePayload.selfReview?.wordCount).toBe(205);
   });
 
-  it('uses global board theme chrome, CSS-var RadarChart5D, and adaptive inputs (#107)', async () => {
+  it('uses editorial page shell, CSS-var RadarChart5D, KPI strip, action bar, and adaptive inputs (#153)', async () => {
     const user = userEvent.setup();
     const api = createMockApi();
     const onOpenSettings = vi.fn();
@@ -489,13 +490,16 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
 
     const radar = await screen.findByTestId('scorecard-radar-svg');
     const main = container.querySelector('main');
-    expect(main).toHaveClass('arena-shell');
-    expect(main?.querySelector('header')).toHaveClass('arena-topbar');
-    expect(main?.querySelectorAll('.arena-hub-panel').length).toBeGreaterThanOrEqual(2);
+    expect(main).toHaveClass('arena-shell', 'editorial-shell', 'editorial-page-shell');
+    expect(main).toHaveAttribute('data-editorial-shell', 'page');
+    expect(main?.querySelector('header')).toHaveAttribute('data-topbar-variant', 'editorial-game');
+    expect(main?.textContent ?? '').not.toMatch(/\b(?:STRK|ACH)-[A-Z0-9-]+\b|\bIM-4\.4\.5\b/);
+    expect(screen.getByRole('tablist', { name: COPY.en.selfReview.tablistAria })).toBeInTheDocument();
+    expect(main?.querySelector('.editorial-kpi-strip')).not.toBeNull();
+    expect(main?.querySelectorAll('.editorial-scorecard-bottom-bar .editorial-play-action-btn')).toHaveLength(2);
     expect(screen.getByTestId('scorecard-main-panel')).toBeInTheDocument();
     expect(screen.getByTestId('scorecard-dim-bars')).toBeInTheDocument();
-    expect(container.querySelector('.scorecard-radar-layout')).not.toBeNull();
-    expect(container.querySelector('.scorecard-highlights-grid')).not.toBeNull();
+    expect(container.querySelector('.editorial-scorecard-radar-card')).not.toBeNull();
     expect(container.querySelector('#scorecard-view__pulse-note')).toHaveClass('arena-input');
 
     const polygons = radar.querySelectorAll('polygon');
@@ -535,5 +539,6 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
     expect(await screen.findByLabelText(/Unassisted game notes/i)).toHaveClass('arena-input');
     expect(screen.getByLabelText(/Candidate variation lines/i)).toHaveClass('arena-input');
     expect(screen.getByLabelText(/Turning-point tags/i)).toHaveClass('arena-input');
+    expect(main?.textContent ?? '').not.toMatch(/\b(?:STRK|ACH)-[A-Z0-9-]+\b|\bIM-4\.4\.5\b/);
   });
 });

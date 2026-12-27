@@ -276,10 +276,10 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
   });
 
-  test('audits /hub, /roadmap, and /play across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+  test('audits /hub, /roadmap, /play, /learn/mg_1_1_1, and /scorecard across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on('console', (msg) => {
@@ -317,6 +317,24 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         topbarVariant: 'editorial-game' as const,
         bottomNav: 'hidden' as const,
         hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/mg_1_1_1?tab=lesson',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/scorecard/demo-game',
+        anchor: ANCHORS.scorecardView,
+        chromeSelector: '.editorial-scorecard-hero',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: false,
         hasActionBar: true,
       },
     ] as const;
@@ -390,6 +408,29 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
           });
         }
       }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/scorecard/demo-game?tab=review');
+    await expect(page.locator(`#${ANCHORS.scorecardViewSelfReview}`)).toBeVisible();
+    await page.addStyleTag({
+      content: '*, *::before, *::after { transition: none !important; }',
+    });
+    for (const meta of BOARD_THEMES) {
+      await page.evaluate((themeId) => {
+        window.localStorage.setItem('jodachess.boardTheme', themeId);
+        document.documentElement.dataset.boardTheme = themeId;
+        document.documentElement.dataset.boardMood =
+          themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+      }, meta.id);
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.scorecardView}`,
+        topbarVariant: 'editorial-game',
+        bottomNav: 'hidden',
+        hasActionBar: true,
+        checkVerticalOverflow: true,
+        label: `/scorecard/demo-game?tab=review | 390x844 | ${meta.id}`,
+      });
     }
 
     expect(EDITORIAL_DEV_ID_PATTERN.test('ST-2.1.1')).toBe(true);
