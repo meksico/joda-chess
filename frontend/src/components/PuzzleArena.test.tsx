@@ -366,4 +366,36 @@ describe('PuzzleArena component (#40)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open Mistake Vault/i }));
     expect(onOpenMistakeVault).toHaveBeenCalledWith('st_2_4_6');
   });
+
+  it('renders on EditorialArenaShell with progressbar, hidden bottom nav, preserved module data attrs & zero visible dev IDs (#155)', () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    render(
+      <PuzzleArena
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_2_SPEC}
+        module={GUIDED_MODULE}
+        progress={BASE_PROGRESS}
+        exercises={GUIDED_EXERCISES}
+        mistakeVaultExerciseIds={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={createMockApi()}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    expect(screen.getByRole('progressbar', { name: COPY.en.curriculum.puzzleArenaAria })).toBeInTheDocument();
+    const practice = document.getElementById(ANCHORS.learnArenaPractice)!;
+    expect(practice).toHaveAttribute('data-module-id', 'st_2_1_5');
+    expect(practice).toHaveAttribute('data-module-code', 'ST-2.1.5');
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
+  });
 });

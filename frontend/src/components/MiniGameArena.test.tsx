@@ -696,4 +696,61 @@ describe('MiniGameArena (#39)', () => {
     const submitted = vi.mocked(api.submitCurriculumSession).mock.calls[0][0];
     expect(submitted.attempts[0].solved).toBe(false);
   });
+
+  it('renders on EditorialArenaShell with hidden bottom nav, preserved module data attrs & zero visible dev IDs (#155)', () => {
+    const devIdRe = /\b(?:MG|ST|EG|IM|WP|YU)-\d+\.\d+\.\d+\b|\b(?:ACH|STRK)-[A-Z0-9-]+\b/;
+    const quickGemExercise: Phase1ExerciseSpec = {
+      exerciseId: 'ex_mg_1_1_3_01',
+      moduleId: 'mg_1_1_3',
+      phaseId: 'phase_1',
+      mode: 'SANDBOX_DRILL',
+      fen: '8/8/8/8/8/8/8/R7 w - - 0 1',
+      playerColor: 'w',
+      themeTags: ['rook_gem_maze', 'collect_gems'],
+      ratingBand: 536,
+      prompt: {
+        en: 'Collect all gems safely.',
+        uk: 'Зберіть усі самоцвіти безпечно.',
+      },
+      sandboxConfig: {
+        engineType: 'rook_gem_maze',
+        boardDimensions: { files: 8, ranks: 8 },
+        botLevel: 1,
+        winCondition: 'collect_gems',
+        parMoves: 2,
+        maxMovesLimit: 6,
+        boardMask: [],
+        gemSquares: ['h1'],
+        mineSquares: [],
+        scriptedOpponentMoves: [],
+      },
+    };
+
+    render(
+      <MiniGameArena
+        t={COPY.en}
+        lang="en"
+        phase={PHASE_1}
+        module={makeModule()}
+        progress={makeProgress()}
+        exercise={quickGemExercise}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={createMockApi()}
+        onChangeTab={vi.fn()}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onProgressUpdated={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    const root = document.getElementById(ANCHORS.learnArena)!;
+    expect(root).toHaveAttribute('data-editorial-shell', 'arena');
+    expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
+    const practice = document.getElementById(ANCHORS.learnArenaPractice)!;
+    expect(practice).toHaveAttribute('data-module-id', 'mg_1_1_3');
+    expect(practice).toHaveAttribute('data-module-code', 'MG-1.1.3');
+    expect(root.textContent ?? '').not.toMatch(devIdRe);
+  });
 });

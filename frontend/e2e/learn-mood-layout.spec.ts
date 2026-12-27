@@ -17,24 +17,6 @@ interface ViewportAuditSpec {
 
 const LEARN_ARENAS: readonly ArenaRouteSpec[] = [
   {
-    name: 'MiniGameArena',
-    path: '/learn/mg_1_1_3?tab=practice',
-    rootId: ANCHORS.learnArena,
-    boardId: ANCHORS.learnArenaBoard,
-  },
-  {
-    name: 'PuzzleArena',
-    path: '/learn/st_2_1_5?tab=practice',
-    rootId: ANCHORS.learnArena,
-    boardId: ANCHORS.learnArenaBoard,
-  },
-  {
-    name: 'HybridPracticeRunner',
-    path: '/learn/eg_3_1_1?tab=practice',
-    rootId: ANCHORS.learnArena,
-    boardId: ANCHORS.learnArenaBoard,
-  },
-  {
     name: 'ImbalanceTaggerArena',
     path: '/learn/im_4_1_1?tab=practice',
     rootId: ANCHORS.learnArena,

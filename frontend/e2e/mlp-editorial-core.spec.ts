@@ -276,10 +276,10 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     });
   });
 
-  test('audits /hub, /roadmap, /play, /learn/mg_1_1_1, and /scorecard across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
+  test('audits /hub, /roadmap, /play, /learn/mg_1_1_1, /scorecard, /learn/mg_1_1_3, /learn/st_2_1_5, and /learn/eg_3_1_1 across full 9 viewports x 9 themes matrix (WCAG AA, 0px radius, zero overflow)', async ({
     page,
   }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(300_000);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on('console', (msg) => {
@@ -335,6 +335,33 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
         topbarVariant: 'editorial-game' as const,
         bottomNav: 'hidden' as const,
         hasBoard: false,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/mg_1_1_3?tab=practice',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/st_2_1_5?tab=practice',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
+        hasActionBar: true,
+      },
+      {
+        path: '/learn/eg_3_1_1?tab=practice',
+        anchor: ANCHORS.learnArena,
+        chromeSelector: '.editorial-play-action-bar',
+        topbarVariant: 'editorial-game' as const,
+        bottomNav: 'hidden' as const,
+        hasBoard: true,
         hasActionBar: true,
       },
     ] as const;
