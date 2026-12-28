@@ -37,7 +37,7 @@ export function EpicShieldCard({
           width={EPIC_TILE_WIDTH}
           height={EPIC_TILE_HEIGHT}
           alt=""
-          decoding="async"
+          decoding="sync"
         />
       </span>
       <span className="editorial-shield-card__ribbon">

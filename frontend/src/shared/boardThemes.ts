@@ -452,6 +452,61 @@ export function getEpicTileUrl(theme: BoardThemeId, phaseOrder: number): string 
   return `/epic-tiles/${theme}/phase_${clamped}.webp`;
 }
 
+const MAX_CACHED_EPIC_TILE_THEMES = 3;
+const preloadedEpicTileThemes = new Set<BoardThemeId>();
+const decodedEpicTileImages = new Map<string, HTMLImageElement>();
+
+export function preloadEpicTileSprites(theme: BoardThemeId): void {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') {
+    return;
+  }
+  if (preloadedEpicTileThemes.has(theme)) {
+    preloadedEpicTileThemes.delete(theme);
+    preloadedEpicTileThemes.add(theme);
+    return;
+  }
+  while (preloadedEpicTileThemes.size >= MAX_CACHED_EPIC_TILE_THEMES) {
+    const oldest = preloadedEpicTileThemes.values().next().value;
+    if (!oldest) {
+      break;
+    }
+    preloadedEpicTileThemes.delete(oldest);
+    for (const phaseOrder of EPIC_TILE_PHASE_ORDERS) {
+      decodedEpicTileImages.delete(getEpicTileUrl(oldest, phaseOrder));
+    }
+  }
+  preloadedEpicTileThemes.add(theme);
+  for (const phaseOrder of EPIC_TILE_PHASE_ORDERS) {
+    const url = getEpicTileUrl(theme, phaseOrder);
+    if (decodedEpicTileImages.has(url)) {
+      continue;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    const evictOnFailure = (): void => {
+      if (decodedEpicTileImages.get(url) === img) {
+        decodedEpicTileImages.delete(url);
+        preloadedEpicTileThemes.delete(theme);
+      }
+    };
+    img.onerror = evictOnFailure;
+    img.src = url;
+    decodedEpicTileImages.set(url, img);
+    if (typeof img.decode === 'function') {
+      void img.decode().catch(evictOnFailure);
+    }
+  }
+}
+
+export function getPreloadedEpicTileCount(): number {
+  return decodedEpicTileImages.size;
+}
+
+export function resetEpicTilePreloadCache(): void {
+  preloadedEpicTileThemes.clear();
+  decodedEpicTileImages.clear();
+}
+
 export function preloadLuxuryPieceSprites(): void {
   if (luxurySpritesPreloaded || typeof window === 'undefined' || typeof Image === 'undefined') {
     return;

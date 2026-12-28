@@ -39,7 +39,7 @@ describe('EpicShieldCard (#186, REQ-UX-018)', () => {
     expect(img).toHaveAttribute('width', '472');
     expect(img).toHaveAttribute('height', '422');
     expect(img).toHaveAttribute('alt', '');
-    expect(img).toHaveAttribute('decoding', 'async');
+    expect(img).toHaveAttribute('decoding', 'sync');
 
     expect(screen.getByText('PHASE 3')).toHaveClass('editorial-shield-card__ribbon-phase');
     expect(screen.getByText('1150–1350')).toHaveClass(

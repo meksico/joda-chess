@@ -642,4 +642,118 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('caches Hub epics and epic-tile WebPs across SPA section switches with zero reloads (#190)', async ({
+    page,
+  }) => {
+    const epicTileRequests: string[] = [];
+    const epicTileResponses: Array<{
+      url: string;
+      status: number;
+      contentType: string;
+      cacheControl: string;
+    }> = [];
+
+    page.on('request', (req) => {
+      if (req.url().includes('/epic-tiles/')) {
+        epicTileRequests.push(req.url());
+      }
+    });
+    page.on('response', (res) => {
+      if (res.url().includes('/epic-tiles/')) {
+        const headers = res.headers();
+        epicTileResponses.push({
+          url: res.url(),
+          status: res.status(),
+          contentType: headers['content-type'] ?? '',
+          cacheControl: headers['cache-control'] ?? '',
+        });
+      }
+    });
+
+    await page.goto('/hub');
+    await expect(page.locator(`#${ANCHORS.hubView}`)).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate((epicsId) => {
+          const container = document.getElementById(epicsId);
+          if (!container) return false;
+          const imgs = Array.from(
+            container.querySelectorAll<HTMLImageElement>('img.editorial-shield-card__art'),
+          );
+          if (imgs.length !== 6) return false;
+          return imgs.every(
+            (img, idx) =>
+              img.getAttribute('src') === `/epic-tiles/forest/phase_${idx + 1}.webp` &&
+              img.complete &&
+              img.naturalWidth === 472 &&
+              img.naturalHeight === 422,
+          );
+        }, ANCHORS.hubEpicsCarousel),
+      )
+      .toBe(true);
+
+    expect(epicTileResponses.length).toBeGreaterThanOrEqual(6);
+    for (const res of epicTileResponses) {
+      expect(res.status, res.url).toBe(200);
+      expect(res.contentType, res.url).toContain('image/webp');
+      expect(res.cacheControl, res.url).toBe(
+        'public, max-age=604800, stale-while-revalidate=86400',
+      );
+    }
+
+    const assertInstantCachedHub = async () => {
+      await expect(page.getByTestId('hub-epics-skeleton')).toHaveCount(0);
+      const state = await page.evaluate((epicsId) => {
+        const container = document.getElementById(epicsId);
+        if (!container) return { count: 0, loaded: false };
+        const imgs = Array.from(
+          container.querySelectorAll<HTMLImageElement>('img.editorial-shield-card__art'),
+        );
+        return {
+          count: imgs.length,
+          loaded: imgs.every(
+            (img, idx) =>
+              img.getAttribute('src') === `/epic-tiles/forest/phase_${idx + 1}.webp` &&
+              img.complete &&
+              img.naturalWidth === 472 &&
+              img.naturalHeight === 422,
+          ),
+        };
+      }, ANCHORS.hubEpicsCarousel);
+      expect(state).toEqual({ count: 6, loaded: true });
+    };
+
+    // Switch /hub -> /roadmap -> /hub via SPA navigation
+    epicTileRequests.length = 0;
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'ROADMAP' })
+      .click();
+    await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
+    await page.getByRole('button', { name: /account menu/i }).click();
+    await page
+      .locator(`#${ANCHORS.accountMenuPopover}`)
+      .getByRole('button', { name: /hub/i })
+      .click();
+    await expect(page).toHaveURL(/\/hub$/);
+    await assertInstantCachedHub();
+    expect(epicTileRequests).toEqual([]);
+
+    // Switch /hub -> /play -> /hub via SPA navigation
+    epicTileRequests.length = 0;
+    await page
+      .locator(`#${ANCHORS.editorialBottomNav}`)
+      .getByRole('button', { name: 'PLAY' })
+      .click();
+    await expect(page).toHaveURL(/\/play/);
+    await page.getByRole('button', { name: /account menu/i }).click();
+    await page
+      .locator(`#${ANCHORS.accountMenuPopover}`)
+      .getByRole('button', { name: /hub/i })
+      .click();
+    await expect(page).toHaveURL(/\/hub$/);
+    await assertInstantCachedHub();
+    expect(epicTileRequests).toEqual([]);
+  });
 });

@@ -137,6 +137,8 @@ describe('JodaChess PWA Shell', () => {
       within(document.getElementById('account-menu-popover')!).getByRole('button', { name: /hub/i }),
     );
     expect(window.location.pathname).toBe('/hub');
+    expect(screen.queryByTestId('hub-epics-skeleton')).toBeNull();
+    expect(document.querySelector('[data-phase-id="phase_1"]')).toBeInTheDocument();
     await user.click(document.getElementById('hub-view__sparring-cta')!);
     expect(window.location.pathname).toBe('/play');
     expect(window.location.search).toBe('?mode=sparring&level=1');
