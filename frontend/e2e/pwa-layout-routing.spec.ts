@@ -301,7 +301,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await streakButton.click();
     await expect(streakDialog).toBeVisible();
-    await page.locator(`#${ANCHORS.hubHeroCard}`).click({ position: { x: 20, y: 20 } });
+    await page.mouse.click(4, 4);
     await expect(streakDialog).toHaveCount(0);
 
     await page.goto('/play?mode=sparring&level=1');
@@ -315,7 +315,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await accountButton.click();
     await expect(accountDialog).toBeVisible();
-    await page.locator(`#${ANCHORS.playArenaBoard}`).click({ position: { x: 20, y: 20 } });
+    await page.mouse.click(4, 4);
     await expect(accountDialog).toHaveCount(0);
 
     await switchMenuLanguage(page, 'uk');
@@ -337,6 +337,40 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(page.getByTestId('hub-skill-index')).toBeVisible();
     const initialSkill = await page.getByTestId('hub-skill-index').textContent();
     expect(Number.isNaN(Number(initialSkill))).toBe(false);
+
+    // SkillIndexClashCard renders valid pieces, shuffles on tap, and honors reduced motion (#176)
+    const pieceNames = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
+    const clashStage = page.getByTestId('hub-clash-stage');
+    await expect(clashStage).toBeVisible();
+    const firstWhite = (await clashStage.getAttribute('data-white-piece')) ?? '';
+    const firstBlack = (await clashStage.getAttribute('data-black-piece')) ?? '';
+    expect(pieceNames).toContain(firstWhite);
+    expect(pieceNames).toContain(firstBlack);
+
+    await page.getByTestId('hub-clash-replay-btn').click();
+    const nextWhite = (await page.getByTestId('hub-clash-stage').getAttribute('data-white-piece')) ?? '';
+    const nextBlack = (await page.getByTestId('hub-clash-stage').getAttribute('data-black-piece')) ?? '';
+    expect(pieceNames).toContain(nextWhite);
+    expect(pieceNames).toContain(nextBlack);
+    expect(nextWhite !== firstWhite || nextBlack !== firstBlack).toBe(true);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedStyles = await page.evaluate(() => {
+      const white = document.querySelector('.editorial-clash-piece--white');
+      const black = document.querySelector('.editorial-clash-piece--black');
+      const bang = document.querySelector('.editorial-clash-bang');
+      return [white, black, bang].map((el) => {
+        if (!el) return null;
+        const st = window.getComputedStyle(el);
+        return { animationName: st.animationName, opacity: st.opacity };
+      });
+    });
+    expect(reducedStyles).toEqual([
+      { animationName: 'none', opacity: '1' },
+      { animationName: 'none', opacity: '1' },
+      { animationName: 'none', opacity: '1' },
+    ]);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     // Seed games and reload to assert accurate W/D/L deltas (tolerant of prior memory state)
     const beforeGames = Number(await page.getByTestId('hub-stat-games').textContent());

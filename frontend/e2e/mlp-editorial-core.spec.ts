@@ -63,6 +63,7 @@ async function runEditorialMatrix(
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route.path);
     await expect(page.locator(`#${route.anchor}`)).toBeVisible();
+    await expect(page.locator(route.chromeSelector).first()).toBeVisible();
     await page.addStyleTag({
       content: '*, *::before, *::after { transition: none !important; }',
     });

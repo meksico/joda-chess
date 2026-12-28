@@ -32,7 +32,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await streakPill.click();
     await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.streakHudCadence}`)).toBeVisible();
-    await page.locator(`#${ANCHORS.hubHeroCard}`).click({ position: { x: 20, y: 20 } });
+    await page.mouse.click(4, 4);
     await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toHaveCount(0);
 
     // Reopen popover and dismiss via Escape

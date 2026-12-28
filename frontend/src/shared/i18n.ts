@@ -988,6 +988,7 @@ export interface CopyDictionary {
     hubSkillIndexLabel: string;
     hubStatusActive: string;
     hubViewRadarCta: string;
+    hubClashReplayAria: string;
     hubStatGames: string;
     hubStatWins: string;
     hubStatDraws: string;
@@ -2419,6 +2420,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubSkillIndexLabel: 'OVERALL SKILL INDEX',
       hubStatusActive: 'ACTIVE',
       hubViewRadarCta: 'VIEW 5D RADAR →',
+      hubClashReplayAria: 'Shuffle chess clash pieces',
       hubStatGames: 'GAMES',
       hubStatWins: 'WINS',
       hubStatDraws: 'DRAWS',
@@ -3858,6 +3860,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubSkillIndexLabel: 'ЗАГАЛЬНИЙ ІНДЕКС НАВИЧОК',
       hubStatusActive: 'АКТИВНИЙ',
       hubViewRadarCta: 'ПЕРЕГЛЯНУТИ 5D-РАДАР →',
+      hubClashReplayAria: 'Змінити фігури зіткнення',
       hubStatGames: 'ПАРТІЇ',
       hubStatWins: 'ПЕРЕМОГИ',
       hubStatDraws: 'НІЧИЇ',

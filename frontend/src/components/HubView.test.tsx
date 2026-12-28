@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_USER_SETTINGS } from '../domain/gamification';
+import { CHESS_PIECE_TYPES, type ClashPiecePair } from '../domain/clashPair';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
 import { COPY } from '../shared/i18n';
@@ -92,6 +93,7 @@ const GAMES: GameSummary[] = [
 function renderHub(options?: {
   lang?: 'en' | 'uk';
   api?: ApiPort;
+  initialClashPair?: ClashPiecePair;
   onOpenPhase?: (phase: string) => void;
   onOpenRoadmap?: () => void;
   onOpenPlay?: () => void;
@@ -128,6 +130,7 @@ function renderHub(options?: {
         user={TEST_USER}
         api={api}
         gamificationSummary={null}
+        initialClashPair={options?.initialClashPair}
         onOpenPhase={onOpenPhase}
         onOpenRoadmap={onOpenRoadmap}
         onOpenPlay={onOpenPlay}
@@ -250,5 +253,28 @@ describe('HubView (#137)', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-phase-id="phase_1"]')).toBeInTheDocument();
     });
+  });
+
+  it('mounts SkillIndexClashCard with valid pieces and shuffles/remounts on tap (#176)', async () => {
+    renderHub({ initialClashPair: { whitePiece: 'knight', blackPiece: 'king' } });
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-phase-id="phase_1"]')).toBeInTheDocument();
+    });
+
+    const firstStage = screen.getByTestId('hub-clash-stage');
+    expect(firstStage).toHaveAttribute('data-white-piece', 'knight');
+    expect(firstStage).toHaveAttribute('data-black-piece', 'king');
+
+    const replayBtn = screen.getByTestId('hub-clash-replay-btn');
+    fireEvent.click(replayBtn);
+
+    const nextStage = screen.getByTestId('hub-clash-stage');
+    expect(nextStage).not.toBe(firstStage);
+    const nextWhite = nextStage.getAttribute('data-white-piece') ?? '';
+    const nextBlack = nextStage.getAttribute('data-black-piece') ?? '';
+    expect(CHESS_PIECE_TYPES).toContain(nextWhite);
+    expect(CHESS_PIECE_TYPES).toContain(nextBlack);
+    expect(nextWhite !== 'knight' || nextBlack !== 'king').toBe(true);
   });
 });
