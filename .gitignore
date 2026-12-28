@@ -26,6 +26,7 @@ frontend/public/engine/
 
 # Local release bundles
 docs/MLP/*.zip
+docs/MLP/epic-tiles/*.png
 
 # OS / IDE
 .DS_Store

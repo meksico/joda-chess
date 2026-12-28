@@ -7,9 +7,9 @@
   "status": "ACTIVE",
   "active_milestone": "v1.3.0",
   "sync_global": true,
-  "total_sp": 421,
-  "completed_sp": 421,
-  "total_stories": 78,
-  "completed_stories": 78,
-  "updated_at": "2026-12-28T11:30:34Z"
+  "total_sp": 428,
+  "completed_sp": 423,
+  "total_stories": 80,
+  "completed_stories": 79,
+  "updated_at": "2026-12-28T14:13:00Z"
 }
