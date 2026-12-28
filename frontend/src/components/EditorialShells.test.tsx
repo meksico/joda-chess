@@ -14,6 +14,7 @@ import {
   EditorialSegmentedToggle,
   EditorialTag,
 } from './EditorialPrimitives';
+import { UiIcon } from './UiIcon';
 
 describe('EditorialPageShell (#152)', () => {
   it('renders scrollable editorial column with topBar, subHeader, bottomBar, and overlays', () => {
@@ -258,6 +259,43 @@ describe('EditorialPrimitives (#152)', () => {
     expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Old' }));
     expect(onGroupChange).toHaveBeenCalledWith('old');
+  });
+
+  it('renders optional decorative icon slot in EditorialSegmentedToggle without polluting accessible names (#178)', () => {
+    const { rerender } = render(
+      <EditorialSegmentedToggle
+        ariaLabel="Settings tabs"
+        value="board"
+        onChange={vi.fn()}
+        options={[
+          { value: 'board', label: 'Board & Play', icon: <UiIcon name="palette" size="sm" /> },
+          { value: 'schedule', label: 'Schedule', icon: <UiIcon name="calendar" size="sm" /> },
+        ]}
+      />,
+    );
+
+    const boardTab = screen.getByRole('tab', { name: 'Board & Play' });
+    const scheduleTab = screen.getByRole('tab', { name: 'Schedule' });
+    expect(boardTab.querySelector('.ui-icon.fi-ts-palette')).not.toBeNull();
+    expect(scheduleTab.querySelector('.ui-icon.fi-ts-calendar')).not.toBeNull();
+
+    rerender(
+      <EditorialSegmentedToggle
+        ariaLabel="Settings groups"
+        roleMode="group"
+        value="board"
+        onChange={vi.fn()}
+        options={[
+          { value: 'board', label: 'Board & Play', icon: <UiIcon name="palette" size="sm" /> },
+          { value: 'schedule', label: 'Schedule', icon: <UiIcon name="calendar" size="sm" /> },
+        ]}
+      />,
+    );
+
+    const boardBtn = screen.getByRole('button', { name: 'Board & Play' });
+    const scheduleBtn = screen.getByRole('button', { name: 'Schedule' });
+    expect(boardBtn.querySelector('.ui-icon.fi-ts-palette')).not.toBeNull();
+    expect(scheduleBtn.querySelector('.ui-icon.fi-ts-calendar')).not.toBeNull();
   });
 
   it('renders EditorialTag with tone modifiers and accessible label', () => {
