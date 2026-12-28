@@ -216,4 +216,44 @@ describe('RoadmapZigzagMap (#138)', () => {
     const tileRule = getRuleBody('.zigzag-tile');
     expect(tileRule).toContain('transform: rotateX(48deg) rotateZ(45deg);');
   });
+
+  it('renders RoadmapTopoBackdrop as the first non-interactive layer inside .roadmap-zigzag-plane (#193)', () => {
+    const modules = [makeModule('mg_1_1_1', 'MG-1.1.1', 1, 'unlocked', 0)];
+    render(
+      <RoadmapZigzagMap
+        modules={modules}
+        selectedModuleId="mg_1_1_1"
+        nextModuleId="mg_1_1_1"
+        phaseKey="phase_1:all"
+        lang="en"
+        t={COPY.en}
+        onSelectModule={vi.fn()}
+      />,
+    );
+
+    const plane = document.querySelector('.roadmap-zigzag-plane');
+    expect(plane).not.toBeNull();
+    const topo = plane?.firstElementChild;
+    expect(topo).toHaveAttribute('data-testid', 'roadmap-topo-backdrop');
+    expect(topo).toHaveAttribute('aria-hidden', 'true');
+    const firstSlot = plane?.querySelector('.zigzag-slot');
+    expect(firstSlot).not.toBeNull();
+    expect(
+      Boolean(
+        topo && firstSlot && (topo.compareDocumentPosition(firstSlot) & Node.DOCUMENT_POSITION_FOLLOWING),
+      ),
+    ).toBe(true);
+
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const topoRuleMatch = css.match(/\.roadmap-zigzag-topo\s*\{([^}]*)\}/);
+    expect(topoRuleMatch, 'Missing .roadmap-zigzag-topo rule').not.toBeNull();
+    const topoRule = topoRuleMatch![1];
+    expect(topoRule).toContain('pointer-events: none;');
+    expect(topoRule).toContain('z-index: 0;');
+    expect(topoRule).toContain('color: var(--roadmap-topo-ink);');
+
+    expect(css).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{\s*\.roadmap-zigzag-topo\s*\{\s*display:\s*none;\s*\}\s*\}/,
+    );
+  });
 });

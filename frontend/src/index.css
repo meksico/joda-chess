@@ -30,6 +30,8 @@
   --epic-ribbon-elo-bg: #B7CEBC;
   --epic-ribbon-elo-ink: #172A1A;
   --epic-ribbon-fold: #1D4223;
+  /* Roadmap Topographic Map Backdrop defaults (Botanical Forest, #193, REQ-UX-019) */
+  --roadmap-topo-ink: #BDD0BF;
   /* Immutable Editorial Geometry Height Tokens (UI_CONTRACT.md, #152) */
   --ed-topbar-h: 52px;
   --ed-control-h: 32px;
@@ -194,6 +196,7 @@
   --epic-ribbon-elo-bg: #2B4B45;
   --epic-ribbon-elo-ink: #F4F1EA;
   --epic-ribbon-fold: #9B7A2C;
+  --roadmap-topo-ink: #33504A;
 }
 
 [data-board-theme="forest"] {
@@ -236,6 +239,7 @@
   --epic-ribbon-elo-bg: #B7CEBC;
   --epic-ribbon-elo-ink: #172A1A;
   --epic-ribbon-fold: #1D4223;
+  --roadmap-topo-ink: #BDD0BF;
 }
 
 [data-board-theme="nordic"] {
@@ -278,6 +282,7 @@
   --epic-ribbon-elo-bg: #BDD4E7;
   --epic-ribbon-elo-ink: #122334;
   --epic-ribbon-fold: #173B5B;
+  --roadmap-topo-ink: #B7CCE0;
 }
 
 [data-board-theme="lavender"] {
@@ -320,6 +325,7 @@
   --epic-ribbon-elo-bg: #D0C3E8;
   --epic-ribbon-elo-ink: #231436;
   --epic-ribbon-fold: #3C1B63;
+  --roadmap-topo-ink: #CAC0E2;
 }
 
 [data-board-theme="walnut"] {
@@ -362,6 +368,7 @@
   --epic-ribbon-elo-bg: #D8C7B4;
   --epic-ribbon-elo-ink: #2B1B12;
   --epic-ribbon-fold: #4B2B15;
+  --roadmap-topo-ink: #D3C5B4;
 }
 
 [data-board-theme="monochrome"] {
@@ -404,6 +411,7 @@
   --epic-ribbon-elo-bg: #D6D6D6;
   --epic-ribbon-elo-ink: #111111;
   --epic-ribbon-fold: #000000;
+  --roadmap-topo-ink: #CFCFCF;
 }
 
 [data-board-theme="ochre"] {
@@ -446,6 +454,7 @@
   --epic-ribbon-elo-bg: #DFCE98;
   --epic-ribbon-elo-ink: #2E2208;
   --epic-ribbon-fold: #543803;
+  --roadmap-topo-ink: #D9CB9B;
 }
 
 [data-board-theme="berry"] {
@@ -488,6 +497,7 @@
   --epic-ribbon-elo-bg: #E0BECB;
   --epic-ribbon-elo-ink: #2D1420;
   --epic-ribbon-fold: #5F1934;
+  --roadmap-topo-ink: #DBBCC8;
 }
 
 [data-board-theme="obsidian"] {
@@ -530,6 +540,7 @@
   --epic-ribbon-elo-bg: #2E3238;
   --epic-ribbon-elo-ink: #F1F3F5;
   --epic-ribbon-fold: #9BA3AE;
+  --roadmap-topo-ink: #363A41;
 }
 
 /* Dark mood surface polarity overrides (sand & obsidian, #100, #105) */
@@ -3484,7 +3495,26 @@ a:focus-visible {
 .roadmap-zigzag-plane {
   position: relative;
   width: 100%;
+  min-height: 100%;
   transform-style: flat;
+}
+
+.roadmap-zigzag-topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  color: var(--roadmap-topo-ink);
+  overflow: hidden;
+}
+
+@media (forced-colors: active) {
+  .roadmap-zigzag-topo {
+    display: none;
+  }
 }
 
 .zigzag-slot {

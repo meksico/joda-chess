@@ -106,3 +106,10 @@ Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action b
 - **3-Layer `<EpicShieldCard />` Anatomy:** Outer `<button class="editorial-shield-card">` keeps no `clip-path` (protects `:focus-visible` ring and `4px` ribbon overhangs). Layers inside: (1) `img.editorial-shield-card__art` (`472/422`, decorative `alt=""`), (2) `.editorial-shield-card__ribbon` (left `--accent`/`--accent-ink` Phase flag, right `--epic-ribbon-elo-bg`/`--epic-ribbon-elo-ink` Elo flag, `4×5px` `--epic-ribbon-fold` triangles), and (3) `.editorial-shield-card__body-frame` > `.editorial-shield-card__inner` (`1.5px` V-bottom shield polygon, 3-line clamped summary, sharp `0px` progress bar).
 - **Reactive Theme Sync & Contrast:** `useBoardTheme()` combines `subscribeBoardStylePreference()` with a `MutationObserver` on `document.documentElement` (`data-board-theme`). All 9 themes define `--epic-ribbon-elo-bg`, `--epic-ribbon-elo-ink`, and `--epic-ribbon-fold` with WCAG AAA (`>= 7.0:1`) contrast on the Elo flag.
 - **Zero-Radius & Reduced Motion:** Every card element keeps `border-radius: 0px`; hover lift disables under `prefers-reduced-motion: reduce`; `HubView` carousel cards stay vibrant without locked dimming or backend/`useHubController.ts` changes.
+
+---
+
+## 9. Seamless 9-Theme Roadmap Topographic Backdrop (`REQ-UX-019`, `v1.5.0`)
+
+- **Vector Pattern & Layering:** `<RoadmapTopoBackdrop />` (`360×360` `<pattern patternUnits="userSpaceOnUse">`, `useId()` scoped) renders as the first child of `.roadmap-zigzag-plane` (`min-height: 100%`) with `pointer-events: none`, `z-index: 0`, `aria-hidden="true"`, and `@media (forced-colors: active)` hidden.
+- **Theme Token & Flat Stacking:** Tinted solely via `currentColor` bound to `--roadmap-topo-ink` across `:root` and all 9 `[data-board-theme="..."]` blocks (`1.40:1–2.00:1` decorative contrast against `--bg`). `.roadmap-zigzag-viewport` / `#roadmap-drawer` `background: var(--bg)` and flat orthographic stacking (`#147`) stay untouched.

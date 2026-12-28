@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
+import { BOARD_THEME_IDS } from '../src/shared/boardThemes';
 import {
   assertEditorialContract,
   assertZeroOverflow,
@@ -377,6 +378,78 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_5$/);
     await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
     await assertZeroOverflow(page, { checkVertical: true });
+  });
+
+  test('renders seamless 9-theme vector topographic backdrop across all 9 themes (#193, REQ-UX-019)', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    const expectedTopoRgb: Record<(typeof BOARD_THEME_IDS)[number], string> = {
+      sand: 'rgb(51, 80, 74)',
+      forest: 'rgb(189, 208, 191)',
+      nordic: 'rgb(183, 204, 224)',
+      lavender: 'rgb(202, 192, 226)',
+      walnut: 'rgb(211, 197, 180)',
+      monochrome: 'rgb(207, 207, 207)',
+      ochre: 'rgb(217, 203, 155)',
+      berry: 'rgb(219, 188, 200)',
+      obsidian: 'rgb(54, 58, 65)',
+    };
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/roadmap?phase=phase_1');
+    const topo = page.getByTestId('roadmap-topo-backdrop');
+    await expect(topo).toBeVisible();
+
+    for (const themeId of BOARD_THEME_IDS) {
+      await page.evaluate((id) => {
+        window.localStorage.setItem('jodachess.boardTheme', id);
+        document.documentElement.dataset.boardTheme = id;
+        document.documentElement.dataset.boardMood =
+          id === 'sand' || id === 'obsidian' ? 'dark' : 'light';
+      }, themeId);
+
+      const metrics = await page.evaluate(() => {
+        const plane = document.querySelector<HTMLElement>('.roadmap-zigzag-plane');
+        const svg = document.querySelector<SVGSVGElement>('[data-testid="roadmap-topo-backdrop"]');
+        if (!plane || !svg) {
+          return null;
+        }
+        const style = window.getComputedStyle(svg);
+        const svgRect = svg.getBoundingClientRect();
+        return {
+          insidePlane: plane.contains(svg),
+          pointerEvents: style.pointerEvents,
+          zIndex: style.zIndex,
+          color: style.color,
+          svgHeight: svgRect.height,
+          planeClientHeight: plane.clientHeight,
+        };
+      });
+
+      expect(metrics, `Missing topo metrics for ${themeId}`).not.toBeNull();
+      expect(metrics!.insidePlane, `insidePlane ${themeId}`).toBe(true);
+      expect(metrics!.pointerEvents, `pointerEvents ${themeId}`).toBe('none');
+      expect(metrics!.zIndex, `zIndex ${themeId}`).toBe('0');
+      expect(metrics!.svgHeight, `svgHeight ${themeId}`).toBeGreaterThanOrEqual(
+        metrics!.planeClientHeight - 1,
+      );
+      expect(metrics!.color, `color ${themeId}`).toBe(expectedTopoRgb[themeId]);
+      await assertZeroOverflow(page, { checkVertical: true });
+    }
+
+    expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
+    expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);
   });
 
   for (const vp of NINE_VIEWPORTS) {
