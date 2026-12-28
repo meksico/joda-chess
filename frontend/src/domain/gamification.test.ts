@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UICON_NAMES } from '../shared/uicons';
 import {
+  BADGE_UICON_MAP,
   buildDemoGamificationSummary,
   buildTimezoneOptions,
   computeBadgeProgressPct,
   detectBrowserTimezone,
   filterAchievements,
   formatEditorialBadgeDescription,
+  getBadgeIconName,
   normalizeIanaTimezone,
   toggleRestDaySelection,
 } from './gamification';
@@ -116,5 +119,22 @@ describe('gamification domain helpers (#46)', () => {
       'en',
     );
     expect(fallbackSanitized).toBe('Finish and earn credit.');
+  });
+
+  it('maps all 32 badge iconKeys to distinct valid UIcons with zero emojis (#179)', () => {
+    const summary = buildDemoGamificationSummary();
+    const validSet = new Set<string>(UICON_NAMES);
+    const emojiRe = /(?:[\u{1F000}-\u{1FFFF}\u{231A}-\u{23FA}\u{2600}-\u{27BF}\u{2B50}-\u{2B55}]|\uFE0F)/u;
+    const mappedNames = new Set<string>();
+
+    expect(Object.keys(BADGE_UICON_MAP)).toHaveLength(32);
+    for (const badge of summary.achievements) {
+      const iconName = getBadgeIconName(badge.iconKey);
+      expect(validSet.has(iconName), `${badge.iconKey} -> ${iconName}`).toBe(true);
+      expect(iconName).not.toMatch(emojiRe);
+      mappedNames.add(iconName);
+    }
+    expect(mappedNames.size).toBe(32);
+    expect(getBadgeIconName('unknown_key_fallback')).toBe('medal');
   });
 });

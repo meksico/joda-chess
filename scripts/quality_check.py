@@ -442,6 +442,51 @@ def _check_editorial_contract_invariant(root: Path) -> list[str]:
     return errors
 
 
+ALLOWED_MONOCHROME_SYMBOLS: frozenset[str] = frozenset("★☆✓✕☰♔♕♖♗♘♙♚♛♜♝♞♟✹")
+
+
+def _is_forbidden_colored_emoji(ch: str) -> bool:
+    """Return True when ch is a colored Unicode emoji or VS16 selector (#179, REQ-UX-017)."""
+    if ch in ALLOWED_MONOCHROME_SYMBOLS:
+        return False
+    cp = ord(ch)
+    return (
+        0x1F000 <= cp <= 0x1FFFF
+        or 0x231A <= cp <= 0x23FA
+        or 0x2600 <= cp <= 0x27BF
+        or 0x2B50 <= cp <= 0x2B55
+        or cp == 0xFE0F
+    )
+
+
+def _check_no_colored_emojis_invariant(root: Path) -> list[str]:
+    """Block colored Unicode emojis in non-test frontend sources and index.html (#179)."""
+    src_dir = root / "frontend" / "src"
+    targets: list[Path] = []
+    if src_dir.is_dir():
+        for ext in ("*.ts", "*.tsx", "*.css"):
+            for path in sorted(src_dir.rglob(ext)):
+                if path.name.endswith(".test.ts") or path.name.endswith(".test.tsx"):
+                    continue
+                targets.append(path)
+    index_html = root / "frontend" / "index.html"
+    if index_html.is_file():
+        targets.append(index_html)
+
+    errors: list[str] = []
+    for target in targets:
+        rel = target.relative_to(root)
+        text = target.read_text(encoding="utf-8")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            for ch in line:
+                if _is_forbidden_colored_emoji(ch):
+                    errors.append(
+                        f"{rel}:{line_no}: forbidden colored emoji "
+                        f"U+{ord(ch):04X} (#179, REQ-UX-017)"
+                    )
+    return errors
+
+
 def _check_semver_parity(root: Path) -> list[str]:
     """Verify SemVer single source of truth across pyproject, init, SRS, and .env.example."""
     errors: list[str] = []
@@ -521,6 +566,7 @@ def run_quality_checks(root: Path) -> list[str]:
     errors.extend(_check_global_theme_shell_invariant(root))
     errors.extend(_check_single_topbar_invariant(root))
     errors.extend(_check_editorial_contract_invariant(root))
+    errors.extend(_check_no_colored_emojis_invariant(root))
     errors.extend(_check_semver_parity(root))
     return errors
 
@@ -538,7 +584,7 @@ def main() -> int:
     print(
         f"QUALITY GATE PASSED: {len(py_files)} Python files checked "
         "(AST, PEP-8 <=100, 100% types, hexagonal bounds, single-board, "
-        "global-theme, single-topbar, editorial-contract, SemVer, secrets)."
+        "global-theme, single-topbar, editorial-contract, no-colored-emojis, SemVer, secrets)."
     )
     return 0
 

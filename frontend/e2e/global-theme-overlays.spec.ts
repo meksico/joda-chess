@@ -51,6 +51,9 @@ function hexToRgbString(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+const COLORED_EMOJI_RE =
+  /(?:[\u{1F000}-\u{1FFFF}\u{231A}-\u{23FA}\u{2600}-\u{2604}\u{2607}-\u{262F}\u{2631}-\u{2653}\u{2660}-\u{2712}\u{2714}\u{2716}-\u{2738}\u{273A}-\u{27BF}\u{2B50}-\u{2B55}]|\uFE0F)/u;
+
 test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => {
   test.beforeEach(async ({ request }) => {
     await resetDevProfilePrefs(request);
@@ -321,17 +324,27 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
     });
 
     // Portrait (375x667) & SE (320x568) overlays: account menu, streak modal, and SettingsModal
-    for (const vp of [
-      { width: 320, height: 568 },
-      { width: 375, height: 667 },
-      { width: 390, height: 844 },
-      { width: 568, height: 320 },
-      { width: 844, height: 390 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(vp);
+    const flaticonRequests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('flaticon.com')) {
+        flaticonRequests.push(req.url());
+      }
+    });
+    for (const vp of NINE_VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/hub');
       const menu = await openAccountMenu(page);
+      await expect(menu.locator('a.editorial-menu-attribution')).toBeVisible();
+      const fontReady = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return document.fonts.check('16px "uicons-thin-straight"');
+      });
+      expect(fontReady, `uicons font loaded at ${vp.width}x${vp.height}`).toBe(true);
+      const menuEmoji = await page.evaluate(
+        (src) => new RegExp(src, 'u').exec(document.body.innerText)?.[0] ?? null,
+        COLORED_EMOJI_RE.source,
+      );
+      expect(menuEmoji, `no emoji in AccountMenu at ${vp.width}x${vp.height}`).toBeNull();
       await assertModalTouchContract(page, `#${ANCHORS.accountMenuPopover}`, {
         label: `AccountMenu ${vp.width}x${vp.height}`,
       });
@@ -357,5 +370,31 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
       await page.keyboard.press('Escape');
       await expect(modal).toHaveCount(0);
     }
+
+    // Verify all 9 themes render Account Menu attribution and clean UIcons across overlays
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/profile/badges');
+    for (const meta of BOARD_THEMES) {
+      await page.evaluate((themeId) => {
+        window.localStorage.setItem('jodachess.boardTheme', themeId);
+        document.documentElement.dataset.boardTheme = themeId;
+        document.documentElement.dataset.boardMood =
+          themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+      }, meta.id);
+      const badgeEmoji = await page.evaluate(
+        (src) => new RegExp(src, 'u').exec(document.body.innerText)?.[0] ?? null,
+        COLORED_EMOJI_RE.source,
+      );
+      expect(badgeEmoji, `no emoji on badges ${meta.id}`).toBeNull();
+      const menu = await openAccountMenu(page);
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.accountMenuPopover}`,
+        hasTopBar: false,
+        label: `AccountMenu ${meta.id}`,
+      });
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+    }
+    expect(flaticonRequests).toEqual([]);
   });
 });

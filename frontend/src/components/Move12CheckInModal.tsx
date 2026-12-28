@@ -11,6 +11,7 @@ import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import { EditorialModal } from './EditorialModal';
 import { EditorialTag } from './EditorialPrimitives';
+import { UiIcon } from './UiIcon';
 
 export type Move12DismissReason = 'dismissed' | 'timeout';
 
@@ -253,9 +254,7 @@ export function Move12CheckInModal({
       <div className="editorial-modal__drag-handle" aria-hidden="true" />
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span aria-hidden="true" className="text-sm">
-            🧭
-          </span>
+          <UiIcon name="compass-alt" size="md" />
           <h2 className="editorial-display editorial-modal__title">{m.modalTitle}</h2>
           <EditorialTag tone="muted" className="editorial-tabular">
             {m.moveBadge(currentMove)}
@@ -271,7 +270,8 @@ export function Move12CheckInModal({
               lowTime ? ' editorial-move12-timer--danger' : ''
             }`}
           >
-            ⏱ {m.countdownLabel(secondsLeft)}
+            <UiIcon name="stopwatch" size="xs" />
+            <span>{m.countdownLabel(secondsLeft)}</span>
           </span>
           <button
             type="button"

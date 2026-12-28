@@ -139,11 +139,30 @@ describe('AppTopBar & global navigation menu (#120)', () => {
       'aria-current',
       'page',
     );
-    expect(m.getByRole('button', { name: /^♟️ Play$/i })).not.toHaveAttribute('aria-current');
+    expect(m.getByRole('button', { name: /^Play$/i })).not.toHaveAttribute('aria-current');
     expect(m.getAllByRole('separator')).toHaveLength(3);
     expect(m.getByText('admin@jodachess.local')).toBeInTheDocument();
 
-    fireEvent.click(m.getByRole('button', { name: /^♟️ Play$/i }));
+    const expectedIcons = [
+      'bank',
+      'chess-pawn',
+      'roadmap',
+      'vault',
+      'notebook',
+      'medal',
+      'settings',
+      'shield',
+    ];
+    for (const iconName of expectedIcons) {
+      expect(menu!.querySelector(`.fi-ts-${iconName}`)).not.toBeNull();
+    }
+    const attribution = m.getByRole('link', { name: 'Uicons by Flaticon' });
+    expect(attribution).toHaveAttribute('href', 'https://www.flaticon.com/uicons');
+    expect(attribution).toHaveAttribute('target', '_blank');
+    expect(attribution).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(attribution).toHaveClass('editorial-menu-attribution');
+
+    fireEvent.click(m.getByRole('button', { name: /^Play$/i }));
     expect(onNavigate).toHaveBeenCalledWith(lastPlayRoute);
     expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
   });
@@ -338,7 +357,7 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     const menu = within(document.getElementById(ANCHORS.accountMenuPopover)!);
     const hubBtn = menu.getByRole('button', { name: /Hub/i });
     expect(hubBtn).toHaveAttribute('aria-current', 'page');
-    expect(menu.getByRole('button', { name: /^♟️ Play$/i })).not.toHaveAttribute('aria-current');
+    expect(menu.getByRole('button', { name: /^Play$/i })).not.toHaveAttribute('aria-current');
     fireEvent.click(hubBtn);
     expect(onNavigate).toHaveBeenCalledWith({ name: 'hub' });
   });

@@ -27,6 +27,7 @@ import {
 } from '../shared/types';
 import { EditorialModal } from './EditorialModal';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
+import { UiIcon } from './UiIcon';
 
 export type SettingsTab = 'board' | 'schedule';
 
@@ -156,7 +157,7 @@ export function SettingsModal({
       dialogClassName="editorial-settings-modal"
       ariaLabel={g.settingsModalAria}
       title={g.settingsModalTitle}
-      titleIcon="⚙️"
+      titleIcon={<UiIcon name="settings" size="md" />}
       closeAriaLabel={g.closeSettingsAria}
       closeDisabled={isSaving}
       wrapBody={false}
@@ -171,11 +172,13 @@ export function SettingsModal({
             {
               value: 'board',
               label: g.settingsTabBoard,
+              icon: <UiIcon name="palette" size="sm" />,
               controlsId: ANCHORS.settingsModalBoardPanel,
             },
             {
               value: 'schedule',
               label: g.settingsTabSchedule,
+              icon: <UiIcon name="calendar" size="sm" />,
               controlsId: ANCHORS.settingsModalSchedulePanel,
             },
           ]}
@@ -334,7 +337,10 @@ export function SettingsModal({
                         selected ? ' editorial-settings-persona-btn--active' : ''
                       }`}
                     >
-                      <span aria-hidden="true">{option === 'academy' ? '🎓' : '🕶️'}</span>
+                      <UiIcon
+                        name={option === 'academy' ? 'graduation-cap' : 'sunglasses'}
+                        size="md"
+                      />
                       <span className="truncate">{t.coachNames[option]}</span>
                     </button>
                   );

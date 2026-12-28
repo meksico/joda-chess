@@ -206,3 +206,42 @@ def test_editorial_contract_guard_enforces_full_screen_parity(tmp_path: Path) ->
     assert any(
         "unexpected screens" in item and "RogueView.tsx" in item for item in extra_errors
     )
+
+
+def test_no_colored_emojis_guard_passes_on_repo() -> None:
+    """Repository contains zero colored Unicode emojis in production frontend files (#179)."""
+    module = _load_quality_check_module()
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    assert module._check_no_colored_emojis_invariant(repo_root) == []
+
+
+def test_no_colored_emojis_guard_flags_emojis_and_allows_monochrome_and_tests(
+    tmp_path: Path,
+) -> None:
+    """Guard flags emojis/VS16 in ts/tsx/css/index.html, skips tests and monochrome glyphs."""
+    module = _load_quality_check_module()
+    comp_dir = tmp_path / "frontend" / "src" / "components"
+    comp_dir.mkdir(parents=True)
+
+    (comp_dir / "Bad.tsx").write_text("export const x = '🔥';\n", encoding="utf-8")
+    (comp_dir / "Shield.ts").write_text("export const s = '🛡️';\n", encoding="utf-8")
+    (comp_dir / "Style.css").write_text("/* ⏱ ⭐ */\n", encoding="utf-8")
+    (tmp_path / "frontend" / "index.html").write_text(
+        "<title>JodaChess ♟️</title>\n", encoding="utf-8"
+    )
+    # Allowed monochrome symbols and test files must pass.
+    (comp_dir / "Ok.tsx").write_text(
+        "export const ok = '★☆✓✕☰♔♕♖♗♘♙♚♛♜♝♞♟✹';\n", encoding="utf-8"
+    )
+    (comp_dir / "Ok.test.tsx").write_text("export const t = '🔥🛡️⏱⭐';\n", encoding="utf-8")
+    (comp_dir / "Ok.test.ts").write_text("export const t = '🔥';\n", encoding="utf-8")
+
+    errors: list[str] = module._check_no_colored_emojis_invariant(tmp_path)
+    assert any("Bad.tsx:1:" in item and "U+1F525" in item for item in errors)
+    assert any("Shield.ts:1:" in item and "U+1F6E1" in item for item in errors)
+    assert any("Shield.ts:1:" in item and "U+FE0F" in item for item in errors)
+    assert any("Style.css:1:" in item and "U+23F1" in item for item in errors)
+    assert any("Style.css:1:" in item and "U+2B50" in item for item in errors)
+    assert any("index.html:1:" in item and "U+FE0F" in item for item in errors)
+    assert not any("Ok.tsx" in item for item in errors)
+    assert not any("Ok.test." in item for item in errors)

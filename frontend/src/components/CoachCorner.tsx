@@ -21,6 +21,7 @@ import type { GameFeedEntry, GameState } from '../state/gameStore';
 import { EditorialModal } from './EditorialModal';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
+import { UiIcon, type UIconName } from './UiIcon';
 
 const REACTION_ORDER: readonly FeedbackReaction[] = [
   'helpful',
@@ -30,12 +31,12 @@ const REACTION_ORDER: readonly FeedbackReaction[] = [
   'confusing',
 ];
 
-const REACTION_ICONS: Record<FeedbackReaction, string> = {
-  helpful: '👍',
-  simpler: '✨',
-  arrows: '🎯',
-  harder: '🔥',
-  confusing: '❓',
+const REACTION_ICON_NAMES: Record<FeedbackReaction, UIconName> = {
+  helpful: 'social-network',
+  simpler: 'sparkles',
+  arrows: 'bullseye-arrow',
+  harder: 'flame',
+  confusing: 'question',
 };
 
 const SECONDARY_REACTIONS: readonly FeedbackReaction[] = [
@@ -166,11 +167,11 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
             }
             onReact(card, 'helpful');
           }}
-          className={`min-h-[22px] select-none touch-manipulation rounded-l-full border-r-0 px-2 py-0.5 text-[11px] leading-tight font-semibold ${
+          className={`inline-flex min-h-[22px] select-none touch-manipulation items-center justify-center rounded-l-full border-r-0 px-2 py-0.5 text-[11px] leading-tight font-semibold ${
             helpfulActive ? 'arena-chip--active' : 'arena-chip'
           }`}
         >
-          {REACTION_ICONS.helpful}
+          <UiIcon name={REACTION_ICON_NAMES.helpful} size="xs" />
         </button>
         <button
           type="button"
@@ -203,9 +204,9 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
             aria-label={t.reactionAriaLabels[reaction]}
             title={t.reactionLabels[reaction]}
             onClick={() => onReact(card, reaction)}
-            className="arena-chip--active min-h-[22px] rounded-full px-1.5 py-0.5 text-[10px] leading-tight font-semibold"
+            className="arena-chip--active inline-flex min-h-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] leading-tight font-semibold"
           >
-            {REACTION_ICONS[reaction]}
+            <UiIcon name={REACTION_ICON_NAMES[reaction]} size="xs" />
           </button>
         ),
       )}
@@ -236,7 +237,8 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
                 }}
                 className={`editorial-reaction-btn ${active ? 'arena-btn--primary' : 'arena-btn'}`}
               >
-                {t.reactionLabels[reaction]}
+                <UiIcon name={REACTION_ICON_NAMES[reaction]} size="md" />
+                <span>{t.reactionLabels[reaction]}</span>
               </button>
             );
           })}

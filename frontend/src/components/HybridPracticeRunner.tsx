@@ -79,6 +79,7 @@ import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaSh
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
+import { UiIcon, type UIconName } from './UiIcon';
 
 export interface HybridPracticeRunnerProps {
   t: CopyDictionary;
@@ -1687,7 +1688,10 @@ export function HybridPracticeRunner({
               data-testid="wp542-clock-economy-banner"
               className="editorial-drill-banner editorial-drill-banner--info editorial-tabular m-0 font-semibold"
             >
-              {t.woodpecker.transfer542Banner(`+${formatClock(bankedClockSec)}`)}
+              <span className="editorial-drill-banner__row">
+                <UiIcon name="stopwatch" size="xs" />
+                <span>{t.woodpecker.transfer542Banner(`+${formatClock(bankedClockSec)}`)}</span>
+              </span>
             </p>
           )}
 
@@ -1696,7 +1700,10 @@ export function HybridPracticeRunner({
               data-testid="wp544-conversion-sprint-banner"
               className="editorial-drill-banner editorial-drill-banner--success m-0 font-semibold"
             >
-              {t.woodpecker.transfer544Banner}
+              <span className="editorial-drill-banner__row">
+                <UiIcon name="two-swords" size="xs" />
+                <span>{t.woodpecker.transfer544Banner}</span>
+              </span>
             </p>
           )}
 
@@ -1711,7 +1718,11 @@ export function HybridPracticeRunner({
               } else if (isCurrent) {
                 pillClass += ' editorial-drill-pill--active';
               }
-              const kindGlyph = rec.isHoldDraw ? '🛡' : rec.kind === 'sparring' ? '⚔' : '🧩';
+              const kindIcon: UIconName = rec.isHoldDraw
+                ? 'shield'
+                : rec.kind === 'sparring'
+                  ? 'two-swords'
+                  : 'puzzle-piece';
               return (
                 <span
                   key={rec.exerciseId}
@@ -1719,7 +1730,7 @@ export function HybridPracticeRunner({
                   data-hybrid-kind={rec.kind}
                   className={pillClass}
                 >
-                  <span aria-hidden="true">{kindGlyph}</span> #{idx + 1}
+                  <UiIcon name={kindIcon} size="xs" /> #{idx + 1}
                   {rec.status === 'solved'
                     ? ' ✓'
                     : rec.status === 'failed' || rec.status === 'timed_out'

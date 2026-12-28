@@ -173,7 +173,7 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
     const hintCard = page.locator('[data-coach-kind="hint"]').first();
     await expect(hintCard).toBeVisible();
 
-    // Quick-tap 👍 toggles Helpful immediately
+    // Quick-tap helpful icon toggles Helpful immediately
     const helpfulResPromise = page.waitForResponse(
       (res) => res.url().includes('/api/feedback/reaction') && res.request().method() === 'POST',
     );

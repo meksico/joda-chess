@@ -34,6 +34,9 @@ describe('SettingsModal (2-tab layout)', () => {
     const scheduleTab = screen.getByRole('tab', { name: COPY.en.gamification.settingsTabSchedule });
     expect(boardTab).toHaveAttribute('aria-selected', 'true');
     expect(scheduleTab).toHaveAttribute('aria-selected', 'false');
+    expect(boardTab.querySelector('.fi-ts-palette')).not.toBeNull();
+    expect(scheduleTab.querySelector('.fi-ts-calendar')).not.toBeNull();
+    expect(screen.getByRole('dialog').querySelector('.fi-ts-settings')).not.toBeNull();
 
     expect(screen.getByRole('tabpanel', { name: COPY.en.gamification.settingsTabBoard })).toBeInTheDocument();
     expect(screen.getByText(COPY.en.gamification.settingsVisualAidsZeroHintNote)).toBeInTheDocument();
@@ -43,7 +46,10 @@ describe('SettingsModal (2-tab layout)', () => {
     await user.click(soundToggle);
     expect(onToggleVisualAid).toHaveBeenCalledWith('sound');
 
+    const academyBtn = screen.getByRole('button', { name: /Academy Coach/i });
     const hustlerBtn = screen.getByRole('button', { name: /Park Hustler/i });
+    expect(academyBtn.querySelector('.fi-ts-graduation-cap')).not.toBeNull();
+    expect(hustlerBtn.querySelector('.fi-ts-sunglasses')).not.toBeNull();
     expect(hustlerBtn).toHaveAttribute('aria-pressed', 'false');
     await user.click(hustlerBtn);
     expect(onSelectPersona).toHaveBeenCalledWith('hustler');

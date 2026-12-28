@@ -4,6 +4,7 @@ import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { GamificationSummaryResponse } from '../shared/types';
 import { EditorialModal } from './EditorialModal';
+import { UiIcon } from './UiIcon';
 
 export interface StreakHudPillProps {
   t: CopyDictionary;
@@ -87,7 +88,7 @@ export function StreakHudPill({
             : `inline-flex min-h-[26px] md:min-h-[30px] shrink-0 items-center gap-1 rounded-full px-1.5 sm:px-2 text-[10px] font-bold transition-colors ${pillAccentClass}`
         }
       >
-        <span aria-hidden="true">🔥</span>
+        <UiIcon name="flame" size="sm" />
         <span>{streak}</span>
         {isEditorial ? (
           <span aria-hidden="true" className="editorial-streak-pill__divider">
@@ -98,7 +99,7 @@ export function StreakHudPill({
             ·
           </span>
         )}
-        <span aria-hidden="true">🛡️</span>
+        <UiIcon name="shield" size="sm" />
         <span>{shields}</span>
       </button>
 
@@ -107,7 +108,7 @@ export function StreakHudPill({
         onClose={closePopover}
         dialogId={ANCHORS.streakHudPopover}
         title={g.streakPopoverTitle}
-        titleIcon="🔥"
+        titleIcon={<UiIcon name="flame" size="md" />}
         ariaLabel={g.streakPopoverTitle}
         closeAriaLabel={g.closeStreakPopoverAria}
         triggerRef={triggerRef}
@@ -132,7 +133,8 @@ export function StreakHudPill({
               }}
               className="arena-btn editorial-modal__footer-btn"
             >
-              ⚙️ {g.openSettingsBtn}
+              <UiIcon name="settings" size="sm" />
+              <span>{g.openSettingsBtn}</span>
             </button>
           </>
         }

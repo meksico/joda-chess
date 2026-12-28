@@ -1195,11 +1195,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     reactionBarAria: 'Coach comment feedback',
     reactionLabels: {
-      helpful: '👍 Helpful',
-      simpler: '✨ Simpler',
-      arrows: '🎯 Show arrows',
-      harder: '🔥 Harder',
-      confusing: '❓ Confusing',
+      helpful: 'Helpful',
+      simpler: 'Simpler',
+      arrows: 'Show arrows',
+      harder: 'Harder',
+      confusing: 'Confusing',
     },
     reactionAriaLabels: {
       helpful: 'Helpful',
@@ -1850,8 +1850,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       cadenceWeeksLabel: (weeks) => `${weeks}w rhythm streak`,
       openBadgesBtn: (unlocked, total) => `Badges (${unlocked}/${total}) →`,
       openSettingsBtn: 'Schedule',
-      navBadges: '🏅 Trophy Cabinet',
-      navSettings: '⚙️ Settings',
+      navBadges: 'Trophy Cabinet',
+      navSettings: 'Settings',
       fatigueWarningTitle: '60-Min Focus Check',
       fatigueWarningBody: (minutes, cap) =>
         `${minutes}m logged today. Take a short breather — daily credit pauses at ${cap}m to prevent burnout.`,
@@ -1863,8 +1863,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       settingsModalTitle: 'Settings',
       settingsModalAria: 'App and training settings',
       settingsTabsAria: 'Settings categories',
-      settingsTabBoard: '🎨 Board & Play',
-      settingsTabSchedule: '📅 Schedule',
+      settingsTabBoard: 'Board & Play',
+      settingsTabSchedule: 'Schedule',
       settingsVisualAidsTitle: 'Visual Aids & Sound',
       settingsVisualAidsZeroHintNote:
         'Visual hints are disabled automatically during exams and diagnostic tests; sound always stays active.',
@@ -2002,9 +2002,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       launchOutliers533Btn: 'Launch WP-5.3.3 >15s Blitz →',
       cardBottleneck522Chip: (count) => `Queue: ${count}`,
       cardBottleneck533Chip: (count) => `>15s: ${count}`,
-      cardRapidAuditChip: (done, target) => `⏱ ${done}/${target}`,
+      cardRapidAuditChip: (done, target) => `${done}/${target}`,
       cardSingleDayVerifiedChip: '✓ C6/7 >=85%',
-      cardSingleDayLockedChip: '🔒 C6/7 >=85%',
+      cardSingleDayLockedChip: 'C6/7 >=85%',
       openPracticeBtn: 'Open Practice →',
       previewPracticeBtn: 'Preview Practice →',
       arenaAria: 'Phase 5 Woodpecker compression sprint arena',
@@ -2058,9 +2058,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       transfer546VerifyCycleBtn: 'Verify Cycle 6/7 →',
       transfer546BossClockLabel: (formatted) => `Boss ${formatted}`,
       transfer542Banner: (bankedText) =>
-        `⏱ Clock Economy · 3:00 per middlegame segment · Banked ${bankedText} · >=80% (8/10)`,
+        `Clock Economy · 3:00 per middlegame segment · Banked ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
-        '⚔ Lv 7 (~1650) Conversion Sprint · Convert 5/6 (>=83.3%) cleanly under 5:00 clock · 0 hints',
+        'Lv 7 (~1650) Conversion Sprint · Convert 5/6 (>=83.3%) cleanly under 5:00 clock · 0 hints',
       transfer545BannerTitle: '8-Game Rapid Speed-vs-Calculation Audit',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
         `Rapid: ${rapidCount}/${target} · Self-Reviews: ${reviewCount}/${target}`,
@@ -2351,7 +2351,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       },
     },
     diary: {
-      navDiary: '📓 Annotated Diary',
+      navDiary: 'Annotated Diary',
       viewAria: 'Annotated Rapid Game Diary',
       title: 'Annotated Game Diary',
       subtitle: (total) => `${total} annotated`,
@@ -2634,11 +2634,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     reactionBarAria: 'Відгук на коментар тренера',
     reactionLabels: {
-      helpful: '👍 Корисно',
-      simpler: '✨ Простіше',
-      arrows: '🎯 Стрілки',
-      harder: '🔥 Складніше',
-      confusing: '❓ Незрозуміло',
+      helpful: 'Корисно',
+      simpler: 'Простіше',
+      arrows: 'Стрілки',
+      harder: 'Складніше',
+      confusing: 'Незрозуміло',
     },
     reactionAriaLabels: {
       helpful: 'Корисно',
@@ -3289,8 +3289,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       cadenceWeeksLabel: (weeks) => `${weeks} тиж. у ритмі`,
       openBadgesBtn: (unlocked, total) => `Відзнаки (${unlocked}/${total}) →`,
       openSettingsBtn: 'Розклад',
-      navBadges: '🏅 Кабінет відзнак',
-      navSettings: '⚙️ Налаштування',
+      navBadges: 'Кабінет відзнак',
+      navSettings: 'Налаштування',
       fatigueWarningTitle: 'Перевірка фокусу (60 хв)',
       fatigueWarningBody: (minutes, cap) =>
         `Сьогодні вже ${minutes} хв тренувань. Зробіть паузу — денний ліміт заліку настає на ${cap} хв.`,
@@ -3302,8 +3302,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       settingsModalTitle: 'Налаштування',
       settingsModalAria: 'Налаштування додатку і графіка тренувань',
       settingsTabsAria: 'Категорії налаштувань',
-      settingsTabBoard: '🎨 Дошка та гра',
-      settingsTabSchedule: '📅 Графік',
+      settingsTabBoard: 'Дошка та гра',
+      settingsTabSchedule: 'Графік',
       settingsVisualAidsTitle: 'Підказки та звук',
       settingsVisualAidsZeroHintNote:
         'Візуальні підказки автоматично вимкнені під час іспитів і діагностики; звук працює завжди.',
@@ -3441,9 +3441,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       launchOutliers533Btn: 'Запустити WP-5.3.3 Бліц >15с →',
       cardBottleneck522Chip: (count) => `Черга: ${count}`,
       cardBottleneck533Chip: (count) => `>15с: ${count}`,
-      cardRapidAuditChip: (done, target) => `⏱ ${done}/${target}`,
+      cardRapidAuditChip: (done, target) => `${done}/${target}`,
       cardSingleDayVerifiedChip: '✓ Ц6/7 >=85%',
-      cardSingleDayLockedChip: '🔒 Ц6/7 >=85%',
+      cardSingleDayLockedChip: 'Ц6/7 >=85%',
       openPracticeBtn: 'Відкрити практику →',
       previewPracticeBtn: 'Огляд практики →',
       arenaAria: 'Арена стиснення методу Вудпекера (Етап 5)',
@@ -3497,9 +3497,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       transfer546VerifyCycleBtn: 'Підтвердити Цикл 6/7 →',
       transfer546BossClockLabel: (formatted) => `Бос ${formatted}`,
       transfer542Banner: (bankedText) =>
-        `⏱ Економія часу · 3:00 на сегмент · Заощаджено ${bankedText} · >=80% (8/10)`,
+        `Економія часу · 3:00 на сегмент · Заощаджено ${bankedText} · >=80% (8/10)`,
       transfer544Banner:
-        '⚔ Спаринг Lv 7 (~1650) · Реалізуйте 5/6 (>=83.3%) під таймером 5:00 · 0 підказок',
+        'Спаринг Lv 7 (~1650) · Реалізуйте 5/6 (>=83.3%) під таймером 5:00 · 0 підказок',
       transfer545BannerTitle: 'Аудит швидкості й розрахунку (8 рапід-партій)',
       transfer545ProgressLine: (rapidCount, reviewCount, target) =>
         `Рапід: ${rapidCount}/${target} · Самоаналіз: ${reviewCount}/${target}`,
@@ -3791,7 +3791,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       },
     },
     diary: {
-      navDiary: '📓 Щоденник партій',
+      navDiary: 'Щоденник партій',
       viewAria: 'Щоденник анотованих рапід-партій',
       title: 'Щоденник партій',
       subtitle: (total) => `${total} анотованих`,
