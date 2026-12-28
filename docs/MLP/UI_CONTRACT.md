@@ -97,3 +97,12 @@ Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action b
 - **Size Scale:** `xs` (`11px`), `sm` (`13px`), `md` (`15px`), `lg` (`18px`). Trophy Cabinet badge cards render 32 distinct `fi-ts-*` glyphs inside `.editorial-badge-icon-box` (`18px`).
 - **Attribution Link:** `#account-menu-popover` footer includes `a.editorial-menu-attribution` (`Uicons by Flaticon` -> `https://www.flaticon.com/uicons`) with `min-height: var(--ed-touch-min)` (`44px`, `40px` compact landscape) passing `assertModalTouchContract()`.
 - **Static Anti-Emoji Gate:** `_check_no_colored_emojis_invariant()` in `scripts/quality_check.py` bans colored Unicode emojis and `U+FE0F` across non-test `frontend/src/**/*.{ts,tsx,css}` and `frontend/index.html` (preserving allowed monochrome typographic/chess symbols `★☆✓✕☰♔♕♖♗♘♙♚♛♜♝♞♟✹`).
+
+---
+
+## 8. Illustrated 9-Theme Curriculum Epic Tiles (`REQ-UX-018`, `v1.4.0`)
+
+- **54 Crest Assets:** `frontend/public/epic-tiles/<theme>/phase_<1..6>.webp` (`472×422` RGBA WebP, `1,899.8 KB` total, flat horizontal bottom cut). Raw source PNGs stay local and gitignored via `docs/MLP/epic-tiles/*.png`.
+- **3-Layer `<EpicShieldCard />` Anatomy:** Outer `<button class="editorial-shield-card">` keeps no `clip-path` (protects `:focus-visible` ring and `4px` ribbon overhangs). Layers inside: (1) `img.editorial-shield-card__art` (`472/422`, decorative `alt=""`), (2) `.editorial-shield-card__ribbon` (left `--accent`/`--accent-ink` Phase flag, right `--epic-ribbon-elo-bg`/`--epic-ribbon-elo-ink` Elo flag, `4×5px` `--epic-ribbon-fold` triangles), and (3) `.editorial-shield-card__body-frame` > `.editorial-shield-card__inner` (`1.5px` V-bottom shield polygon, 3-line clamped summary, sharp `0px` progress bar).
+- **Reactive Theme Sync & Contrast:** `useBoardTheme()` combines `subscribeBoardStylePreference()` with a `MutationObserver` on `document.documentElement` (`data-board-theme`). All 9 themes define `--epic-ribbon-elo-bg`, `--epic-ribbon-elo-ink`, and `--epic-ribbon-fold` with WCAG AAA (`>= 7.0:1`) contrast on the Elo flag.
+- **Zero-Radius & Reduced Motion:** Every card element keeps `border-radius: 0px`; hover lift disables under `prefers-reduced-motion: reduce`; `HubView` carousel cards stay vibrant without locked dimming or backend/`useHubController.ts` changes.

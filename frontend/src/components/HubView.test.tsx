@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_USER_SETTINGS } from '../domain/gamification';
 import { CHESS_PIECE_TYPES, type ClashPiecePair } from '../domain/clashPair';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
+import { saveBoardStylePreference } from '../shared/boardThemes';
 import { COPY } from '../shared/i18n';
 import type { CurriculumPhasesResponse, GameSummary, UserSession } from '../shared/types';
 import { AppChromeProvider } from './AppTopBar';
@@ -141,6 +142,13 @@ function renderHub(options?: {
   return { onOpenPhase, onOpenRoadmap, onOpenPlay, api };
 }
 
+afterEach(() => {
+  window.localStorage.clear();
+  delete document.documentElement.dataset.boardTheme;
+  delete document.documentElement.dataset.boardFrame;
+  delete document.documentElement.dataset.boardMood;
+});
+
 describe('HubView (#137)', () => {
   it('renders empty-state safely before the first game and opens/dismisses the 5D Radar modal', async () => {
     renderHub();
@@ -276,5 +284,52 @@ describe('HubView (#137)', () => {
     expect(CHESS_PIECE_TYPES).toContain(nextWhite);
     expect(CHESS_PIECE_TYPES).toContain(nextBlack);
     expect(nextWhite !== 'knight' || nextBlack !== 'king').toBe(true);
+  });
+
+  it('renders 6 illustrated epic crest WebPs and switches all 6 reactively with board theme (#186)', async () => {
+    renderHub();
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-phase-id="phase_6"]')).toBeInTheDocument();
+    });
+
+    const getCardSnapshot = () =>
+      [1, 2, 3, 4, 5, 6].map((order) => {
+        const card = document.querySelector<HTMLButtonElement>(`[data-phase-id="phase_${order}"]`);
+        const img = card?.querySelector<HTMLImageElement>('img.editorial-shield-card__art');
+        return {
+          theme: card?.getAttribute('data-epic-theme'),
+          src: img?.getAttribute('src'),
+        };
+      });
+
+    expect(getCardSnapshot()).toEqual(
+      [1, 2, 3, 4, 5, 6].map((order) => ({
+        theme: 'forest',
+        src: `/epic-tiles/forest/phase_${order}.webp`,
+      })),
+    );
+
+    act(() => {
+      saveBoardStylePreference({ theme: 'sand' });
+    });
+    expect(getCardSnapshot()).toEqual(
+      [1, 2, 3, 4, 5, 6].map((order) => ({
+        theme: 'sand',
+        src: `/epic-tiles/sand/phase_${order}.webp`,
+      })),
+    );
+
+    act(() => {
+      document.documentElement.dataset.boardTheme = 'obsidian';
+    });
+    await waitFor(() => {
+      expect(getCardSnapshot()).toEqual(
+        [1, 2, 3, 4, 5, 6].map((order) => ({
+          theme: 'obsidian',
+          src: `/epic-tiles/obsidian/phase_${order}.webp`,
+        })),
+      );
+    });
   });
 });

@@ -2,46 +2,45 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`2/7 SP` · In Progress) — **`433 SP` cumulative** (`428 SP` Done, `5 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) — **`433 SP` cumulative** (`433 SP` Done, `0 SP` Remaining)
 
 ---
 
 <!-- WBS-SUMMARY-CARD:START -->
 ## 0. Project Executive Summary Card
 
-> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.3.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 14:13 UTC`
+> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.4.0`  
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 14:35 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `98.8%` (`423 / 428 SP` · `79/80` stories) | **Value Delivery Ratio (`VDR`)** | `78.2%` | `GREEN` |
-| **Active Speed** | `26.8 min/SP` (`2.24 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.45/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
-| **Total Spend (TCO)** | `621.73M` tok (`35.36M/580.79M/5.59M`) · `~$201.38` · Cache `94.3%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~2.2h · ~$2.40 | **Calibration Source** | `Local (80 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`428 / 428 SP` · `80/80` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
+| **Active Speed** | `26.5 min/SP` (`2.26 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.45/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
+| **Total Spend (TCO)** | `626.98M` tok (`35.92M/585.41M/5.65M`) · `~$202.81` · Cache `94.2%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `281.72M` | `~$81.61` | `40.5%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `188.74M` | `~$75.98` | `37.7%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `92.85M` | `~$23.52` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `58.42M` | `~$20.27` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`621.73M`** | **`~$201.38`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `284.69M` | `~$82.50` | `40.7%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `190.02M` | `~$76.30` | `37.6%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `93.14M` | `~$23.54` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `59.13M` | `~$20.46` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`626.98M`** | **`~$202.81`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** Story [`#186`](https://github.com/meksico/joda-chess/issues/186) (`5 SP`, `P1`, `READY` — Parent Feature [`#184`](https://github.com/meksico/joda-chess/issues/184), Milestone `v1.4.0` — Illustrated 9-Theme `<EpicShieldCard />` on `HubView`, `REQ-UX-018`).
+1. **Active Target:** None (`v1.4.0` Complete — `433/433 SP` Done; Feature [`#184`](https://github.com/meksico/joda-chess/issues/184) and Stories `#185`–`#186` shipped in `1.4.0`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - Pick the first `READY` story below (no user re-explanation needed — every issue embeds live PNGs, IA mockups, Anti-Drift rules & acceptance criteria).
-   - Read [`docs/MLP/epic-tiles/HANDOFF.md`](./docs/MLP/epic-tiles/HANDOFF.md), [`docs/MLP/epic-tiles/design-reference-forest.jpg`](./docs/MLP/epic-tiles/design-reference-forest.jpg), [`docs/MLP/UI_CONTRACT.md`](./docs/MLP/UI_CONTRACT.md) *(live CSS + 3D `ChessBoard.tsx` always override AI mockups)*, and `gh issue view 186`.
-   - Run `wbs_token_meter.py start --issue 186 --conversation <CONV_ID>`, move label to `status:in-progress`, implement with 0 backend/logic changes, pass all gates, bump SemVer `1.3.0 → 1.4.0`, merge PR, advance Active Target, and mark `status:done`.
-   - All `v1.0.0` stories (`#152`–`#160`), `v1.1.0` stories (`#172`–`#173`), `v1.2.0` story (`#176`), `v1.3.0` stories (`#178`–`#179`), and `v1.4.0` Story 1 (`#185`) are complete.
+   - All planned stories through `v1.4.0` (`#185`–`#186`), `v1.3.0` (`#178`–`#179`), `v1.2.0` (`#176`), `v1.1.0` (`#172`–`#173`), and `v1.0.0` (`#152`–`#160`) are complete.
+   - Next step: optionally deploy `v1.4.0` to Cloud Run (explicit human confirmation required) or scope the next feature/milestone in GitHub Issues.
 3. **Ready Queue:**
-   - [`#186`](https://github.com/meksico/joda-chess/issues/186) — Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9×9 E2E Audit in `HubView` (`5 SP`, `P1`, `READY` — Parent Feature `#184`, `docs/MLP/epic-tiles/HANDOFF.md`, `design-reference-forest.jpg`, `REQ-UX-018`, SemVer `1.4.0`)
-4. **Completed Queue (`v1.4.0` In Progress `2/7 SP` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - *(Empty — all planned stories through `v1.4.0` complete.)*
+4. **Completed Queue (`v1.4.0` Complete `7/7 SP` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#186`](https://github.com/meksico/joda-chess/issues/186) — Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9×9 E2E Audit in `HubView` (`5 SP`, `P1`, `DONE` — Parent Feature `#184`, `REQ-UX-018`, shipped `1.4.0`)
    - [`#185`](https://github.com/meksico/joda-chess/issues/185) — Slice 54 Transparent 9-Theme Epic Crest WebP Assets (`472×422`, `1,899.8 KB`), Design Reference & Cold-Start Handoff Package (`2 SP`, `P1`, `DONE` — Parent Feature `#184`, `v1.4.0`)
    - [`#179`](https://github.com/meksico/joda-chess/issues/179) — Migrate All Colored Emojis (Nav, Overlays, Arenas & All 32 Trophy Badges) to `<UiIcon />`, Add `44px` Flaticon Attribution, Anti-Emoji Gate & 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `1.3.0`)
    - [`#178`](https://github.com/meksico/joda-chess/issues/178) — Bundle Self-Hosted Flaticon UIcons `4.0.0` Thin Straight Asset, Build Typed `<UiIcon />` Primitive, CSS Alignment & Segmented Toggle Icon Slot (`3 SP`, `P1`, `DONE` — shipped `1.2.1`)
@@ -62,7 +61,8 @@
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
-3. **Last Completed (`DONE` — `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+3. **Last Completed (`DONE` — `7/7 SP` in `v1.4.0` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#186`](https://github.com/meksico/joda-chess/issues/186) — **Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9×9 E2E Audit in `HubView`** (`5 SP`, `P1`, Feature `#184` DONE, `v1.4.0` — shipped `1.4.0`)
    - [`#169`](https://github.com/meksico/joda-chess/issues/169) — **[BUG] Portrait lesson board side gaps and clipped bottom-right action button text** (`2 SP`, `P1`, `v1.0.1` — fixed in `v1.0.1`)
    - [`#160`](https://github.com/meksico/joda-chess/issues/160) — **Full 16-Screen × 9-Viewport × 9-Theme Editorial Geometry Audit, Fresh Lookbook Refresh & `v1.0.0` GA Release** (`3 SP`, `P1`, Feature `#157` DONE, Epic `#150` DONE, `v1.0.0` — shipped `v1.0.0`)
    - [`#159`](https://github.com/meksico/joda-chess/issues/159) — **Profile & Admin Pages Editorial Rollout (`BadgeCabinetView`, `AnnotatedDiaryView`, `AdminFeedbackShell` — Screens `14, 15, 16`)** (`5 SP`, `P1`, Feature `#157`, Epic `#150`, `v1.0.0` — shipped `v0.12.5`, **`16/16` locked**)
@@ -118,7 +118,7 @@
 | `v1.1.0` | Unified Backdrop Modals & Finger-Friendly Touch Ergonomics (`REQ-UX-015`) | All 11 popups/popovers/drawers unified on `EditorialModal` backdrop with `44px`/`40px` touch targets & `8–10px` gaps | 8 | 8 |
 | `v1.2.0` | Dynamic Geometric `SkillIndexClashCard` Hub Hero (`REQ-UX-016`) | 6 flat geometric chess pieces (36 matchups), tap-to-shuffle clash animation, reduced-motion pose & 9-theme `--clash-*` tokens | 3 | 3 |
 | `v1.3.0` | Self-Hosted Flaticon UIcons `4.0.0` Thin Straight (`REQ-UX-017`) | Offline UIcons `4.0.0` (`fi-ts-*`), `<UiIcon />`, full emoji & 32-badge migration, `44px` attribution, anti-emoji gate & 9×9 audit | 8 | 8 |
-| `v1.4.0` | Illustrated 9-Theme Curriculum Epic Tiles (`REQ-UX-018`) | 54 transparent `472×422` WebP crests, split chevron ribbon `<EpicShieldCard />`, `useBoardTheme()`, WCAG AAA tokens & 9×9 Hub E2E audit | 7 | 2 |
+| `v1.4.0` | Illustrated 9-Theme Curriculum Epic Tiles (`REQ-UX-018`) | 54 transparent `472×422` WebP crests, split chevron ribbon `<EpicShieldCard />`, `useBoardTheme()`, WCAG AAA tokens & 9×9 Hub E2E audit | 7 | 7 |
 
 ---
 
@@ -257,9 +257,9 @@
 | [`#177`](https://github.com/meksico/joda-chess/issues/177) | **[FEAT] Replace All Colored Emojis with Self-Hosted Flaticon UIcons 4.0.0 (Thin Straight fi-ts-*) Across JodaChess (REQ-UX-017)** | Feature | P1 - High | Σ 8 | DONE | — | v1.3.0 |
 | [`#178`](https://github.com/meksico/joda-chess/issues/178) | Bundle Self-Hosted Flaticon UIcons 4.0.0 Thin Straight Asset, Build Typed `<UiIcon />` Primitive, CSS Alignment & Segmented Toggle Icon Slot *(Parent: #177)* | Story | P1 - High | 3 | DONE | — | v1.3.0 |
 | [`#179`](https://github.com/meksico/joda-chess/issues/179) | Migrate All Colored Emojis (Nav, Overlays, Arenas & All 32 Trophy Badges) to `<UiIcon />`, Add `44px` Flaticon Attribution, Anti-Emoji Gate & 9x9 E2E Audit *(Parent: #177)* | Story | P1 - High | 5 | DONE | — | v1.3.0 |
-| [`#184`](https://github.com/meksico/joda-chess/issues/184) | **[FEAT] Illustrated 9-Theme Curriculum Epic Tiles on Hub Dashboard (REQ-UX-018)** | Feature | P1 - High | Σ 7 | IN PROGRESS | — | v1.4.0 |
+| [`#184`](https://github.com/meksico/joda-chess/issues/184) | **[FEAT] Illustrated 9-Theme Curriculum Epic Tiles on Hub Dashboard (REQ-UX-018)** | Feature | P1 - High | Σ 7 | DONE | — | v1.4.0 |
 | [`#185`](https://github.com/meksico/joda-chess/issues/185) | Slice 54 Transparent 9-Theme Epic Crest WebP Assets (472x422), Design Reference & Cold-Start Handoff Package *(Parent: #184)* | Story | P1 - High | 2 | DONE | — | v1.4.0 |
-| [`#186`](https://github.com/meksico/joda-chess/issues/186) | Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9x9 E2E Audit in `HubView` *(Parent: #184)* | Story | P1 - High | 5 | READY | — | v1.4.0 |
+| [`#186`](https://github.com/meksico/joda-chess/issues/186) | Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9x9 E2E Audit in `HubView` *(Parent: #184)* | Story | P1 - High | 5 | DONE | — | v1.4.0 |
 
 ---
 

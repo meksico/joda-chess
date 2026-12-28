@@ -439,6 +439,19 @@ export function getLuxuryPieceSpriteUrl(
   return `/pieces/luxury-satin/${color}${type.toUpperCase()}.webp`;
 }
 
+export const EPIC_TILE_PHASE_ORDERS = [1, 2, 3, 4, 5, 6] as const;
+export type EpicTilePhaseOrder = (typeof EPIC_TILE_PHASE_ORDERS)[number];
+
+export const EPIC_TILE_WIDTH = 472;
+export const EPIC_TILE_HEIGHT = 422;
+
+export function getEpicTileUrl(theme: BoardThemeId, phaseOrder: number): string {
+  const clamped = Number.isFinite(phaseOrder)
+    ? Math.min(6, Math.max(1, Math.round(phaseOrder)))
+    : 1;
+  return `/epic-tiles/${theme}/phase_${clamped}.webp`;
+}
+
 export function preloadLuxuryPieceSprites(): void {
   if (luxurySpritesPreloaded || typeof window === 'undefined' || typeof Image === 'undefined') {
     return;

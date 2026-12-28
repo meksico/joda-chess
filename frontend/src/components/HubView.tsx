@@ -5,6 +5,7 @@ import {
   selectRandomClashPair,
 } from '../domain/clashPair';
 import type { ScorecardDimensionKey } from '../domain/scorecard5d';
+import { useBoardTheme } from '../hooks/useBoardTheme';
 import { useHubController } from '../hooks/useHubController';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
@@ -16,6 +17,7 @@ import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBotto
 import { EditorialModal } from './EditorialModal';
 import { EditorialPageShell } from './EditorialPageShell';
 import { EditorialKpiStrip } from './EditorialPrimitives';
+import { EpicShieldCard, EpicShieldCardSkeleton } from './EpicShieldCard';
 import { RadarChart5D } from './RadarChart5D';
 import { SkillIndexClashCard } from './SkillIndexClashCard';
 
@@ -63,6 +65,7 @@ export function HubView({
     reload,
   } = useHubController({ api, lang, user, gamificationSummary });
 
+  const boardTheme = useBoardTheme();
   const radarTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [clashPair, setClashPair] = useState<ClashPiecePair>(
     () => initialClashPair ?? selectRandomClashPair(),
@@ -198,50 +201,20 @@ export function HubView({
             aria-busy="true"
           >
             {Array.from({ length: SKELETON_COUNT }).map((_, idx) => (
-              <div
-                key={idx}
-                className="editorial-shield-card editorial-shield-card--skeleton"
-                aria-hidden="true"
-              >
-                <span className="editorial-shield-card__inner" />
-              </div>
+              <EpicShieldCardSkeleton key={idx} />
             ))}
           </div>
         ) : (
           <div data-scroll-x="true" className="editorial-epics-track">
             {epics.map((epic) => (
-              <button
+              <EpicShieldCard
                 key={epic.phaseId}
-                type="button"
-                data-phase-id={epic.phaseId}
-                onClick={() => onOpenPhase(epic.phaseId)}
-                className="editorial-shield-card"
-              >
-                <span className="editorial-shield-card__inner">
-                  <span className="editorial-shield-card__meta">
-                    <span>{t.editorial.hubPhasePrefix(epic.order)}</span>
-                    <span className="editorial-tabular">{epic.eloLabel}</span>
-                  </span>
-                  <span className="editorial-display editorial-shield-card__title">
-                    {epic.title}
-                  </span>
-                  <span className="editorial-shield-card__summary">{epic.summary}</span>
-                  <span className="editorial-shield-card__progress">
-                    <span className="editorial-shield-card__progress-row">
-                      <span>{t.editorial.hubProgressLabel}</span>
-                      <span className="editorial-tabular">
-                        {epic.masteredModules}/{epic.totalModules}
-                      </span>
-                    </span>
-                    <span className="editorial-shield-card__bar">
-                      <span
-                        className="editorial-shield-card__bar-fill"
-                        style={{ width: `${epic.progressPct}%` }}
-                      />
-                    </span>
-                  </span>
-                </span>
-              </button>
+                epic={epic}
+                theme={boardTheme}
+                phaseLabel={t.editorial.hubPhasePrefix(epic.order)}
+                progressLabel={t.editorial.hubProgressLabel}
+                onSelect={onOpenPhase}
+              />
             ))}
           </div>
         )}
