@@ -5,6 +5,8 @@ import {
   computeArrowGeometry,
   computeCapturedSinceStart,
   computeMoveGuidePaths,
+  computeSquareDelta,
+  detectCastlingRookMove,
   resolveActiveBoardArrows,
   squareToBoardCenter,
 } from './boardGeometry';
@@ -259,5 +261,49 @@ describe('boardGeometry', () => {
       }
     }
     expect(computeMoveGuidePaths('z9', 'q', ['a1'])).toEqual([]);
+  });
+
+  it('computes FLIP square deltas across standard 8x8, flipped, and 6x6 mini-boards (#201)', () => {
+    expect(computeSquareDelta('e7', 'e5')).toEqual({ dxCols: 0, dyRows: -2 });
+    expect(computeSquareDelta('h8', 'f8')).toEqual({ dxCols: 2, dyRows: 0 });
+    expect(computeSquareDelta('f8', 'c5')).toEqual({ dxCols: 3, dyRows: -3 });
+
+    // Flipped 8x8 orientation
+    const flippedFiles = ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'] as const;
+    const flippedRanks = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+    expect(computeSquareDelta('e7', 'e5', flippedFiles, flippedRanks)).toEqual({
+      dxCols: 0,
+      dyRows: 2,
+    });
+
+    // Partial 6x6 mini-board
+    const files6 = ['a', 'b', 'c', 'd', 'e', 'f'] as const;
+    const ranks6 = [6, 5, 4, 3, 2, 1] as const;
+    expect(computeSquareDelta('b6', 'd4', files6, ranks6)).toEqual({
+      dxCols: -2,
+      dyRows: -2,
+    });
+    expect(computeSquareDelta('h8', 'f8', files6, ranks6)).toBeNull();
+
+    // Same-square and invalid inputs
+    expect(computeSquareDelta('e4', 'e4')).toBeNull();
+    expect(computeSquareDelta('z9', 'e4')).toBeNull();
+  });
+
+  it('detects companion castling rook moves only for king castling pairs (#201)', () => {
+    expect(detectCastlingRookMove('e1', 'g1', 'k')).toEqual({ from: 'h1', to: 'f1' });
+    expect(detectCastlingRookMove('e1', 'c1', 'k')).toEqual({ from: 'a1', to: 'd1' });
+    expect(detectCastlingRookMove('e8', 'g8', 'k')).toEqual({ from: 'h8', to: 'f8' });
+    expect(detectCastlingRookMove('e8', 'c8', 'k')).toEqual({ from: 'a8', to: 'd8' });
+
+    for (const nonKing of ['q', 'r', 'n', 'b', 'p'] as const) {
+      expect(detectCastlingRookMove('e1', 'g1', nonKing)).toBeNull();
+      expect(detectCastlingRookMove('e8', 'c8', nonKing)).toBeNull();
+    }
+
+    expect(detectCastlingRookMove('e1', 'f1', 'k')).toBeNull();
+    expect(detectCastlingRookMove('e1', 'd1', 'k')).toBeNull();
+    expect(detectCastlingRookMove('g1', 'e1', 'k')).toBeNull();
+    expect(detectCastlingRookMove('d1', 'f1', 'k')).toBeNull();
   });
 });

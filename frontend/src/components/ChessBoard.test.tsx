@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveActiveBoardArrows } from '../domain/boardGeometry';
-import { analyzePosition, getLegalMovesForSquare } from '../domain/tacticalFacts';
+import { FILES, RANKS, resolveActiveBoardArrows } from '../domain/boardGeometry';
+import { analyzePosition, getLegalMovesForSquare, validateAndApplyMove } from '../domain/tacticalFacts';
 import { ANCHORS } from '../shared/anchors';
 import {
   saveBoardStylePreference,
@@ -20,6 +20,7 @@ const ETUDE_3_FEN = '6k1/5pbp/6p1/8/3Q4/8/5PPP/6K1 w - - 0 1';
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   window.localStorage.clear();
   delete document.documentElement.dataset.boardTheme;
   delete document.documentElement.dataset.boardFrame;
@@ -692,5 +693,361 @@ describe('ChessBoard', () => {
 
     fireEvent.click(e5Btn, { detail: 1 });
     expect(onMove).toHaveBeenCalledWith('c4', 'e5');
+  });
+
+  it('glides opponent moves smoothly, skips initial mount, preserves piece-img count, and settles after 310ms (#201)', () => {
+    vi.useFakeTimers();
+    const afterE4 = validateAndApplyMove(START_FEN, 'e2e4')!;
+    const afterE5 = validateAndApplyMove(afterE4.afterFen, 'e7e5')!;
+
+    const buildBoard = (
+      fen: string,
+      lastMove: { from: string; to: string } | null,
+      options: {
+        boardId?: string;
+        visibleFiles?: readonly string[];
+        visibleRanks?: readonly number[];
+      } = {},
+    ) => (
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(fen)}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={lastMove}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        boardId={options.boardId}
+        visibleFiles={options.visibleFiles}
+        visibleRanks={options.visibleRanks}
+      />
+    );
+
+    // Initial mount with non-null lastMove never animates
+    const { container, rerender } = render(
+      buildBoard(afterE4.afterFen, { from: 'e2', to: 'e4' }),
+    );
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+
+    // Opponent reply e7 -> e5 triggers glide
+    rerender(buildBoard(afterE5.afterFen, { from: 'e7', to: 'e5' }));
+    const glides = container.querySelectorAll<HTMLElement>('[data-opponent-animating="true"]');
+    expect(glides).toHaveLength(1);
+    const glide = glides[0];
+    expect(glide).toHaveClass('piece-wrap--gliding');
+    expect(glide).toHaveAttribute('data-glide-from', 'e7');
+    expect(glide).toHaveAttribute('data-glide-to', 'e5');
+    expect(glide.style.getPropertyValue('--glide-dx-cols')).toBe('0');
+    expect(glide.style.getPropertyValue('--glide-dy-rows')).toBe('-2');
+    expect(screen.getByRole('button', { name: 'e5' })).toHaveClass('cb-sq--gliding-dest');
+    expect(container.querySelectorAll('img.piece-img')).toHaveLength(32);
+
+    act(() => {
+      vi.advanceTimersByTime(315);
+    });
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'e5' })).not.toHaveClass('cb-sq--gliding-dest');
+  });
+
+  it('does not animate player tap or drag moves (#201)', () => {
+    vi.useFakeTimers();
+    const afterE4 = validateAndApplyMove(START_FEN, 'e2e4')!;
+    const afterD4 = validateAndApplyMove(START_FEN, 'd2d4')!;
+
+    let currentFen = START_FEN;
+    let currentLastMove: { from: string; to: string } | null = null;
+    let selected: string | null = null;
+    let targets: string[] = [];
+
+    const buildBoard = () => (
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(currentFen)}
+        selectedSquare={selected}
+        legalTargets={targets}
+        lastMove={currentLastMove}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={(sq) => {
+          if (selected && targets.includes(sq)) {
+            const next = validateAndApplyMove(currentFen, `${selected}${sq}`);
+            if (next) {
+              currentFen = next.afterFen;
+              currentLastMove = { from: selected, to: sq };
+            }
+            selected = null;
+            targets = [];
+            rerender(buildBoard());
+            return;
+          }
+          selected = sq;
+          targets = [...new Set(getLegalMovesForSquare(currentFen, sq).map((m) => m.to))];
+          rerender(buildBoard());
+        }}
+        onClearSelection={() => {
+          selected = null;
+          targets = [];
+          rerender(buildBoard());
+        }}
+      />
+    );
+
+    const { container, rerender } = render(buildBoard());
+
+    // Tap-to-move e2 -> e4
+    fireEvent.click(screen.getByRole('button', { name: 'e2' }), { detail: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'e4' }), { detail: 1 });
+    expect(currentFen).toBe(afterE4.afterFen);
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+
+    // Reset board, then drag-drop d2 -> d4
+    currentFen = START_FEN;
+    currentLastMove = null;
+    selected = null;
+    targets = [];
+    rerender(buildBoard());
+
+    const well = mockGridRect(container);
+    const d2 = squareCenterPx('d2');
+    const d4 = squareCenterPx('d4');
+    dispatchPointer(screen.getByRole('button', { name: 'd2' }), 'pointerdown', {
+      clientX: d2.x,
+      clientY: d2.y,
+    });
+    dispatchPointer(well, 'pointermove', { clientX: d4.x, clientY: d4.y });
+    dispatchPointer(well, 'pointerup', { clientX: d4.x, clientY: d4.y });
+    expect(currentFen).toBe(afterD4.afterFen);
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+  });
+
+  it('animates synchronous 2-ply puzzle auto-reply on both standard and flipped boards (#201)', () => {
+    vi.useFakeTimers();
+    const afterE4 = validateAndApplyMove(START_FEN, 'e2e4')!;
+    const afterE5 = validateAndApplyMove(afterE4.afterFen, 'e7e5')!;
+
+    const runScenario = (flipped: boolean) => {
+      let currentFen = START_FEN;
+      let currentLastMove: { from: string; to: string } | null = null;
+      let selected: string | null = null;
+      let targets: string[] = [];
+
+      const renderCurrent = () => (
+        <ChessBoard
+          t={t}
+          tacticalSummary={analyzePosition(currentFen)}
+          selectedSquare={selected}
+          legalTargets={targets}
+          lastMove={currentLastMove}
+          pendingBlunder={null}
+          arrows={[]}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          visibleFiles={flipped ? [...FILES].reverse() : FILES}
+          visibleRanks={flipped ? [...RANKS].reverse() : RANKS}
+          onTapSquare={(sq) => {
+            if (selected === 'e2' && sq === 'e4') {
+              currentFen = afterE5.afterFen;
+              currentLastMove = { from: 'e7', to: 'e5' };
+              selected = null;
+              targets = [];
+              view.rerender(renderCurrent());
+              return;
+            }
+            selected = sq;
+            targets = [...new Set(getLegalMovesForSquare(currentFen, sq).map((m) => m.to))];
+            view.rerender(renderCurrent());
+          }}
+          onClearSelection={vi.fn()}
+        />
+      );
+
+      const view = render(renderCurrent());
+      fireEvent.click(view.getByRole('button', { name: 'e2' }), { detail: 1 });
+      fireEvent.click(view.getByRole('button', { name: 'e4' }), { detail: 1 });
+      return view;
+    };
+
+    const stdView = runScenario(false);
+    const stdGlide = stdView.container.querySelector<HTMLElement>(
+      '[data-opponent-animating="true"]',
+    );
+    expect(stdGlide).toHaveAttribute('data-glide-from', 'e7');
+    expect(stdGlide).toHaveAttribute('data-glide-to', 'e5');
+    expect(stdGlide!.style.getPropertyValue('--glide-dy-rows')).toBe('-2');
+    stdView.unmount();
+
+    // Flipped orientation (Black at bottom)
+    const flippedView = runScenario(true);
+    const flippedGlide = flippedView.container.querySelector<HTMLElement>(
+      '[data-opponent-animating="true"]',
+    );
+    expect(flippedGlide).toHaveAttribute('data-glide-from', 'e7');
+    expect(flippedGlide).toHaveAttribute('data-glide-to', 'e5');
+    expect(flippedGlide!.style.getPropertyValue('--glide-dy-rows')).toBe('2');
+    const slot = flippedGlide!.parentElement as HTMLElement;
+    expect(slot.style.getPropertyValue('--glide-to-col')).toBe('3');
+    expect(slot.style.getPropertyValue('--glide-to-row')).toBe('4');
+  });
+
+  it('glides King and companion Rook simultaneously on kingside and queenside opponent castling (#201)', () => {
+    vi.useFakeTimers();
+    const castleKingsideBefore = 'r3k2r/8/8/8/8/8/8/4K3 b kq - 0 1';
+    const castleKingsideAfter = validateAndApplyMove(castleKingsideBefore, 'e8g8')!;
+
+    const buildBoard = (fen: string, lastMove: { from: string; to: string } | null) => (
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(fen)}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={lastMove}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+      />
+    );
+
+    const { container, rerender, unmount } = render(buildBoard(castleKingsideBefore, null));
+    rerender(buildBoard(castleKingsideAfter.afterFen, { from: 'e8', to: 'g8' }));
+
+    const kingAndRook = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-opponent-animating="true"]'),
+    );
+    expect(kingAndRook).toHaveLength(2);
+    expect(kingAndRook.map((el) => `${el.dataset.glideFrom}->${el.dataset.glideTo}`)).toEqual([
+      'e8->g8',
+      'h8->f8',
+    ]);
+    expect(kingAndRook[0].style.getPropertyValue('--glide-dx-cols')).toBe('-2');
+    expect(kingAndRook[1].style.getPropertyValue('--glide-dx-cols')).toBe('2');
+
+    act(() => {
+      vi.advanceTimersByTime(315);
+    });
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+    unmount();
+
+    const castleQueensideAfter = validateAndApplyMove(castleKingsideBefore, 'e8c8')!;
+    const qView = render(buildBoard(castleKingsideBefore, null));
+    qView.rerender(buildBoard(castleQueensideAfter.afterFen, { from: 'e8', to: 'c8' }));
+    const qGlides = Array.from(
+      qView.container.querySelectorAll<HTMLElement>('[data-opponent-animating="true"]'),
+    );
+    expect(qGlides).toHaveLength(2);
+    expect(qGlides.map((el) => `${el.dataset.glideFrom}->${el.dataset.glideTo}`)).toEqual([
+      'e8->c8',
+      'a8->d8',
+    ]);
+    expect(qGlides[0].style.getPropertyValue('--glide-dx-cols')).toBe('2');
+    expect(qGlides[1].style.getPropertyValue('--glide-dx-cols')).toBe('-3');
+  });
+
+  it('cancels in-flight glide immediately on user pointerdown or click (#201)', () => {
+    vi.useFakeTimers();
+    const afterE4 = validateAndApplyMove(START_FEN, 'e2e4')!;
+    const afterE5 = validateAndApplyMove(afterE4.afterFen, 'e7e5')!;
+
+    const buildBoard = (fen: string, lastMove: { from: string; to: string } | null) => (
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(fen)}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={lastMove}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+      />
+    );
+
+    const { container, rerender } = render(buildBoard(afterE4.afterFen, null));
+    rerender(buildBoard(afterE5.afterFen, { from: 'e7', to: 'e5' }));
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(1);
+
+    const d2 = squareCenterPx('d2');
+    dispatchPointer(screen.getByRole('button', { name: 'd2' }), 'pointerdown', {
+      clientX: d2.x,
+      clientY: d2.y,
+    });
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'e5' })).not.toHaveClass('cb-sq--gliding-dest');
+
+    // Also verify click cancellation
+    const afterNf6 = validateAndApplyMove(
+      validateAndApplyMove(afterE5.afterFen, 'g1f3')!.afterFen,
+      'g8f6',
+    )!;
+    rerender(buildBoard(afterNf6.afterFen, { from: 'g8', to: 'f6' }));
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'd2' }), { detail: 1 });
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+  });
+
+  it('guards against boardId changes, blunder rewinds/undos, FEN swaps, and reduced motion (#201)', () => {
+    vi.useFakeTimers();
+    const afterE4 = validateAndApplyMove(START_FEN, 'e2e4')!;
+    const afterE5 = validateAndApplyMove(afterE4.afterFen, 'e7e5')!;
+    const afterD4 = validateAndApplyMove(afterE5.afterFen, 'd2d4')!;
+
+    const buildBoard = (
+      fen: string,
+      lastMove: { from: string; to: string } | null,
+      boardId: string = ANCHORS.playArenaBoard,
+    ) => (
+      <ChessBoard
+        t={t}
+        tacticalSummary={analyzePosition(fen)}
+        selectedSquare={null}
+        legalTargets={[]}
+        lastMove={lastMove}
+        pendingBlunder={null}
+        arrows={[]}
+        visualAids={DEFAULT_VISUAL_AIDS}
+        onTapSquare={vi.fn()}
+        onClearSelection={vi.fn()}
+        boardId={boardId}
+      />
+    );
+
+    // 1. boardId change cancels/skips glide
+    const { container, rerender, unmount } = render(
+      buildBoard(afterE4.afterFen, { from: 'e2', to: 'e4' }, 'board-a'),
+    );
+    rerender(buildBoard(afterE5.afterFen, { from: 'e7', to: 'e5' }, 'board-b'));
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+
+    // 2. Blunder rewind / undo back to earlier opponent move (from square e7 already empty) skips glide
+    rerender(buildBoard(afterD4.afterFen, { from: 'd2', to: 'd4' }, 'board-b'));
+    rerender(buildBoard(afterE5.afterFen, { from: 'e7', to: 'e5' }, 'board-b'));
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+
+    // 3. Cross-puzzle / new-game FEN swap (>6 changed squares) skips glide
+    const swapTargetFen = '6k1/5ppp/8/4r3/2N5/8/5PPP/6K1 w - - 0 1';
+    rerender(buildBoard(swapTargetFen, { from: 'a8', to: 'e5' }, 'board-b'));
+    expect(container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
+    unmount();
+
+    // 4. prefers-reduced-motion: reduce skips glide completely
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const rmView = render(buildBoard(afterE4.afterFen, { from: 'e2', to: 'e4' }));
+    rmView.rerender(buildBoard(afterE5.afterFen, { from: 'e7', to: 'e5' }));
+    expect(rmView.container.querySelectorAll('[data-opponent-animating="true"]')).toHaveLength(0);
   });
 });

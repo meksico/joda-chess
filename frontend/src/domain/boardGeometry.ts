@@ -83,6 +83,11 @@ export type MoveGuidePath =
       points: readonly BoardPoint[];
     };
 
+export interface SquareGridDelta {
+  dxCols: number;
+  dyRows: number;
+}
+
 export interface CapturedPiecesSummary {
   capturedByWhite: Exclude<PieceType, 'k'>[];
   capturedByBlack: Exclude<PieceType, 'k'>[];
@@ -117,7 +122,7 @@ function gcd(a: number, b: number): number {
   return x || 1;
 }
 
-function squareToGridCell(
+export function squareToGridCell(
   square: SquareCoord,
   visibleFiles: readonly string[] = FILES,
   visibleRanks: readonly number[] = RANKS,
@@ -132,6 +137,47 @@ function squareToGridCell(
     return null;
   }
   return { col, row };
+}
+
+const CASTLING_ROOK_MOVES: Record<string, { from: SquareCoord; to: SquareCoord }> = {
+  'e1->g1': { from: 'h1', to: 'f1' },
+  'e1->c1': { from: 'a1', to: 'd1' },
+  'e8->g8': { from: 'h8', to: 'f8' },
+  'e8->c8': { from: 'a8', to: 'd8' },
+};
+
+/**
+ * Returns the FLIP start offset (fromCell - toCell) in visible grid columns/rows
+ * so animating translate(dxCols * sq, dyRows * sq) -> translate(0, 0) glides from -> to.
+ */
+export function computeSquareDelta(
+  from: SquareCoord,
+  to: SquareCoord,
+  visibleFiles: readonly string[] = FILES,
+  visibleRanks: readonly number[] = RANKS,
+): SquareGridDelta | null {
+  const fromCell = squareToGridCell(from, visibleFiles, visibleRanks);
+  const toCell = squareToGridCell(to, visibleFiles, visibleRanks);
+  if (!fromCell || !toCell) {
+    return null;
+  }
+  const dxCols = fromCell.col - toCell.col;
+  const dyRows = fromCell.row - toCell.row;
+  if (dxCols === 0 && dyRows === 0) {
+    return null;
+  }
+  return { dxCols, dyRows };
+}
+
+export function detectCastlingRookMove(
+  from: SquareCoord,
+  to: SquareCoord,
+  movedPieceType: PieceType,
+): { from: SquareCoord; to: SquareCoord } | null {
+  if (movedPieceType !== 'k') {
+    return null;
+  }
+  return CASTLING_ROOK_MOVES[`${from.toLowerCase()}->${to.toLowerCase()}`] ?? null;
 }
 
 export function clientPointToSquare(

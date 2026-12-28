@@ -211,3 +211,183 @@ test.describe('ChessBoard Pointer Drag-and-Drop Lift, Touch Halo & Invalid-Drop 
     });
   });
 });
+
+interface ObservedGlide {
+  from: string;
+  to: string;
+}
+
+interface GlideObserverWindow extends Window {
+  __observedOpponentGlides?: ObservedGlide[];
+  __glideObserver?: MutationObserver;
+}
+
+async function installOpponentGlideObserver(page: Page): Promise<void> {
+  await page.evaluate((boardId: string) => {
+    const w = window as GlideObserverWindow;
+    w.__glideObserver?.disconnect();
+    w.__observedOpponentGlides = [];
+    const board = document.getElementById(boardId);
+    if (!board) {
+      throw new Error(`Missing #${boardId}`);
+    }
+    const recordNode = (node: Node): void => {
+      if (!(node instanceof Element)) {
+        return;
+      }
+      const matches = node.matches('[data-opponent-animating="true"]')
+        ? [node]
+        : Array.from(node.querySelectorAll('[data-opponent-animating="true"]'));
+      for (const el of matches) {
+        w.__observedOpponentGlides?.push({
+          from: el.getAttribute('data-glide-from') ?? '',
+          to: el.getAttribute('data-glide-to') ?? '',
+        });
+      }
+    };
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const added of mutation.addedNodes) {
+          recordNode(added);
+        }
+      }
+    });
+    observer.observe(board, { childList: true, subtree: true });
+    w.__glideObserver = observer;
+  }, ANCHORS.playArenaBoard);
+}
+
+async function readObservedOpponentGlides(page: Page): Promise<ObservedGlide[]> {
+  return page.evaluate(() => (window as GlideObserverWindow).__observedOpponentGlides ?? []);
+}
+
+test.describe('ChessBoard Smooth Opponent Move Glide Animation (#201)', () => {
+  test.beforeEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test.afterEach(async ({ request }) => {
+    await resetDevProfilePrefs(request);
+  });
+
+  test('glides AI opponent reply on desktop without animating player move and settles cleanly', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/play?mode=sparring&level=1');
+    await installOpponentGlideObserver(page);
+
+    await page.locator('button[data-square="e2"]').click();
+    await page.locator('button[data-square="e4"]').click();
+    await expect(page.locator('button[data-square="e4"]')).toHaveAttribute('data-piece', 'P');
+    const afterPlayerGlides = await readObservedOpponentGlides(page);
+    expect(afterPlayerGlides.filter((g) => g.from === 'e2' && g.to === 'e4')).toEqual([]);
+
+    await expect(page.locator(`#${ANCHORS.playArenaBoardBar}`)).toContainText(/white to move/i, {
+      timeout: 15000,
+    });
+    const observed = await readObservedOpponentGlides(page);
+    expect(observed.length).toBeGreaterThanOrEqual(1);
+    expect(observed.some((g) => g.from === 'e2' && g.to === 'e4')).toBe(false);
+
+    const blackLastMoveSq = page.locator(
+      `#${ANCHORS.playArenaBoard} button[data-last-move="true"][data-piece]`,
+    );
+    const settledTo = await blackLastMoveSq.first().getAttribute('data-square');
+    expect(settledTo).toBeTruthy();
+    const settledPiece = await blackLastMoveSq.first().getAttribute('data-piece');
+    expect(settledPiece).toMatch(/^[pnbrqk]$/);
+    expect(observed.some((g) => g.from !== 'e2' && g.to === settledTo)).toBe(true);
+
+    await expect(page.locator('[data-opponent-animating="true"]')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('skips opponent move glide animation when prefers-reduced-motion is reduce', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/play?mode=sparring&level=1');
+    await installOpponentGlideObserver(page);
+
+    await page.locator('button[data-square="e2"]').click();
+    await page.locator('button[data-square="e4"]').click();
+    await expect(page.locator(`#${ANCHORS.playArenaBoardBar}`)).toContainText(/white to move/i, {
+      timeout: 15000,
+    });
+
+    const settledPiece = await page
+      .locator(`#${ANCHORS.playArenaBoard} button[data-last-move="true"][data-piece]`)
+      .first()
+      .getAttribute('data-piece');
+    expect(settledPiece).toMatch(/^[pnbrqk]$/);
+
+    const observed = await readObservedOpponentGlides(page);
+    expect(observed).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('glides AI opponent reply cleanly on mobile portrait (390x844) with zero overflow', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/play?mode=sparring&level=1');
+    await installOpponentGlideObserver(page);
+
+    await page.locator('button[data-square="e2"]').click();
+    await page.locator('button[data-square="e4"]').click();
+    await expect(page.locator(`#${ANCHORS.playArenaBoardBar}`)).toContainText(/white to move/i, {
+      timeout: 15000,
+    });
+
+    const observed = await readObservedOpponentGlides(page);
+    expect(observed.length).toBeGreaterThanOrEqual(1);
+    const settledTo = await page
+      .locator(`#${ANCHORS.playArenaBoard} button[data-last-move="true"][data-piece]`)
+      .first()
+      .getAttribute('data-square');
+    expect(observed.some((g) => g.from !== 'e2' && g.to === settledTo)).toBe(true);
+
+    await expect(page.locator('[data-opponent-animating="true"]')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+});
