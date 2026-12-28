@@ -1,7 +1,24 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { FILES, RANKS } from '../domain/boardGeometry';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import {
+  clientPointToSquare,
+  computeMoveGuidePaths,
+  FILES,
+  RANKS,
+  squareToBoardCenter,
+  type MoveGuidePath,
+} from '../domain/boardGeometry';
 import type {
   ArrowHint,
+  PieceType,
   PositionTacticalSummary,
   SquareControlInfo,
   SquareCoord,
@@ -21,6 +38,7 @@ import type { CopyDictionary } from '../shared/i18n';
 import type { VisualAidsState } from '../shared/types';
 import type { PendingBlunderState } from '../state/gameStore';
 import { BoardArrowsOverlay } from './BoardArrowsOverlay';
+import { BoardMoveGuidesOverlay } from './BoardMoveGuidesOverlay';
 
 interface ChessBoardProps {
   t: CopyDictionary;
@@ -98,6 +116,60 @@ const OUTCOME_PILL_CLASSES: Record<TradeOutcome, string> = {
   safe: 'border-sky-400 text-slate-100',
 };
 
+const DRAG_THRESHOLD_PX = 6;
+const SNAPBACK_MS = 185;
+const GUIDE_FADE_MS = 250;
+
+interface PointerDragSession {
+  pointerId: number;
+  pointerType: string;
+  originSquare: SquareCoord;
+  pieceType: PieceType;
+  spriteUrl: string;
+  startClientX: number;
+  startClientY: number;
+  wasAlreadySelected: boolean;
+  didDrag: boolean;
+}
+
+interface ActiveDragState {
+  originSquare: SquareCoord;
+  pieceType: PieceType;
+  spriteUrl: string;
+  pointerType: string;
+  relX: number;
+  relY: number;
+  hoverSquare: SquareCoord | null;
+}
+
+interface SnapbackState {
+  originSquare: SquareCoord;
+  spriteUrl: string;
+  toX: number;
+  toY: number;
+  dx: number;
+  dy: number;
+  fromScale: number;
+  seq: number;
+}
+
+interface MoveGuideState {
+  origin: SquareCoord;
+  originPieceSignature: string;
+  originBoardId: string;
+  paths: readonly MoveGuidePath[];
+  phase: 'visible' | 'fading';
+  seq: number;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 function isLightSquare(fileLetter: string, rankNum: number): boolean {
   const globalFileIdx = FILES.indexOf(fileLetter as (typeof FILES)[number]);
   const globalRowIdx = 8 - rankNum;
@@ -132,12 +204,372 @@ export function ChessBoard({
   const [storedPref, setStoredPref] = useState<BoardStylePreference>(() =>
     readBoardStylePreference(),
   );
+  const [dragState, setDragState] = useState<ActiveDragState | null>(null);
+  const [snapbackState, setSnapbackState] = useState<SnapbackState | null>(null);
+  const [moveGuideState, setMoveGuideState] = useState<MoveGuideState | null>(null);
+
+  const gridWellRef = useRef<HTMLDivElement | null>(null);
+  const selectedSquareRef = useRef<SquareCoord | null>(selectedSquare);
+  const legalTargetsRef = useRef<readonly SquareCoord[]>(legalTargets);
+  const tacticalSummaryRef = useRef<PositionTacticalSummary>(tacticalSummary);
+  const visibleFilesRef = useRef<readonly string[]>(visibleFiles);
+  const visibleRanksRef = useRef<readonly number[]>(visibleRanks);
+  const pointerSessionRef = useRef<PointerDragSession | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const suppressClickTimerRef = useRef<number | null>(null);
+  const snapbackTimerRef = useRef<number | null>(null);
+  const guideFadeTimerRef = useRef<number | null>(null);
+  const guideSeqRef = useRef(0);
+
+  useLayoutEffect(() => {
+    selectedSquareRef.current = selectedSquare;
+    legalTargetsRef.current = legalTargets;
+    tacticalSummaryRef.current = tacticalSummary;
+    visibleFilesRef.current = visibleFiles;
+    visibleRanksRef.current = visibleRanks;
+  }, [selectedSquare, legalTargets, tacticalSummary, visibleFiles, visibleRanks]);
 
   useEffect(() => {
     preloadLuxuryPieceSprites();
   }, []);
 
   useEffect(() => subscribeBoardStylePreference(setStoredPref), []);
+
+  useEffect(() => {
+    return () => {
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+      if (snapbackTimerRef.current !== null) {
+        window.clearTimeout(snapbackTimerRef.current);
+      }
+      if (guideFadeTimerRef.current !== null) {
+        window.clearTimeout(guideFadeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const cancelSnapback = useCallback(() => {
+    if (snapbackTimerRef.current !== null) {
+      window.clearTimeout(snapbackTimerRef.current);
+      snapbackTimerRef.current = null;
+    }
+    setSnapbackState(null);
+  }, []);
+
+  const dismissMoveGuides = useCallback(() => {
+    if (prefersReducedMotion()) {
+      if (guideFadeTimerRef.current !== null) {
+        window.clearTimeout(guideFadeTimerRef.current);
+        guideFadeTimerRef.current = null;
+      }
+      setMoveGuideState(null);
+      return;
+    }
+    setMoveGuideState((prev) => {
+      if (!prev || prev.phase === 'fading') {
+        return prev;
+      }
+      if (guideFadeTimerRef.current !== null) {
+        window.clearTimeout(guideFadeTimerRef.current);
+      }
+      guideFadeTimerRef.current = window.setTimeout(() => {
+        guideFadeTimerRef.current = null;
+        setMoveGuideState(null);
+      }, GUIDE_FADE_MS);
+      return { ...prev, phase: 'fading' };
+    });
+  }, []);
+
+  const showMoveGuides = useCallback(
+    (
+      originSquare: SquareCoord,
+      pieceType: PieceType,
+      pieceSignature: string,
+      targets: readonly SquareCoord[],
+    ) => {
+      const paths = computeMoveGuidePaths(
+        originSquare,
+        pieceType,
+        targets,
+        visibleFilesRef.current,
+        visibleRanksRef.current,
+      );
+      if (guideFadeTimerRef.current !== null) {
+        window.clearTimeout(guideFadeTimerRef.current);
+        guideFadeTimerRef.current = null;
+      }
+      if (paths.length === 0) {
+        setMoveGuideState(null);
+        return;
+      }
+      guideSeqRef.current += 1;
+      setMoveGuideState({
+        origin: originSquare,
+        originPieceSignature: pieceSignature,
+        originBoardId: boardId,
+        paths,
+        phase: 'visible',
+        seq: guideSeqRef.current,
+      });
+    },
+    [boardId],
+  );
+
+  useEffect(() => {
+    if (!moveGuideState || moveGuideState.phase !== 'visible') {
+      return;
+    }
+    const occupant =
+      tacticalSummary.attackerDefenderMap[moveGuideState.origin]?.occupant ?? null;
+    const currentSignature = occupant ? `${occupant.color}${occupant.type}` : '';
+    if (
+      selectedSquare !== moveGuideState.origin ||
+      currentSignature !== moveGuideState.originPieceSignature ||
+      boardId !== moveGuideState.originBoardId
+    ) {
+      dismissMoveGuides();
+    }
+  }, [moveGuideState, selectedSquare, tacticalSummary, boardId, dismissMoveGuides]);
+
+  const handleGridPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      suppressNextClickRef.current = false;
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+        suppressClickTimerRef.current = null;
+      }
+      if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+      }
+      if (pointerSessionRef.current !== null) {
+        return;
+      }
+      const targetEl = event.target as HTMLElement | null;
+      const pressedFromDom =
+        targetEl?.closest<HTMLElement>('[data-square]')?.dataset.square ?? null;
+      const gridEl = gridWellRef.current;
+      const pressedSq =
+        pressedFromDom ??
+        (gridEl
+          ? clientPointToSquare(
+              event.clientX,
+              event.clientY,
+              gridEl.getBoundingClientRect(),
+              visibleFilesRef.current,
+              visibleRanksRef.current,
+            )
+          : null);
+      if (!pressedSq) {
+        return;
+      }
+
+      dismissMoveGuides();
+      cancelSnapback();
+
+      const isLegalCapture = legalTargetsRef.current.includes(pressedSq);
+      const occupant =
+        tacticalSummaryRef.current.attackerDefenderMap[pressedSq]?.occupant ?? null;
+      if (!occupant || isLegalCapture) {
+        return;
+      }
+
+      const wasAlreadySelected = selectedSquareRef.current === pressedSq;
+      if (!wasAlreadySelected) {
+        onTapSquare(pressedSq);
+      }
+
+      try {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ignore capture errors in synthetic/jsdom pointer events.
+      }
+
+      pointerSessionRef.current = {
+        pointerId: event.pointerId,
+        pointerType: event.pointerType || 'mouse',
+        originSquare: pressedSq,
+        pieceType: occupant.type,
+        spriteUrl: getLuxuryPieceSpriteUrl(occupant.color, occupant.type),
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        wasAlreadySelected,
+        didDrag: false,
+      };
+    },
+    [cancelSnapback, dismissMoveGuides, onTapSquare],
+  );
+
+  const handleGridPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    const session = pointerSessionRef.current;
+    if (!session || event.pointerId !== session.pointerId) {
+      return;
+    }
+    const gridEl = gridWellRef.current;
+    if (!gridEl) {
+      return;
+    }
+    if (!session.didDrag) {
+      const moved = Math.hypot(
+        event.clientX - session.startClientX,
+        event.clientY - session.startClientY,
+      );
+      if (moved < DRAG_THRESHOLD_PX) {
+        return;
+      }
+      if (
+        selectedSquareRef.current !== session.originSquare ||
+        legalTargetsRef.current.length === 0
+      ) {
+        return;
+      }
+      session.didDrag = true;
+    }
+
+    const rect = gridEl.getBoundingClientRect();
+    const relX = event.clientX - rect.left;
+    const relY = event.clientY - rect.top;
+    const hoverSquare = clientPointToSquare(
+      event.clientX,
+      event.clientY,
+      rect,
+      visibleFilesRef.current,
+      visibleRanksRef.current,
+    );
+
+    setDragState({
+      originSquare: session.originSquare,
+      pieceType: session.pieceType,
+      spriteUrl: session.spriteUrl,
+      pointerType: session.pointerType,
+      relX,
+      relY,
+      hoverSquare,
+    });
+  }, []);
+
+  const handleGridPointerUp = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const session = pointerSessionRef.current;
+      if (!session || event.pointerId !== session.pointerId) {
+        return;
+      }
+      pointerSessionRef.current = null;
+
+      try {
+        if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+          event.currentTarget.releasePointerCapture?.(event.pointerId);
+        }
+      } catch {
+        // Ignore release errors in synthetic/jsdom pointer events.
+      }
+
+      suppressNextClickRef.current = true;
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+      suppressClickTimerRef.current = window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+        suppressClickTimerRef.current = null;
+      }, 0);
+
+      if (!session.didDrag) {
+        if (session.wasAlreadySelected) {
+          onTapSquare(session.originSquare);
+        }
+        return;
+      }
+
+      setDragState(null);
+
+      const gridEl = gridWellRef.current;
+      const rect = gridEl?.getBoundingClientRect() ?? null;
+      const dropSq = rect
+        ? clientPointToSquare(
+            event.clientX,
+            event.clientY,
+            rect,
+            visibleFilesRef.current,
+            visibleRanksRef.current,
+          )
+        : null;
+
+      if (dropSq !== null && legalTargetsRef.current.includes(dropSq)) {
+        onTapSquare(dropSq);
+        return;
+      }
+
+      if (dropSq === session.originSquare) {
+        return;
+      }
+
+      if (rect && rect.width > 0 && rect.height > 0 && !prefersReducedMotion()) {
+        const originCenterPct = squareToBoardCenter(
+          session.originSquare,
+          visibleFilesRef.current,
+          visibleRanksRef.current,
+        );
+        if (originCenterPct) {
+          const toX = (originCenterPct.x / 100) * rect.width;
+          const toY = (originCenterPct.y / 100) * rect.height;
+          const sqSize = rect.width / visibleFilesRef.current.length;
+          const isTouch = session.pointerType === 'touch';
+          const fromX = event.clientX - rect.left;
+          const fromY = event.clientY - rect.top - (isTouch ? sqSize : 0);
+          const fromScale = isTouch ? 1.8 : 1.25;
+          guideSeqRef.current += 1;
+          setSnapbackState({
+            originSquare: session.originSquare,
+            spriteUrl: session.spriteUrl,
+            toX,
+            toY,
+            dx: fromX - toX,
+            dy: fromY - toY,
+            fromScale,
+            seq: guideSeqRef.current,
+          });
+          if (snapbackTimerRef.current !== null) {
+            window.clearTimeout(snapbackTimerRef.current);
+          }
+          snapbackTimerRef.current = window.setTimeout(() => {
+            snapbackTimerRef.current = null;
+            setSnapbackState(null);
+          }, SNAPBACK_MS);
+        }
+      }
+
+      const occupant =
+        tacticalSummaryRef.current.attackerDefenderMap[session.originSquare]?.occupant ??
+        null;
+      const pieceSignature = occupant
+        ? `${occupant.color}${occupant.type}`
+        : `w${session.pieceType}`;
+      showMoveGuides(
+        session.originSquare,
+        session.pieceType,
+        pieceSignature,
+        legalTargetsRef.current,
+      );
+    },
+    [onTapSquare, showMoveGuides],
+  );
+
+  const handleGridPointerCancel = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    const session = pointerSessionRef.current;
+    if (!session || event.pointerId !== session.pointerId) {
+      return;
+    }
+    pointerSessionRef.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+        event.currentTarget.releasePointerCapture?.(event.pointerId);
+      }
+    } catch {
+      // Ignore release errors in synthetic/jsdom pointer events.
+    }
+    setDragState(null);
+    suppressNextClickRef.current = false;
+  }, []);
 
   useEffect(() => {
     if (!selectedSquare || suppressEscape) {
@@ -280,7 +712,12 @@ export function ChessBoard({
           </div>
 
           <div
+            ref={gridWellRef}
             className="cb-grid-well"
+            onPointerDown={handleGridPointerDown}
+            onPointerMove={handleGridPointerMove}
+            onPointerUp={handleGridPointerUp}
+            onPointerCancel={handleGridPointerCancel}
             style={{
               gridTemplateColumns: `repeat(${filesCount}, var(--sq-size))`,
               gridTemplateRows: `repeat(${ranksCount}, var(--sq-size))`,
@@ -289,6 +726,10 @@ export function ChessBoard({
             {squares.map((sq) => {
               const isSelected = selectedSquare === sq.coord;
               const isLegalTarget = legalTargetSet.has(sq.coord);
+              const isDraggingOrigin =
+                dragState?.originSquare === sq.coord ||
+                snapbackState?.originSquare === sq.coord;
+              const isDragHover = dragState?.hoverSquare === sq.coord;
               const isGem = gemSet.has(sq.coord);
               const isMine = mineSet.has(sq.coord);
               const isKeyHighlight = highlightSet.has(sq.coord);
@@ -329,6 +770,8 @@ export function ChessBoard({
                 sq.isLight ? 'cb-sq--light' : 'cb-sq--dark',
                 isLastMove ? 'cb-sq--last' : '',
                 isSelected ? 'cb-sq--selected' : '',
+                isDraggingOrigin ? 'cb-sq--dragging-origin' : '',
+                isDragHover ? 'cb-sq--drag-hover' : '',
                 statusClass,
               ]
                 .filter(Boolean)
@@ -342,9 +785,12 @@ export function ChessBoard({
                   type="button"
                   aria-label={sq.coord}
                   aria-pressed={isSelected}
+                  data-square={sq.coord}
                   data-piece={sq.pieceCode ?? undefined}
                   data-legal-target={isLegalTarget ? 'true' : undefined}
                   data-last-move={isLastMove ? 'true' : undefined}
+                  data-dragging-origin={isDraggingOrigin ? 'true' : undefined}
+                  data-drag-hover={isDragHover ? 'true' : undefined}
                   data-hanging={showDangerHalo ? 'true' : undefined}
                   data-hanging-side={
                     showDangerHalo && sq.pieceColor
@@ -358,7 +804,13 @@ export function ChessBoard({
                   data-mine={isMine ? 'true' : undefined}
                   data-key-square={isKeyHighlight ? 'true' : undefined}
                   data-lesson-highlight={isLessonHighlight ? 'true' : undefined}
-                  onClick={() => onTapSquare(sq.coord)}
+                  onClick={(event) => {
+                    if (suppressNextClickRef.current && event.detail !== 0) {
+                      suppressNextClickRef.current = false;
+                      return;
+                    }
+                    onTapSquare(sq.coord);
+                  }}
                   style={{ zIndex: squareZIndex }}
                   className={squareClasses}
                 >
@@ -452,6 +904,15 @@ export function ChessBoard({
               );
             })}
 
+            {moveGuideState && (
+              <BoardMoveGuidesOverlay
+                key={moveGuideState.seq}
+                origin={moveGuideState.origin}
+                paths={moveGuideState.paths}
+                phase={moveGuideState.phase}
+              />
+            )}
+
             {visualAids.arrows && (
               <BoardArrowsOverlay
                 id={arrowsId}
@@ -459,6 +920,75 @@ export function ChessBoard({
                 visibleFiles={visibleFiles}
                 visibleRanks={visibleRanks}
               />
+            )}
+
+            {(dragState || snapbackState) && (
+              <div className="cb-drag-layer" aria-hidden="true">
+                {dragState && (
+                  <>
+                    {dragState.pointerType === 'touch' && (
+                      <div
+                        aria-hidden="true"
+                        data-testid="board-touch-halo"
+                        className="cb-touch-halo"
+                        style={{
+                          left: `${dragState.relX}px`,
+                          top: `${dragState.relY}px`,
+                        }}
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      data-testid="board-drag-piece"
+                      data-drag-pointer-type={dragState.pointerType}
+                      data-drag-origin={dragState.originSquare}
+                      className={`cb-drag-piece ${
+                        dragState.pointerType === 'touch'
+                          ? 'cb-drag-piece--touch'
+                          : 'cb-drag-piece--mouse'
+                      }`}
+                      style={{
+                        left: `${dragState.relX}px`,
+                        top: `${dragState.relY}px`,
+                      }}
+                    >
+                      <img
+                        src={dragState.spriteUrl}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="cb-drag-piece-img"
+                      />
+                    </div>
+                  </>
+                )}
+                {!dragState && snapbackState && (
+                  <div
+                    key={snapbackState.seq}
+                    aria-hidden="true"
+                    data-testid="board-snapback-piece"
+                    data-snapback-origin={snapbackState.originSquare}
+                    className="cb-snapback-piece"
+                    style={
+                      {
+                        left: `${snapbackState.toX}px`,
+                        top: `${snapbackState.toY}px`,
+                        '--snap-dx': `${snapbackState.dx}px`,
+                        '--snap-dy': `${snapbackState.dy}px`,
+                        '--snap-scale': String(snapbackState.fromScale),
+                      } as CSSProperties
+                    }
+                  >
+                    <img
+                      src={snapbackState.spriteUrl}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="cb-drag-piece-img"
+                    />
+                  </div>
+                )}
+              </div>
             )}
           </div>
 

@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.5.2] - 2026-12-28
+
+### Added
+- Added `MoveGuidePath`, `clientPointToSquare()`, and `computeMoveGuidePaths()` in `frontend/src/domain/boardGeometry.ts` supporting Knight `2+1` orthogonal L-paths, consolidated single-ray sliding guides (`R`/`B`/`Q`), Pawn/King direct arrows, and non-8×8 boards (`Closes #200`, `Refs #199`, `REQ-UX-020`).
+- Added `<BoardMoveGuidesOverlay />` (`frontend/src/components/BoardMoveGuidesOverlay.tsx`) rendering always-on green `#22c55e` directional guide arrows via a two-pass SVG (`useId()` marker ID, rounded elbow/linecap casing pass beneath stroke pass, independent of `visualAids.arrows`) (`Closes #200`, `Refs #199`, `REQ-UX-020`).
+- Added Pointer Events drag-and-drop lift, touch target halo (~`3sq` diameter + ~`1.8×` scale + ~`1sq` upward offset on `touch`; ~`1.25×` centered hover lift on `mouse`/`pen`), hovered-square highlight, ~`180ms` illegal/off-board snap-back, origin-return suppression, and ~`250ms` fade-out dismissal directly in `frontend/src/components/ChessBoard.tsx` with zero caller prop changes across all 9 arenas (`Closes #200`, `Refs #199`, `REQ-UX-020`).
+- Added Vitest unit tests (`boardGeometry.test.ts`, `ChessBoard.test.tsx`) and Playwright desktop mouse + mobile `390×844` CDP touch E2E coverage (`frontend/e2e/board-piece-mechanics.spec.ts`) verifying drag lift, touch halo/offset, illegal-drop move guides with `visualAids.arrows` off, origin return, legal drop, ray consolidation, guide dismissal, tap-to-move parity, and zero overflow (`Closes #200`).
+
+### Changed
+- Added scoped `.cb-grid-well { touch-action: none; }`, `.cb-sq--dragging-origin`, `.cb-sq--drag-hover`, `.cb-drag-layer`, `.cb-touch-halo`, `.cb-drag-piece`, `.cb-snapback-piece`, `.cb-move-guides`, and `@media (prefers-reduced-motion: reduce)` CSS inside the `.cboard-stage` carve-out in `frontend/src/index.css` (`Closes #200`, `REQ-MLP-002`, `REQ-UX-020`).
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.5.2` and synced `SRS.md` and `WBS.md`.
+
 ## [1.5.1] - 2026-12-28
 
 ### Deployed
