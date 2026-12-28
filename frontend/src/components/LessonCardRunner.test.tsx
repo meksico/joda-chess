@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
 import { COPY } from '../shared/i18n';
@@ -151,6 +151,22 @@ function createMockApi(detail: CurriculumModuleDetailResponse | null): ApiPort {
 }
 
 describe('LessonCardRunner (#38)', () => {
+  const initialInnerWidth = window.innerWidth;
+  const initialInnerHeight = window.innerHeight;
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: initialInnerWidth,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      writable: true,
+      value: initialInnerHeight,
+    });
+  });
+
   it('renders Markdown, board highlights/arrows, retries wrong micro-check move, and solves on valid move', async () => {
     const user = userEvent.setup();
     const api = createMockApi(SAMPLE_MODULE_DETAIL);
@@ -220,7 +236,71 @@ describe('LessonCardRunner (#38)', () => {
     expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/b4/i), 'success');
 
     // Continue to practice tab
-    await user.click(screen.getByRole('button', { name: /Continue to Practice/i }));
+    await user.click(screen.getByRole('button', { name: COPY.en.curriculum.microCheckContinuePracticeBtn }));
+    expect(onChangeTab).toHaveBeenCalledWith('practice');
+  });
+
+  it('renders collapsible concept card in portrait, toggles cleanly, and auto-collapses on solve (#169)', async () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      writable: true,
+      value: 680,
+    });
+
+    const user = userEvent.setup();
+    const api = createMockApi(SAMPLE_MODULE_DETAIL);
+    const onChangeTab = vi.fn();
+
+    render(
+      <LessonCardRunner
+        t={COPY.en}
+        lang="en"
+        moduleId="mg_1_1_1"
+        tab="lesson"
+        visualAids={DEFAULT_VISUAL_AIDS}
+        api={api}
+        onChangeTab={onChangeTab}
+        onToggleLang={vi.fn()}
+        onBackToRoadmap={vi.fn()}
+        onBackToBoard={vi.fn()}
+        onMissingModule={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById(ANCHORS.learnArenaBoard)).not.toBeNull();
+    });
+
+    const toggle = screen.getByTestId('lesson-concept-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(ANCHORS.learnArenaLesson)).not.toBeNull();
+    expect(screen.queryByText('Goal:')).toBeNull();
+
+    // Expand and collapse manually
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Goal:').tagName).toBe('STRONG');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Re-expand, then solve micro-check -> auto-collapses & shows compact Practice CTA
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'b2' }));
+    await user.click(screen.getByRole('button', { name: 'b4' }));
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+    expect(screen.getByRole('button', { name: COPY.en.curriculum.microCheckContinuePracticeBtn })).toHaveTextContent(
+      'Practice →',
+    );
+    await user.click(screen.getByRole('button', { name: COPY.en.curriculum.microCheckContinuePracticeBtn }));
     expect(onChangeTab).toHaveBeenCalledWith('practice');
   });
 

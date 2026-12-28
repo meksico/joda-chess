@@ -50,7 +50,11 @@ import {
 } from '../shared/types';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
-import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import {
+  EditorialArenaActionBar,
+  EditorialArenaShell,
+  EditorialCollapsibleStrip,
+} from './EditorialArenaShell';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import { HybridPracticeRunner } from './HybridPracticeRunner';
@@ -190,6 +194,7 @@ export function LessonCardRunner({
   const [microStatus, setMicroStatus] = useState<MicroCheckStatus>('idle');
   const [lastWrongSan, setLastWrongSan] = useState<string | null>(null);
   const [hintRevealed, setHintRevealed] = useState<boolean>(false);
+  const [conceptExpanded, setConceptExpanded] = useState<boolean>(false);
   const isPortrait = usePortraitLayout();
   const onMissingModuleRef = useRef(onMissingModule);
   onMissingModuleRef.current = onMissingModule;
@@ -214,6 +219,7 @@ export function LessonCardRunner({
     let active = true;
     setLoading(true);
     setLessonIndex(0);
+    setConceptExpanded(false);
     void api
       .getCurriculumModule(moduleId)
       .then((loaded) => {
@@ -244,7 +250,8 @@ export function LessonCardRunner({
     if (activeLesson) {
       resetLessonBoardState(activeLesson);
     }
-  }, [activeLesson, resetLessonBoardState]);
+    setConceptExpanded(false);
+  }, [activeLesson, resetLessonBoardState, tab]);
 
   const parsedBoard = useMemo(() => parseLessonFen(boardFen), [boardFen]);
 
@@ -307,6 +314,7 @@ export function LessonCardRunner({
           setSelectedSquare(null);
           setMicroStatus('solved');
           setLastWrongSan(null);
+          setConceptExpanded(false);
           onNotify(t.toasts.lessonMicroCheckSolved(outcome.san), 'success');
         } else {
           setSelectedSquare(null);
@@ -756,80 +764,69 @@ export function LessonCardRunner({
       </div>
     );
 
-  const panelBodyNode = (
-    <>
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+  const panelInnerNode =
+    tab === 'lesson' ? (
+      !activeLesson ? (
+        <div className="editorial-lesson-banner editorial-lesson-banner--warning">
+          <h2 className="editorial-lesson-card__title m-0">
+            {c.learnNoLessonsReleaseTitle(mod.playableInRelease)}
+          </h2>
+          <p className="m-0 text-[11px] text-[var(--muted)]">
+            {c.learnNoLessonsReleaseDesc(mod.playableInRelease)}
+          </p>
+          <button
+            type="button"
+            onClick={() => onBackToRoadmap(phase.phaseId)}
+            className="arena-btn self-start px-2.5 py-1 text-[11px] font-bold uppercase"
+          >
+            {c.learnBackRoadmap}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="editorial-lesson-card">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <span className="editorial-lesson-card__kicker editorial-tabular">
+                {totalLessons > 1
+                  ? t.editorial.lessonConceptStepper(lessonIndex + 1, totalLessons)
+                  : c.lessonTypeLabels[activeLesson.contentType]}
+              </span>
 
-      {tab === 'lesson' ? (
-        <div
-          id={ANCHORS.learnArenaLesson}
-          role="tabpanel"
-          aria-label={c.learnTabLesson}
-          data-module-id={mod.moduleId}
-          data-module-code={mod.code}
-          className="flex min-w-0 flex-col gap-2"
-        >
-          {!activeLesson ? (
-            <div className="editorial-lesson-banner editorial-lesson-banner--warning">
-              <h2 className="editorial-lesson-card__title m-0">
-                {c.learnNoLessonsReleaseTitle(mod.playableInRelease)}
-              </h2>
-              <p className="m-0 text-[11px] text-[var(--muted)]">
-                {c.learnNoLessonsReleaseDesc(mod.playableInRelease)}
-              </p>
-              <button
-                type="button"
-                onClick={() => onBackToRoadmap(phase.phaseId)}
-                className="arena-btn self-start px-2.5 py-1 text-[11px] font-bold uppercase"
-              >
-                {c.learnBackRoadmap}
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="editorial-lesson-card">
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="editorial-lesson-card__kicker editorial-tabular">
-                    {totalLessons > 1
-                      ? t.editorial.lessonConceptStepper(lessonIndex + 1, totalLessons)
-                      : c.lessonTypeLabels[activeLesson.contentType]}
-                  </span>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    {totalLessons > 1 && (
-                      <div className="flex shrink-0 items-center gap-1 text-[10px] font-bold">
-                        <button
-                          type="button"
-                          disabled={lessonIndex === 0}
-                          onClick={() => setLessonIndex((idx) => Math.max(0, idx - 1))}
-                          className="arena-btn px-1.5 py-0.5 disabled:opacity-40"
-                        >
-                          {c.lessonPrevBtn}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={lessonIndex >= totalLessons - 1}
-                          onClick={() =>
-                            setLessonIndex((idx) => Math.min(totalLessons - 1, idx + 1))
-                          }
-                          className="arena-btn px-1.5 py-0.5 disabled:opacity-40"
-                        >
-                          {c.lessonNextBtn}
-                        </button>
-                      </div>
-                    )}
-                    <EditorialTag tone="muted">
-                      {c.tierLabel(mod.tierCode)}
-                    </EditorialTag>
+              <div className="flex shrink-0 items-center gap-1">
+                {totalLessons > 1 && (
+                  <div className="flex shrink-0 items-center gap-1 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      disabled={lessonIndex === 0}
+                      onClick={() => setLessonIndex((idx) => Math.max(0, idx - 1))}
+                      className="arena-btn px-1.5 py-0.5 disabled:opacity-40"
+                    >
+                      {c.lessonPrevBtn}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={lessonIndex >= totalLessons - 1}
+                      onClick={() =>
+                        setLessonIndex((idx) => Math.min(totalLessons - 1, idx + 1))
+                      }
+                      className="arena-btn px-1.5 py-0.5 disabled:opacity-40"
+                    >
+                      {c.lessonNextBtn}
+                    </button>
                   </div>
-                </div>
-
-                <h2 className="editorial-lesson-card__title m-0">
-                  {activeLesson.title[lang]}
-                </h2>
-
-                <LessonMarkdownBody markdown={activeLesson.bodyMarkdown[lang]} />
+                )}
+                <EditorialTag tone="muted">
+                  {c.tierLabel(mod.tierCode)}
+                </EditorialTag>
               </div>
+            </div>
+
+            <h2 className="editorial-lesson-card__title m-0">
+              {activeLesson.title[lang]}
+            </h2>
+
+            <LessonMarkdownBody markdown={activeLesson.bodyMarkdown[lang]} />
+          </div>
 
               {mod.moduleId === 'im_4_4_5' && onStartMove12Rapid && (
                 <section
@@ -1075,77 +1072,116 @@ export function LessonCardRunner({
                 </section>
               )}
             </>
-          )}
-        </div>
-      ) : (
-        <div
-          id={ANCHORS.learnArenaPractice}
-          role="tabpanel"
-          aria-label={c.learnTabPractice}
-          className="flex min-w-0 flex-col gap-2"
-        >
-          <div className="editorial-lesson-card">
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <h2 className="editorial-lesson-card__title m-0">{c.practiceTitle}</h2>
-              <div className="flex flex-wrap items-center gap-1">
-                <EditorialTag tone="muted">{c.modeLabels[mod.primaryMode]}</EditorialTag>
-                {mod.isDiagnosticMix && (
-                  <EditorialTag tone="danger">{c.diagnosticNoHintsBadge}</EditorialTag>
-                )}
-              </div>
-            </div>
-
-            <p className="m-0 text-[12px] text-[var(--muted)]">{mod.objective[lang]}</p>
-
-            <dl className="m-0 grid grid-cols-1 gap-1 border-t border-[var(--border)] pt-2 text-[10.5px] text-[var(--muted)]">
-              <div>
-                <dd className="m-0">
-                  {c.practicePoolSummary(exercises.length || mod.sessionDrawCount, mod.poolSize)}
-                </dd>
-              </div>
-              <div>
-                <dd className="m-0">{c.formatGateRule(mod.exitGate)}</dd>
-              </div>
-              <div>
-                <dd className="m-0">
-                  {c.rubricSummary(
-                    mod.exitGate.starRubric.oneStarMin,
-                    mod.exitGate.starRubric.twoStarMin,
-                    mod.exitGate.starRubric.threeStarMin,
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dd className="m-0">
-                  {c.practiceMistakeVaultSummary(mistakeVaultExerciseIds.length)}
-                </dd>
-              </div>
-            </dl>
-
-            <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-[10.5px] text-[var(--ink)]">
-              {c.practiceRunnerRoadmapNote}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onChangeTab('lesson')}
-                className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
-              >
-                {c.practiceReviewLessonBtn}
-              </button>
-              <button
-                type="button"
-                onClick={onBackToBoard}
-                className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
-              >
-                {c.practiceOpenSparringBtn}
-              </button>
-            </div>
+          )
+    ) : (
+      <div className="editorial-lesson-card">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <h2 className="editorial-lesson-card__title m-0">{c.practiceTitle}</h2>
+          <div className="flex flex-wrap items-center gap-1">
+            <EditorialTag tone="muted">{c.modeLabels[mod.primaryMode]}</EditorialTag>
+            {mod.isDiagnosticMix && (
+              <EditorialTag tone="danger">{c.diagnosticNoHintsBadge}</EditorialTag>
+            )}
           </div>
         </div>
-      )}
+
+        <p className="m-0 text-[12px] text-[var(--muted)]">{mod.objective[lang]}</p>
+
+        <dl className="m-0 grid grid-cols-1 gap-1 border-t border-[var(--border)] pt-2 text-[10.5px] text-[var(--muted)]">
+          <div>
+            <dd className="m-0">
+              {c.practicePoolSummary(exercises.length || mod.sessionDrawCount, mod.poolSize)}
+            </dd>
+          </div>
+          <div>
+            <dd className="m-0">{c.formatGateRule(mod.exitGate)}</dd>
+          </div>
+          <div>
+            <dd className="m-0">
+              {c.rubricSummary(
+                mod.exitGate.starRubric.oneStarMin,
+                mod.exitGate.starRubric.twoStarMin,
+                mod.exitGate.starRubric.threeStarMin,
+              )}
+            </dd>
+          </div>
+          <div>
+            <dd className="m-0">
+              {c.practiceMistakeVaultSummary(mistakeVaultExerciseIds.length)}
+            </dd>
+          </div>
+        </dl>
+
+        <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-[10.5px] text-[var(--ink)]">
+          {c.practiceRunnerRoadmapNote}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onChangeTab('lesson')}
+            className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
+          >
+            {c.practiceReviewLessonBtn}
+          </button>
+          <button
+            type="button"
+            onClick={onBackToBoard}
+            className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
+          >
+            {c.practiceOpenSparringBtn}
+          </button>
+        </div>
+      </div>
+    );
+
+  const conceptStripTitle =
+    tab === 'lesson'
+      ? totalLessons > 1
+        ? t.editorial.lessonConceptStepper(lessonIndex + 1, totalLessons)
+        : activeLesson
+          ? c.lessonTypeLabels[activeLesson.contentType]
+          : c.learnTabLesson
+      : c.practiceTitle;
+  const conceptStripMeta =
+    tab === 'lesson' ? c.tierLabel(mod.tierCode) : c.modeLabels[mod.primaryMode];
+  const isConceptExpanded = tab === 'lesson' && !activeLesson ? true : conceptExpanded;
+
+  const activeTabPanelAttrs = {
+    id: tab === 'lesson' ? ANCHORS.learnArenaLesson : ANCHORS.learnArenaPractice,
+    role: 'tabpanel' as const,
+    'aria-label': tab === 'lesson' ? c.learnTabLesson : c.learnTabPractice,
+    ...(tab === 'lesson'
+      ? { 'data-module-id': mod.moduleId, 'data-module-code': mod.code }
+      : {}),
+  };
+
+  const panelBodyNode = (
+    <>
+      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+      <div {...activeTabPanelAttrs} className="flex min-w-0 flex-col gap-2">
+        {panelInnerNode}
+      </div>
     </>
+  );
+
+  const portraitConceptSlot = (
+    <div {...activeTabPanelAttrs} className="flex min-w-0 shrink-0 flex-col">
+      <EditorialCollapsibleStrip
+        title={conceptStripTitle}
+        meta={conceptStripMeta}
+        panelId="learn-arena__concept-body"
+        toggleTestId="lesson-concept-toggle"
+        expanded={isConceptExpanded}
+        onToggle={setConceptExpanded}
+        expandAriaLabel={t.editorial.lessonConceptExpandAria}
+        collapseAriaLabel={t.editorial.lessonConceptCollapseAria}
+        className="editorial-lesson-concept-strip"
+      >
+        <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+        <div className="flex min-w-0 flex-col gap-2">{panelInnerNode}</div>
+      </EditorialCollapsibleStrip>
+    </div>
   );
 
   return (
@@ -1195,7 +1231,7 @@ export function LessonCardRunner({
           }
         />
       }
-      portraitTopSlot={<div className="editorial-lesson-concept-wrap">{panelBodyNode}</div>}
+      portraitTopSlot={portraitConceptSlot}
       board={boardNode}
       statusBar={statusBarNode}
       portraitActionBar={actionBarNode}

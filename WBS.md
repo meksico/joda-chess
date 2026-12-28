@@ -10,23 +10,23 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.0.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-27 14:15 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 08:51 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
 | **Progress (`SP`)** | `██████████` `100.0%` (`402 / 402 SP` · `73/73` stories) | **Value Delivery Ratio (`VDR`)** | `78.4%` | `GREEN` |
-| **Active Speed** | `28.1 min/SP` (`2.14 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.9%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.46/SP` · Loaded TCO `~$0.50/SP` | **Rework Ratio (`RWR`)** | `12.5%` | `GREEN` |
-| **Total Spend (TCO)** | `591.63M` tok (`33.29M/552.94M/5.40M`) · `~$197.48` · Cache `94.3%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Active Speed** | `28.0 min/SP` (`2.15 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `9.9%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.46/SP` · Loaded TCO `~$0.50/SP` | **Rework Ratio (`RWR`)** | `12.6%` | `GREEN` |
+| **Total Spend (TCO)** | `594.39M` tok (`33.52M/555.46M/5.41M`) · `~$197.75` · Cache `94.3%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `265.16M` | `~$79.57` | `40.3%` | `████░░░░░░` | `RED` |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `266.97M` | `~$79.76` | `40.3%` | `████░░░░░░` | `RED` |
 | **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `183.19M` | `~$75.25` | `38.1%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `88.49M` | `~$23.08` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `54.80M` | `~$19.58` | `9.9%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`591.63M`** | **`~$197.48`** | `100.0%` | `██████████` | **`RED`** |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `89.26M` | `~$23.15` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `54.96M` | `~$19.60` | `9.9%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`594.39M`** | **`~$197.75`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
@@ -42,6 +42,7 @@
 3. **Ready Queue (`v1.0.0` — Full 16-Screen MLP Editorial UI · `39/39 SP` Complete):**
    - *(Empty — all `v1.0.0` GA items shipped.)*
 4. **Completed Queue (`v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#169`](https://github.com/meksico/joda-chess/issues/169) — Bug: Portrait lesson board side gaps & clipped bottom-right action button text (`2 SP`, `P1`, `DONE` — fixed in `v1.0.1`)
    - [`#160`](https://github.com/meksico/joda-chess/issues/160) — Story 7: Full 16×9×9 GA Audit, Fresh Lookbook Refresh & `v1.0.0` Release (`3 SP`, `P1`, `DONE` — shipped `v1.0.0`)
    - [`#159`](https://github.com/meksico/joda-chess/issues/159) — Story 6: `BadgeCabinet` (`14`), `AnnotatedDiary` (`15`), `AdminFeedback` (`16`) (`5 SP`, `P1`, `DONE` — shipped `v0.12.5`)
    - [`#158`](https://github.com/meksico/joda-chess/issues/158) — Story 5: `SignInView` (`01`), `SettingsModal`, `Move12CheckInModal` & Shared Overlays (`5 SP`, `P1`, `DONE` — shipped `v0.12.4`)
@@ -56,6 +57,7 @@
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
 3. **Last Completed (`DONE` — `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#169`](https://github.com/meksico/joda-chess/issues/169) — **[BUG] Portrait lesson board side gaps and clipped bottom-right action button text** (`2 SP`, `P1`, `v1.0.1` — fixed in `v1.0.1`)
    - [`#160`](https://github.com/meksico/joda-chess/issues/160) — **Full 16-Screen × 9-Viewport × 9-Theme Editorial Geometry Audit, Fresh Lookbook Refresh & `v1.0.0` GA Release** (`3 SP`, `P1`, Feature `#157` DONE, Epic `#150` DONE, `v1.0.0` — shipped `v1.0.0`)
    - [`#159`](https://github.com/meksico/joda-chess/issues/159) — **Profile & Admin Pages Editorial Rollout (`BadgeCabinetView`, `AnnotatedDiaryView`, `AdminFeedbackShell` — Screens `14, 15, 16`)** (`5 SP`, `P1`, Feature `#157`, Epic `#150`, `v1.0.0` — shipped `v0.12.5`, **`16/16` locked**)
    - [`#158`](https://github.com/meksico/joda-chess/issues/158) — **SignInView (`01`), `SettingsModal`, `Move12CheckInModal` & Shared Overlays Editorial Alignment (`SignInView`, `SettingsModal`, `Move12CheckInModal`, `FatigueBanner`, `ToastBanner`)** (`5 SP`, `P1`, Feature `#157`, Epic `#150`, `v1.0.0` — shipped `v0.12.4`)
