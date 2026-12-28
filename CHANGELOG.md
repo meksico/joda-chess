@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.5.1] - 2026-12-28
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00024-dqj`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret (`jodachess-gemini-api-key:latest`), and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.5.1`, `ok`), `/api/auth/config` (`authProvider=firebase`, config present), `GET /roadmap` (`200 text/html; charset=utf-8`, `cache-control: no-cache`, `1,855 B`), `GET /assets/index-XJtgAezc.css` (`200 text/css; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `195,396 B`, `--roadmap-topo-ink`, `.roadmap-zigzag-topo`, and WebP mask URL present), and `GET /assets/roadmap-topo-tile-CciIzdCS.webp` (`200 image/webp`, `cache-control: public, max-age=31536000, immutable`, `41,952 B`, valid `RIFF`/`WEBP`) (`Refs #196`, `Refs #193`, `REQ-INFRA-001`, `REQ-UX-019`).
+
 ### Added
 - Added reproducible `scripts/build_roadmap_topo_tile.py` and gitignored `docs/MLP/roadmap-topo-source.png` (`1125×2000` RGBA) to extract one seamless repeating `562×500` tile, smooth 1px outer wrap edges, linearly interpolate baked internal seams outside the exact compass rose needle tips (`y=162..309`, `x=229..375`), normalize stroke alpha (`2.0×`, floor `<=2`) with flat white RGB, and emit lossless `frontend/src/assets/roadmap-topo-tile.webp` (`41.0 KB`, `RIFF`/`WEBP` and seam-mean verified) (`Closes #196`, `Refs #193`, `REQ-UX-019`).
 
