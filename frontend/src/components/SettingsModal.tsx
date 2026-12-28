@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   buildTimezoneOptions,
   DEFAULT_USER_SETTINGS,
@@ -6,7 +6,6 @@ import {
   normalizeIanaTimezone,
   toggleRestDaySelection,
 } from '../domain/gamification';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import {
   BOARD_FRAME_MODES,
@@ -26,6 +25,7 @@ import {
   type UserSettingsPatch,
   type VisualAidsState,
 } from '../shared/types';
+import { EditorialModal } from './EditorialModal';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 
 export type SettingsTab = 'board' | 'schedule';
@@ -83,7 +83,6 @@ export function SettingsModal({
     readBoardStylePreference(),
   );
 
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const browserTimezone = useMemo(() => detectBrowserTimezone(), []);
 
   useEffect(() => {
@@ -106,16 +105,6 @@ export function SettingsModal({
     }
     return subscribeBoardStylePreference(setBoardStyle);
   }, [isOpen]);
-
-  useDismissibleOverlay({
-    isOpen,
-    onClose: () => {
-      if (!isSaving) {
-        onClose();
-      }
-    },
-    containerRef: dialogRef,
-  });
 
   const timezoneOptions = useMemo(
     () => buildTimezoneOptions(timezone, browserTimezone),
@@ -159,33 +148,20 @@ export function SettingsModal({
   };
 
   return (
-    <div className="arena-modal-backdrop editorial-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2">
-      <div
-        ref={dialogRef}
-        id={ANCHORS.settingsModal}
-        role="dialog"
-        aria-modal="true"
-        aria-label={g.settingsModalAria}
-        className="arena-modal-card editorial-modal editorial-settings-modal"
-      >
-        <div className="editorial-modal__head">
-          <div className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="text-sm">
-              ⚙️
-            </span>
-            <h2 className="editorial-display editorial-modal__title">{g.settingsModalTitle}</h2>
-          </div>
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={onClose}
-            aria-label={g.closeSettingsAria}
-            className="editorial-menu-btn disabled:opacity-60"
-          >
-            ✕
-          </button>
-        </div>
-
+    <EditorialModal
+      isOpen={isOpen}
+      onClose={onClose}
+      portal={false}
+      dialogId={ANCHORS.settingsModal}
+      dialogClassName="editorial-settings-modal"
+      ariaLabel={g.settingsModalAria}
+      title={g.settingsModalTitle}
+      titleIcon="⚙️"
+      closeAriaLabel={g.closeSettingsAria}
+      closeDisabled={isSaving}
+      wrapBody={false}
+      size="md"
+      subHeader={
         <EditorialSegmentedToggle
           ariaLabel={g.settingsTabsAria}
           value={activeTab}
@@ -204,6 +180,8 @@ export function SettingsModal({
             },
           ]}
         />
+      }
+    >
 
         {activeTab === 'board' ? (
           <div
@@ -299,7 +277,7 @@ export function SettingsModal({
               <span className="editorial-modal__section-title">
                 {g.settingsVisualAidsTitle}
               </span>
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <div className="editorial-settings-aids-grid">
                 {VISUAL_AID_KEYS.map((key) => {
                   const enabled = visualAids[key];
                   return (
@@ -340,7 +318,7 @@ export function SettingsModal({
               <div
                 role="group"
                 aria-label={g.settingsPersonaTitle}
-                className="grid grid-cols-2 gap-1.5"
+                className="editorial-settings-persona-grid"
               >
                 {(['academy', 'hustler'] as const).map((option) => {
                   const selected = persona === option;
@@ -370,6 +348,7 @@ export function SettingsModal({
             id={ANCHORS.settingsModalSchedulePanel}
             role="tabpanel"
             aria-label={g.settingsTabSchedule}
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
           >
             <form
               id={ANCHORS.settingsModalForm}
@@ -377,7 +356,7 @@ export function SettingsModal({
               className="editorial-modal__form"
             >
               <div className="editorial-modal__body">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor={ANCHORS.settingsModalTimezone}
@@ -449,8 +428,8 @@ export function SettingsModal({
                   )}
                 </fieldset>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
                     <label
                       htmlFor={ANCHORS.settingsModalDailyGoal}
                       className="editorial-modal__section-title"
@@ -468,7 +447,7 @@ export function SettingsModal({
                       onChange={(event) => setDailyGoalMin(Number(event.target.value))}
                       className="editorial-modal__input editorial-tabular"
                     />
-                    <div className="flex flex-wrap gap-1">
+                    <div className="editorial-settings-presets">
                       {DAILY_GOAL_PRESETS.map((preset) => {
                         const active = dailyGoalMin === preset;
                         return (
@@ -539,7 +518,6 @@ export function SettingsModal({
             </form>
           </div>
         )}
-      </div>
-    </div>
+    </EditorialModal>
   );
 }

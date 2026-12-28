@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-28
+
+### Added
+- Built shared `0px`-radius `EditorialModal.tsx` primitive (`portal` default `true`, `portal={false}` for root-mounted `SettingsModal`/`Move12CheckInModal`) with flat dimmed backdrop (`z-index: 200`), `44×44px` close button (`40px` compact landscape), and `EditorialModal.test.tsx` (`Refs #171`, `Closes #172`, `REQ-UX-015`).
+- Extended `useDismissibleOverlay.ts` with capture-phase `Escape` (`captureEscape?`) and topmost-modal stack guarding (`topmostOnly?` checking `[data-editorial-modal="true"]`) so nested/stacked modals never leak `Escape` to page-level shortcuts.
+- Added `--ed-touch-min` (`44px`/`40px`), `--ed-touch-gap` (`10px`/`8px`), and `--ed-touch-gap-sm` (`8px`) CSS custom properties and documented Section 6 in `docs/MLP/UI_CONTRACT.md`.
+- Added EN/UK copy keys (`closeReactionTrayAria`, `editorial.roadmapGateInfoTitle`, `editorial.roadmapGateInfoCloseAria`) in `frontend/src/shared/i18n.ts`.
+
+### Changed
+- Migrated `SettingsModal.tsx`, `Move12CheckInModal.tsx`, and `HubView.tsx` 5D Radar modal onto `EditorialModal` with `>= 44px` (`>= 40px` compact) touch targets and `8–10px` physical gaps (2-col themes `<=380px`, 4-col rest days `<=440px`, preserved swipe-down, 60s timer, and `#hub-radar-modal` backdrop ID).
+- Raised `.arena-toast.editorial-toast` from `z-index: 50` to `z-index: 220` so toasts remain visible above open modals, and mirrored `--radar-*` tokens onto `.arena-modal-card.editorial-modal`.
+- Bumped unified SemVer across all 6 canonical files to `1.0.2` and synced `SRS.md` / `WBS.md`.
+
 ## [1.0.1] - 2026-12-28
 
 ### Fixed

@@ -7,9 +7,9 @@ import {
   type Move12TriggerMove,
 } from '../domain/move12CheckIn';
 import { SILMAN_IMBALANCE_KEYS, type SilmanImbalanceKey } from '../domain/selfReview';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
+import { EditorialModal } from './EditorialModal';
 import { EditorialTag } from './EditorialPrimitives';
 
 export type Move12DismissReason = 'dismissed' | 'timeout';
@@ -48,7 +48,6 @@ export function Move12CheckInModal({
   const [dragOffsetY, setDragOffsetY] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const swipeHandleRef = useRef<HTMLDivElement | null>(null);
   const selectedRef = useRef<SilmanImbalanceKey[]>(selectedImbalances);
   const planRef = useRef<string>(plan);
@@ -101,13 +100,6 @@ export function Move12CheckInModal({
     },
     [currentFen, currentMove, durationSec, onSubmit, triggerMove],
   );
-
-  // RULE-OVERLAY-DISMISS: close on click outside container or Escape key
-  useDismissibleOverlay({
-    isOpen,
-    onClose: () => handleDismiss('dismissed'),
-    containerRef: dialogRef,
-  });
 
   // Live 60s check-in countdown (auto-submits selected tags or dismisses cleanly at 0s)
   useEffect(() => {
@@ -252,136 +244,141 @@ export function Move12CheckInModal({
     commitSubmission(selectedImbalances, plan, secondsLeftRef.current);
   };
 
-  return (
-    <div className="arena-modal-backdrop editorial-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-2">
-      <div
-        ref={dialogRef}
-        id={ANCHORS.move12CheckinModal}
-        role="dialog"
-        aria-modal="true"
-        aria-label={m.modalAria}
-        data-trigger-move={String(triggerMove)}
-        data-current-move={String(currentMove)}
-        data-seconds-left={String(secondsLeft)}
-        style={{
-          transform: dragOffsetY > 0 ? `translate3d(0, ${dragOffsetY}px, 0)` : undefined,
-          transition: isDragging ? 'none' : 'transform 160ms ease-out',
-        }}
-        className="arena-modal-card editorial-modal editorial-move12-modal"
-      >
-        {/* Top grab-handle & header region (supports touch/pointer swipe-down dismissal) */}
-        <div
-          ref={swipeHandleRef}
-          data-testid="move12-swipe-header"
-          className="editorial-modal__swipe-head"
-        >
-          <div className="editorial-modal__drag-handle" aria-hidden="true" />
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span aria-hidden="true" className="text-sm">
-                🧭
-              </span>
-              <h2 className="editorial-display editorial-modal__title">{m.modalTitle}</h2>
-              <EditorialTag tone="muted" className="editorial-tabular">
-                {m.moveBadge(currentMove)}
-              </EditorialTag>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <span
-                role="timer"
-                data-testid="move12-countdown"
-                aria-label={m.countdownAria(secondsLeft)}
-                className={`editorial-move12-timer editorial-tabular${
-                  lowTime ? ' editorial-move12-timer--danger' : ''
-                }`}
-              >
-                ⏱ {m.countdownLabel(secondsLeft)}
-              </span>
-              <button
-                type="button"
-                onClick={() => handleDismiss('dismissed')}
-                aria-label={m.closeAria}
-                className="editorial-menu-btn"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-          <p className="editorial-move12-notice">{m.clockPausedNotice}</p>
+  const swipeHeader = (
+    <div
+      ref={swipeHandleRef}
+      data-testid="move12-swipe-header"
+      className="editorial-modal__swipe-head"
+    >
+      <div className="editorial-modal__drag-handle" aria-hidden="true" />
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span aria-hidden="true" className="text-sm">
+            🧭
+          </span>
+          <h2 className="editorial-display editorial-modal__title">{m.modalTitle}</h2>
+          <EditorialTag tone="muted" className="editorial-tabular">
+            {m.moveBadge(currentMove)}
+          </EditorialTag>
         </div>
 
-        <form onSubmit={handleFormSubmit} className="editorial-modal__form">
-          <div className="editorial-modal__body">
-            {/* Step 1: Top 2 Silman Imbalances */}
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="editorial-modal__section-title">
-                {m.imbalancesPrompt(selectedImbalances.length, MOVE12_MAX_IMBALANCES)}
-              </span>
-              <div
-                role="group"
-                aria-label={m.imbalancesGroupAria}
-                className="editorial-imbalance-chips"
-              >
-                {SILMAN_IMBALANCE_KEYS.map((key) => {
-                  const selected = selectedImbalances.includes(key);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      data-move12-imbalance={key}
-                      onClick={() => handleToggleImbalance(key)}
-                      className={`editorial-imbalance-chip editorial-move12-chip${
-                        selected ? ' editorial-imbalance-chip--active' : ''
-                      }`}
-                    >
-                      {t.selfReview.imbalanceLabels[key]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Step 2: Concrete Strategic Plan */}
-            <div className="flex min-w-0 flex-col gap-1">
-              <label
-                htmlFor={ANCHORS.move12CheckinPlan}
-                className="editorial-modal__section-title"
-              >
-                {m.planLabel}
-              </label>
-              <textarea
-                id={ANCHORS.move12CheckinPlan}
-                rows={2}
-                maxLength={280}
-                value={plan}
-                onChange={(event) => setPlan(event.target.value)}
-                placeholder={m.planPlaceholder}
-                className="editorial-modal__textarea"
-              />
-            </div>
-          </div>
-
-          {/* Footer Actions */}
-          <div className="editorial-modal__footer">
-            <button
-              type="button"
-              onClick={() => handleDismiss('dismissed')}
-              className="editorial-modal__footer-btn"
-            >
-              {m.skipBtn}
-            </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="arena-btn--primary editorial-modal__footer-btn"
-            >
-              {m.submitBtn}
-            </button>
-          </div>
-        </form>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span
+            role="timer"
+            data-testid="move12-countdown"
+            aria-label={m.countdownAria(secondsLeft)}
+            className={`editorial-move12-timer editorial-tabular${
+              lowTime ? ' editorial-move12-timer--danger' : ''
+            }`}
+          >
+            ⏱ {m.countdownLabel(secondsLeft)}
+          </span>
+          <button
+            type="button"
+            onClick={() => handleDismiss('dismissed')}
+            aria-label={m.closeAria}
+            className="editorial-modal__close"
+          >
+            ✕
+          </button>
+        </div>
       </div>
+      <p className="editorial-move12-notice">{m.clockPausedNotice}</p>
     </div>
+  );
+
+  return (
+    <EditorialModal
+      isOpen={isOpen}
+      onClose={() => handleDismiss('dismissed')}
+      portal={false}
+      dialogId={ANCHORS.move12CheckinModal}
+      dialogClassName="editorial-move12-modal"
+      ariaLabel={m.modalAria}
+      closeAriaLabel={m.closeAria}
+      dialogStyle={{
+        transform: dragOffsetY > 0 ? `translate3d(0, ${dragOffsetY}px, 0)` : undefined,
+        transition: isDragging ? 'none' : 'transform 160ms ease-out',
+      }}
+      dataAttrs={{
+        'data-trigger-move': String(triggerMove),
+        'data-current-move': String(currentMove),
+        'data-seconds-left': String(secondsLeft),
+      }}
+      customHeader={swipeHeader}
+      wrapBody={false}
+      size="lg"
+    >
+      <form onSubmit={handleFormSubmit} className="editorial-modal__form">
+        <div className="editorial-modal__body">
+          {/* Step 1: Top 2 Silman Imbalances */}
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="editorial-modal__section-title">
+              {m.imbalancesPrompt(selectedImbalances.length, MOVE12_MAX_IMBALANCES)}
+            </span>
+            <div
+              role="group"
+              aria-label={m.imbalancesGroupAria}
+              className="editorial-imbalance-chips"
+            >
+              {SILMAN_IMBALANCE_KEYS.map((key) => {
+                const selected = selectedImbalances.includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={selected}
+                    data-move12-imbalance={key}
+                    onClick={() => handleToggleImbalance(key)}
+                    className={`editorial-imbalance-chip editorial-move12-chip${
+                      selected ? ' editorial-imbalance-chip--active' : ''
+                    }`}
+                  >
+                    {t.selfReview.imbalanceLabels[key]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Step 2: Concrete Strategic Plan */}
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label
+              htmlFor={ANCHORS.move12CheckinPlan}
+              className="editorial-modal__section-title"
+            >
+              {m.planLabel}
+            </label>
+            <textarea
+              id={ANCHORS.move12CheckinPlan}
+              rows={2}
+              maxLength={280}
+              value={plan}
+              onChange={(event) => setPlan(event.target.value)}
+              placeholder={m.planPlaceholder}
+              className="editorial-modal__textarea"
+            />
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="editorial-modal__footer">
+          <button
+            type="button"
+            onClick={() => handleDismiss('dismissed')}
+            className="editorial-modal__footer-btn"
+          >
+            {m.skipBtn}
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="arena-btn--primary editorial-modal__footer-btn"
+          >
+            {m.submitBtn}
+          </button>
+        </div>
+      </form>
+    </EditorialModal>
   );
 }

@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import type { ScorecardDimensionKey } from '../domain/scorecard5d';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { useHubController } from '../hooks/useHubController';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
@@ -9,6 +8,7 @@ import type { PhaseId } from '../shared/routes';
 import type { GamificationSummaryResponse, Lang, UserSession } from '../shared/types';
 import { AppTopBar } from './AppTopBar';
 import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBottomNav';
+import { EditorialModal } from './EditorialModal';
 import { EditorialPageShell } from './EditorialPageShell';
 import { EditorialKpiStrip } from './EditorialPrimitives';
 import { RadarChart5D } from './RadarChart5D';
@@ -56,14 +56,6 @@ export function HubView({
   } = useHubController({ api, lang, user, gamificationSummary });
 
   const radarTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const modalPanelRef = useRef<HTMLDivElement | null>(null);
-
-  useDismissibleOverlay({
-    isOpen: radarModalOpen,
-    onClose: closeRadarModal,
-    containerRef: modalPanelRef,
-    triggerRef: radarTriggerRef,
-  });
 
   const handleSelectNavTab = (tab: EditorialBottomNavTab) => {
     if (tab === 'roadmap') {
@@ -73,59 +65,47 @@ export function HubView({
     }
   };
 
-  const radarModal = radarModalOpen ? (
-    <div id={ANCHORS.hubRadarModal} className="editorial-radar-modal__backdrop">
-      <div
-        ref={modalPanelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.editorial.hubRadarModalTitle}
-        className="editorial-radar-modal__panel"
-      >
-        <div className="editorial-radar-modal__head">
-          <h2 className="editorial-display m-0 text-[20px]">
-            {t.editorial.hubRadarModalTitle}
-          </h2>
-          <button
-            type="button"
-            onClick={closeRadarModal}
-            aria-label={t.editorial.hubRadarCloseAria}
-            className="editorial-menu-btn"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="editorial-radar-modal__chart">
-          <RadarChart5D scores={stats.scores5d} t={t} />
-        </div>
-
-        {!stats.hasRatedGames && (
-          <p className="editorial-radar-empty-note">{t.editorial.hubRadarEmptyNote}</p>
-        )}
-
-        <div className="flex flex-col gap-2">
-          {RADAR_DIMENSIONS.map((key) => {
-            const value = Math.max(0, Math.min(100, Math.round(stats.scores5d[key])));
-            return (
-              <div key={key} data-testid={`hub-radar-dim-${key}`} className="editorial-radar-dim-row">
-                <div className="editorial-radar-dim-meta">
-                  <span>{t.dimLabels[key]}</span>
-                  <span className="editorial-tabular">{value} / 100</span>
-                </div>
-                <div className="editorial-radar-dim-bar">
-                  <div
-                    className="editorial-radar-dim-fill"
-                    style={{ width: `${value}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+  const radarModal = (
+    <EditorialModal
+      isOpen={radarModalOpen}
+      onClose={closeRadarModal}
+      backdropId={ANCHORS.hubRadarModal}
+      dialogClassName="editorial-radar-modal__panel"
+      ariaLabel={t.editorial.hubRadarModalTitle}
+      title={t.editorial.hubRadarModalTitle}
+      closeAriaLabel={t.editorial.hubRadarCloseAria}
+      triggerRef={radarTriggerRef}
+      size="sm"
+    >
+      <div className="editorial-radar-modal__chart">
+        <RadarChart5D scores={stats.scores5d} t={t} />
       </div>
-    </div>
-  ) : null;
+
+      {!stats.hasRatedGames && (
+        <p className="editorial-radar-empty-note">{t.editorial.hubRadarEmptyNote}</p>
+      )}
+
+      <div className="flex flex-col gap-2">
+        {RADAR_DIMENSIONS.map((key) => {
+          const value = Math.max(0, Math.min(100, Math.round(stats.scores5d[key])));
+          return (
+            <div key={key} data-testid={`hub-radar-dim-${key}`} className="editorial-radar-dim-row">
+              <div className="editorial-radar-dim-meta">
+                <span>{t.dimLabels[key]}</span>
+                <span className="editorial-tabular">{value} / 100</span>
+              </div>
+              <div className="editorial-radar-dim-bar">
+                <div
+                  className="editorial-radar-dim-fill"
+                  style={{ width: `${value}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </EditorialModal>
+  );
 
   return (
     <EditorialPageShell

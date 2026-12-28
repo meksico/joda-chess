@@ -73,3 +73,17 @@ When any visual detail disagrees across references, resolve strictly in this ord
   - `_check_global_theme_shell_invariant` (`.arena-shell` + `.arena-btn--primary`, zero hardcoded dark slate shells).
   - `EDITORIAL_CONTRACT_SCREENS` (added in `v1.0.0` Story 1, grows incrementally to all 16 screens by Story 7).
 - **E2E geometry checks (`frontend/e2e/navHelpers.ts`):** `assertEditorialContract()` asserts live topbar height, control heights, bottom bar height, `Barlow Condensed` / `Inter` computed font families, `0px` border-radius outside `.cboard-stage`, `216×324` satin WebP pieces on board arenas, zero dev IDs, and zero horizontal/vertical overflow across all 9 viewports × 9 themes.
+
+---
+
+## 6. Unified Backdrop Modals & Touch Ergonomics (`REQ-UX-015`, `v1.1.0`)
+
+Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action bars) stays locked verbatim. Every popup, popover, drawer, and dialog uses `EditorialModal.tsx`:
+
+| Token / Layer | Default | Compact Landscape (`max-height: 430px`) | Rule |
+| :--- | :---: | :---: | :--- |
+| Backdrop (`.editorial-modal-backdrop`) | `z-index: 200` | `z-index: 200` | Flat `color-mix(in srgb, var(--ink) 55%, transparent)`, `backdrop-filter: none`, `0px` radius |
+| Toast (`ToastBanner`, `.editorial-toast`) | `z-index: 220` | `z-index: 220` | Always stays above open modals |
+| Touch target min (`--ed-touch-min`) | `44px` | `40px` | Applied to close `✕`, inputs, selects, tabs, chips, and all modal buttons |
+| Primary button gap (`--ed-touch-gap`) | `10px` | `8px` | Footer actions, phase rows, Woodpecker CTAs, reaction grid |
+| Dense grid gap (`--ed-touch-gap-sm`) | `8px` | `8px` | Segmented tabs, frame mode toggle, theme swatches, rest days, presets, imbalance chips |

@@ -98,6 +98,7 @@ export interface CopyDictionary {
   reactionAriaLabels: Record<FeedbackReaction, string>;
   reactionMoreAria: string;
   reactionTrayAria: string;
+  closeReactionTrayAria: string;
   deliveryModeLabels: Record<CoachDeliveryMode, string>;
   toggleDeliveryModeAria: string;
   formatDebriefBanner: (deferredCount: number) => string;
@@ -1009,6 +1010,8 @@ export interface CopyDictionary {
     roadmapPhaseSwitcherAria: string;
     roadmapPhaseSwitcherTitle: string;
     roadmapGateInfoAria: string;
+    roadmapGateInfoTitle: string;
+    roadmapGateInfoCloseAria: string;
     roadmapMapAria: string;
     roadmapTileAria: (
       lessonNumber: number,
@@ -1206,6 +1209,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     reactionMoreAria: 'More coach comment reactions',
     reactionTrayAria: 'Choose reaction',
+    closeReactionTrayAria: 'Close reactions',
     deliveryModeLabels: {
       live: 'Live',
       debrief: 'Debrief',
@@ -2443,6 +2447,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       roadmapPhaseSwitcherAria: 'Switch curriculum phase',
       roadmapPhaseSwitcherTitle: 'SELECT PHASE',
       roadmapGateInfoAria: 'Lesson requirements and stats',
+      roadmapGateInfoTitle: 'MODULE REQUIREMENTS',
+      roadmapGateInfoCloseAria: 'Close module requirements',
       roadmapMapAria: '3D isometric curriculum roadmap',
       roadmapTileAria: (lessonNumber, title, statusLabel, stars) =>
         `Lesson ${lessonNumber}: ${title} — ${statusLabel}, ${stars} of 3 stars`,
@@ -2641,6 +2647,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     reactionMoreAria: 'Інші реакції на коментар тренера',
     reactionTrayAria: 'Оберіть реакцію',
+    closeReactionTrayAria: 'Закрити реакції',
     deliveryModeLabels: {
       live: 'Наживо',
       debrief: 'Після гри',
@@ -3879,6 +3886,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       roadmapPhaseSwitcherAria: 'Змінити етап програми',
       roadmapPhaseSwitcherTitle: 'ОБЕРІТЬ ЕТАП',
       roadmapGateInfoAria: 'Умови проходження та статистика',
+      roadmapGateInfoTitle: 'УМОВИ МОДУЛЯ',
+      roadmapGateInfoCloseAria: 'Закрити умови модуля',
       roadmapMapAria: '3D ізометрична карта уроків',
       roadmapTileAria: (lessonNumber, title, statusLabel, stars) =>
         `Урок ${lessonNumber}: ${title} — ${statusLabel}, ${stars} із 3 зірок`,
