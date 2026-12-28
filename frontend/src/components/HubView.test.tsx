@@ -110,7 +110,7 @@ function renderHub(options?: {
   const onOpenRoadmap = options?.onOpenRoadmap ?? vi.fn<() => void>();
   const onOpenPlay = options?.onOpenPlay ?? vi.fn<() => void>();
 
-  render(
+  const rendered = render(
     <AppChromeProvider
       value={{
         t: COPY[lang],
@@ -139,7 +139,7 @@ function renderHub(options?: {
     </AppChromeProvider>,
   );
 
-  return { onOpenPhase, onOpenRoadmap, onOpenPlay, api };
+  return { ...rendered, onOpenPhase, onOpenRoadmap, onOpenPlay, api };
 }
 
 afterEach(() => {
@@ -331,5 +331,29 @@ describe('HubView (#137)', () => {
         })),
       );
     });
+  });
+
+  it('remounts without skeleton flash when returning with warm api cache (#190)', async () => {
+    const getCurriculumPhases = vi
+      .fn()
+      .mockResolvedValueOnce(SIX_PHASES)
+      .mockReturnValueOnce(new Promise<CurriculumPhasesResponse>(() => {}));
+    const api = {
+      getCurriculumPhases,
+      listGames: vi.fn().mockResolvedValue(GAMES),
+    } as unknown as ApiPort;
+
+    const first = renderHub({ api });
+    await waitFor(() => {
+      expect(document.querySelector('[data-phase-id="phase_6"]')).toBeInTheDocument();
+    });
+    first.unmount();
+
+    renderHub({ api });
+    expect(screen.queryByTestId('hub-epics-skeleton')).toBeNull();
+    for (const order of [1, 2, 3, 4, 5, 6]) {
+      expect(document.querySelector(`[data-phase-id="phase_${order}"]`)).toBeInTheDocument();
+    }
+    expect(getCurriculumPhases).toHaveBeenCalledTimes(2);
   });
 });

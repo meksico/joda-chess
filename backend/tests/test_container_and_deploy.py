@@ -67,6 +67,9 @@ def test_spa_static_fallback_mime_types_cache_headers_and_api_404(
     (static_dir / "engine" / "stockfish-19-lite-single.wasm").write_bytes(
         b"\x00asm\x01\x00\x00\x00"
     )
+    epic_tile_dir = static_dir / "epic-tiles" / "forest"
+    epic_tile_dir.mkdir(parents=True, exist_ok=True)
+    (epic_tile_dir / "phase_1.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBP")
 
     app = create_app(Settings(static_dir=static_dir, workspace_dir=tmp_path))
     client = TestClient(app)
@@ -103,6 +106,17 @@ def test_spa_static_fallback_mime_types_cache_headers_and_api_404(
     assert (
         _resolve_static_cache_control("pieces/luxury-satin/wK.webp")
         == "public, max-age=86400"
+    )
+    epic_res = client.get("/epic-tiles/forest/phase_1.webp")
+    assert epic_res.status_code == 200
+    assert epic_res.headers["content-type"].startswith("image/webp")
+    assert (
+        epic_res.headers["cache-control"]
+        == "public, max-age=604800, stale-while-revalidate=86400"
+    )
+    assert (
+        _resolve_static_cache_control("epic-tiles/forest/phase_1.webp")
+        == "public, max-age=604800, stale-while-revalidate=86400"
     )
 
     traversal_res = client.get("/..%2Fsecret.txt")

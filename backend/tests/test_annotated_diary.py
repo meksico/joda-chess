@@ -321,6 +321,21 @@ def test_get_api_games_diary_http_route_filters_and_validation() -> None:
     assert client.get("/api/games/diary?imbalance=unknown_key", headers=headers).status_code == 422
 
 
+def _read_process_peak_rss_mib() -> float:
+    """Return current process peak RSS in MiB without parent pre-execve ru_maxrss."""
+    if sys.platform.startswith("linux"):
+        try:
+            with open("/proc/self/status", encoding="utf-8") as status_file:
+                for line in status_file:
+                    if line.startswith("VmHWM:"):
+                        return int(line.split()[1]) / 1024.0
+        except OSError:
+            pass
+    rss_raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # Linux reports ru_maxrss in KiB; macOS reports bytes.
+    return rss_raw / (1024.0 * 1024.0) if sys.platform == "darwin" else rss_raw / 1024.0
+
+
 def test_static_catalog_per_phase_lazy_caching_cold_start_and_memory_ceiling() -> None:
     """Verify lazy per-phase/per-tier pool caching, <250ms cold start, and <=512Mi RSS (#84)."""
     cold_runs_ms: list[float] = []
@@ -387,7 +402,5 @@ def test_static_catalog_per_phase_lazy_caching_cold_start_and_memory_ceiling() -
     full = adapter.get_catalog()
     assert len(full.exercises) == 2313
     assert len(full.lessons) == 174
-    rss_raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    # Linux reports ru_maxrss in KiB; macOS reports bytes.
-    rss_mib = rss_raw / (1024.0 * 1024.0) if sys.platform == "darwin" else rss_raw / 1024.0
+    rss_mib = _read_process_peak_rss_mib()
     assert rss_mib <= 512.0, f"Process peak RSS {rss_mib:.1f} MiB exceeds 512 MiB Cloud Run budget"

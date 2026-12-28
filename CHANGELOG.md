@@ -2,6 +2,17 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-28
+
+### Fixed
+- Added in-memory SWR snapshot cache keyed by `(api, user.uid)` in `frontend/src/hooks/useHubController.ts` (plus `clearHubControllerCache(api)` on sign-out in `App.tsx`) so returning to `/hub` renders cached epic cards immediately with zero `<EpicShieldCardSkeleton />` flash while revalidating silently in the background and preserving valid data on transient failures (`Closes #190`, `Refs #186`, `REQ-UX-018`).
+- Added `preloadEpicTileSprites(theme)` in `frontend/src/shared/boardThemes.ts` with a 3-theme LRU cap (`<= 18` decoded `HTMLImageElement` instances via `img.decode()` and failure eviction), wired into `App.tsx` (hydration + theme change) and `HubView.tsx`, and changed `EpicShieldCard.tsx` `<img>` from `decoding="async"` to `decoding="sync"` for flicker-free frame-1 painting (`Closes #190`, `REQ-UX-018`).
+- Added explicit `epic-tiles/` rule in `backend/src/jodachess/presentation/app.py` (`_resolve_static_cache_control`) serving `public, max-age=604800, stale-while-revalidate=86400` instead of falling through to `max-age=3600` (`Closes #190`, `REQ-UX-018`).
+- Added unit and Playwright E2E regression tests covering SWR remounts, uid isolation, transient revalidation errors, 3-theme LRU preload/decode eviction, HTTP `Cache-Control` headers, and zero `/epic-tiles/` re-requests across `/hub -> /roadmap -> /hub` and `/hub -> /play -> /hub` (`useHubController.test.ts`, `boardThemes.test.ts`, `EpicShieldCard.test.tsx`, `HubView.test.tsx`, `App.test.tsx`, `test_container_and_deploy.py`, `pwa-layout-routing.spec.ts`).
+
+### Changed
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.4.1` and synced `SRS.md` (`REQ-UX-018`) and `WBS.md`.
+
 ## [1.4.0] - 2026-12-28
 
 ### Deployed

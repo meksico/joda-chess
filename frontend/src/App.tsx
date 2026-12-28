@@ -17,6 +17,7 @@ import { ToastBanner } from './components/ToastBanner';
 import { DEFAULT_USER_SETTINGS, getBadgeLocalizedTitle } from './domain/gamification';
 import type { Move12CheckInCapture } from './domain/move12CheckIn';
 import { useAppRouter } from './hooks/useAppRouter';
+import { clearHubControllerCache } from './hooks/useHubController';
 import { useToast } from './hooks/useToast';
 import { AuthForbiddenError, AuthUnauthorizedError, type ApiPort } from './ports/apiPort';
 import {
@@ -29,6 +30,7 @@ import type { ChessEnginePort } from './ports/chessEnginePort';
 import {
   applyBoardStyleToDocument,
   hydrateBoardStylePreference,
+  preloadEpicTileSprites,
   subscribeBoardStylePreference,
 } from './shared/boardThemes';
 import { COPY } from './shared/i18n';
@@ -253,8 +255,12 @@ export function App({
 
   // Hydrate board theme/frame/mood dataset attributes for live adaptive styling (#100)
   useEffect(() => {
-    hydrateBoardStylePreference();
-    return subscribeBoardStylePreference(applyBoardStyleToDocument);
+    const initialPref = hydrateBoardStylePreference();
+    preloadEpicTileSprites(initialPref.theme);
+    return subscribeBoardStylePreference((pref) => {
+      applyBoardStyleToDocument(pref);
+      preloadEpicTileSprites(pref.theme);
+    });
   }, []);
 
   // Hydrate and subscribe to persisted visual aids & sound preferences (#119)
@@ -487,6 +493,7 @@ export function App({
     void auth.signOut();
     setUser(DEFAULT_USER);
     setGamificationSummary(null);
+    clearHubControllerCache(api);
     showToast(t.toasts.signedOut, 'info');
     navigate({ name: 'signin' });
   };

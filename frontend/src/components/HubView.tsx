@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   type ClashPiecePair,
   selectNextClashPair,
@@ -9,6 +9,7 @@ import { useBoardTheme } from '../hooks/useBoardTheme';
 import { useHubController } from '../hooks/useHubController';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
+import { preloadEpicTileSprites } from '../shared/boardThemes';
 import type { CopyDictionary } from '../shared/i18n';
 import type { PhaseId } from '../shared/routes';
 import type { GamificationSummaryResponse, Lang, UserSession } from '../shared/types';
@@ -66,6 +67,9 @@ export function HubView({
   } = useHubController({ api, lang, user, gamificationSummary });
 
   const boardTheme = useBoardTheme();
+  useEffect(() => {
+    preloadEpicTileSprites(boardTheme);
+  }, [boardTheme]);
   const radarTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [clashPair, setClashPair] = useState<ClashPiecePair>(
     () => initialClashPair ?? selectRandomClashPair(),

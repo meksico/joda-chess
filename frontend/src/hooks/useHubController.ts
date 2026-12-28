@@ -60,6 +60,36 @@ function sanitizeScores5d(scores: Scores5D): Scores5D {
   };
 }
 
+interface HubCacheSnapshot {
+  phases: CurriculumPhaseSummary[];
+  games: GameSummary[];
+}
+
+// Key SWR snapshots by ApiPort + uid so production shares warm data across remounts
+// while unit tests with fresh mock api instances stay isolated (#190, REQ-UX-018).
+let hubCacheByApi = new WeakMap<ApiPort, Map<string, HubCacheSnapshot>>();
+
+function readHubCache(api: ApiPort, uid: string): HubCacheSnapshot | null {
+  return hubCacheByApi.get(api)?.get(uid) ?? null;
+}
+
+function writeHubCache(api: ApiPort, uid: string, snapshot: HubCacheSnapshot): void {
+  let byUid = hubCacheByApi.get(api);
+  if (!byUid) {
+    byUid = new Map<string, HubCacheSnapshot>();
+    hubCacheByApi.set(api, byUid);
+  }
+  byUid.set(uid, snapshot);
+}
+
+export function clearHubControllerCache(api?: ApiPort): void {
+  if (api) {
+    hubCacheByApi.delete(api);
+    return;
+  }
+  hubCacheByApi = new WeakMap<ApiPort, Map<string, HubCacheSnapshot>>();
+}
+
 export function useHubController({
   api,
   lang,
@@ -67,17 +97,28 @@ export function useHubController({
   gamificationSummary: _gamificationSummary,
 }: UseHubControllerParams): UseHubControllerResult {
   void _gamificationSummary;
-  const [loading, setLoading] = useState<boolean>(true);
+  const initialCached = readHubCache(api, user.uid);
+  const [loading, setLoading] = useState<boolean>(initialCached === null);
   const [loadError, setLoadError] = useState<boolean>(false);
-  const [phases, setPhases] = useState<CurriculumPhaseSummary[]>([]);
-  const [games, setGames] = useState<GameSummary[]>([]);
+  const [phases, setPhases] = useState<CurriculumPhaseSummary[]>(initialCached?.phases ?? []);
+  const [games, setGames] = useState<GameSummary[]>(initialCached?.games ?? []);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
   const [radarModalOpen, setRadarModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setLoadError(false);
+    const cached = readHubCache(api, user.uid);
+    if (cached !== null) {
+      setPhases(cached.phases);
+      setGames(cached.games);
+      setLoading(false);
+      setLoadError(false);
+    } else {
+      setPhases([]);
+      setGames([]);
+      setLoading(true);
+      setLoadError(false);
+    }
 
     const gamesPromise = api.listGames
       ? api.listGames()
@@ -89,17 +130,27 @@ export function useHubController({
           return;
         }
         if (phasesResult.status === 'fulfilled') {
-          setPhases(Array.isArray(phasesResult.value.phases) ? phasesResult.value.phases : []);
+          const nextPhases = Array.isArray(phasesResult.value.phases)
+            ? phasesResult.value.phases
+            : [];
+          const nextGames =
+            gamesResult.status === 'fulfilled' && Array.isArray(gamesResult.value)
+              ? gamesResult.value
+              : (cached?.games ?? []);
+          setPhases(nextPhases);
+          setGames(nextGames);
           setLoadError(false);
-        } else {
+          if (nextPhases.length > 0) {
+            writeHubCache(api, user.uid, { phases: nextPhases, games: nextGames });
+          }
+        } else if (cached === null) {
           setPhases([]);
+          setGames(
+            gamesResult.status === 'fulfilled' && Array.isArray(gamesResult.value)
+              ? gamesResult.value
+              : [],
+          );
           setLoadError(true);
-        }
-
-        if (gamesResult.status === 'fulfilled' && Array.isArray(gamesResult.value)) {
-          setGames(gamesResult.value);
-        } else {
-          setGames([]);
         }
         setLoading(false);
       },
@@ -108,7 +159,7 @@ export function useHubController({
     return () => {
       active = false;
     };
-  }, [api, reloadNonce]);
+  }, [api, user.uid, reloadNonce]);
 
   const stats = useMemo<HubGameStats>(() => {
     const computed = computeHubGameStats(games);

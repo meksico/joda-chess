@@ -18,12 +18,15 @@ import {
   getEditorialThemeTokens,
   getEpicTileUrl,
   getLuxuryPieceSpriteUrl,
+  getPreloadedEpicTileCount,
   hydrateBoardStylePreference,
   isBoardFrameMode,
   isBoardThemeId,
+  preloadEpicTileSprites,
   readBoardFrame,
   readBoardStylePreference,
   readBoardTheme,
+  resetEpicTilePreloadCache,
   saveBoardStylePreference,
   subscribeBoardStylePreference,
   type EditorialThemeTokens,
@@ -380,5 +383,108 @@ describe('boardThemes (#92)', () => {
         `${id} epic ribbon eloInk/${eloBg} WCAG AAA contrast`,
       ).toBeGreaterThanOrEqual(7.0);
     }
+  });
+});
+
+describe('preloadEpicTileSprites (#190, REQ-UX-018)', () => {
+  const originalImage = globalThis.Image;
+
+  afterEach(() => {
+    resetEpicTilePreloadCache();
+    globalThis.Image = originalImage;
+    vi.restoreAllMocks();
+  });
+
+  it('preloads and decodes all 6 URLs for the active theme idempotently', () => {
+    const created: Array<{ src: string; decoding: string; decode: ReturnType<typeof vi.fn> }> = [];
+    globalThis.Image = class MockImage {
+      src = '';
+      decoding = '';
+      onerror: (() => void) | null = null;
+      decode = vi.fn().mockResolvedValue(undefined);
+      constructor() {
+        created.push(this);
+      }
+    } as unknown as typeof Image;
+
+    preloadEpicTileSprites('forest');
+    expect(created).toHaveLength(6);
+    expect(getPreloadedEpicTileCount()).toBe(6);
+    expect(created.map((img) => img.src)).toEqual(
+      EPIC_TILE_PHASE_ORDERS.map((order) => `/epic-tiles/forest/phase_${order}.webp`),
+    );
+    expect(created.every((img) => img.decoding === 'async')).toBe(true);
+    expect(created.every((img) => img.decode.mock.calls.length === 1)).toBe(true);
+
+    preloadEpicTileSprites('forest');
+    expect(created).toHaveLength(6);
+    expect(getPreloadedEpicTileCount()).toBe(6);
+  });
+
+  it('caps decoded cache to 3 themes using LRU eviction', () => {
+    globalThis.Image = class MockImage {
+      src = '';
+      decoding = '';
+      onerror: (() => void) | null = null;
+      decode = vi.fn().mockResolvedValue(undefined);
+    } as unknown as typeof Image;
+
+    preloadEpicTileSprites('forest');
+    preloadEpicTileSprites('sand');
+    preloadEpicTileSprites('obsidian');
+    expect(getPreloadedEpicTileCount()).toBe(18);
+
+    // Touch forest so sand becomes least-recently used
+    preloadEpicTileSprites('forest');
+    preloadEpicTileSprites('nordic');
+    expect(getPreloadedEpicTileCount()).toBe(18);
+
+    // Re-loading forest should stay cached (0 new images created)
+    let createdCount = 0;
+    globalThis.Image = class CountingImage {
+      src = '';
+      decoding = '';
+      onerror: (() => void) | null = null;
+      decode = vi.fn().mockResolvedValue(undefined);
+      constructor() {
+        createdCount += 1;
+      }
+    } as unknown as typeof Image;
+
+    preloadEpicTileSprites('forest');
+    expect(createdCount).toBe(0);
+    preloadEpicTileSprites('sand');
+    expect(createdCount).toBe(6);
+    expect(getPreloadedEpicTileCount()).toBe(18);
+  });
+
+  it('evicts failed decodes and allows retry', async () => {
+    let failFirst = true;
+    let createdCount = 0;
+    globalThis.Image = class FlakyImage {
+      src = '';
+      decoding = '';
+      onerror: (() => void) | null = null;
+      decode = vi.fn(() => {
+        if (failFirst) {
+          return Promise.reject(new Error('decode failed'));
+        }
+        return Promise.resolve(undefined);
+      });
+      constructor() {
+        createdCount += 1;
+      }
+    } as unknown as typeof Image;
+
+    preloadEpicTileSprites('berry');
+    expect(createdCount).toBe(6);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(getPreloadedEpicTileCount()).toBe(0);
+
+    failFirst = false;
+    preloadEpicTileSprites('berry');
+    expect(createdCount).toBe(12);
+    expect(getPreloadedEpicTileCount()).toBe(6);
   });
 });

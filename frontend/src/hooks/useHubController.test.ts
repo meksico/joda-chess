@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_USER_SETTINGS } from '../domain/gamification';
 import type { ApiPort } from '../ports/apiPort';
 import type { CurriculumPhasesResponse, GameSummary, UserSession } from '../shared/types';
-import { useHubController } from './useHubController';
+import { clearHubControllerCache, useHubController } from './useHubController';
 
 const TEST_USER: UserSession = {
   uid: 'u1',
@@ -247,5 +247,102 @@ describe('useHubController (#137)', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.loadError).toBe(false);
     expect(result.current.epics).toHaveLength(2);
+  });
+
+  it('serves cached epics immediately on remount while revalidating in background (#190)', async () => {
+    let resolveRevalidate!: (value: CurriculumPhasesResponse) => void;
+    const revalidationPromise = new Promise<CurriculumPhasesResponse>((resolve) => {
+      resolveRevalidate = resolve;
+    });
+    const updatedPhases: CurriculumPhasesResponse = {
+      ...SAMPLE_PHASES,
+      phases: SAMPLE_PHASES.phases.map((item) =>
+        item.phase.phaseId === 'phase_1' ? { ...item, masteredModules: 18 } : item,
+      ),
+    };
+    const getCurriculumPhases = vi
+      .fn()
+      .mockResolvedValueOnce(SAMPLE_PHASES)
+      .mockReturnValueOnce(revalidationPromise);
+    const listGames = vi
+      .fn()
+      .mockResolvedValueOnce(SAMPLE_GAMES)
+      .mockResolvedValueOnce(SAMPLE_GAMES);
+    const api = buildMockApi({ getCurriculumPhases, listGames });
+
+    const first = renderHook(() =>
+      useHubController({ api, lang: 'en', user: TEST_USER, gamificationSummary: null }),
+    );
+    await waitFor(() => expect(first.result.current.loading).toBe(false));
+    expect(first.result.current.epics[0].masteredModules).toBe(12);
+    first.unmount();
+
+    const second = renderHook(() =>
+      useHubController({ api, lang: 'en', user: TEST_USER, gamificationSummary: null }),
+    );
+    expect(second.result.current.loading).toBe(false);
+    expect(second.result.current.loadError).toBe(false);
+    expect(second.result.current.epics[0].masteredModules).toBe(12);
+    expect(second.result.current.stats.totalGames).toBe(3);
+
+    act(() => resolveRevalidate(updatedPhases));
+    await waitFor(() => expect(second.result.current.epics[0].masteredModules).toBe(18));
+    expect(getCurriculumPhases).toHaveBeenCalledTimes(2);
+  });
+
+  it('isolates cached snapshots per user uid and clears cache explicitly (#190)', async () => {
+    const getCurriculumPhases = vi
+      .fn()
+      .mockResolvedValueOnce(SAMPLE_PHASES)
+      .mockResolvedValueOnce(SAMPLE_PHASES)
+      .mockResolvedValueOnce(SAMPLE_PHASES);
+    const api = buildMockApi({ getCurriculumPhases });
+
+    const first = renderHook(
+      ({ user }: { user: UserSession }) =>
+        useHubController({ api, lang: 'en', user, gamificationSummary: null }),
+      { initialProps: { user: TEST_USER } },
+    );
+    await waitFor(() => expect(first.result.current.loading).toBe(false));
+    expect(first.result.current.epics).toHaveLength(2);
+
+    const otherUser: UserSession = { ...TEST_USER, uid: 'u2' };
+    first.rerender({ user: otherUser });
+    expect(first.result.current.loading).toBe(true);
+    expect(first.result.current.epics).toEqual([]);
+    await waitFor(() => expect(first.result.current.loading).toBe(false));
+
+    clearHubControllerCache(api);
+    first.unmount();
+
+    const afterClear = renderHook(() =>
+      useHubController({ api, lang: 'en', user: TEST_USER, gamificationSummary: null }),
+    );
+    expect(afterClear.result.current.loading).toBe(true);
+    await waitFor(() => expect(afterClear.result.current.loading).toBe(false));
+  });
+
+  it('preserves cached epics when background revalidation fails transiently (#190)', async () => {
+    const getCurriculumPhases = vi
+      .fn()
+      .mockResolvedValueOnce(SAMPLE_PHASES)
+      .mockRejectedValueOnce(new Error('temporary outage'));
+    const api = buildMockApi({ getCurriculumPhases });
+
+    const first = renderHook(() =>
+      useHubController({ api, lang: 'en', user: TEST_USER, gamificationSummary: null }),
+    );
+    await waitFor(() => expect(first.result.current.loading).toBe(false));
+    first.unmount();
+
+    const second = renderHook(() =>
+      useHubController({ api, lang: 'en', user: TEST_USER, gamificationSummary: null }),
+    );
+    expect(second.result.current.loading).toBe(false);
+    expect(second.result.current.epics).toHaveLength(2);
+
+    await waitFor(() => expect(getCurriculumPhases).toHaveBeenCalledTimes(2));
+    expect(second.result.current.loadError).toBe(false);
+    expect(second.result.current.epics).toHaveLength(2);
   });
 });
