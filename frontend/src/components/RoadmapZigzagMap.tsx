@@ -8,6 +8,7 @@ import {
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { Lang, ModuleWithProgress } from '../shared/types';
+import { UiIcon } from './UiIcon';
 
 export interface RoadmapZigzagMapProps {
   modules: readonly ModuleWithProgress[];
@@ -278,7 +279,7 @@ export function RoadmapZigzagMap({
                         {node.lessonNumber}
                       </span>
                       <span className="zigzag-tile__cooldown" aria-hidden="true">
-                        ⏳
+                        <UiIcon name="hourglass-end" size="xs" />
                       </span>
                     </>
                   ) : (

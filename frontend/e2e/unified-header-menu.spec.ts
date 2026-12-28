@@ -65,6 +65,27 @@ async function assertZeroOverflow(page: Page, checkVertical = false): Promise<vo
   expect(layout.outOfBounds, JSON.stringify(layout.outOfBounds)).toEqual([]);
 }
 
+const COLORED_EMOJI_RE =
+  /(?:[\u{1F000}-\u{1FFFF}\u{231A}-\u{23FA}\u{2600}-\u{2604}\u{2607}-\u{262F}\u{2631}-\u{2653}\u{2660}-\u{2712}\u{2714}\u{2716}-\u{2738}\u{273A}-\u{27BF}\u{2B50}-\u{2B55}]|\uFE0F)/u;
+
+async function assertNoColoredEmojisInDom(page: Page, contextLabel: string): Promise<void> {
+  const hit = await page.evaluate((source) => {
+    const re = new RegExp(source, 'u');
+    const text = document.body.innerText;
+    const match = re.exec(text);
+    return match ? { char: match[0], code: `U+${match[0].codePointAt(0)?.toString(16).toUpperCase()}` } : null;
+  }, COLORED_EMOJI_RE.source);
+  expect(hit, `Unexpected colored emoji in DOM [${contextLabel}]: ${JSON.stringify(hit)}`).toBeNull();
+}
+
+async function assertUiConsLoadedOffline(page: Page, contextLabel: string): Promise<void> {
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check('16px "uicons-thin-straight"');
+  });
+  expect(loaded, `uicons-thin-straight font did not load offline [${contextLabel}]`).toBe(true);
+}
+
 test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', () => {
   test.beforeEach(async ({ request }) => {
     await resetDevProfilePrefs(request);
@@ -79,6 +100,7 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
   }) => {
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
+    const flaticonRequests: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         consoleErrors.push(msg.text());
@@ -86,6 +108,11 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
     });
     page.on('pageerror', (err) => {
       pageErrors.push(err.message);
+    });
+    page.on('request', (req) => {
+      if (req.url().includes('flaticon.com')) {
+        flaticonRequests.push(req.url());
+      }
     });
 
     await page.setViewportSize({ width: 844, height: 390 });
@@ -116,13 +143,21 @@ test.describe('Unified AppTopBar, Global ☰ Menu & 2-Tab Settings E2E (#120)', 
       ) {
         await expect(page.locator(`#${ANCHORS.streakHudPill}`)).toBeVisible();
       }
+      await assertNoColoredEmojisInDom(page, path);
       const menu = await openAccountMenu(page);
+      await assertUiConsLoadedOffline(page, `${path} menu`);
+      await assertNoColoredEmojisInDom(page, `${path} menu`);
+      const attribution = menu.locator('a.editorial-menu-attribution');
+      await expect(attribution).toBeVisible();
+      await expect(attribution).toHaveText('Uicons by Flaticon');
+      await expect(attribution).toHaveAttribute('href', 'https://www.flaticon.com/uicons');
       await expect(menu.getByText(/5D Scorecard/i)).toHaveCount(0);
       await expect(menu.getByText(/demo-game/i)).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(menu).toHaveCount(0);
     }
 
+    expect(flaticonRequests).toEqual([]);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });

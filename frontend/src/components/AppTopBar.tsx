@@ -17,6 +17,7 @@ import { APP_VERSION } from '../shared/version';
 import { EditorialModal } from './EditorialModal';
 import type { SettingsTab } from './SettingsModal';
 import { StreakHudPill } from './StreakHudPill';
+import { UiIcon } from './UiIcon';
 
 export interface AppChromeContextValue {
   t: CopyDictionary;
@@ -349,7 +350,8 @@ export function AppTopBar({
             aria-current={isHubActive ? 'page' : undefined}
             className={navItemClass(isHubActive)}
           >
-            🏛️ {effectiveT.editorial.navHub}
+            <UiIcon size="md" name="bank" />
+            <span>{effectiveT.editorial.navHub}</span>
           </button>
           <button
             type="button"
@@ -357,7 +359,8 @@ export function AppTopBar({
             aria-current={isPlayActive ? 'page' : undefined}
             className={navItemClass(isPlayActive)}
           >
-            ♟️ {effectiveT.navPlay}
+            <UiIcon size="md" name="chess-pawn" />
+            <span>{effectiveT.navPlay}</span>
           </button>
           <button
             type="button"
@@ -365,7 +368,8 @@ export function AppTopBar({
             aria-current={isRoadmapActive ? 'page' : undefined}
             className={navItemClass(isRoadmapActive)}
           >
-            🗺️ {effectiveT.navRoadmap}
+            <UiIcon size="md" name="roadmap" />
+            <span>{effectiveT.navRoadmap}</span>
           </button>
           <button
             type="button"
@@ -373,7 +377,8 @@ export function AppTopBar({
             aria-current={isMistakeVaultActive ? 'page' : undefined}
             className={navItemClass(isMistakeVaultActive)}
           >
-            🗂 {effectiveT.navMistakeVault}
+            <UiIcon size="md" name="vault" />
+            <span>{effectiveT.navMistakeVault}</span>
           </button>
 
           <hr className="editorial-menu-sep" />
@@ -385,7 +390,8 @@ export function AppTopBar({
             aria-current={isDiaryActive ? 'page' : undefined}
             className={navItemClass(isDiaryActive)}
           >
-            {effectiveT.diary.navDiary}
+            <UiIcon size="md" name="notebook" />
+            <span>{effectiveT.diary.navDiary}</span>
           </button>
           <button
             type="button"
@@ -393,7 +399,8 @@ export function AppTopBar({
             aria-current={isBadgesActive ? 'page' : undefined}
             className={navItemClass(isBadgesActive)}
           >
-            {effectiveT.gamification.navBadges}
+            <UiIcon size="md" name="medal" />
+            <span>{effectiveT.gamification.navBadges}</span>
           </button>
 
           <hr className="editorial-menu-sep" />
@@ -408,7 +415,8 @@ export function AppTopBar({
               }}
               className="arena-btn editorial-menu-item"
             >
-              {effectiveT.gamification.navSettings}
+              <UiIcon size="md" name="settings" />
+              <span>{effectiveT.gamification.navSettings}</span>
             </button>
           )}
           <div className="editorial-menu-lang-row">
@@ -445,7 +453,8 @@ export function AppTopBar({
               aria-current={isAdminActive ? 'page' : undefined}
               className={navItemClass(isAdminActive)}
             >
-              🛡️ {effectiveT.navAdmin}
+              <UiIcon size="md" name="shield" />
+              <span>{effectiveT.navAdmin}</span>
             </button>
           )}
 
@@ -468,6 +477,14 @@ export function AppTopBar({
           >
             {effectiveT.navSignout}
           </button>
+          <a
+            href="https://www.flaticon.com/uicons"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="editorial-menu-attribution"
+          >
+            Uicons by Flaticon
+          </a>
         </div>
       </EditorialModal>
     </>

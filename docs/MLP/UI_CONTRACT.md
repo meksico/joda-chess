@@ -87,3 +87,13 @@ Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action b
 | Touch target min (`--ed-touch-min`) | `44px` | `40px` | Applied to close `✕`, inputs, selects, tabs, chips, and all modal buttons |
 | Primary button gap (`--ed-touch-gap`) | `10px` | `8px` | Footer actions, phase rows, Woodpecker CTAs, reaction grid |
 | Dense grid gap (`--ed-touch-gap-sm`) | `8px` | `8px` | Segmented tabs, frame mode toggle, theme swatches, rest days, presets, imbalance chips |
+
+---
+
+## 7. Self-Hosted Flaticon UIcons `4.0.0` Thin Straight (`REQ-UX-017`, `v1.3.0`)
+
+- **Asset & Offline Parity:** `frontend/src/assets/uicons/uicons-thin-straight.woff2` (`528,928 B`) + curated `uicons-thin-straight.css` (`46` verified `.fi-ts-*` codepoints). Zero CDN requests (`cdn-uicons.flaticon.com` forbidden).
+- **Primitive & Registry:** Shared `UICON_NAMES` / `UIconName` live in `frontend/src/shared/uicons.ts`; `<UiIcon name="..." size="xs|sm|md|lg" />` inherits `color: currentColor`, keeps `border-radius: 0px`, and sets `aria-hidden="true"` by default (or `role="img"` + `aria-label` when labeled).
+- **Size Scale:** `xs` (`11px`), `sm` (`13px`), `md` (`15px`), `lg` (`18px`). Trophy Cabinet badge cards render 32 distinct `fi-ts-*` glyphs inside `.editorial-badge-icon-box` (`18px`).
+- **Attribution Link:** `#account-menu-popover` footer includes `a.editorial-menu-attribution` (`Uicons by Flaticon` -> `https://www.flaticon.com/uicons`) with `min-height: var(--ed-touch-min)` (`44px`, `40px` compact landscape) passing `assertModalTouchContract()`.
+- **Static Anti-Emoji Gate:** `_check_no_colored_emojis_invariant()` in `scripts/quality_check.py` bans colored Unicode emojis and `U+FE0F` across non-test `frontend/src/**/*.{ts,tsx,css}` and `frontend/index.html` (preserving allowed monochrome typographic/chess symbols `★☆✓✕☰♔♕♖♗♘♙♚♛♜♝♞♟✹`).

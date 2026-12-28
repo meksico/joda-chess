@@ -201,8 +201,9 @@ describe("Coach's Corner UI", () => {
     const groups = screen.getAllByRole('group', { name: /coach comment feedback/i });
     const whyGroup = groups[0];
 
-    // Quick-tap 👍 toggles Helpful immediately
+    // Quick-tap helpful icon toggles Helpful immediately
     const helpfulBtn = whyGroup.querySelector('button[aria-label="Helpful"]') as HTMLButtonElement;
+    expect(helpfulBtn.querySelector('.fi-ts-social-network')).not.toBeNull();
     await user.click(helpfulBtn);
     await waitFor(() => {
       expect(submitMock).toHaveBeenCalledWith(
@@ -231,14 +232,16 @@ describe("Coach's Corner UI", () => {
     expect(tray.querySelectorAll('button[data-reaction-option]')).toHaveLength(5);
     expect(tray).toHaveTextContent(/Simpler/i);
     expect(tray).toHaveTextContent(/Show arrows/i);
+    for (const iconName of ['social-network', 'sparkles', 'bullseye-arrow', 'flame', 'question']) {
+      expect(tray.querySelector(`.fi-ts-${iconName}`)).not.toBeNull();
+    }
 
     await user.click(tray.querySelector('button[data-reaction-option="simpler"]') as HTMLButtonElement);
     expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
     expect(screen.getByText('Simple idea for Start.')).toBeInTheDocument();
-    expect(whyGroup.querySelector('button[data-active-reaction="simpler"]')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const simplerChip = whyGroup.querySelector('button[data-active-reaction="simpler"]');
+    expect(simplerChip).toHaveAttribute('aria-pressed', 'true');
+    expect(simplerChip?.querySelector('.fi-ts-sparkles')).not.toBeNull();
 
     // Backdrop click closes modal cleanly
     await user.click(toggleBtn);
@@ -252,7 +255,7 @@ describe("Coach's Corner UI", () => {
     await user.keyboard('{Escape}');
     expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
 
-    // Long-press on 👍 opens tray without toggling Helpful off
+    // Long-press on helpful icon opens tray without toggling Helpful off
     vi.useFakeTimers();
     fireEvent.pointerDown(helpfulBtn);
     act(() => {

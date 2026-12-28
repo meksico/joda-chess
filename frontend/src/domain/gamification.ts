@@ -1,4 +1,5 @@
 import type { BadgeFamilyFilter, BadgeRankFilter } from '../shared/routes';
+import type { UIconName } from '../shared/uicons';
 import type {
   AchievementSummaryItem,
   GamificationSummaryResponse,
@@ -177,43 +178,43 @@ export function normalizeIanaTimezone(timezone?: string | null): string | null {
   return LEGACY_IANA_TIMEZONE_ALIASES[cleaned] ?? cleaned;
 }
 
-const ICON_GLYPH_MAP: Readonly<Record<string, string>> = {
-  shield_bronze: '🛡️',
-  tactics_silver: '⚔️',
-  pawn_silver: '♟️',
-  compass_gold: '🧭',
-  rook_gold: '♜',
-  bolt_gold: '⚡',
-  lightning_master: '🌩️',
-  crown_master: '👑',
-  scale_bronze: '⚖️',
-  eye_bronze: '👁️',
-  brain_silver: '🧠',
-  castle_silver: '🏰',
-  metronome_silver: '⏱️',
-  star_gold: '⭐',
-  target_gold: '🎯',
-  gem_master: '💎',
-  clock_bronze: '🕒',
-  notebook_silver: '📓',
-  broom_silver: '✨',
-  phoenix_gold: '🔥',
-  trophy_silver: '🏆',
-  book_gold: '📚',
-  map_bronze: '🗺️',
-  medal_master: '🏅',
-  flame_bronze: '🔥',
-  flame_silver: '🔥',
-  shield_silver: '🛡️',
-  calendar_gold: '📅',
-  iron_master: '🛡️',
-  balance_silver: '⚖️',
-  infinity_master: '♾️',
-  leaf_bronze: '🌿',
+export const BADGE_UICON_MAP: Readonly<Record<string, UIconName>> = {
+  shield_bronze: 'shield',
+  tactics_silver: 'two-swords',
+  pawn_silver: 'chess-pawn',
+  compass_gold: 'compass-alt',
+  rook_gold: 'chess-rook',
+  bolt_gold: 'bolt',
+  lightning_master: 'thunderstorm',
+  crown_master: 'crown',
+  scale_bronze: 'scale',
+  eye_bronze: 'eye',
+  brain_silver: 'brain',
+  castle_silver: 'castle',
+  metronome_silver: 'stopwatch',
+  star_gold: 'star',
+  target_gold: 'bullseye-arrow',
+  gem_master: 'gem',
+  clock_bronze: 'clock',
+  notebook_silver: 'notebook',
+  broom_silver: 'broom',
+  phoenix_gold: 'flame',
+  trophy_silver: 'trophy',
+  book_gold: 'books',
+  map_bronze: 'map',
+  medal_master: 'medal',
+  flame_bronze: 'fire-flame-simple',
+  flame_silver: 'fire-flame-curved',
+  shield_silver: 'shield-check',
+  calendar_gold: 'calendar',
+  iron_master: 'shield-alt',
+  balance_silver: 'balance-scale-left',
+  infinity_master: 'infinity',
+  leaf_bronze: 'leaf',
 };
 
-export function getBadgeIconGlyph(iconKey: string): string {
-  return ICON_GLYPH_MAP[iconKey] ?? '🏅';
+export function getBadgeIconName(iconKey: string): UIconName {
+  return BADGE_UICON_MAP[iconKey] ?? 'medal';
 }
 
 export function detectBrowserTimezone(): string | null {

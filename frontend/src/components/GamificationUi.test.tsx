@@ -130,10 +130,14 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     );
 
     const pill = screen.getByRole('button', { name: /Daily streak 5 days, 1 streak shields/i });
+    expect(pill.querySelector('.fi-ts-flame')).not.toBeNull();
+    expect(pill.querySelector('.fi-ts-shield')).not.toBeNull();
     await user.click(pill);
 
     const popover = screen.getByRole('dialog', { name: /Streak & Rhythm/i });
     expect(popover).toBeInTheDocument();
+    expect(popover.querySelector('.fi-ts-flame')).not.toBeNull();
+    expect(popover.querySelector('.fi-ts-settings')).not.toBeNull();
     expect(popover).toHaveClass('arena-modal-card', 'editorial-modal');
     expect(popover).toHaveAttribute('aria-modal', 'true');
     expect(popover.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
@@ -173,6 +177,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     const warningEl = screen.getByRole('status');
     expect(warningEl).toHaveAttribute('id', ANCHORS.fatigueBanner);
     expect(warningEl).toHaveAttribute('data-fatigue-level', 'warning');
+    expect(warningEl.querySelector('.fi-ts-stopwatch')).not.toBeNull();
     expect(warningEl).toHaveTextContent(/60-Min Focus Check/i);
     expect(warningEl).toHaveTextContent(/65m logged today/i);
 
@@ -184,6 +189,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     rerender(<FatigueBanner t={COPY.en} summary={capSummary} onOpenSettings={onOpenSettings} />);
     const capEl = screen.getByRole('status');
     expect(capEl).toHaveAttribute('data-fatigue-level', 'cap');
+    expect(capEl.querySelector('.fi-ts-octagon-exclamation')).not.toBeNull();
     expect(capEl).toHaveClass('editorial-fatigue-banner', 'editorial-fatigue-banner--cap');
     expect(capEl.querySelector('strong')).toHaveClass('editorial-display');
     expect(capEl).toHaveTextContent(/Daily Fatigue Cap Reached/i);
@@ -292,6 +298,19 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
 
     expect(screen.getByText(/Showing 32 of 32 badges/i)).toBeInTheDocument();
     expect(screen.getByText('Healthy Rest & Recovery')).toBeInTheDocument();
+
+    const iconBoxes = document.querySelectorAll('.editorial-badge-icon-box');
+    expect(iconBoxes).toHaveLength(32);
+    const renderedIconClasses = new Set<string>();
+    for (const box of iconBoxes) {
+      expect(box.querySelector('svg')).toBeNull();
+      const iconEl = box.querySelector('.ui-icon');
+      expect(iconEl).not.toBeNull();
+      const iconName = iconEl?.getAttribute('data-uicon');
+      expect(iconName).toBeTruthy();
+      renderedIconClasses.add(iconName!);
+    }
+    expect(renderedIconClasses.size).toBe(32);
 
     // Filter by family STREAK_CADENCE
     await user.click(screen.getByRole('button', { name: 'Streak & Cadence' }));

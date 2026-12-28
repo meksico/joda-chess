@@ -86,7 +86,11 @@ describe('JodaChess PWA Shell', () => {
     expect(screen.getByRole('main', { name: /admin feedback dashboard/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /account menu/i }));
-    await user.click(screen.getByRole('button', { name: /♟️ play/i }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: /account menu/i })).getByRole('button', {
+        name: /^play$/i,
+      }),
+    );
     expect(window.location.pathname).toBe('/play');
 
     await user.click(screen.getByRole('button', { name: /account menu/i }));

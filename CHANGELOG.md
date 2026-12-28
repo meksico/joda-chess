@@ -2,6 +2,22 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-28
+
+### Added
+- Extracted shared `frontend/src/shared/uicons.ts` registry (`UICON_NAMES`, `UIconName`) so `domain/gamification.ts` stays strictly hexagonal (`Closes #179`, `Closes #177`, `REQ-UX-017`).
+- Added `BADGE_UICON_MAP` and `getBadgeIconName()` mapping all 32 Trophy Cabinet badges to 32 distinct `fi-ts-*` UIcons (fallback `'medal'`).
+- Added visible `Uicons by Flaticon` attribution link (`https://www.flaticon.com/uicons`) in the Account Menu footer (`AppTopBar.tsx`) styled with touch-compliant `.editorial-menu-attribution` (`44px`, `40px` compact landscape).
+- Added `_check_no_colored_emojis_invariant()` static gate in `scripts/quality_check.py` (blocking colored Unicode emojis and `U+FE0F` in non-test `frontend/src/**/*.{ts,tsx,css}` and `frontend/index.html`, allowing monochrome symbols) plus Python unit coverage in `backend/tests/test_theme_quality_guard.py`.
+- Extended `unified-header-menu.spec.ts` and `global-theme-overlays.spec.ts` to assert offline `uicons-thin-straight` font loading, zero requests to `flaticon.com`, zero colored emojis in rendered DOM, and 9×9 `assertModalTouchContract()` / `assertEditorialContract()` coverage.
+
+### Changed
+- Stripped colored emoji prefixes from EN/UK `frontend/src/shared/i18n.ts` (`reactionLabels`, `navBadges`, `navSettings`, `settingsTabBoard`, `settingsTabSchedule`, `navDiary`, `cardRapidAuditChip`, `cardSingleDayLockedChip`, `transfer542Banner`, `transfer544Banner`).
+- Migrated `AppTopBar`, `StreakHudPill`, `CoachCorner`, `SettingsModal`, `FatigueBanner`, `Move12CheckInModal`, `RoadmapView`, `RoadmapZigzagMap`, `HybridPracticeRunner` (including `.editorial-drill-banner__row`), and `BadgeCabinetView` (removed inline SVG `BadgeCrestIcon`) to `<UiIcon />`.
+- Centered `EditorialModal` `titleIcon` wrapper with `inline-flex shrink-0 items-center`.
+- Updated unit tests (`App.test.tsx`, `AppTopBar.test.tsx`, `CoachCorner.test.tsx`, `SettingsModal.test.tsx`, `GamificationUi.test.tsx`, `domain/gamification.test.ts`).
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.3.0` and synced `SRS.md`, `docs/MLP/UI_CONTRACT.md`, and `WBS.md`.
+
 ## [1.2.1] - 2026-12-28
 
 ### Added

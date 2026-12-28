@@ -28,6 +28,7 @@ import { AppTopBar, useAppChrome } from './AppTopBar';
 import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBottomNav';
 import { EditorialModal } from './EditorialModal';
 import { EditorialPageShell } from './EditorialPageShell';
+import { UiIcon } from './UiIcon';
 import { FatigueBanner } from './FatigueBanner';
 import { RoadmapZigzagMap } from './RoadmapZigzagMap';
 
@@ -834,7 +835,15 @@ export function RoadmapView(props: RoadmapViewProps) {
                           </span>
                           <span className="text-[var(--muted)]">
                             ★ {group.earnedStars}/{group.maxStars}
-                            {group.cooldownCount > 0 ? ` · ⏳ ${group.cooldownCount}` : ''}
+                            {group.cooldownCount > 0 && (
+                              <>
+                                {' · '}
+                                <span className="inline-flex items-center gap-0.5">
+                                  <UiIcon name="hourglass-end" size="xs" />
+                                  <span>{group.cooldownCount}</span>
+                                </span>
+                              </>
+                            )}
                           </span>
                         </div>
                       </div>

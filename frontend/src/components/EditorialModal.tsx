@@ -121,7 +121,7 @@ export function EditorialModal({
           <div className="editorial-modal__head">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {titleIcon !== undefined && (
-                <span aria-hidden="true" className="shrink-0 text-sm">
+                <span aria-hidden="true" className="inline-flex shrink-0 items-center text-sm">
                   {titleIcon}
                 </span>
               )}

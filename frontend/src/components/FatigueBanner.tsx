@@ -3,6 +3,7 @@ import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { GamificationSummaryResponse } from '../shared/types';
 import type { SettingsTab } from './SettingsModal';
+import { UiIcon } from './UiIcon';
 
 export interface FatigueBannerProps {
   t: CopyDictionary;
@@ -45,9 +46,7 @@ export function FatigueBanner({ t, summary, onOpenSettings }: FatigueBannerProps
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <span aria-hidden="true" className="shrink-0 text-xs">
-          {isCap ? '🛑' : '⏱️'}
-        </span>
+        <UiIcon name={isCap ? 'octagon-exclamation' : 'stopwatch'} size="sm" />
         <p className="editorial-tabular m-0 min-w-0 truncate">
           <strong className="editorial-display editorial-fatigue-banner__title">
             {isCap ? g.fatigueCapTitle : g.fatigueWarningTitle}:
