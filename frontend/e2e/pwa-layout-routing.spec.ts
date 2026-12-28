@@ -4,6 +4,7 @@ import { BOARD_THEMES } from '../src/shared/boardThemes';
 import {
   assertZeroOverflow,
   NINE_VIEWPORTS,
+  openSettingsFromMenu,
   resetDevProfilePrefs,
   switchMenuLanguage,
 } from './navHelpers';
@@ -434,6 +435,34 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       await expect(page).toHaveURL(new RegExp(`/roadmap\\?phase=${phaseId}$`));
     }
 
+    // Live Settings modal theme switch updates epic crest WebP asset reactively (#186)
+    await page.goto('/hub');
+    const phase1Crest = page.locator('[data-phase-id="phase_1"] img.editorial-shield-card__art');
+    await expect(phase1Crest).toHaveAttribute('src', '/epic-tiles/forest/phase_1.webp');
+    await expect
+      .poll(() =>
+        phase1Crest.evaluate((el) => {
+          const img = el as HTMLImageElement;
+          return img.complete && img.naturalWidth === 472 && img.naturalHeight === 422;
+        }),
+      )
+      .toBe(true);
+    const settingsModal = await openSettingsFromMenu(page);
+    await settingsModal.locator('[data-board-theme-option="sand"]').click();
+    await expect(phase1Crest).toHaveAttribute('src', '/epic-tiles/sand/phase_1.webp');
+    await expect
+      .poll(() =>
+        phase1Crest.evaluate((el) => {
+          const img = el as HTMLImageElement;
+          return img.complete && img.naturalWidth === 472 && img.naturalHeight === 422;
+        }),
+      )
+      .toBe(true);
+    await settingsModal.locator('[data-board-theme-option="forest"]').click();
+    await expect(phase1Crest).toHaveAttribute('src', '/epic-tiles/forest/phase_1.webp');
+    await page.keyboard.press('Escape');
+    await expect(settingsModal).toBeHidden();
+
     // Bottom nav PLAY preserves lastPlayRoute; AI SPARRING -> Play navigates to lastPlayRoute
     await page.goto('/play?mode=rapid_training&tc=10%2B5&level=3');
     await page.getByRole('button', { name: /account menu/i }).click();
@@ -450,7 +479,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
   });
 
-  test('audits HubView across all 9 viewports and all 9 themes with WCAG AA & 0px radius (#137)', async ({
+  test('audits HubView across all 9 viewports and all 9 themes with WCAG AA & 0px radius (#137, #186)', async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -480,14 +509,71 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.waitForTimeout(420);
 
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              ({ epicsId, themeId }) => {
+                const container = document.getElementById(epicsId);
+                if (!container) return false;
+                const imgs = Array.from(
+                  container.querySelectorAll<HTMLImageElement>('img.editorial-shield-card__art'),
+                );
+                if (imgs.length !== 6) return false;
+                return imgs.every(
+                  (img, idx) =>
+                    img.getAttribute('src') === `/epic-tiles/${themeId}/phase_${idx + 1}.webp` &&
+                    img.complete &&
+                    img.naturalWidth === 472 &&
+                    img.naturalHeight === 422,
+                );
+              },
+              { epicsId: ANCHORS.hubEpicsCarousel, themeId: meta.id },
+            ),
+          { message: `Expected 6 loaded 472x422 epic crests for theme=${meta.id}` },
+        )
+        .toBe(true);
+
       const styles = await page.evaluate(
-        ({ hubId, heroId, navId }) => {
+        ({ hubId, heroId, navId, epicsId }) => {
           const hub = document.getElementById(hubId);
           const hero = document.getElementById(heroId);
           const activeTab = document.querySelector(`#${navId} .editorial-bottom-nav__tab--active`);
+          const epicsRoot = document.getElementById(epicsId);
+          const cards = epicsRoot
+            ? Array.from(epicsRoot.querySelectorAll<HTMLElement>('.editorial-shield-card'))
+            : [];
+          const ribbonPhase = epicsRoot?.querySelector<HTMLElement>(
+            '.editorial-shield-card__ribbon-phase',
+          );
+          const ribbonElo = epicsRoot?.querySelector<HTMLElement>(
+            '.editorial-shield-card__ribbon-elo',
+          );
+          const radiusSelectors = [
+            '.editorial-shield-card',
+            '.editorial-shield-card__ribbon-phase',
+            '.editorial-shield-card__ribbon-elo',
+            '.editorial-shield-card__body-frame',
+            '.editorial-shield-card__inner',
+            '.editorial-shield-card__bar',
+            '.editorial-shield-card__bar-fill',
+          ];
+          const nonZeroEpicRadii: Array<{ selector: string; radius: string }> = [];
+          if (epicsRoot) {
+            for (const selector of radiusSelectors) {
+              for (const el of epicsRoot.querySelectorAll<HTMLElement>(selector)) {
+                const radius = window.getComputedStyle(el).borderRadius;
+                if (radius !== '0px') {
+                  nonZeroEpicRadii.push({ selector, radius });
+                }
+              }
+            }
+          }
           const hubStyle = hub ? window.getComputedStyle(hub) : null;
           const heroStyle = hero ? window.getComputedStyle(hero) : null;
           const tabStyle = activeTab ? window.getComputedStyle(activeTab) : null;
+          const phaseStyle = ribbonPhase ? window.getComputedStyle(ribbonPhase) : null;
+          const eloStyle = ribbonElo ? window.getComputedStyle(ribbonElo) : null;
           return {
             hubBg: hubStyle?.backgroundColor ?? '',
             hubInk: hubStyle?.color ?? '',
@@ -497,12 +583,19 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
             tabBg: tabStyle?.backgroundColor ?? '',
             tabFg: tabStyle?.color ?? '',
             tabRadius: tabStyle?.borderRadius ?? '',
+            cardThemes: cards.map((card) => card.getAttribute('data-epic-theme')),
+            ribbonPhaseBg: phaseStyle?.backgroundColor ?? '',
+            ribbonPhaseFg: phaseStyle?.color ?? '',
+            ribbonEloBg: eloStyle?.backgroundColor ?? '',
+            ribbonEloFg: eloStyle?.color ?? '',
+            nonZeroEpicRadii,
           };
         },
         {
           hubId: ANCHORS.hubView,
           heroId: ANCHORS.hubHeroCard,
           navId: ANCHORS.editorialBottomNav,
+          epicsId: ANCHORS.hubEpicsCarousel,
         },
       );
 
@@ -513,6 +606,16 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       expect(styles.tabBg, `tabBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
       expect(styles.tabFg, `tabFg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accentInk));
       expect(styles.tabRadius, `tabRadius=${meta.id}`).toBe('0px');
+      expect(styles.cardThemes, `cardThemes=${meta.id}`).toEqual(Array(6).fill(meta.id));
+      expect(styles.nonZeroEpicRadii, `epic radii=${meta.id}`).toEqual([]);
+      expect(
+        wcagContrast(styles.ribbonPhaseFg, styles.ribbonPhaseBg),
+        `ribbon phase contrast=${meta.id}`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        wcagContrast(styles.ribbonEloFg, styles.ribbonEloBg),
+        `ribbon elo contrast=${meta.id}`,
+      ).toBeGreaterThanOrEqual(4.5);
       expect(wcagContrast(styles.hubInk, styles.hubBg), `hub contrast=${meta.id}`).toBeGreaterThanOrEqual(4.5);
       expect(wcagContrast(styles.heroFg, styles.heroBg), `hero contrast=${meta.id}`).toBeGreaterThanOrEqual(4.5);
       await assertZeroOverflow(page, {

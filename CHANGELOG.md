@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-28
+
+### Added
+- Added `EPIC_TILE_PHASE_ORDERS`, `EPIC_TILE_WIDTH` (`472`), `EPIC_TILE_HEIGHT` (`422`), and clamped `getEpicTileUrl()` in `frontend/src/shared/boardThemes.ts` with 54-file WebP `RIFF`/`WEBP` magic-byte and WCAG AAA (`>= 7.0:1`) ribbon token tests (`Closes #186`, `Closes #184`, `REQ-UX-018`).
+- Added reactive `useBoardTheme()` hook (`frontend/src/hooks/useBoardTheme.ts` + `useBoardTheme.test.ts`) combining `subscribeBoardStylePreference()` with a `MutationObserver` on `document.documentElement` `data-board-theme`.
+- Built 3-layer `<EpicShieldCard />` and `<EpicShieldCardSkeleton />` (`frontend/src/components/EpicShieldCard.tsx` + `EpicShieldCard.test.tsx`) pairing transparent `472×422` crests, split chevron ribbons with `4×5px` fold triangles, and `1.5px` V-bottom shield polygon bodies with sharp `0px` corners and zero `clip-path` on `<button>`.
+- Added `--epic-ribbon-elo-bg`, `--epic-ribbon-elo-ink`, and `--epic-ribbon-fold` custom properties to `:root` and all 9 `[data-board-theme="..."]` blocks in `frontend/src/index.css` plus `prefers-reduced-motion: reduce`, `max-width: 350px` (`162px`), and `max-height: 430px` (`164px`) responsive adjustments.
+- Extended `frontend/e2e/pwa-layout-routing.spec.ts` to verify live Settings theme crest switching and 9×9 Hub checks (`472×422` loaded crests, `data-epic-theme`, WCAG AA `>= 4.5:1` on both ribbon halves, `0px` border-radius, and zero overflow).
+
+### Changed
+- Wired `useBoardTheme()` and `<EpicShieldCard />` / `<EpicShieldCardSkeleton />` into `frontend/src/components/HubView.tsx` (zero backend or `useHubController.ts` changes) and added reactive theme-switch coverage in `HubView.test.tsx`.
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.4.0` and synced `SRS.md`, `docs/MLP/UI_CONTRACT.md`, and `WBS.md`.
+
 ## [1.3.0] - 2026-12-28
 
 ### Deployed

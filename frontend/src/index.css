@@ -26,6 +26,10 @@
   --clash-bang-outer: #CFE7D8;
   --clash-badge-bg: #214727;
   --clash-badge-border: #5F9B68;
+  /* Illustrated Epic Ribbon defaults (Botanical Forest, #186, REQ-UX-018) */
+  --epic-ribbon-elo-bg: #B7CEBC;
+  --epic-ribbon-elo-ink: #172A1A;
+  --epic-ribbon-fold: #1D4223;
   /* Immutable Editorial Geometry Height Tokens (UI_CONTRACT.md, #152) */
   --ed-topbar-h: 52px;
   --ed-control-h: 32px;
@@ -187,6 +191,9 @@
   --clash-bang-outer: #152A27;
   --clash-badge-bg: #D7B155;
   --clash-badge-border: #4F6556;
+  --epic-ribbon-elo-bg: #2B4B45;
+  --epic-ribbon-elo-ink: #F4F1EA;
+  --epic-ribbon-fold: #9B7A2C;
 }
 
 [data-board-theme="forest"] {
@@ -226,6 +233,9 @@
   --clash-bang-outer: #CFE7D8;
   --clash-badge-bg: #214727;
   --clash-badge-border: #5F9B68;
+  --epic-ribbon-elo-bg: #B7CEBC;
+  --epic-ribbon-elo-ink: #172A1A;
+  --epic-ribbon-fold: #1D4223;
 }
 
 [data-board-theme="nordic"] {
@@ -265,6 +275,9 @@
   --clash-bang-outer: #CBE0F5;
   --clash-badge-bg: #1B4265;
   --clash-badge-border: #5D91BF;
+  --epic-ribbon-elo-bg: #BDD4E7;
+  --epic-ribbon-elo-ink: #122334;
+  --epic-ribbon-fold: #173B5B;
 }
 
 [data-board-theme="lavender"] {
@@ -304,6 +317,9 @@
   --clash-bang-outer: #E1D4F5;
   --clash-badge-bg: #442070;
   --clash-badge-border: #936AC4;
+  --epic-ribbon-elo-bg: #D0C3E8;
+  --epic-ribbon-elo-ink: #231436;
+  --epic-ribbon-fold: #3C1B63;
 }
 
 [data-board-theme="walnut"] {
@@ -343,6 +359,9 @@
   --clash-bang-outer: #F0DFC8;
   --clash-badge-bg: #543018;
   --clash-badge-border: #AD7C5A;
+  --epic-ribbon-elo-bg: #D8C7B4;
+  --epic-ribbon-elo-ink: #2B1B12;
+  --epic-ribbon-fold: #4B2B15;
 }
 
 [data-board-theme="monochrome"] {
@@ -382,6 +401,9 @@
   --clash-bang-outer: #D4D4D4;
   --clash-badge-bg: #000000;
   --clash-badge-border: #5E5E5E;
+  --epic-ribbon-elo-bg: #D6D6D6;
+  --epic-ribbon-elo-ink: #111111;
+  --epic-ribbon-fold: #000000;
 }
 
 [data-board-theme="ochre"] {
@@ -421,6 +443,9 @@
   --clash-bang-outer: #F5E4B8;
   --clash-badge-bg: #5F3F04;
   --clash-badge-border: #C29338;
+  --epic-ribbon-elo-bg: #DFCE98;
+  --epic-ribbon-elo-ink: #2E2208;
+  --epic-ribbon-fold: #543803;
 }
 
 [data-board-theme="berry"] {
@@ -460,6 +485,9 @@
   --clash-bang-outer: #F5CFE0;
   --clash-badge-bg: #6B1E3B;
   --clash-badge-border: #C7678B;
+  --epic-ribbon-elo-bg: #E0BECB;
+  --epic-ribbon-elo-ink: #2D1420;
+  --epic-ribbon-fold: #5F1934;
 }
 
 [data-board-theme="obsidian"] {
@@ -499,6 +527,9 @@
   --clash-bang-outer: #111214;
   --clash-badge-bg: #C7CED8;
   --clash-badge-border: #4A5058;
+  --epic-ribbon-elo-bg: #2E3238;
+  --epic-ribbon-elo-ink: #F1F3F5;
+  --epic-ribbon-fold: #9BA3AE;
 }
 
 /* Dark mood surface polarity overrides (sand & obsidian, #100, #105) */
@@ -2801,6 +2832,12 @@ a:focus-visible {
   .editorial-clash-bang {
     transform: scale(1);
   }
+  .editorial-shield-card {
+    transition: none;
+  }
+  .editorial-shield-card:not(.editorial-shield-card--skeleton):hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 360px) {
@@ -2890,10 +2927,11 @@ a:focus-visible {
 .editorial-epics-track {
   display: flex;
   flex-direction: row;
-  gap: 10px;
+  align-items: stretch;
+  gap: 4px;
   width: 100%;
   min-width: 0;
-  padding-bottom: 4px;
+  padding: 2px 0 6px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -2902,17 +2940,20 @@ a:focus-visible {
 }
 
 .editorial-shield-card {
-  display: block;
-  flex: 0 0 176px;
-  height: 196px;
-  padding: 1.5px;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 182px;
+  padding: 0 4px;
   scroll-snap-align: start;
-  background: var(--border-strong);
+  background: transparent;
   border: 0;
   text-align: left;
   cursor: pointer;
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
   transition: transform 140ms ease;
+}
+
+.editorial-shield-card:not(.editorial-shield-card--skeleton):hover {
+  transform: translateY(-2px);
 }
 
 .editorial-shield-card:focus-visible {
@@ -2920,33 +2961,113 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+.editorial-shield-card__art-wrap {
+  display: block;
+  flex-shrink: 0;
+  margin: 0 4px 3px;
+  line-height: 0;
+}
+
+.editorial-shield-card__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 472 / 422;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editorial-shield-card__ribbon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: 22px;
+}
+
+.editorial-shield-card__ribbon::before,
+.editorial-shield-card__ribbon::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 4px;
+  height: 5px;
+  background: var(--epic-ribbon-fold);
+  pointer-events: none;
+}
+
+.editorial-shield-card__ribbon::before {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.editorial-shield-card__ribbon::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.editorial-shield-card__ribbon-phase {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px 0 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.editorial-shield-card__ribbon-elo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 8px 0 13px;
+  background: var(--epic-ribbon-elo-bg);
+  color: var(--epic-ribbon-elo-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 7px 100%);
+}
+
+.editorial-shield-card__body-frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: -22px 4px 0;
+  padding: 0 1.5px 1.5px;
+  background: var(--border-strong);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), 50% 100%, 0 calc(100% - 24px));
+}
+
 .editorial-shield-card__inner {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
-  height: 100%;
-  padding: 11px 11px 46px;
+  min-height: 162px;
+  padding: 30px 10px 32px;
   background: var(--surface);
   color: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 23px), 50% 100%, 0 calc(100% - 23px));
   transition: background-color 140ms ease;
 }
 
-.editorial-shield-card:hover .editorial-shield-card__inner {
+.editorial-shield-card:not(.editorial-shield-card--skeleton):hover .editorial-shield-card__inner {
   background: var(--bg);
-}
-
-.editorial-shield-card__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .editorial-shield-card__title {
@@ -2960,8 +3081,9 @@ a:focus-visible {
 .editorial-shield-card__summary {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
+  margin-bottom: 10px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 500;
@@ -3002,6 +3124,25 @@ a:focus-visible {
 
 .editorial-shield-card--skeleton {
   cursor: default;
+}
+
+.editorial-shield-card__art-wrap--skeleton {
+  aspect-ratio: 472 / 422;
+  background: var(--surface);
+  opacity: 0.7;
+}
+
+.editorial-shield-card__ribbon--skeleton {
+  background: var(--border);
+  opacity: 0.7;
+}
+
+.editorial-shield-card__ribbon--skeleton::before,
+.editorial-shield-card__ribbon--skeleton::after {
+  display: none;
+}
+
+.editorial-shield-card--skeleton .editorial-shield-card__body-frame {
   background: var(--border);
 }
 
@@ -3133,8 +3274,15 @@ a:focus-visible {
     gap: 10px;
   }
   .editorial-shield-card {
-    flex-basis: 156px;
-    height: 188px;
+    flex-basis: 162px;
+  }
+  .editorial-shield-card__ribbon-phase {
+    padding: 0 11px 0 6px;
+    font-size: 9px;
+  }
+  .editorial-shield-card__ribbon-elo {
+    padding: 0 6px 0 11px;
+    font-size: 9px;
   }
 }
 
@@ -3142,6 +3290,9 @@ a:focus-visible {
   .editorial-hub-scroll {
     padding: 8px 12px 12px;
     gap: 10px;
+  }
+  .editorial-shield-card {
+    flex-basis: 164px;
   }
   .editorial-hub-hero {
     padding: 12px;
