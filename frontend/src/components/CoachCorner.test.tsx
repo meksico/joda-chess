@@ -225,7 +225,12 @@ describe("Coach's Corner UI", () => {
     await user.click(toggleBtn);
     const tray = document.querySelector('[data-reaction-tray="true"]') as HTMLElement;
     expect(tray).not.toBeNull();
+    expect(tray).toHaveAttribute('role', 'dialog');
+    expect(tray).toHaveAttribute('aria-modal', 'true');
+    expect(tray.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
     expect(tray.querySelectorAll('button[data-reaction-option]')).toHaveLength(5);
+    expect(tray).toHaveTextContent(/Simpler/i);
+    expect(tray).toHaveTextContent(/Show arrows/i);
 
     await user.click(tray.querySelector('button[data-reaction-option="simpler"]') as HTMLButtonElement);
     expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
@@ -234,6 +239,12 @@ describe("Coach's Corner UI", () => {
       'aria-pressed',
       'true',
     );
+
+    // Backdrop click closes modal cleanly
+    await user.click(toggleBtn);
+    const backdropTray = document.querySelector('[data-reaction-tray="true"]') as HTMLElement;
+    fireEvent.pointerDown(backdropTray.parentElement!);
+    expect(document.querySelector('[data-reaction-tray="true"]')).toBeNull();
 
     // Escape closes tray cleanly
     await user.click(toggleBtn);

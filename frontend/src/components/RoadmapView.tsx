@@ -26,6 +26,7 @@ import type { WoodpeckerCycleNumber } from '../shared/routes';
 import type { ModuleWithProgress } from '../shared/types';
 import { AppTopBar, useAppChrome } from './AppTopBar';
 import { EditorialBottomNav, type EditorialBottomNavTab } from './EditorialBottomNav';
+import { EditorialModal } from './EditorialModal';
 import { EditorialPageShell } from './EditorialPageShell';
 import { FatigueBanner } from './FatigueBanner';
 import { RoadmapZigzagMap } from './RoadmapZigzagMap';
@@ -101,13 +102,8 @@ export function RoadmapView(props: RoadmapViewProps) {
 
   const phaseTriggerRef = useRef<HTMLButtonElement | null>(null);
   const woodpeckerTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const woodpeckerStripRef = useRef<HTMLDivElement | null>(null);
-  const woodpeckerDrawerRef = useRef<HTMLDivElement | null>(null);
   const graduationTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const graduationStripRef = useRef<HTMLDivElement | null>(null);
-  const graduationDrawerRef = useRef<HTMLDivElement | null>(null);
   const gateInfoTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const gateInfoPopoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setPhaseSwitcherOpen(false);
@@ -115,93 +111,6 @@ export function RoadmapView(props: RoadmapViewProps) {
     setGraduationDrawerOpen(false);
     setGateInfoOpen(false);
   }, [selectedPhase]);
-
-  // Capture-phase Escape guard so local overlays dismiss before frozen useRoadmapController's
-  // bubble-phase Escape listener triggers onBackToBoard().
-  useEffect(() => {
-    const anyOverlayOpen =
-      phaseSwitcherOpen || woodpeckerDrawerOpen || graduationDrawerOpen || gateInfoOpen;
-    if (!anyOverlayOpen) {
-      return undefined;
-    }
-
-    const handleCaptureKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
-        return;
-      }
-      if (
-        document.getElementById(ANCHORS.accountMenuPopover) ||
-        document.getElementById(ANCHORS.streakHudPopover) ||
-        document.getElementById(ANCHORS.settingsModal)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      if (gateInfoOpen) {
-        setGateInfoOpen(false);
-        gateInfoTriggerRef.current?.focus();
-      } else if (phaseSwitcherOpen) {
-        setPhaseSwitcherOpen(false);
-        phaseTriggerRef.current?.focus();
-      } else if (woodpeckerDrawerOpen) {
-        setWoodpeckerDrawerOpen(false);
-        woodpeckerTriggerRef.current?.focus();
-      } else if (graduationDrawerOpen) {
-        setGraduationDrawerOpen(false);
-        graduationTriggerRef.current?.focus();
-      }
-    };
-
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (!target) {
-        return;
-      }
-      if (
-        phaseSwitcherOpen &&
-        !phaseListRef.current?.contains(target) &&
-        !phaseTriggerRef.current?.contains(target)
-      ) {
-        setPhaseSwitcherOpen(false);
-      }
-      if (
-        woodpeckerDrawerOpen &&
-        !woodpeckerDrawerRef.current?.contains(target) &&
-        !woodpeckerTriggerRef.current?.contains(target) &&
-        !woodpeckerStripRef.current?.contains(target)
-      ) {
-        setWoodpeckerDrawerOpen(false);
-      }
-      if (
-        graduationDrawerOpen &&
-        !graduationDrawerRef.current?.contains(target) &&
-        !graduationTriggerRef.current?.contains(target) &&
-        !graduationStripRef.current?.contains(target)
-      ) {
-        setGraduationDrawerOpen(false);
-      }
-      if (
-        gateInfoOpen &&
-        !gateInfoPopoverRef.current?.contains(target) &&
-        !gateInfoTriggerRef.current?.contains(target)
-      ) {
-        setGateInfoOpen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleCaptureKeyDown, true);
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => {
-      document.removeEventListener('keydown', handleCaptureKeyDown, true);
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [
-    gateInfoOpen,
-    graduationDrawerOpen,
-    phaseListRef,
-    phaseSwitcherOpen,
-    woodpeckerDrawerOpen,
-  ]);
 
   const activePhase6Tier = useMemo(() => {
     if (!isPhase6 || phase6ColorTierGroups.length === 0) {
@@ -417,24 +326,21 @@ export function RoadmapView(props: RoadmapViewProps) {
           </div>
         ) : (
           <>
-            {phaseSwitcherOpen && (
+            <EditorialModal
+              isOpen={phaseSwitcherOpen}
+              onClose={() => setPhaseSwitcherOpen(false)}
+              dialogId={ANCHORS.roadmapDrawerPhaseList}
+              title={ed.roadmapPhaseSwitcherTitle}
+              ariaLabel={c.roadmapPhasesAria}
+              closeAriaLabel={ed.roadmapPhaseSwitcherAria}
+              triggerRef={phaseTriggerRef}
+              size="sm"
+            >
               <nav
                 ref={phaseListRef}
-                id={ANCHORS.roadmapDrawerPhaseList}
                 aria-label={c.roadmapPhasesAria}
-                className="editorial-roadmap-phase-popover"
+                className="editorial-roadmap-phase-list"
               >
-                <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
-                  <span className="editorial-display text-[13px]">{ed.roadmapPhaseSwitcherTitle}</span>
-                  <button
-                    type="button"
-                    onClick={() => setPhaseSwitcherOpen(false)}
-                    aria-label={ed.roadmapPhaseSwitcherAria}
-                    className="editorial-roadmap-info-btn"
-                  >
-                    ✕
-                  </button>
-                </div>
                 {data.phases.map((summary) => {
                   const isSelected = summary.phase.phaseId === activePhaseSummary.phase.phaseId;
                   const isPlayablePhase = isReleasePlayable(
@@ -485,11 +391,10 @@ export function RoadmapView(props: RoadmapViewProps) {
                   );
                 })}
               </nav>
-            )}
+            </EditorialModal>
 
             {isPhase5Playable && (
               <div
-                ref={woodpeckerStripRef}
                 id={ANCHORS.roadmapDrawerWoodpeckerStrip}
                 aria-label={w.stripAria}
                 className="editorial-roadmap-substrip"
@@ -549,266 +454,260 @@ export function RoadmapView(props: RoadmapViewProps) {
               </div>
             )}
 
-            {isPhase5Playable && woodpeckerDrawerOpen && (
-              <div
-                ref={woodpeckerDrawerRef}
-                id={ANCHORS.roadmapWoodpeckerDrawer}
-                role="dialog"
-                aria-label={w.stripTitle}
-                className="editorial-roadmap-drawer"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <h2 className="editorial-display m-0 text-[15px]">{w.stripTitle}</h2>
+            <EditorialModal
+              isOpen={isPhase5Playable && woodpeckerDrawerOpen}
+              onClose={() => setWoodpeckerDrawerOpen(false)}
+              dialogId={ANCHORS.roadmapWoodpeckerDrawer}
+              title={w.stripTitle}
+              ariaLabel={w.stripTitle}
+              closeAriaLabel={ed.roadmapWoodpeckerDrawerClose}
+              triggerRef={woodpeckerTriggerRef}
+              size="md"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-2.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span
+                    data-testid="woodpecker-transfer-gate-badge"
+                    className="editorial-roadmap-status-badge"
+                  >
+                    {woodpeckerData?.singleDaySprintVerified
+                      ? w.transfer546GateVerifiedBadge
+                      : w.transfer546GateLockedBadge}
+                  </span>
+                  {isSprintExemptCycle && (
                     <span
-                      data-testid="woodpecker-transfer-gate-badge"
-                      className="editorial-roadmap-status-badge"
+                      data-testid="woodpecker-strk06-badge"
+                      className="editorial-roadmap-status-badge editorial-roadmap-status-badge--active"
                     >
-                      {woodpeckerData?.singleDaySprintVerified
-                        ? w.transfer546GateVerifiedBadge
-                        : w.transfer546GateLockedBadge}
+                      {ed.roadmapWoodpeckerSprintExempt}
                     </span>
-                    {isSprintExemptCycle && (
-                      <span
-                        data-testid="woodpecker-strk06-badge"
-                        className="editorial-roadmap-status-badge editorial-roadmap-status-badge--active"
-                      >
-                        {ed.roadmapWoodpeckerSprintExempt}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => void loadWoodpeckerCycles()}
-                      className="editorial-roadmap-chip"
-                    >
-                      {w.dashboardRefreshBtn}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWoodpeckerDrawerOpen(false)}
-                      aria-label={ed.roadmapWoodpeckerDrawerClose}
-                      className="editorial-roadmap-info-btn"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                  )}
                 </div>
-
-                {woodpeckerLoading || (!woodpeckerData && !woodpeckerError) ? (
-                  <p className="m-0 text-xs font-semibold text-[var(--muted)]">
-                    {w.dashboardLoading}
-                  </p>
-                ) : woodpeckerError && !woodpeckerData ? (
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[var(--ink)]">{w.dashboardLoadError}</span>
-                    <button
-                      type="button"
-                      onClick={() => void loadWoodpeckerCycles()}
-                      className="arena-btn--primary px-2.5 py-1 text-[10px] font-bold uppercase"
-                    >
-                      {w.dashboardRetryBtn}
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    {isSprintExemptCycle && (
-                      <p className="m-0 border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--ink)]">
-                        {ed.roadmapWoodpeckerSprintExemptNote}
-                      </p>
-                    )}
-
-                    <div className="editorial-roadmap-kpi-grid">
-                      <div className="editorial-roadmap-kpi-cell">
-                        <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
-                          {w.kpiCycle1Baseline}
-                        </div>
-                        <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
-                          {woodpeckerData?.cycle1BaselineAvgSec !== null &&
-                          woodpeckerData?.cycle1BaselineAvgSec !== undefined
-                            ? `${woodpeckerData.cycle1BaselineAvgSec.toFixed(1)}s`
-                            : w.kpiPending}
-                        </div>
-                      </div>
-                      <div className="editorial-roadmap-kpi-cell">
-                        <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
-                          {w.kpiBestCompression}
-                        </div>
-                        <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
-                          {woodpeckerData?.bestSpeedCompressionRatio !== null &&
-                          woodpeckerData?.bestSpeedCompressionRatio !== undefined
-                            ? w.compressionRatioValue(woodpeckerData.bestSpeedCompressionRatio)
-                            : w.kpiPending}
-                        </div>
-                      </div>
-                      <div className="editorial-roadmap-kpi-cell">
-                        <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
-                          {w.kpiSingleDayGate}
-                        </div>
-                        <div className="mt-0.5 text-xs font-extrabold text-[var(--ink)]">
-                          {woodpeckerData?.singleDaySprintVerified
-                            ? w.kpiVerifiedBadge
-                            : w.kpiPendingBadge}
-                        </div>
-                      </div>
-                      <div className="editorial-roadmap-kpi-cell">
-                        <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
-                          {w.kpiWindowCountdown}
-                        </div>
-                        <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
-                          {selectedCycleRecord?.status === 'in_progress'
-                            ? formatCountdownSec(selectedRemainingSec, lang)
-                            : formatWindowDuration(selectedWindowSpec.targetWindowHours, lang)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="editorial-roadmap-bars" aria-label={w.compressionChartAria}>
-                      {windowSpecs.map((spec) => {
-                        const cNum = spec.cycleNumber as WoodpeckerCycleNumber;
-                        const rec = cyclesByNumber.get(cNum) ?? null;
-                        const ratio = rec?.speedCompressionRatio ?? null;
-                        const isSelected = cNum === activeCycleNum;
-                        const barHeightPct =
-                          ratio !== null
-                            ? Math.max(18, Math.min(100, Math.round((ratio / maxSpeedRatio) * 100)))
-                            : Math.max(
-                                12,
-                                Math.min(
-                                  100,
-                                  Math.round(
-                                    (Math.log2(spec.windowCompressionFactor + 1) / 7) * 100,
-                                  ),
-                                ),
-                              );
-                        return (
-                          <button
-                            key={cNum}
-                            type="button"
-                            data-compression-bar={cNum}
-                            aria-pressed={isSelected}
-                            onClick={() => {
-                              setSelectedModuleId(getModuleIdForCycle(cNum));
-                              onSelectPhase('phase_5', cNum);
-                            }}
-                            className={`editorial-roadmap-bar-btn${
-                              isSelected ? ' editorial-roadmap-bar-btn--active' : ''
-                            }`}
-                          >
-                            <span className="editorial-roadmap-bar-track">
-                              <span
-                                className={
-                                  ratio !== null
-                                    ? 'editorial-roadmap-bar-fill'
-                                    : 'editorial-roadmap-bar-fill editorial-roadmap-bar-fill--muted'
-                                }
-                                style={{ height: `${barHeightPct}%` }}
-                              />
-                            </span>
-                            <span className="text-[9px] font-extrabold">{w.cycleShortLabel(cNum)}</span>
-                            <span className="editorial-tabular max-w-full truncate text-[8px] text-[var(--muted)]">
-                              {rec && rec.completedCount > 0
-                                ? w.cycleProgressChip(cNum, rec.completedCount, rec.deckSize)
-                                : formatWindowDuration(spec.targetWindowHours, lang)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWoodpeckerDrawerOpen(false);
-                        onOpenModule(getModuleIdForCycle(activeCycleNum), 'practice');
-                      }}
-                      className="arena-btn--primary w-full py-2 text-xs font-extrabold uppercase"
-                    >
-                      {selectedCycleRecord?.status === 'in_progress'
-                        ? w.resumeCycleBtn(
-                            activeCycleNum,
-                            selectedCycleRecord.completedCount,
-                            selectedCycleRecord.deckSize,
-                          )
-                        : selectedCycleRecord?.status === 'expired' ||
-                            selectedCycleRecord?.status === 'completed'
-                          ? w.restartCycleBtn(activeCycleNum)
-                          : w.startCycleBtn(activeCycleNum)}
-                    </button>
-
-                    {activeCycleNum === 1 && (
-                      <div className="flex flex-col gap-1.5 border border-[var(--border)] bg-[var(--surface)] p-2">
-                        <span className="text-[10px] font-bold text-[var(--muted)]">
-                          {w.cycle1BatchPrompt}
-                        </span>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {WOODPECKER_CYCLE1_BATCHES.map((batchItem, idx) => {
-                            const isBatchFocused =
-                              focusedModule?.module.moduleId === batchItem.moduleId;
-                            return (
-                              <button
-                                key={batchItem.moduleId}
-                                type="button"
-                                data-module-id={batchItem.moduleId}
-                                data-module-code={batchItem.code}
-                                aria-pressed={isBatchFocused}
-                                onClick={() => setSelectedModuleId(batchItem.moduleId)}
-                                className={`editorial-roadmap-chip${
-                                  isBatchFocused ? ' editorial-roadmap-chip--active' : ''
-                                }`}
-                              >
-                                {ed.roadmapWoodpeckerBatchLabel(idx + 1, batchItem.rangeLabel)}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    <div
-                      id={ANCHORS.roadmapDrawerWoodpeckerBottleneck}
-                      aria-label={w.bottleneckSectionAria}
-                      className="flex flex-col gap-2 border border-[var(--border)] bg-[var(--surface)] p-2"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
-                        <span data-testid="bottleneck-522-count" className="editorial-tabular">
-                          Slowest 15% + Missed: {bottleneckPreview.slowestAndMissedCount}
-                        </span>
-                        <span data-testid="bottleneck-533-count" className="editorial-tabular">
-                          &gt;15s Outliers: {bottleneckPreview.outliersOver15sCount}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setWoodpeckerDrawerOpen(false);
-                            onOpenModule('wp_5_2_2', 'practice');
-                          }}
-                          className="editorial-roadmap-chip"
-                        >
-                          {ed.roadmapWoodpeckerBottleneckReDrillBtn}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setWoodpeckerDrawerOpen(false);
-                            onOpenModule('wp_5_3_3', 'practice');
-                          }}
-                          className="editorial-roadmap-chip"
-                        >
-                          {ed.roadmapWoodpeckerOutliersReDrillBtn}
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )}
+                <button
+                  type="button"
+                  onClick={() => void loadWoodpeckerCycles()}
+                  className="editorial-modal-action-btn editorial-modal-action-btn--inline"
+                >
+                  {w.dashboardRefreshBtn}
+                </button>
               </div>
-            )}
+
+              {woodpeckerLoading || (!woodpeckerData && !woodpeckerError) ? (
+                <p className="m-0 text-xs font-semibold text-[var(--muted)]">
+                  {w.dashboardLoading}
+                </p>
+              ) : woodpeckerError && !woodpeckerData ? (
+                <div className="flex items-center justify-between gap-2.5 text-xs">
+                  <span className="font-semibold text-[var(--ink)]">{w.dashboardLoadError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void loadWoodpeckerCycles()}
+                    className="arena-btn--primary editorial-modal-action-btn editorial-modal-action-btn--inline"
+                  >
+                    {w.dashboardRetryBtn}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {isSprintExemptCycle && (
+                    <p className="m-0 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[11px] font-medium text-[var(--ink)]">
+                      {ed.roadmapWoodpeckerSprintExemptNote}
+                    </p>
+                  )}
+
+                  <div className="editorial-roadmap-kpi-grid">
+                    <div className="editorial-roadmap-kpi-cell">
+                      <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
+                        {w.kpiCycle1Baseline}
+                      </div>
+                      <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
+                        {woodpeckerData?.cycle1BaselineAvgSec !== null &&
+                        woodpeckerData?.cycle1BaselineAvgSec !== undefined
+                          ? `${woodpeckerData.cycle1BaselineAvgSec.toFixed(1)}s`
+                          : w.kpiPending}
+                      </div>
+                    </div>
+                    <div className="editorial-roadmap-kpi-cell">
+                      <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
+                        {w.kpiBestCompression}
+                      </div>
+                      <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
+                        {woodpeckerData?.bestSpeedCompressionRatio !== null &&
+                        woodpeckerData?.bestSpeedCompressionRatio !== undefined
+                          ? w.compressionRatioValue(woodpeckerData.bestSpeedCompressionRatio)
+                          : w.kpiPending}
+                      </div>
+                    </div>
+                    <div className="editorial-roadmap-kpi-cell">
+                      <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
+                        {w.kpiSingleDayGate}
+                      </div>
+                      <div className="mt-0.5 text-xs font-extrabold text-[var(--ink)]">
+                        {woodpeckerData?.singleDaySprintVerified
+                          ? w.kpiVerifiedBadge
+                          : w.kpiPendingBadge}
+                      </div>
+                    </div>
+                    <div className="editorial-roadmap-kpi-cell">
+                      <div className="text-[9px] font-bold uppercase text-[var(--muted)]">
+                        {w.kpiWindowCountdown}
+                      </div>
+                      <div className="editorial-tabular mt-0.5 text-xs font-extrabold text-[var(--ink)]">
+                        {selectedCycleRecord?.status === 'in_progress'
+                          ? formatCountdownSec(selectedRemainingSec, lang)
+                          : formatWindowDuration(selectedWindowSpec.targetWindowHours, lang)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    data-scroll-x="true"
+                    className="editorial-woodpecker-bars"
+                    aria-label={w.compressionChartAria}
+                  >
+                    {windowSpecs.map((spec) => {
+                      const cNum = spec.cycleNumber as WoodpeckerCycleNumber;
+                      const rec = cyclesByNumber.get(cNum) ?? null;
+                      const ratio = rec?.speedCompressionRatio ?? null;
+                      const isSelected = cNum === activeCycleNum;
+                      const barHeightPct =
+                        ratio !== null
+                          ? Math.max(18, Math.min(100, Math.round((ratio / maxSpeedRatio) * 100)))
+                          : Math.max(
+                              12,
+                              Math.min(
+                                100,
+                                Math.round(
+                                  (Math.log2(spec.windowCompressionFactor + 1) / 7) * 100,
+                                ),
+                              ),
+                            );
+                      return (
+                        <button
+                          key={cNum}
+                          type="button"
+                          data-compression-bar={cNum}
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedModuleId(getModuleIdForCycle(cNum));
+                            onSelectPhase('phase_5', cNum);
+                          }}
+                          className={`editorial-roadmap-bar-btn${
+                            isSelected ? ' editorial-roadmap-bar-btn--active' : ''
+                          }`}
+                        >
+                          <span className="editorial-roadmap-bar-track">
+                            <span
+                              className={
+                                ratio !== null
+                                  ? 'editorial-roadmap-bar-fill'
+                                  : 'editorial-roadmap-bar-fill editorial-roadmap-bar-fill--muted'
+                              }
+                              style={{ height: `${barHeightPct}%` }}
+                            />
+                          </span>
+                          <span className="text-[10px] font-extrabold">{w.cycleShortLabel(cNum)}</span>
+                          <span className="editorial-tabular max-w-full truncate text-[8.5px] text-[var(--muted)]">
+                            {rec && rec.completedCount > 0
+                              ? w.cycleProgressChip(cNum, rec.completedCount, rec.deckSize)
+                              : formatWindowDuration(spec.targetWindowHours, lang)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWoodpeckerDrawerOpen(false);
+                      onOpenModule(getModuleIdForCycle(activeCycleNum), 'practice');
+                    }}
+                    className="arena-btn--primary editorial-modal-action-btn--primary"
+                  >
+                    {selectedCycleRecord?.status === 'in_progress'
+                      ? w.resumeCycleBtn(
+                          activeCycleNum,
+                          selectedCycleRecord.completedCount,
+                          selectedCycleRecord.deckSize,
+                        )
+                      : selectedCycleRecord?.status === 'expired' ||
+                          selectedCycleRecord?.status === 'completed'
+                        ? w.restartCycleBtn(activeCycleNum)
+                        : w.startCycleBtn(activeCycleNum)}
+                  </button>
+
+                  {activeCycleNum === 1 && (
+                    <div className="flex flex-col gap-2 border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                      <span className="text-[10.5px] font-bold text-[var(--muted)]">
+                        {w.cycle1BatchPrompt}
+                      </span>
+                      <div className="editorial-modal-grid-2">
+                        {WOODPECKER_CYCLE1_BATCHES.map((batchItem, idx) => {
+                          const isBatchFocused =
+                            focusedModule?.module.moduleId === batchItem.moduleId;
+                          return (
+                            <button
+                              key={batchItem.moduleId}
+                              type="button"
+                              data-module-id={batchItem.moduleId}
+                              data-module-code={batchItem.code}
+                              aria-pressed={isBatchFocused}
+                              onClick={() => setSelectedModuleId(batchItem.moduleId)}
+                              className={`editorial-modal-action-btn${
+                                isBatchFocused ? ' editorial-modal-action-btn--active' : ''
+                              }`}
+                            >
+                              {ed.roadmapWoodpeckerBatchLabel(idx + 1, batchItem.rangeLabel)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    id={ANCHORS.roadmapDrawerWoodpeckerBottleneck}
+                    aria-label={w.bottleneckSectionAria}
+                    className="flex flex-col gap-2.5 border border-[var(--border)] bg-[var(--surface)] p-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-bold">
+                      <span data-testid="bottleneck-522-count" className="editorial-tabular">
+                        Slowest 15% + Missed: {bottleneckPreview.slowestAndMissedCount}
+                      </span>
+                      <span data-testid="bottleneck-533-count" className="editorial-tabular">
+                        &gt;15s Outliers: {bottleneckPreview.outliersOver15sCount}
+                      </span>
+                    </div>
+                    <div className="editorial-modal-grid-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWoodpeckerDrawerOpen(false);
+                          onOpenModule('wp_5_2_2', 'practice');
+                        }}
+                        className="editorial-modal-action-btn"
+                      >
+                        {ed.roadmapWoodpeckerBottleneckReDrillBtn}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWoodpeckerDrawerOpen(false);
+                          onOpenModule('wp_5_3_3', 'practice');
+                        }}
+                        className="editorial-modal-action-btn"
+                      >
+                        {ed.roadmapWoodpeckerOutliersReDrillBtn}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </EditorialModal>
 
             {isPhase6 && phase6ColorTierGroups.length > 0 && (
-              <div ref={graduationStripRef} className="editorial-roadmap-substrip">
+              <div className="editorial-roadmap-substrip">
                 <div
                   role="group"
                   data-scroll-x="true"
@@ -860,99 +759,90 @@ export function RoadmapView(props: RoadmapViewProps) {
               </div>
             )}
 
-            {isPhase6 && graduationDrawerOpen && phase6GraduationStats && (
-              <div
-                ref={graduationDrawerRef}
-                id={ANCHORS.roadmapGraduationDrawer}
-                role="dialog"
-                aria-label={ed.roadmapGraduationTitle}
-                className="editorial-roadmap-drawer"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-                  <h2 className="editorial-display m-0 text-[15px]">
-                    {ed.roadmapGraduationTitle}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setGraduationDrawerOpen(false)}
-                    aria-label={ed.roadmapGraduationDrawerClose}
-                    className="editorial-roadmap-info-btn"
+            <EditorialModal
+              isOpen={isPhase6 && graduationDrawerOpen && Boolean(phase6GraduationStats)}
+              onClose={() => setGraduationDrawerOpen(false)}
+              dialogId={ANCHORS.roadmapGraduationDrawer}
+              title={ed.roadmapGraduationTitle}
+              ariaLabel={ed.roadmapGraduationTitle}
+              closeAriaLabel={ed.roadmapGraduationDrawerClose}
+              triggerRef={graduationTriggerRef}
+              size="sm"
+            >
+              {phase6GraduationStats && (
+                <>
+                  <div
+                    data-testid="phase6-graduation-indicator"
+                    data-graduated={phase6GraduationStats.graduated ? 'true' : 'false'}
+                    className="flex flex-col gap-2.5 border border-[var(--border-strong)] bg-[var(--surface)] p-3 text-[11.5px]"
                   >
-                    ✕
-                  </button>
-                </div>
-
-                <div
-                  data-testid="phase6-graduation-indicator"
-                  data-graduated={phase6GraduationStats.graduated ? 'true' : 'false'}
-                  className="flex flex-col gap-2 border border-[var(--border-strong)] bg-[var(--surface)] p-2.5 text-[11px]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold">
-                      {t.exam.grandGradRoadmapModules(
-                        phase6GraduationStats.masteredModules,
-                        phase6GraduationStats.totalModules,
-                      )}
-                    </span>
-                    <span
-                      className={
-                        phase6GraduationStats.graduated
-                          ? 'editorial-roadmap-status-badge editorial-roadmap-status-badge--active'
-                          : 'editorial-roadmap-status-badge'
-                      }
-                    >
-                      {phase6GraduationStats.graduated
-                        ? ed.roadmapStatusLabels.mastered
-                        : ed.roadmapStatusLabels.in_progress}
-                    </span>
-                  </div>
-                  <div className="editorial-roadmap-kpi-grid">
-                    <div className="editorial-roadmap-kpi-cell">
-                      <span className="text-[10px] font-semibold text-[var(--ink)]">
-                        {ed.roadmapGraduationExamLabel(phase6GraduationStats.grandExamPassed)}
-                      </span>
-                    </div>
-                    <div className="editorial-roadmap-kpi-cell">
-                      <span className="editorial-tabular text-[10px] font-semibold text-[var(--ink)]">
-                        {t.exam.grandGradRoadmapRapid(
-                          phase6GraduationStats.rapidDone,
-                          phase6GraduationStats.rapidRequired,
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">
+                        {t.exam.grandGradRoadmapModules(
+                          phase6GraduationStats.masteredModules,
+                          phase6GraduationStats.totalModules,
                         )}
                       </span>
+                      <span
+                        className={
+                          phase6GraduationStats.graduated
+                            ? 'editorial-roadmap-status-badge editorial-roadmap-status-badge--active'
+                            : 'editorial-roadmap-status-badge'
+                        }
+                      >
+                        {phase6GraduationStats.graduated
+                          ? ed.roadmapStatusLabels.mastered
+                          : ed.roadmapStatusLabels.in_progress}
+                      </span>
+                    </div>
+                    <div className="editorial-roadmap-kpi-grid">
+                      <div className="editorial-roadmap-kpi-cell">
+                        <span className="text-[10.5px] font-semibold text-[var(--ink)]">
+                          {ed.roadmapGraduationExamLabel(phase6GraduationStats.grandExamPassed)}
+                        </span>
+                      </div>
+                      <div className="editorial-roadmap-kpi-cell">
+                        <span className="editorial-tabular text-[10.5px] font-semibold text-[var(--ink)]">
+                          {t.exam.grandGradRoadmapRapid(
+                            phase6GraduationStats.rapidDone,
+                            phase6GraduationStats.rapidRequired,
+                          )}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col gap-1.5">
-                  {phase6ColorTierGroups.map((group) => (
-                    <div
-                      key={group.colorTier}
-                      data-color-tier-group={group.colorTier}
-                      className="flex items-center justify-between gap-2 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[11px]"
-                    >
-                      <div className="flex min-w-0 flex-col">
-                        <span className="editorial-display text-[14px]">
-                          {t.exam.colorTierLabels[group.colorTier]}
-                        </span>
-                        <span className="text-[10px] font-medium text-[var(--muted)] editorial-tabular">
-                          {ed.roadmapYusupovBooksRange(group.bookRange[0], group.bookRange[1])} ·{' '}
-                          {c.eloBandLabel(group.eloBand[0], group.eloBand[1])}
-                        </span>
+                  <div className="flex flex-col gap-2.5">
+                    {phase6ColorTierGroups.map((group) => (
+                      <div
+                        key={group.colorTier}
+                        data-color-tier-group={group.colorTier}
+                        className="flex items-center justify-between gap-2 border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[11.5px]"
+                      >
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="editorial-display text-[15px]">
+                            {t.exam.colorTierLabels[group.colorTier]}
+                          </span>
+                          <span className="text-[10.5px] font-medium text-[var(--muted)] editorial-tabular">
+                            {ed.roadmapYusupovBooksRange(group.bookRange[0], group.bookRange[1])} ·{' '}
+                            {c.eloBandLabel(group.eloBand[0], group.eloBand[1])}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end text-[10.5px] font-bold editorial-tabular">
+                          <span>
+                            {group.masteredCount}/{group.items.length}
+                          </span>
+                          <span className="text-[var(--muted)]">
+                            ★ {group.earnedStars}/{group.maxStars}
+                            {group.cooldownCount > 0 ? ` · ⏳ ${group.cooldownCount}` : ''}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 flex-col items-end text-[10px] font-bold editorial-tabular">
-                        <span>
-                          {group.masteredCount}/{group.items.length}
-                        </span>
-                        <span className="text-[var(--muted)]">
-                          ★ {group.earnedStars}/{group.maxStars}
-                          {group.cooldownCount > 0 ? ` · ⏳ ${group.cooldownCount}` : ''}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                    ))}
+                  </div>
+                </>
+              )}
+            </EditorialModal>
 
             <section
               id={ANCHORS.roadmapDrawerTierList}
@@ -1000,61 +890,63 @@ export function RoadmapView(props: RoadmapViewProps) {
                   </button>
                 </div>
 
-                {gateInfoOpen && (
-                  <div
-                    ref={gateInfoPopoverRef}
-                    role="dialog"
-                    aria-label={ed.roadmapGateInfoAria}
-                    className="editorial-roadmap-info-popover"
-                  >
-                    <div className="flex flex-col gap-1.5">
-                      <span className="font-bold">
-                        {c.formatGateRule({
-                          ...focusedModule.module.exitGate,
-                          requiredModuleId: null,
-                        })}
-                      </span>
-                      <span className="editorial-tabular text-[var(--muted)]">
-                        {c.rubricSummary(
-                          focusedModule.module.exitGate.starRubric.oneStarMin,
-                          focusedModule.module.exitGate.starRubric.twoStarMin,
-                          focusedModule.module.exitGate.starRubric.threeStarMin,
-                        )}
-                      </span>
-                      <span className="editorial-tabular text-[var(--muted)]">
-                        {c.bestScoreLabel(
-                          focusedModule.progress.bestScore100,
-                          focusedModule.progress.attemptsCount,
-                        )}
-                      </span>
-                      {focusedCycleNum !== null && (
-                        <span className="editorial-tabular font-semibold">
-                          {w.cycleProgressChip(
-                            focusedCycleNum,
-                            focusedCycleRec?.completedCount ?? 0,
-                            focusedCycleRec?.deckSize ?? 700,
-                          )}
-                        </span>
+                <EditorialModal
+                  isOpen={gateInfoOpen}
+                  onClose={() => setGateInfoOpen(false)}
+                  dialogTestId="roadmap-gate-info-modal"
+                  title={ed.roadmapGateInfoTitle}
+                  ariaLabel={ed.roadmapGateInfoAria}
+                  closeAriaLabel={ed.roadmapGateInfoCloseAria}
+                  triggerRef={gateInfoTriggerRef}
+                  size="sm"
+                >
+                  <div className="flex flex-col gap-2 text-xs">
+                    <span className="font-bold text-[var(--ink)]">
+                      {c.formatGateRule({
+                        ...focusedModule.module.exitGate,
+                        requiredModuleId: null,
+                      })}
+                    </span>
+                    <span className="editorial-tabular text-[var(--muted)]">
+                      {c.rubricSummary(
+                        focusedModule.module.exitGate.starRubric.oneStarMin,
+                        focusedModule.module.exitGate.starRubric.twoStarMin,
+                        focusedModule.module.exitGate.starRubric.threeStarMin,
                       )}
-                      {focusedPlayable &&
-                        isPhase5Playable &&
-                        WOODPECKER_BOTTLENECK_MODULE_IDS.has(focusedModule.module.moduleId) && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setGateInfoOpen(false);
-                              onOpenModule(focusedModule.module.moduleId, 'practice');
-                            }}
-                            className="editorial-roadmap-chip mt-1"
-                          >
-                            {focusedModule.progress.status === 'locked'
-                              ? w.previewPracticeBtn
-                              : w.openPracticeBtn}
-                          </button>
+                    </span>
+                    <span className="editorial-tabular text-[var(--muted)]">
+                      {c.bestScoreLabel(
+                        focusedModule.progress.bestScore100,
+                        focusedModule.progress.attemptsCount,
+                      )}
+                    </span>
+                    {focusedCycleNum !== null && (
+                      <span className="editorial-tabular font-semibold text-[var(--ink)]">
+                        {w.cycleProgressChip(
+                          focusedCycleNum,
+                          focusedCycleRec?.completedCount ?? 0,
+                          focusedCycleRec?.deckSize ?? 700,
                         )}
-                    </div>
+                      </span>
+                    )}
+                    {focusedPlayable &&
+                      isPhase5Playable &&
+                      WOODPECKER_BOTTLENECK_MODULE_IDS.has(focusedModule.module.moduleId) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGateInfoOpen(false);
+                            onOpenModule(focusedModule.module.moduleId, 'practice');
+                          }}
+                          className="editorial-modal-action-btn mt-1"
+                        >
+                          {focusedModule.progress.status === 'locked'
+                            ? w.previewPracticeBtn
+                            : w.openPracticeBtn}
+                        </button>
+                      )}
                   </div>
-                )}
+                </EditorialModal>
 
                 <h2 className="editorial-display editorial-roadmap-footer__title">
                   {focusedModule.module.title[lang]}

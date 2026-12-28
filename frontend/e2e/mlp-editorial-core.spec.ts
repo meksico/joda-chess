@@ -3,6 +3,7 @@ import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEMES } from '../src/shared/boardThemes';
 import {
   assertEditorialContract,
+  assertModalTouchContract,
   EDITORIAL_DEV_ID_PATTERN,
   NINE_VIEWPORTS,
   resetDevProfilePrefs,
@@ -177,6 +178,13 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       label: '/roadmap 390x844',
     });
 
+    await page.getByTestId('roadmap-gate-info-btn').click();
+    await assertModalTouchContract(page, '[data-testid="roadmap-gate-info-modal"]', {
+      label: 'GateInfoModal 390x844',
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('roadmap-gate-info-modal')).toHaveCount(0);
+
     await page
       .locator(`#${ANCHORS.editorialBottomNav}`)
       .getByRole('button', { name: 'PLAY' })
@@ -192,12 +200,15 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       label: '/play 390x844',
     });
 
-    // Mode/level popover opens, exposes scenario select & Lv cycler, and closes on Escape
+    // Mode/level modal opens, exposes scenario select & Lv cycler, and closes on Escape
     await page.getByTestId('play-mode-switcher-btn').click();
     const popover = page.getByTestId('play-mode-popover');
     await expect(popover).toBeVisible();
     await expect(popover.locator(`#${ANCHORS.playArenaScenarioSelect}`)).toHaveValue('sparring');
     await expect(popover.getByRole('button', { name: /cycle difficulty/i })).toHaveText('Lv1');
+    await assertModalTouchContract(page, '[data-testid="play-mode-popover"]', {
+      label: 'PlayModeModal 390x844',
+    });
     await page.keyboard.press('Escape');
     await expect(popover).toHaveCount(0);
 
@@ -750,6 +761,9 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     await page.goto('/hub');
     await page.locator('.editorial-hub-radar-btn').click();
     await expect(page.locator(`#${ANCHORS.hubRadarModal}`)).toBeVisible();
+    await assertModalTouchContract(page, '.editorial-radar-modal__panel', {
+      label: 'HubRadarModal 390x844',
+    });
     await page.addStyleTag({
       content: '*, *::before, *::after { transition: none !important; }',
     });

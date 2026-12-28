@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
+  assertModalTouchContract,
   openSettingsFromMenu,
   resetDevProfilePrefs,
   switchMenuLanguage,
@@ -303,7 +304,9 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
       if (vp.width <= 390 && vp.height > vp.width) {
         await whyCard.locator('[data-reaction-tray-toggle="true"]').click();
         await expect(page.locator('[data-reaction-tray="true"]')).toBeVisible();
-        await assertZeroOverflow(page, vp.checkVertical);
+        await assertModalTouchContract(page, '[data-reaction-tray="true"]', {
+          label: `ReactionModal ${vp.name}`,
+        });
         await page.keyboard.press('Escape');
         await expect(page.locator('[data-reaction-tray="true"]')).toHaveCount(0);
       }

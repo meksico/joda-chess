@@ -410,3 +410,153 @@ export async function assertEditorialContract(
   expect(snap.rootText, `visible dev IDs${ctx}`).not.toMatch(EDITORIAL_DEV_ID_PATTERN);
   await assertZeroOverflow(page, { checkVertical: Boolean(opts.checkVerticalOverflow) });
 }
+
+export interface ModalTouchContractOptions {
+  minGapPx?: number;
+  label?: string;
+}
+
+export async function assertModalTouchContract(
+  page: Page,
+  dialogSelector: string,
+  options?: ModalTouchContractOptions,
+): Promise<void> {
+  const ctx = options?.label ? ` [${options.label}]` : ` [${dialogSelector}]`;
+  const minGapPx = options?.minGapPx ?? 7.5;
+
+  const snap = await page.evaluate(
+    ({ sel, gapFloor }) => {
+      const dialog = document.querySelector<HTMLElement>(sel);
+      if (!dialog) {
+        return { missing: true as const };
+      }
+      const isVisible = (el: Element): boolean => {
+        const s = window.getComputedStyle(el);
+        if (s.display === 'none' || s.visibility === 'hidden') {
+          return false;
+        }
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const expectedMin = vh <= 430 ? 40 : 44;
+      const dialogRect = dialog.getBoundingClientRect();
+      const dialogStyle = window.getComputedStyle(dialog);
+
+      const backdrop = dialog.closest<HTMLElement>('[data-editorial-modal-backdrop="true"]');
+      const backdropRect = backdrop?.getBoundingClientRect() ?? null;
+      const backdropStyle = backdrop ? window.getComputedStyle(backdrop) : null;
+
+      const controlSelector =
+        'button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]';
+      const smallControls: Array<{ label: string; w: number; h: number }> = [];
+      for (const el of dialog.querySelectorAll<HTMLElement>(controlSelector)) {
+        if (!isVisible(el)) {
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.width < expectedMin - 0.5 || r.height < expectedMin - 0.5) {
+          smallControls.push({
+            label: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40),
+            w: Math.round(r.width * 10) / 10,
+            h: Math.round(r.height * 10) / 10,
+          });
+        }
+      }
+
+      const getScrollContainer = (el: Element): Element | null => {
+        let cur = el.parentElement;
+        while (cur && cur !== dialog) {
+          const s = window.getComputedStyle(cur);
+          if (
+            s.overflowY === 'auto' ||
+            s.overflowY === 'scroll' ||
+            s.overflowX === 'auto' ||
+            s.overflowX === 'scroll'
+          ) {
+            return cur;
+          }
+          cur = cur.parentElement;
+        }
+        return dialog;
+      };
+
+      const buttons = Array.from(dialog.querySelectorAll<HTMLElement>('button')).filter(isVisible);
+      const tightPairs: Array<{ a: string; b: string; gap: number }> = [];
+      for (let i = 0; i < buttons.length; i++) {
+        const scA = getScrollContainer(buttons[i]);
+        const ar = buttons[i].getBoundingClientRect();
+        const aLabel = (buttons[i].getAttribute('aria-label') || buttons[i].textContent || `btn${i}`)
+          .trim()
+          .slice(0, 28);
+        for (let j = i + 1; j < buttons.length; j++) {
+          // Skip pairs in separate scroll layers (e.g., scrolled body item behind sticky footer)
+          if (scA !== getScrollContainer(buttons[j])) {
+            continue;
+          }
+          const br = buttons[j].getBoundingClientRect();
+          const dx = Math.max(0, br.left - ar.right, ar.left - br.right);
+          const dy = Math.max(0, br.top - ar.bottom, ar.top - br.bottom);
+          const sep = Math.max(dx, dy);
+          if (sep < gapFloor) {
+            const bLabel = (
+              buttons[j].getAttribute('aria-label') ||
+              buttons[j].textContent ||
+              `btn${j}`
+            )
+              .trim()
+              .slice(0, 28);
+            tightPairs.push({
+              a: aLabel,
+              b: bLabel,
+              gap: Math.round(sep * 10) / 10,
+            });
+          }
+        }
+      }
+
+      return {
+        missing: false as const,
+        vw,
+        vh,
+        expectedMin,
+        role: dialog.getAttribute('role'),
+        ariaModal: dialog.getAttribute('aria-modal'),
+        borderRadius: dialogStyle.borderRadius,
+        dialogFits:
+          dialogRect.left >= -0.5 &&
+          dialogRect.right <= vw + 0.5 &&
+          dialogRect.top >= -0.5 &&
+          dialogRect.bottom <= vh + 0.5,
+        hasBackdrop: Boolean(backdrop && backdropRect && backdropStyle),
+        backdropWidth: backdropRect ? Math.round(backdropRect.width) : 0,
+        backdropHeight: backdropRect ? Math.round(backdropRect.height) : 0,
+        backdropZ: backdropStyle ? Number.parseInt(backdropStyle.zIndex || '0', 10) : 0,
+        backdropBg: backdropStyle?.backgroundColor ?? '',
+        smallControls,
+        tightPairs,
+      };
+    },
+    { sel: dialogSelector, gapFloor: minGapPx },
+  );
+
+  expect(snap.missing, `Missing modal${ctx}`).toBe(false);
+  if (snap.missing) {
+    return;
+  }
+  expect(snap.role, `modal role${ctx}`).toBe('dialog');
+  expect(snap.ariaModal, `modal aria-modal${ctx}`).toBe('true');
+  expect(snap.borderRadius, `modal border-radius${ctx}`).toBe('0px');
+  expect(snap.dialogFits, `modal viewport fit${ctx}`).toBe(true);
+  expect(snap.hasBackdrop, `modal backdrop present${ctx}`).toBe(true);
+  expect(snap.backdropWidth, `backdrop width${ctx}`).toBeGreaterThanOrEqual(snap.vw - 1);
+  expect(snap.backdropHeight, `backdrop height${ctx}`).toBeGreaterThanOrEqual(snap.vh - 1);
+  expect(snap.backdropZ, `backdrop z-index${ctx}`).toBeGreaterThanOrEqual(200);
+  expect(snap.backdropBg, `backdrop dimmed bg${ctx}`).not.toBe('rgba(0, 0, 0, 0)');
+  expect(snap.backdropBg, `backdrop transparent${ctx}`).not.toBe('transparent');
+  expect(snap.smallControls, `controls below ${snap.expectedMin}px${ctx}`).toEqual([]);
+  expect(snap.tightPairs, `button pairs closer than ${minGapPx}px${ctx}`).toEqual([]);
+  await assertZeroOverflow(page, { checkVertical: snap.vh <= 430 || snap.vw <= 768 });
+}

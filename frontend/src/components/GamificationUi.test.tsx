@@ -134,14 +134,17 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
 
     const popover = screen.getByRole('dialog', { name: /Streak & Rhythm/i });
     expect(popover).toBeInTheDocument();
-    expect(popover).toHaveClass('arena-popover-card');
+    expect(popover).toHaveClass('arena-modal-card', 'editorial-modal');
+    expect(popover).toHaveAttribute('aria-modal', 'true');
+    expect(popover.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
+    expect(popover.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
     expect(popover).toHaveTextContent(/Qualified today/i);
     expect(popover).toHaveTextContent(/Rebound Week: 3\/5/i);
     expect(popover).toHaveTextContent(/50\/30\/20 Weekly Balance/i);
     expect(popover).toHaveTextContent(/Balanced/i);
 
-    // Click outside dismisses popover
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside Element' }));
+    // Click backdrop dismisses modal
+    fireEvent.pointerDown(popover.parentElement!);
     expect(screen.queryByRole('dialog', { name: /Streak & Rhythm/i })).not.toBeInTheDocument();
 
     // Reopen and close with Escape

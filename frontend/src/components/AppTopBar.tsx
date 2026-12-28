@@ -9,12 +9,12 @@ import {
 } from 'react';
 import { DEFAULT_USER_SETTINGS } from '../domain/gamification';
 import { deriveAvatarInitials } from '../domain/hubStats';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import { COPY, type CopyDictionary } from '../shared/i18n';
 import { DEFAULT_PLAY_ROUTE, type AppRoute } from '../shared/routes';
 import type { GamificationSummaryResponse, Lang, UserSession } from '../shared/types';
 import { APP_VERSION } from '../shared/version';
+import { EditorialModal } from './EditorialModal';
 import type { SettingsTab } from './SettingsModal';
 import { StreakHudPill } from './StreakHudPill';
 
@@ -165,16 +165,8 @@ export function AppTopBar({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  useDismissibleOverlay({
-    isOpen: menuOpen,
-    onClose: closeMenu,
-    containerRef: popoverRef,
-    triggerRef,
-  });
 
   const routeKey = buildRouteKey(effectiveRoute);
   const prevRouteKeyRef = useRef(routeKey);
@@ -195,16 +187,13 @@ export function AppTopBar({
   const isAdminActive = effectiveRoute.name === 'admin';
 
   const navItemClass = (active: boolean) =>
-    active
-      ? 'arena-btn--primary rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold'
-      : 'arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold';
+    active ? 'arena-btn--primary editorial-menu-item' : 'arena-btn editorial-menu-item';
 
   const go = (next: AppRoute) => {
     closeMenu();
     effectiveOnNavigate(next);
   };
 
-  const isEditorial = variant !== 'default';
   const avatarLabel = effectiveUser.displayName?.trim() || effectiveUser.email;
   const avatarInitials = deriveAvatarInitials(effectiveUser.displayName, effectiveUser.email);
 
@@ -342,18 +331,17 @@ export function AppTopBar({
     <>
       {renderHeader()}
 
-      {menuOpen && (
-        <div
-          ref={popoverRef}
-          id={ANCHORS.accountMenuPopover}
-          role="dialog"
-          aria-label={effectiveT.accountMenuAria}
-          className={
-            isEditorial
-              ? 'arena-popover-card editorial-popover fixed top-[56px] right-2 z-40 flex max-h-[calc(100dvh-4rem)] w-56 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto p-2.5'
-              : 'arena-popover-card fixed top-[38px] md:top-[48px] right-2 z-40 flex max-h-[calc(100dvh-2.75rem)] w-56 max-w-[calc(100vw-1rem)] flex-col gap-1 overflow-y-auto rounded-xl p-2.5'
-          }
-        >
+      <EditorialModal
+        isOpen={menuOpen}
+        onClose={closeMenu}
+        dialogId={ANCHORS.accountMenuPopover}
+        title={effectiveT.accountMenuAria}
+        ariaLabel={effectiveT.accountMenuAria}
+        closeAriaLabel={effectiveT.closeAccountMenuAria}
+        triggerRef={triggerRef}
+        size="sm"
+      >
+        <div className="editorial-menu-list">
           {/* Group 1: Core play & training */}
           <button
             type="button"
@@ -388,7 +376,7 @@ export function AppTopBar({
             🗂 {effectiveT.navMistakeVault}
           </button>
 
-          <hr className="my-0.5 border-current/15" />
+          <hr className="editorial-menu-sep" />
 
           {/* Group 2: Progress & journal */}
           <button
@@ -408,7 +396,7 @@ export function AppTopBar({
             {effectiveT.gamification.navBadges}
           </button>
 
-          <hr className="my-0.5 border-current/15" />
+          <hr className="editorial-menu-sep" />
 
           {/* Group 3: Preferences & admin */}
           {effectiveOnOpenSettings && (
@@ -418,19 +406,19 @@ export function AppTopBar({
                 closeMenu();
                 effectiveOnOpenSettings('board');
               }}
-              className="arena-btn rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
+              className="arena-btn editorial-menu-item"
             >
               {effectiveT.gamification.navSettings}
             </button>
           )}
-          <div className="arena-surface-subtle flex items-center justify-between gap-2 rounded-lg px-2.5 py-1">
-            <span className="arena-text-soft text-[11px] font-semibold">
+          <div className="editorial-menu-lang-row">
+            <span className="arena-text-soft text-xs font-semibold">
               {effectiveT.menuLangLabel}
             </span>
             <div
               role="group"
               aria-label={effectiveT.switchLangAria}
-              className="flex items-center gap-0.5"
+              className="editorial-menu-lang-group"
             >
               {(['en', 'uk'] as const).map((code) => {
                 const active = effectiveLang === code;
@@ -440,7 +428,7 @@ export function AppTopBar({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleLanguagePick(code)}
-                    className={`min-h-[24px] rounded-md px-2 text-[10px] font-bold ${
+                    className={`editorial-menu-lang-btn ${
                       active ? 'arena-btn--primary' : 'arena-btn'
                     }`}
                   >
@@ -461,22 +449,14 @@ export function AppTopBar({
             </button>
           )}
 
-          <hr className="my-0.5 border-current/15" />
+          <hr className="editorial-menu-sep" />
 
           {/* Group 4: Account footer */}
-          <div className="arena-text flex items-center justify-between gap-2 px-0.5 text-[11px] font-bold">
-            <span className="truncate">{effectiveUser.email}</span>
-            <button
-              type="button"
-              onClick={closeMenu}
-              aria-label={effectiveT.closeAccountMenuAria}
-              className="arena-btn rounded-md px-2 py-0.5 text-[10px] font-bold"
-            >
-              ✕
-            </button>
-          </div>
-          <div className="arena-text-muted px-0.5 text-[10px] font-semibold">
-            JodaChess v{APP_VERSION}
+          <div className="flex flex-col gap-0.5 px-1 py-0.5">
+            <span className="arena-text truncate text-xs font-bold">{effectiveUser.email}</span>
+            <span className="arena-text-muted text-[10.5px] font-semibold editorial-tabular">
+              JodaChess v{APP_VERSION}
+            </span>
           </div>
           <button
             type="button"
@@ -484,12 +464,12 @@ export function AppTopBar({
               closeMenu();
               effectiveOnSignOut();
             }}
-            className="arena-btn--danger rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold"
+            className="arena-btn--danger editorial-menu-item"
           >
             {effectiveT.navSignout}
           </button>
         </div>
-      )}
+      </EditorialModal>
     </>
   );
 }

@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-28
+
+### Changed
+- Converted all 8 remaining floating popovers and drawers onto portaled `0px`-radius `EditorialModal` backdrops with `44px` (`40px` compact landscape) touch targets and `8–10px` button gaps (`Closes #173`, `Closes #171`, `REQ-UX-015`):
+  - `StreakHudPill` (`#streak-hud-popover`): stripped legacy `rounded-*` classes, `44px` close/footer buttons w/ `10px` gap.
+  - `AppTopBar` menu (`#account-menu-popover`): full-width `44px` nav rows w/ `8px` gap, `44×56px` EN/UK toggle, isolated header `✕`.
+  - `PlayArenaShell` mode/level switcher (`play-mode-popover`): `44px` scenario `<select>` and `>=84×44px` `Lv` button.
+  - `RoadmapView` (Phase Switcher, Woodpecker Cycles/Bottleneck, Phase 6 Graduation, Module Gate Info): deleted manual capture-phase Escape/pointerdown listener, isolated `44px` close `✕` from `44px` Refresh button, converted `C1–C7` bars into horizontally scrollable `>=50×60px` touch strip (`data-scroll-x="true"`), and added header + `44px` `✕` to Gate Info modal.
+  - `CoachCorner` reaction picker (`data-reaction-tray="true"`): opens on `▾` click, 👍 long-press (`350ms`), or `ArrowUp`/`ArrowDown` only (removed mouse-hover auto-open hijack); renders 5 labeled `>=44px` reaction buttons in a 2-column grid with `10px` gaps.
+- Removed obsolete floating popover/drawer/tray positioning CSS rules (`.coach-reaction-tray`, `.editorial-roadmap-phase-popover`, `.editorial-roadmap-drawer`, `.editorial-roadmap-info-popover`, `.editorial-play-mode-popover`).
+- Added `assertModalTouchContract()` in `frontend/e2e/navHelpers.ts` enforcing full-viewport backdrop, `role="dialog"`, `aria-modal="true"`, `0px` radius, `>=44px`/`>=40px` compact targets, `>=7.5px` separation between every pair of visible buttons, and zero overflow across 9 Playwright E2E specs.
+- Updated unit tests (`AppTopBar.test.tsx`, `GamificationUi.test.tsx`, `RoadmapView.test.tsx`, `CoachCorner.test.tsx`), bumped unified SemVer across all 6 canonical files to `1.1.0`, and synced `SRS.md` / `WBS.md`.
+
 ## [1.0.2] - 2026-12-28
 
 ### Added
