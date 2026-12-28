@@ -1,45 +1,49 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ROADMAP_TOPO_TILE_SIZE, RoadmapTopoBackdrop } from './RoadmapTopoBackdrop';
+import {
+  ROADMAP_TOPO_DISPLAY_HEIGHT,
+  ROADMAP_TOPO_DISPLAY_WIDTH,
+  ROADMAP_TOPO_TILE_HEIGHT,
+  ROADMAP_TOPO_TILE_WIDTH,
+  RoadmapTopoBackdrop,
+} from './RoadmapTopoBackdrop';
 
-describe('RoadmapTopoBackdrop (#193, REQ-UX-019)', () => {
-  it('renders a seamless 360x360 aria-hidden SVG pattern with wrapped ridges and compass rose', () => {
+describe('RoadmapTopoBackdrop (#193, #196, REQ-UX-019)', () => {
+  it('renders an aria-hidden div backdrop with zero child SVG nodes', () => {
     const { container } = render(<RoadmapTopoBackdrop />);
-    const svg = container.querySelector('[data-testid="roadmap-topo-backdrop"]');
-    expect(svg).not.toBeNull();
-    expect(svg).toHaveClass('roadmap-zigzag-topo');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('focusable', 'false');
+    const el = container.querySelector('[data-testid="roadmap-topo-backdrop"]');
+    expect(el).not.toBeNull();
+    expect(el?.tagName).toBe('DIV');
+    expect(el).toHaveClass('roadmap-zigzag-topo');
+    expect(el).toHaveAttribute('aria-hidden', 'true');
+    expect(el?.querySelector('svg')).toBeNull();
 
-    const pattern = svg?.querySelector('pattern');
-    expect(pattern).not.toBeNull();
-    const patternId = pattern?.getAttribute('id') ?? '';
-    expect(patternId.length).toBeGreaterThan(0);
-    expect(pattern).toHaveAttribute('width', String(ROADMAP_TOPO_TILE_SIZE));
-    expect(pattern).toHaveAttribute('height', String(ROADMAP_TOPO_TILE_SIZE));
-    expect(pattern).toHaveAttribute('patternUnits', 'userSpaceOnUse');
-
-    const fillRect = svg?.querySelector('rect');
-    expect(fillRect).toHaveAttribute('fill', `url(#${patternId})`);
-    expect(fillRect).toHaveAttribute('width', '100%');
-    expect(fillRect).toHaveAttribute('height', '100%');
-
-    expect(svg?.querySelector('[data-topo-compass="true"]')).not.toBeNull();
-    expect(svg?.querySelector('g[transform="translate(-360, 0)"]')).not.toBeNull();
-    expect(svg?.querySelector('g[transform="translate(0, -360)"]')).not.toBeNull();
+    expect(ROADMAP_TOPO_TILE_WIDTH).toBe(562);
+    expect(ROADMAP_TOPO_TILE_HEIGHT).toBe(500);
+    expect(ROADMAP_TOPO_DISPLAY_WIDTH).toBe(281);
+    expect(ROADMAP_TOPO_DISPLAY_HEIGHT).toBe(250);
   });
 
-  it('assigns unique pattern IDs when mounted more than once', () => {
-    const { container } = render(
-      <>
-        <RoadmapTopoBackdrop />
-        <RoadmapTopoBackdrop />
-      </>,
-    );
-    const ids = Array.from(container.querySelectorAll('pattern')).map((el) =>
-      el.getAttribute('id'),
-    );
-    expect(ids).toHaveLength(2);
-    expect(ids[0]).not.toBe(ids[1]);
+  it('ships a compact lossless WebP alpha mask tile wired via CSS mask-image', () => {
+    const assetPath = resolve(process.cwd(), 'src/assets/roadmap-topo-tile.webp');
+    expect(existsSync(assetPath)).toBe(true);
+    const bytes = readFileSync(assetPath);
+    expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    expect(bytes.length).toBeGreaterThanOrEqual(10_000);
+    expect(bytes.length).toBeLessThanOrEqual(80_000);
+
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const ruleMatch = css.match(/\.roadmap-zigzag-topo\s*\{([^}]*)\}/);
+    expect(ruleMatch, 'Missing .roadmap-zigzag-topo CSS rule').not.toBeNull();
+    const rule = ruleMatch![1];
+    expect(rule).toContain('background-color: var(--roadmap-topo-ink);');
+    expect(rule).toContain("mask-image: url('./assets/roadmap-topo-tile.webp');");
+    expect(rule).toContain("-webkit-mask-image: url('./assets/roadmap-topo-tile.webp');");
+    expect(rule).toContain('mask-repeat: repeat;');
+    expect(rule).toContain('mask-size: 281px 250px;');
+    expect(rule).toContain('mask-mode: alpha;');
   });
 });

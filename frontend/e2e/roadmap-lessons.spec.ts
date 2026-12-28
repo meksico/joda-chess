@@ -380,7 +380,7 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await assertZeroOverflow(page, { checkVertical: true });
   });
 
-  test('renders seamless 9-theme vector topographic backdrop across all 9 themes (#193, REQ-UX-019)', async ({
+  test('renders seamless 9-theme WebP alpha-mask topographic backdrop across all 9 themes (#193, #196, REQ-UX-019)', async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -407,9 +407,17 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     };
 
     await page.setViewportSize({ width: 390, height: 844 });
+    const webpResponsePromise = page.waitForResponse((res) =>
+      /\/assets\/roadmap-topo-tile.*\.webp/.test(res.url()),
+    );
     await page.goto('/roadmap?phase=phase_1');
     const topo = page.getByTestId('roadmap-topo-backdrop');
     await expect(topo).toBeVisible();
+
+    const webpRes = await webpResponsePromise;
+    expect(webpRes.status()).toBe(200);
+    expect(webpRes.headers()['content-type'] ?? '').toContain('image/webp');
+    expect(webpRes.headers()['cache-control'] ?? '').toContain('immutable');
 
     for (const themeId of BOARD_THEME_IDS) {
       await page.evaluate((id) => {
@@ -421,18 +429,20 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
 
       const metrics = await page.evaluate(() => {
         const plane = document.querySelector<HTMLElement>('.roadmap-zigzag-plane');
-        const svg = document.querySelector<SVGSVGElement>('[data-testid="roadmap-topo-backdrop"]');
-        if (!plane || !svg) {
+        const backdrop = document.querySelector<HTMLElement>('[data-testid="roadmap-topo-backdrop"]');
+        if (!plane || !backdrop) {
           return null;
         }
-        const style = window.getComputedStyle(svg);
-        const svgRect = svg.getBoundingClientRect();
+        const style = window.getComputedStyle(backdrop);
+        const backdropRect = backdrop.getBoundingClientRect();
         return {
-          insidePlane: plane.contains(svg),
+          insidePlane: plane.contains(backdrop),
           pointerEvents: style.pointerEvents,
           zIndex: style.zIndex,
-          color: style.color,
-          svgHeight: svgRect.height,
+          backgroundColor: style.backgroundColor,
+          maskImage: style.maskImage || style.webkitMaskImage,
+          maskRepeat: style.maskRepeat || style.webkitMaskRepeat,
+          backdropHeight: backdropRect.height,
           planeClientHeight: plane.clientHeight,
         };
       });
@@ -441,10 +451,12 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
       expect(metrics!.insidePlane, `insidePlane ${themeId}`).toBe(true);
       expect(metrics!.pointerEvents, `pointerEvents ${themeId}`).toBe('none');
       expect(metrics!.zIndex, `zIndex ${themeId}`).toBe('0');
-      expect(metrics!.svgHeight, `svgHeight ${themeId}`).toBeGreaterThanOrEqual(
+      expect(metrics!.backgroundColor, `backgroundColor ${themeId}`).toBe(expectedTopoRgb[themeId]);
+      expect(metrics!.maskImage, `maskImage ${themeId}`).toMatch(/roadmap-topo-tile.*\.webp/);
+      expect(metrics!.maskRepeat, `maskRepeat ${themeId}`).toBe('repeat');
+      expect(metrics!.backdropHeight, `backdropHeight ${themeId}`).toBeGreaterThanOrEqual(
         metrics!.planeClientHeight - 1,
       );
-      expect(metrics!.color, `color ${themeId}`).toBe(expectedTopoRgb[themeId]);
       await assertZeroOverflow(page, { checkVertical: true });
     }
 
