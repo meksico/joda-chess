@@ -1,8 +1,8 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveActiveBoardArrows } from '../domain/boardGeometry';
-import { analyzePosition } from '../domain/tacticalFacts';
+import { analyzePosition, getLegalMovesForSquare } from '../domain/tacticalFacts';
 import { ANCHORS } from '../shared/anchors';
 import {
   saveBoardStylePreference,
@@ -19,10 +19,143 @@ const ETUDE_2_FEN = '6k1/5ppp/2p1p3/3r4/6b1/4N3/3Q1PPP/6K1 w - - 0 1';
 const ETUDE_3_FEN = '6k1/5pbp/6p1/8/3Q4/8/5PPP/6K1 w - - 0 1';
 
 afterEach(() => {
+  vi.useRealTimers();
   window.localStorage.clear();
   delete document.documentElement.dataset.boardTheme;
   delete document.documentElement.dataset.boardFrame;
 });
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const ROOK_GUIDE_FEN = '6k1/8/8/8/8/8/2R5/6K1 w - - 0 1';
+
+function squareCenterPx(square: string): { x: number; y: number } {
+  const fileIdx = 'abcdefgh'.indexOf(square[0]);
+  const rankIdx = 8 - Number(square[1]);
+  return {
+    x: fileIdx * 50 + 25,
+    y: rankIdx * 50 + 25,
+  };
+}
+
+function mockGridRect(container: HTMLElement): HTMLElement {
+  const well = container.querySelector('.cb-grid-well') as HTMLElement;
+  vi.spyOn(well, 'getBoundingClientRect').mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 400,
+    bottom: 400,
+    width: 400,
+    height: 400,
+    toJSON: () => ({}),
+  });
+  return well;
+}
+
+function dispatchPointer(
+  target: Element,
+  type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+  init: {
+    clientX: number;
+    clientY: number;
+    pointerId?: number;
+    pointerType?: string;
+    button?: number;
+  },
+): void {
+  const ev = new Event(type, { bubbles: true, cancelable: true }) as Event & {
+    clientX: number;
+    clientY: number;
+    pointerId: number;
+    pointerType: string;
+    button: number;
+  };
+  ev.clientX = init.clientX;
+  ev.clientY = init.clientY;
+  ev.pointerId = init.pointerId ?? 1;
+  ev.pointerType = init.pointerType ?? 'mouse';
+  ev.button = init.button ?? 0;
+  fireEvent(target, ev);
+}
+
+function renderStatefulBoard(
+  fen: string,
+  options: {
+    initialSelected?: string | null;
+    visualAids?: Partial<VisualAidsState>;
+    onMove?: (from: string, to: string) => void;
+    onClearSelectionSpy?: () => void;
+    onTapSpy?: (sq: string) => void;
+    allowOpponentSelect?: boolean;
+  } = {},
+) {
+  const summary = analyzePosition(fen);
+  const visualAids: VisualAidsState = {
+    ...DEFAULT_VISUAL_AIDS,
+    ...options.visualAids,
+  };
+  let selected: string | null = options.initialSelected ?? null;
+  let targets: string[] = selected
+    ? [...new Set(getLegalMovesForSquare(fen, selected).map((m) => m.to))]
+    : [];
+
+  const handleClear = () => {
+    options.onClearSelectionSpy?.();
+    selected = null;
+    targets = [];
+    rerender(buildTree());
+  };
+
+  const handleTap = (sq: string) => {
+    options.onTapSpy?.(sq);
+    if (selected && targets.includes(sq)) {
+      options.onMove?.(selected, sq);
+      selected = null;
+      targets = [];
+      rerender(buildTree());
+      return;
+    }
+    const occ = summary.attackerDefenderMap[sq]?.occupant ?? null;
+    if (occ && (options.allowOpponentSelect || occ.color === 'w')) {
+      if (selected === sq) {
+        selected = null;
+        targets = [];
+      } else {
+        selected = sq;
+        targets = [...new Set(getLegalMovesForSquare(fen, sq).map((m) => m.to))];
+      }
+      rerender(buildTree());
+      return;
+    }
+    selected = selected === sq ? null : sq;
+    targets = [];
+    rerender(buildTree());
+  };
+
+  const buildTree = () => (
+    <ChessBoard
+      t={t}
+      tacticalSummary={summary}
+      selectedSquare={selected}
+      legalTargets={targets}
+      lastMove={null}
+      pendingBlunder={null}
+      arrows={[]}
+      visualAids={visualAids}
+      onTapSquare={handleTap}
+      onClearSelection={handleClear}
+    />
+  );
+
+  const result = render(buildTree());
+  const { rerender } = result;
+  return {
+    ...result,
+    clearExternal: handleClear,
+    getSelected: () => selected,
+  };
+}
 
 function renderBoard(
   fen: string,
@@ -351,5 +484,213 @@ describe('ChessBoard', () => {
     );
 
     expect(container.querySelector(`#${ANCHORS.playArenaAdPill}`)).not.toBeInTheDocument();
+  });
+
+  it('supports mouse drag lift without touch halo, respects 6px threshold, and highlights hovered square (#200)', () => {
+    const { container } = renderStatefulBoard(START_FEN);
+    const well = mockGridRect(container);
+    const g1Btn = screen.getByRole('button', { name: 'g1' });
+    const g1 = squareCenterPx('g1');
+    const f3 = squareCenterPx('f3');
+
+    dispatchPointer(g1Btn, 'pointerdown', { clientX: g1.x, clientY: g1.y, pointerType: 'mouse' });
+    dispatchPointer(well, 'pointermove', {
+      clientX: g1.x + 3,
+      clientY: g1.y - 3,
+      pointerType: 'mouse',
+    });
+    expect(screen.queryByTestId('board-drag-piece')).not.toBeInTheDocument();
+
+    dispatchPointer(well, 'pointermove', { clientX: f3.x, clientY: f3.y, pointerType: 'mouse' });
+    const dragPiece = screen.getByTestId('board-drag-piece');
+    expect(dragPiece).toHaveAttribute('data-drag-pointer-type', 'mouse');
+    expect(dragPiece).toHaveAttribute('data-drag-origin', 'g1');
+    expect(screen.queryByTestId('board-touch-halo')).not.toBeInTheDocument();
+    expect(g1Btn).toHaveClass('cb-sq--dragging-origin');
+    expect(screen.getByRole('button', { name: 'f3' })).toHaveClass('cb-sq--drag-hover');
+    expect(container.querySelectorAll('img.piece-img')).toHaveLength(32);
+
+    dispatchPointer(well, 'pointerup', { clientX: f3.x, clientY: f3.y, pointerType: 'mouse' });
+  });
+
+  it('renders touch target halo and touch drag class on touch drag lift (#200)', () => {
+    const { container } = renderStatefulBoard(START_FEN);
+    const well = mockGridRect(container);
+    const g1Btn = screen.getByRole('button', { name: 'g1' });
+    const g1 = squareCenterPx('g1');
+    const g3 = squareCenterPx('g3');
+
+    dispatchPointer(g1Btn, 'pointerdown', { clientX: g1.x, clientY: g1.y, pointerType: 'touch' });
+    dispatchPointer(well, 'pointermove', { clientX: g3.x, clientY: g3.y, pointerType: 'touch' });
+
+    const dragPiece = screen.getByTestId('board-drag-piece');
+    expect(dragPiece).toHaveAttribute('data-drag-pointer-type', 'touch');
+    expect(dragPiece).toHaveClass('cb-drag-piece--touch');
+    expect(screen.getByTestId('board-touch-halo')).toBeInTheDocument();
+  });
+
+  it('commits legal drag-drop and suppresses move guides (#200)', () => {
+    const onMove = vi.fn();
+    const { container } = renderStatefulBoard(START_FEN, { onMove });
+    const well = mockGridRect(container);
+    const e2Btn = screen.getByRole('button', { name: 'e2' });
+    const e2 = squareCenterPx('e2');
+    const e4 = squareCenterPx('e4');
+
+    dispatchPointer(e2Btn, 'pointerdown', { clientX: e2.x, clientY: e2.y });
+    dispatchPointer(well, 'pointermove', { clientX: e4.x, clientY: e4.y });
+    dispatchPointer(well, 'pointerup', { clientX: e4.x, clientY: e4.y });
+
+    expect(onMove).toHaveBeenCalledWith('e2', 'e4');
+    expect(screen.queryByTestId('board-move-guides')).not.toBeInTheDocument();
+  });
+
+  it('suppresses move guides and keeps selection when returning dragged piece to origin (#200)', () => {
+    const { container, getSelected } = renderStatefulBoard(START_FEN);
+    const well = mockGridRect(container);
+    const g1Btn = screen.getByRole('button', { name: 'g1' });
+    const g1 = squareCenterPx('g1');
+    const g2 = squareCenterPx('g2');
+
+    dispatchPointer(g1Btn, 'pointerdown', { clientX: g1.x, clientY: g1.y });
+    dispatchPointer(well, 'pointermove', { clientX: g2.x, clientY: g2.y });
+    dispatchPointer(well, 'pointerup', { clientX: g1.x, clientY: g1.y });
+
+    expect(getSelected()).toBe('g1');
+    expect(screen.queryByTestId('board-snapback-piece')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('board-move-guides')).not.toBeInTheDocument();
+  });
+
+  it('triggers snap-back and always-on Knight L-guides / Rook ray guides on illegal or off-board drops (#200)', () => {
+    vi.useFakeTimers();
+    const { container, getSelected, unmount } = renderStatefulBoard(START_FEN, {
+      visualAids: { arrows: false },
+    });
+    const well = mockGridRect(container);
+    const g1Btn = screen.getByRole('button', { name: 'g1' });
+    const g1 = squareCenterPx('g1');
+    const g4 = squareCenterPx('g4');
+
+    dispatchPointer(g1Btn, 'pointerdown', { clientX: g1.x, clientY: g1.y });
+    dispatchPointer(well, 'pointermove', { clientX: g4.x, clientY: g4.y });
+    dispatchPointer(well, 'pointerup', { clientX: g4.x, clientY: g4.y });
+
+    expect(getSelected()).toBe('g1');
+    expect(screen.getByTestId('board-snapback-piece')).toHaveAttribute('data-snapback-origin', 'g1');
+    const guides = screen.getByTestId('board-move-guides');
+    expect(guides).toHaveAttribute('data-guide-phase', 'visible');
+    expect(guides.querySelectorAll('[data-guide-kind="knight_l"]')).toHaveLength(2);
+
+    act(() => {
+      vi.advanceTimersByTime(190);
+    });
+    expect(screen.queryByTestId('board-snapback-piece')).not.toBeInTheDocument();
+
+    // Next piece press dismisses guides (fading -> unmounted after 250ms)
+    const e2Btn = screen.getByRole('button', { name: 'e2' });
+    const e2 = squareCenterPx('e2');
+    dispatchPointer(e2Btn, 'pointerdown', { clientX: e2.x, clientY: e2.y });
+    expect(screen.getByTestId('board-move-guides')).toHaveAttribute('data-guide-phase', 'fading');
+    act(() => {
+      vi.advanceTimersByTime(260);
+    });
+    expect(screen.queryByTestId('board-move-guides')).not.toBeInTheDocument();
+    unmount();
+
+    // Off-board drop for Rook produces consolidated ray guides
+    const rookView = renderStatefulBoard(ROOK_GUIDE_FEN, {
+      visualAids: { arrows: false },
+    });
+    const rookWell = mockGridRect(rookView.container);
+    const c2Btn = rookView.getByRole('button', { name: 'c2' });
+    const c2 = squareCenterPx('c2');
+    dispatchPointer(c2Btn, 'pointerdown', { clientX: c2.x, clientY: c2.y });
+    dispatchPointer(rookWell, 'pointermove', { clientX: -30, clientY: c2.y });
+    dispatchPointer(rookWell, 'pointerup', { clientX: -30, clientY: c2.y });
+
+    expect(rookView.getSelected()).toBe('c2');
+    expect(rookView.getByTestId('board-snapback-piece')).toBeInTheDocument();
+    const rookGuides = rookView.getByTestId('board-move-guides');
+    expect(rookGuides.querySelectorAll('[data-guide-kind="ray"]').length).toBeGreaterThanOrEqual(4);
+    expect(rookGuides.querySelector('[data-guide-to="a2"]')).toBeInTheDocument();
+    expect(rookGuides.querySelector('[data-guide-to="h2"]')).toBeInTheDocument();
+    expect(rookGuides.querySelector('[data-guide-to="c8"]')).toBeInTheDocument();
+    expect(rookGuides.querySelector('[data-guide-to="c1"]')).toBeInTheDocument();
+  });
+
+  it('fades guides on external selection clear and preserves tap/capture/keyboard parity (#200)', () => {
+    vi.useFakeTimers();
+    const onTapSpy = vi.fn();
+    const { container, getSelected, clearExternal } = renderStatefulBoard(START_FEN, {
+      onTapSpy,
+    });
+    const well = mockGridRect(container);
+
+    // Tap select + tap deselect (calls onTapSquare once per cycle)
+    const e2Btn = screen.getByRole('button', { name: 'e2' });
+    const e2 = squareCenterPx('e2');
+    dispatchPointer(e2Btn, 'pointerdown', { clientX: e2.x, clientY: e2.y });
+    dispatchPointer(e2Btn, 'pointerup', { clientX: e2.x, clientY: e2.y });
+    fireEvent.click(e2Btn, { detail: 1 });
+    expect(getSelected()).toBe('e2');
+    expect(onTapSpy).toHaveBeenCalledTimes(1);
+
+    dispatchPointer(e2Btn, 'pointerdown', { clientX: e2.x, clientY: e2.y });
+    dispatchPointer(e2Btn, 'pointerup', { clientX: e2.x, clientY: e2.y });
+    fireEvent.click(e2Btn, { detail: 1 });
+    expect(getSelected()).toBeNull();
+    expect(onTapSpy).toHaveBeenCalledTimes(2);
+
+    // Opponent piece (cannot select) does not lift
+    const e7Btn = screen.getByRole('button', { name: 'e7' });
+    const e7 = squareCenterPx('e7');
+    const e5 = squareCenterPx('e5');
+    dispatchPointer(e7Btn, 'pointerdown', { clientX: e7.x, clientY: e7.y });
+    dispatchPointer(well, 'pointermove', { clientX: e5.x, clientY: e5.y });
+    expect(screen.queryByTestId('board-drag-piece')).not.toBeInTheDocument();
+    dispatchPointer(well, 'pointercancel', { clientX: e5.x, clientY: e5.y });
+
+    // Illegal drop shows guides, then external clear fades them out
+    const g1Btn = screen.getByRole('button', { name: 'g1' });
+    const g1 = squareCenterPx('g1');
+    const g4 = squareCenterPx('g4');
+    dispatchPointer(g1Btn, 'pointerdown', { clientX: g1.x, clientY: g1.y });
+    dispatchPointer(well, 'pointermove', { clientX: g4.x, clientY: g4.y });
+    dispatchPointer(well, 'pointerup', { clientX: g4.x, clientY: g4.y });
+    expect(screen.getByTestId('board-move-guides')).toHaveAttribute('data-guide-phase', 'visible');
+
+    act(() => {
+      clearExternal();
+    });
+    expect(screen.getByTestId('board-move-guides')).toHaveAttribute('data-guide-phase', 'fading');
+    act(() => {
+      vi.advanceTimersByTime(260);
+    });
+    expect(screen.queryByTestId('board-move-guides')).not.toBeInTheDocument();
+
+    // Keyboard activation (detail: 0) still fires onTapSquare even right after pointerup
+    onTapSpy.mockClear();
+    fireEvent.click(e2Btn, { detail: 0 });
+    expect(onTapSpy).toHaveBeenCalledWith('e2');
+  });
+
+  it('does not drag an enemy piece that is a legal capture target (#200)', () => {
+    const captureFen = '6k1/5ppp/8/4r3/2N5/8/5PPP/6K1 w - - 0 1';
+    const onMove = vi.fn();
+    const { container } = renderStatefulBoard(captureFen, {
+      initialSelected: 'c4',
+      onMove,
+    });
+    const well = mockGridRect(container);
+    const e5Btn = screen.getByRole('button', { name: 'e5' });
+    const e5 = squareCenterPx('e5');
+    const e4 = squareCenterPx('e4');
+
+    dispatchPointer(e5Btn, 'pointerdown', { clientX: e5.x, clientY: e5.y });
+    dispatchPointer(well, 'pointermove', { clientX: e4.x, clientY: e4.y });
+    expect(screen.queryByTestId('board-drag-piece')).not.toBeInTheDocument();
+
+    fireEvent.click(e5Btn, { detail: 1 });
+    expect(onMove).toHaveBeenCalledWith('c4', 'e5');
   });
 });

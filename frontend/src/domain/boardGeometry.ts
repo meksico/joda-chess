@@ -64,6 +64,25 @@ export interface RenderedArrowGeometry {
   y2: number;
 }
 
+export type MoveGuidePath =
+  | {
+      kind: 'ray';
+      id: string;
+      from: SquareCoord;
+      to: SquareCoord;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+    }
+  | {
+      kind: 'knight_l';
+      id: string;
+      from: SquareCoord;
+      to: SquareCoord;
+      points: readonly BoardPoint[];
+    };
+
 export interface CapturedPiecesSummary {
   capturedByWhite: Exclude<PieceType, 'k'>[];
   capturedByBlack: Exclude<PieceType, 'k'>[];
@@ -82,6 +101,230 @@ export interface ResolveArrowsInput {
 const CAPTURE_ORDER: readonly Exclude<PieceType, 'k'>[] = ['q', 'r', 'b', 'n', 'p'];
 const ARROW_START_TRIM = 2.0;
 const ARROW_END_TRIM = 3.4;
+
+function round2(n: number): number {
+  return Number(n.toFixed(2));
+}
+
+function gcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const tmp = x % y;
+    x = y;
+    y = tmp;
+  }
+  return x || 1;
+}
+
+function squareToGridCell(
+  square: SquareCoord,
+  visibleFiles: readonly string[] = FILES,
+  visibleRanks: readonly number[] = RANKS,
+): { col: number; row: number } | null {
+  if (square.length !== 2 || visibleFiles.length === 0 || visibleRanks.length === 0) {
+    return null;
+  }
+  const col = visibleFiles.indexOf(square[0].toLowerCase());
+  const rankNum = Number.parseInt(square[1], 10);
+  const row = visibleRanks.indexOf(rankNum);
+  if (col < 0 || row < 0) {
+    return null;
+  }
+  return { col, row };
+}
+
+export function clientPointToSquare(
+  clientX: number,
+  clientY: number,
+  rect: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
+  visibleFiles: readonly string[] = FILES,
+  visibleRanks: readonly number[] = RANKS,
+): SquareCoord | null {
+  if (
+    rect.width <= 0 ||
+    rect.height <= 0 ||
+    visibleFiles.length === 0 ||
+    visibleRanks.length === 0
+  ) {
+    return null;
+  }
+  const relX = clientX - rect.left;
+  const relY = clientY - rect.top;
+  if (relX < 0 || relY < 0 || relX >= rect.width || relY >= rect.height) {
+    return null;
+  }
+  const col = Math.floor((relX / rect.width) * visibleFiles.length);
+  const row = Math.floor((relY / rect.height) * visibleRanks.length);
+  if (col < 0 || col >= visibleFiles.length || row < 0 || row >= visibleRanks.length) {
+    return null;
+  }
+  return `${visibleFiles[col]}${visibleRanks[row]}`;
+}
+
+export function computeMoveGuidePaths(
+  origin: SquareCoord,
+  pieceType: PieceType,
+  legalTargets: readonly SquareCoord[],
+  visibleFiles: readonly string[] = FILES,
+  visibleRanks: readonly number[] = RANKS,
+): MoveGuidePath[] {
+  const originCell = squareToGridCell(origin, visibleFiles, visibleRanks);
+  if (!originCell) {
+    return [];
+  }
+
+  const seen = new Set<SquareCoord>();
+  const validTargets: Array<{ square: SquareCoord; cell: { col: number; row: number } }> = [];
+  for (const target of legalTargets) {
+    if (target === origin || seen.has(target)) {
+      continue;
+    }
+    const cell = squareToGridCell(target, visibleFiles, visibleRanks);
+    if (!cell) {
+      continue;
+    }
+    seen.add(target);
+    validTargets.push({ square: target, cell });
+  }
+
+  if (validTargets.length === 0) {
+    return [];
+  }
+
+  const cellW = 100 / visibleFiles.length;
+  const cellH = 100 / visibleRanks.length;
+  const unit = Math.min(cellW, cellH);
+
+  const cellCenter = (col: number, row: number): BoardPoint => ({
+    x: ((col + 0.5) * 100) / visibleFiles.length,
+    y: ((row + 0.5) * 100) / visibleRanks.length,
+  });
+
+  const pOrigin = cellCenter(originCell.col, originCell.row);
+
+  const buildRayPath = (
+    targetSq: SquareCoord,
+    targetCell: { col: number; row: number },
+  ): MoveGuidePath | null => {
+    const p2 = cellCenter(targetCell.col, targetCell.row);
+    const dx = p2.x - pOrigin.x;
+    const dy = p2.y - pOrigin.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= 0.01) {
+      return null;
+    }
+    const startTrim = Math.min(unit * 0.16, dist * 0.25);
+    const endTrim = Math.min(unit * 0.26, dist * 0.35);
+    const ux = dx / dist;
+    const uy = dy / dist;
+    return {
+      kind: 'ray',
+      id: `guide-ray-${origin}-${targetSq}`,
+      from: origin,
+      to: targetSq,
+      x1: round2(pOrigin.x + ux * startTrim),
+      y1: round2(pOrigin.y + uy * startTrim),
+      x2: round2(p2.x - ux * endTrim),
+      y2: round2(p2.y - uy * endTrim),
+    };
+  };
+
+  if (pieceType === 'n') {
+    const paths: MoveGuidePath[] = [];
+    for (const { square: targetSq, cell: targetCell } of validTargets) {
+      const dCol = targetCell.col - originCell.col;
+      const dRow = targetCell.row - originCell.row;
+      const isKnightJump =
+        (Math.abs(dCol) === 2 && Math.abs(dRow) === 1) ||
+        (Math.abs(dCol) === 1 && Math.abs(dRow) === 2);
+      if (!isKnightJump) {
+        const ray = buildRayPath(targetSq, targetCell);
+        if (ray) {
+          paths.push(ray);
+        }
+        continue;
+      }
+      const elbowCell =
+        Math.abs(dCol) === 2
+          ? { col: targetCell.col, row: originCell.row }
+          : { col: originCell.col, row: targetCell.row };
+      const pElbow = cellCenter(elbowCell.col, elbowCell.row);
+      const pTarget = cellCenter(targetCell.col, targetCell.row);
+      const leg1Dx = pElbow.x - pOrigin.x;
+      const leg1Dy = pElbow.y - pOrigin.y;
+      const leg1Dist = Math.hypot(leg1Dx, leg1Dy);
+      const leg2Dx = pTarget.x - pElbow.x;
+      const leg2Dy = pTarget.y - pElbow.y;
+      const leg2Dist = Math.hypot(leg2Dx, leg2Dy);
+      const startTrim = Math.min(unit * 0.16, leg1Dist * 0.25);
+      const endTrim = Math.min(unit * 0.26, leg2Dist * 0.35);
+      const startPt: BoardPoint = {
+        x: round2(pOrigin.x + (leg1Dx / leg1Dist) * startTrim),
+        y: round2(pOrigin.y + (leg1Dy / leg1Dist) * startTrim),
+      };
+      const elbowPt: BoardPoint = {
+        x: round2(pElbow.x),
+        y: round2(pElbow.y),
+      };
+      const endPt: BoardPoint = {
+        x: round2(pTarget.x - (leg2Dx / leg2Dist) * endTrim),
+        y: round2(pTarget.y - (leg2Dy / leg2Dist) * endTrim),
+      };
+      paths.push({
+        kind: 'knight_l',
+        id: `guide-knight-${origin}-${targetSq}`,
+        from: origin,
+        to: targetSq,
+        points: [startPt, elbowPt, endPt],
+      });
+    }
+    return paths;
+  }
+
+  if (pieceType === 'r' || pieceType === 'b' || pieceType === 'q') {
+    const dirOrder: string[] = [];
+    const furthestByDir = new Map<
+      string,
+      { square: SquareCoord; cell: { col: number; row: number }; distSq: number }
+    >();
+    for (const { square: targetSq, cell: targetCell } of validTargets) {
+      const dCol = targetCell.col - originCell.col;
+      const dRow = targetCell.row - originCell.row;
+      const g = gcd(dCol, dRow);
+      const dirKey = `${dCol / g},${dRow / g}`;
+      const distSq = dCol * dCol + dRow * dRow;
+      const existing = furthestByDir.get(dirKey);
+      if (!existing) {
+        dirOrder.push(dirKey);
+        furthestByDir.set(dirKey, { square: targetSq, cell: targetCell, distSq });
+      } else if (distSq > existing.distSq) {
+        furthestByDir.set(dirKey, { square: targetSq, cell: targetCell, distSq });
+      }
+    }
+    const paths: MoveGuidePath[] = [];
+    for (const dirKey of dirOrder) {
+      const entry = furthestByDir.get(dirKey);
+      if (!entry) {
+        continue;
+      }
+      const ray = buildRayPath(entry.square, entry.cell);
+      if (ray) {
+        paths.push(ray);
+      }
+    }
+    return paths;
+  }
+
+  const paths: MoveGuidePath[] = [];
+  for (const { square: targetSq, cell: targetCell } of validTargets) {
+    const ray = buildRayPath(targetSq, targetCell);
+    if (ray) {
+      paths.push(ray);
+    }
+  }
+  return paths;
+}
 
 export function squareToBoardCenter(
   square: SquareCoord,
