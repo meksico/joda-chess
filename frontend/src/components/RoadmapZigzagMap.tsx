@@ -8,6 +8,7 @@ import {
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { Lang, ModuleWithProgress } from '../shared/types';
+import { RoadmapTopoBackdrop } from './RoadmapTopoBackdrop';
 import { UiIcon } from './UiIcon';
 
 export interface RoadmapZigzagMapProps {
@@ -182,6 +183,8 @@ export function RoadmapZigzagMap({
         className="roadmap-zigzag-plane"
         style={{ height: `${layout.planeHeightPx}px` }}
       >
+        <RoadmapTopoBackdrop />
+
         {layout.fillers.map((filler) => (
           <div
             key={filler.id}

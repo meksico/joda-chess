@@ -384,6 +384,40 @@ describe('boardThemes (#92)', () => {
       ).toBeGreaterThanOrEqual(7.0);
     }
   });
+
+  it('defines subtle 9-theme --roadmap-topo-ink tokens within decorative contrast bounds (#193, REQ-UX-019)', () => {
+    const expectedTopoInk: Record<(typeof BOARD_THEME_IDS)[number], string> = {
+      sand: '#33504A',
+      forest: '#BDD0BF',
+      nordic: '#B7CCE0',
+      lavender: '#CAC0E2',
+      walnut: '#D3C5B4',
+      monochrome: '#CFCFCF',
+      ochre: '#D9CB9B',
+      berry: '#DBBCC8',
+      obsidian: '#363A41',
+    };
+
+    const cssPath = path.resolve(process.cwd(), 'src/index.css');
+    const css = fs.readFileSync(cssPath, 'utf8');
+
+    const rootMatch = css.match(/:root\s*\{([^}]*)\}/);
+    expect(rootMatch, 'Missing :root CSS block').not.toBeNull();
+    expect(
+      rootMatch![1].match(/--roadmap-topo-ink:\s*(#[0-9a-fA-F]{6})\s*;/)?.[1].toUpperCase(),
+    ).toBe(expectedTopoInk.forest);
+
+    for (const id of BOARD_THEME_IDS) {
+      const blockMatch = css.match(new RegExp(`\\[data-board-theme="${id}"\\]\\s*\\{([^}]*)\\}`));
+      expect(blockMatch, `Missing CSS block for ${id}`).not.toBeNull();
+      const topoInk =
+        blockMatch![1].match(/--roadmap-topo-ink:\s*(#[0-9a-fA-F]{6})\s*;/)?.[1] ?? '';
+      expect(topoInk.toUpperCase(), `${id} --roadmap-topo-ink`).toBe(expectedTopoInk[id]);
+      const ratio = wcagContrast(topoInk, getEditorialThemeTokens(id).bg);
+      expect(ratio, `${id} topo ink decorative contrast min`).toBeGreaterThanOrEqual(1.4);
+      expect(ratio, `${id} topo ink decorative contrast max`).toBeLessThanOrEqual(2.0);
+    }
+  });
 });
 
 describe('preloadEpicTileSprites (#190, REQ-UX-018)', () => {

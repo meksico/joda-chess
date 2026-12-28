@@ -2,6 +2,17 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-28
+
+### Added
+- Added `<RoadmapTopoBackdrop />` (`frontend/src/components/RoadmapTopoBackdrop.tsx` + `RoadmapTopoBackdrop.test.tsx`) rendering a lightweight seamless `360×360` vector SVG `<pattern>` (`useId()` scoped, `aria-hidden="true"`, `focusable="false"`) with organic cubic Bézier contours, wrapped horizontal/vertical edge ridges, evenly dividing survey gridlines, `+`/`×` marks, winding dashed footpaths, and an intact 8-point compass rose (`Closes #193`, `REQ-UX-019`).
+- Added `--roadmap-topo-ink` CSS tokens to `:root` and all 9 `[data-board-theme="..."]` blocks (`1.51:1–1.73:1` decorative contrast against `--bg`) plus `.roadmap-zigzag-topo` (`pointer-events: none`, `z-index: 0`) and `@media (forced-colors: active)` hide rules in `frontend/src/index.css` (`Closes #193`, `REQ-UX-019`).
+- Added unit tests (`RoadmapTopoBackdrop.test.tsx`, `RoadmapZigzagMap.test.tsx`, `boardThemes.test.ts`) and 9-theme Playwright E2E coverage (`frontend/e2e/roadmap-lessons.spec.ts`) verifying dynamic computed tinting, full plane height coverage, flat orthographic stacking (`#147`), and zero console/page/overflow errors.
+
+### Changed
+- Wired `<RoadmapTopoBackdrop />` as the first child inside `.roadmap-zigzag-plane` (`min-height: 100%`) in `frontend/src/components/RoadmapZigzagMap.tsx` while keeping `#roadmap-drawer` and `.roadmap-zigzag-viewport` `background: var(--bg)` unchanged.
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.5.0` and synced `SRS.md` (`REQ-UX-019`), `docs/MLP/UI_CONTRACT.md`, and `WBS.md`.
+
 ## [1.4.1] - 2026-12-28
 
 ### Deployed
