@@ -269,4 +269,40 @@ describe('boardThemes (#92)', () => {
       }
     }
   });
+
+  it('defines all 10 --clash-* tokens across all 9 themes with WCAG AA badge contrast (#176)', () => {
+    const cssPath = path.resolve(process.cwd(), 'src/index.css');
+    const css = fs.readFileSync(cssPath, 'utf8');
+    const requiredClashVars = [
+      '--clash-wedge-mid',
+      '--clash-wedge-light',
+      '--clash-piece-white-fill',
+      '--clash-piece-white-stroke',
+      '--clash-piece-black-fill',
+      '--clash-piece-black-highlight',
+      '--clash-bang-core',
+      '--clash-bang-outer',
+      '--clash-badge-bg',
+      '--clash-badge-border',
+    ] as const;
+
+    for (const id of BOARD_THEME_IDS) {
+      const blockMatch = css.match(new RegExp(`\\[data-board-theme="${id}"\\]\\s*\\{([^}]*)\\}`));
+      expect(blockMatch, `Missing CSS block for ${id}`).not.toBeNull();
+      const body = blockMatch![1];
+      const tokens = getEditorialThemeTokens(id);
+      let badgeBg = '';
+      for (const cssVar of requiredClashVars) {
+        const varMatch = body.match(new RegExp(`${cssVar}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
+        expect(varMatch, `Missing ${cssVar} in [data-board-theme="${id}"]`).not.toBeNull();
+        if (cssVar === '--clash-badge-bg') {
+          badgeBg = varMatch![1];
+        }
+      }
+      expect(
+        wcagContrast(tokens.accentInk, badgeBg),
+        `${id} clash badge accentInk/${badgeBg} WCAG AA contrast`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

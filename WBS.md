@@ -2,46 +2,47 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) — **`415 SP` cumulative** (`415 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) — **`418 SP` cumulative** (`418 SP` Done, `0 SP` Remaining)
 
 ---
 
 <!-- WBS-SUMMARY-CARD:START -->
 ## 0. Project Executive Summary Card
 
-> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.1.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 09:39 UTC`
+> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.2.0`  
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 10:34 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `100.0%` (`410 / 410 SP` · `75/75` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
-| **Active Speed** | `27.5 min/SP` (`2.18 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.0%` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`413 / 413 SP` · `76/76` stories) | **Value Delivery Ratio (`VDR`)** | `78.2%` | `GREEN` |
+| **Active Speed** | `27.3 min/SP` (`2.19 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.0%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.46/SP` · Loaded TCO `~$0.49/SP` | **Rework Ratio (`RWR`)** | `12.6%` | `GREEN` |
-| **Total Spend (TCO)** | `606.29M` tok (`34.19M/566.60M/5.50M`) · `~$199.36` · Cache `94.3%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Total Spend (TCO)** | `610.73M` tok (`34.55M/570.66M/5.52M`) · `~$200.02` · Cache `94.3%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `272.95M` | `~$80.50` | `40.4%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `185.43M` | `~$75.59` | `37.9%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `90.94M` | `~$23.36` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `56.98M` | `~$19.91` | `10.0%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`606.29M`** | **`~$199.36`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `275.77M` | `~$80.85` | `40.4%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `186.02M` | `~$75.67` | `37.8%` | `████░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `91.52M` | `~$23.41` | `11.7%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `57.43M` | `~$20.09` | `10.0%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`610.73M`** | **`~$200.02`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** None — Milestone `v1.1.0` Complete (`8/8 SP` · **`v1.1.0`**, Feature `#171` Done — all 11 overlays unified on backdrop modals with `44px`/`40px` touch ergonomics).
+1. **Active Target:** None — Milestone `v1.2.0` Complete (`3/3 SP` · **`v1.2.0`**, Story `#176` Done — dynamic Constructivist `SkillIndexClashCard` Hub hero across all 9 themes).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
    - Pick the first `READY` story below (no user re-explanation needed — every issue embeds live PNGs, IA mockups, Anti-Drift rules & acceptance criteria).
    - Read [`docs/MLP/UI_CONTRACT.md`](./docs/MLP/UI_CONTRACT.md) *(live `v1.0.0` CSS + 3D `ChessBoard.tsx` always override AI mockups)*, [`docs/MLP/V1_IMPLEMENTATION_PLAN.md`](./docs/MLP/V1_IMPLEMENTATION_PLAN.md), and the GitHub issue (`gh issue view <ID>`).
    - Run `wbs_token_meter.py start --issue <ID>`, move label to `status:in-progress`, implement with 0 backend/logic changes, pass all gates, bump SemVer, merge PR, advance Active Target, and mark `status:done`.
-   - All `v1.0.0` stories (`#152`–`#160`) and `v1.1.0` stories (`#172`–`#173`) are complete.
-3. **Ready Queue (`v1.1.0` — Unified Backdrop Modals & Touch Ergonomics · `8/8 SP` Complete):**
-   - *(Empty — all `v1.1.0` items shipped.)*
-4. **Completed Queue (`v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - All `v1.0.0` stories (`#152`–`#160`), `v1.1.0` stories (`#172`–`#173`), and `v1.2.0` story (`#176`) are complete.
+3. **Ready Queue (`v1.2.0` — Dynamic `SkillIndexClashCard` Hub Hero · `3/3 SP` Complete):**
+   - *(Empty — all `v1.2.0` items shipped.)*
+4. **Completed Queue (`v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#176`](https://github.com/meksico/joda-chess/issues/176) — Build Dynamic Geometric `SkillIndexClashCard` Hero Enhancement Across All 9 Themes (`3 SP`, `P1`, `DONE` — shipped `1.2.0`)
    - [`#173`](https://github.com/meksico/joda-chess/issues/173) — Convert All 8 Floating Popovers & Drawers to Backdrop Modals & Run 9×9 Touch E2E Audit (`5 SP`, `P1`, `DONE` — shipped `1.1.0`)
    - [`#172`](https://github.com/meksico/joda-chess/issues/172) — Shared `EditorialModal` Primitive, Topmost `Escape` Guard, Touch Tokens & Core Modals (`3 SP`, `P1`, `DONE` — shipped `1.0.2`)
    - [`#169`](https://github.com/meksico/joda-chess/issues/169) — Bug: Portrait lesson board side gaps & clipped bottom-right action button text (`2 SP`, `P1`, `DONE` — fixed in `v1.0.1`)
@@ -112,6 +113,7 @@
 | `v0.11.0` | MLP Editorial UI Core (Logic Lockdown, 9-Theme 10-Token Design System, Hub `/hub`, 3D Zigzag Roadmap & Minimalist Play Arena) | Locked controller hooks, `0px` editorial system (`Barlow Condensed` + `Inter`), `/hub` landing, 3D isometric roadmap & calm Play Arena across 9×9 audit | 30 | 30 |
 | `v1.0.0` | Full 16-Screen MLP Editorial UI & Contract-Locked Rollout (Shared Shells, 2-Screen Pilot, All 13 Remaining Screens & 16×9×9 GA Audit) | All 16 base screens + shared overlays locked to `docs/MLP/UI_CONTRACT.md`, `EDITORIAL_CONTRACT_SCREENS` 16/16, fresh lookbook & `v1.0.0` GA | 39 | 39 |
 | `v1.1.0` | Unified Backdrop Modals & Finger-Friendly Touch Ergonomics (`REQ-UX-015`) | All 11 popups/popovers/drawers unified on `EditorialModal` backdrop with `44px`/`40px` touch targets & `8–10px` gaps | 8 | 8 |
+| `v1.2.0` | Dynamic Geometric `SkillIndexClashCard` Hub Hero (`REQ-UX-016`) | 6 flat geometric chess pieces (36 matchups), tap-to-shuffle clash animation, reduced-motion pose & 9-theme `--clash-*` tokens | 3 | 3 |
 
 ---
 
@@ -246,6 +248,7 @@
 | [`#171`](https://github.com/meksico/joda-chess/issues/171) | **[FEAT] Unified Backdrop Modals & Finger-Friendly Touch Ergonomics Across All 11 Overlays** | Feature | P1 - High | Σ 8 | DONE | — | v1.1.0 |
 | [`#172`](https://github.com/meksico/joda-chess/issues/172) | Build Shared EditorialModal Primitive, Topmost Escape Guard, Touch Tokens & Migrate Core Modals (Settings, Move12, Hub Radar) *(Parent: #171)* | Story | P1 - High | 3 | DONE | — | v1.1.0 |
 | [`#173`](https://github.com/meksico/joda-chess/issues/173) | Convert All 8 Floating Popovers & Drawers (Streak, Account Menu, Play Mode, 4 Roadmap Overlays, Coach Reactions) to Backdrop Modals & Run 9x9 Touch E2E Audit *(Parent: #171)* | Story | P1 - High | 5 | DONE | — | v1.1.0 |
+| [`#176`](https://github.com/meksico/joda-chess/issues/176) | Build Dynamic Geometric SkillIndexClashCard Hero Enhancement Across All 9 Themes | Story | P1 - High | 3 | DONE | — | v1.2.0 |
 
 ---
 

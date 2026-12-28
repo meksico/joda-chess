@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-28
+
+### Added
+- Added pure 6-piece / 36-matchup selector (`frontend/src/domain/clashPair.ts` + `clashPair.test.ts`) choosing a random pair on `/hub` mount and guaranteeing a different pair on replay (`Closes #176`, `REQ-UX-016`).
+- Added flat geometric Constructivist inline SVG piece renderer (`frontend/src/components/clashPieces.tsx`) covering `king`, `queen`, `rook`, `bishop`, `knight` (mirrored on Black), and `pawn` driven by `--clash-*` CSS tokens.
+- Added reusable `<SkillIndexClashCard />` (`frontend/src/components/SkillIndexClashCard.tsx` + `SkillIndexClashCard.test.tsx`) featuring diagonal wedges, impact starburst + radial speedlines, `0.95s` one-shot collision animation (`approach → bang → recoil & settle`), `prefers-reduced-motion: reduce` settled pose, left-edge legibility scrim, and accessible right-side tap-to-shuffle button (`hub-clash-replay-btn`).
+- Added EN/UK `editorial.hubClashReplayAria` label in `frontend/src/shared/i18n.ts` and `--clash-*` custom property palettes for all 9 board themes (7 dark-hero + light-hero `sand` and `obsidian`) in `frontend/src/index.css` with WCAG AA badge contrast assertions in `boardThemes.test.ts`.
+- Extended `frontend/e2e/pwa-layout-routing.spec.ts` to cover valid piece rendering, tap-to-shuffle matchup changes, and `reducedMotion: 'reduce'` immediate settled pose.
+
+### Changed
+- Replaced the static low-opacity King silhouette in `HubView.tsx` with `<SkillIndexClashCard />` while preserving `#hub-view__hero`, sharp `0px` editorial corners, `data-testid="hub-skill-index"`, `.editorial-hub-radar-btn`, `radarTriggerRef`, and `ScorecardViewShell` shared styles.
+- Bumped unified SemVer across all 6 canonical files to `1.2.0` and synced `SRS.md` / `WBS.md`.
+
 ## [1.1.0] - 2026-12-28
 
 ### Changed

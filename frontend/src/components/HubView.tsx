@@ -1,4 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import {
+  type ClashPiecePair,
+  selectNextClashPair,
+  selectRandomClashPair,
+} from '../domain/clashPair';
 import type { ScorecardDimensionKey } from '../domain/scorecard5d';
 import { useHubController } from '../hooks/useHubController';
 import type { ApiPort } from '../ports/apiPort';
@@ -12,6 +17,7 @@ import { EditorialModal } from './EditorialModal';
 import { EditorialPageShell } from './EditorialPageShell';
 import { EditorialKpiStrip } from './EditorialPrimitives';
 import { RadarChart5D } from './RadarChart5D';
+import { SkillIndexClashCard } from './SkillIndexClashCard';
 
 export interface HubViewProps {
   t: CopyDictionary;
@@ -19,6 +25,7 @@ export interface HubViewProps {
   user: UserSession;
   api: ApiPort;
   gamificationSummary: GamificationSummaryResponse | null;
+  initialClashPair?: ClashPiecePair;
   onOpenPhase: (phase: PhaseId) => void;
   onOpenRoadmap: () => void;
   onOpenPlay: () => void;
@@ -40,6 +47,7 @@ export function HubView({
   user,
   api,
   gamificationSummary,
+  initialClashPair,
   onOpenPhase,
   onOpenRoadmap,
   onOpenPlay,
@@ -56,6 +64,15 @@ export function HubView({
   } = useHubController({ api, lang, user, gamificationSummary });
 
   const radarTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [clashPair, setClashPair] = useState<ClashPiecePair>(
+    () => initialClashPair ?? selectRandomClashPair(),
+  );
+  const [clashNonce, setClashNonce] = useState<number>(0);
+
+  const handleReplayClash = () => {
+    setClashPair((prev) => selectNextClashPair(prev));
+    setClashNonce((prev) => prev + 1);
+  };
 
   const handleSelectNavTab = (tab: EditorialBottomNavTab) => {
     if (tab === 'roadmap') {
@@ -123,41 +140,23 @@ export function HubView({
         <p className="editorial-hub-subtitle">{t.editorial.hubSubtitle}</p>
       </section>
 
-      <section id={ANCHORS.hubHeroCard} className="editorial-hub-hero">
-        <svg
-          viewBox="0 0 88 108"
-          className="editorial-hub-king-silhouette"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M40 6h8v12h12v8H48v10c11 4 19 14 19 26 0 11-7 20-16 24l6 10H31l6-10c-9-4-16-13-16-24 0-12 8-22 19-26V26H28v-8h12V6Zm-18 92h44v10H22V98Z" />
-        </svg>
-
-        <div className="editorial-hub-hero__top">
-          <span className="editorial-hub-hero__label">{t.editorial.hubSkillIndexLabel}</span>
-          <span className="editorial-hub-active-pill">{t.editorial.hubStatusActive}</span>
-        </div>
-
-        <div className="editorial-hub-hero__score-row">
-          <span
-            data-testid="hub-skill-index"
-            className="editorial-display editorial-tabular editorial-hub-score-num"
-          >
-            {stats.overallSkillIndex}
-          </span>
-          <span className="editorial-tabular editorial-hub-score-denom">/ 100</span>
-        </div>
-
-        <button
-          ref={radarTriggerRef}
-          type="button"
-          onClick={openRadarModal}
-          className="editorial-hub-radar-btn"
-        >
-          {t.editorial.hubViewRadarCta}
-        </button>
-      </section>
+      <SkillIndexClashCard
+        cardId={ANCHORS.hubHeroCard}
+        scoreTestId="hub-skill-index"
+        score={stats.overallSkillIndex}
+        maxScore={100}
+        eyebrowLabel={t.editorial.hubSkillIndexLabel}
+        statusLabel={t.editorial.hubStatusActive}
+        ctaLabel={t.editorial.hubViewRadarCta}
+        ariaLabel={t.editorial.hubSkillIndexLabel}
+        replayAriaLabel={t.editorial.hubClashReplayAria}
+        whitePiece={clashPair.whitePiece}
+        blackPiece={clashPair.blackPiece}
+        animationKey={`${clashPair.whitePiece}-${clashPair.blackPiece}-${clashNonce}`}
+        onViewRadar={openRadarModal}
+        onReplayClash={handleReplayClash}
+        radarButtonRef={radarTriggerRef}
+      />
 
       <EditorialKpiStrip
         id={ANCHORS.hubStatsStrip}
