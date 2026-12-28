@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.5.0] - 2026-12-28
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00023-2dl`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret (`jodachess-gemini-api-key:latest`), and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.5.0`, `ok`), `/api/auth/config` (`authProvider=firebase`, config present), `GET /roadmap` (`200 text/html; charset=utf-8`, `cache-control: no-cache`, `1,855 B`), and `GET /assets/index-BHBOsbMX.css` (`200 text/css; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `195,265 B`, `--roadmap-topo-ink` and `.roadmap-zigzag-topo` present) (`Refs #193`, `REQ-INFRA-001`, `REQ-UX-019`).
+
 ### Added
 - Added `<RoadmapTopoBackdrop />` (`frontend/src/components/RoadmapTopoBackdrop.tsx` + `RoadmapTopoBackdrop.test.tsx`) rendering a lightweight seamless `360×360` vector SVG `<pattern>` (`useId()` scoped, `aria-hidden="true"`, `focusable="false"`) with organic cubic Bézier contours, wrapped horizontal/vertical edge ridges, evenly dividing survey gridlines, `+`/`×` marks, winding dashed footpaths, and an intact 8-point compass rose (`Closes #193`, `REQ-UX-019`).
 - Added `--roadmap-topo-ink` CSS tokens to `:root` and all 9 `[data-board-theme="..."]` blocks (`1.51:1–1.73:1` decorative contrast against `--bg`) plus `.roadmap-zigzag-topo` (`pointer-events: none`, `z-index: 0`) and `@media (forced-colors: active)` hide rules in `frontend/src/index.css` (`Closes #193`, `REQ-UX-019`).
