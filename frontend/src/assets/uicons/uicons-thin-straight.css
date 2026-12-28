@@ -1,0 +1,160 @@
+/* Flaticon UIcons 4.0.0 Thin Straight — https://www.flaticon.com/uicons */
+
+@font-face {
+  font-family: "uicons-thin-straight";
+  src: url("./uicons-thin-straight.woff2") format("woff2");
+  font-display: swap;
+}
+
+i[class^="fi-ts-"]:before,
+i[class*=" fi-ts-"]:before,
+span[class^="fi-ts-"]:before,
+span[class*=" fi-ts-"]:before {
+  font-family: "uicons-thin-straight" !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.fi-ts-bank:before {
+  content: "\e1a0";
+}
+.fi-ts-chess-pawn:before {
+  content: "\e445";
+}
+.fi-ts-chess-rook:before {
+  content: "\e44a";
+}
+.fi-ts-roadmap:before {
+  content: "\f0a7";
+}
+.fi-ts-map:before {
+  content: "\ec9c";
+}
+.fi-ts-vault:before {
+  content: "\f56e";
+}
+.fi-ts-notebook:before {
+  content: "\edeb";
+}
+.fi-ts-books:before {
+  content: "\e262";
+}
+.fi-ts-medal:before {
+  content: "\eccc";
+}
+.fi-ts-trophy:before {
+  content: "\f48f";
+}
+.fi-ts-settings:before {
+  content: "\f163";
+}
+.fi-ts-shield:before {
+  content: "\f173";
+}
+.fi-ts-shield-check:before {
+  content: "\f176";
+}
+.fi-ts-shield-alt:before {
+  content: "\f174";
+}
+.fi-ts-flame:before {
+  content: "\e8ac";
+}
+.fi-ts-fire-flame-simple:before {
+  content: "\e890";
+}
+.fi-ts-fire-flame-curved:before {
+  content: "\e88f";
+}
+.fi-ts-social-network:before {
+  content: "\f23b";
+}
+.fi-ts-sparkles:before {
+  content: "\f26d";
+}
+.fi-ts-broom:before {
+  content: "\e2fb";
+}
+.fi-ts-bullseye-arrow:before {
+  content: "\e327";
+}
+.fi-ts-question:before {
+  content: "\f00b";
+}
+.fi-ts-palette:before {
+  content: "\ee59";
+}
+.fi-ts-calendar:before {
+  content: "\e35d";
+}
+.fi-ts-graduation-cap:before {
+  content: "\e996";
+}
+.fi-ts-sunglasses:before {
+  content: "\f336";
+}
+.fi-ts-octagon-exclamation:before {
+  content: "\ee07";
+}
+.fi-ts-stopwatch:before {
+  content: "\f306";
+}
+.fi-ts-clock:before {
+  content: "\e4cb";
+}
+.fi-ts-hourglass-end:before {
+  content: "\eaae";
+}
+.fi-ts-two-swords:before {
+  content: "\f4cb";
+}
+.fi-ts-puzzle-piece:before {
+  content: "\eff7";
+}
+.fi-ts-lock:before {
+  content: "\ec4f";
+}
+.fi-ts-compass-alt:before {
+  content: "\e57d";
+}
+.fi-ts-bolt:before {
+  content: "\e238";
+}
+.fi-ts-thunderstorm:before {
+  content: "\f3dd";
+}
+.fi-ts-crown:before {
+  content: "\e5f1";
+}
+.fi-ts-scale:before {
+  content: "\f103";
+}
+.fi-ts-balance-scale-left:before {
+  content: "\e18a";
+}
+.fi-ts-eye:before {
+  content: "\e7bb";
+}
+.fi-ts-brain:before {
+  content: "\e2cd";
+}
+.fi-ts-castle:before {
+  content: "\e3de";
+}
+.fi-ts-star:before {
+  content: "\f2e0";
+}
+.fi-ts-gem:before {
+  content: "\e954";
+}
+.fi-ts-infinity:before {
+  content: "\eb0f";
+}
+.fi-ts-leaf:before {
+  content: "\ebe1";
+}

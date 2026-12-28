@@ -101,6 +101,7 @@ export function EditorialFilterRow<T extends string>({
 export interface EditorialSegmentOption<T extends string> {
   value: T;
   label: string;
+  icon?: ReactNode;
   ariaLabel?: string;
   controlsId?: string;
   disabled?: boolean;
@@ -184,7 +185,14 @@ export function EditorialSegmentedToggle<T extends string>({
                 active ? ' editorial-segmented__btn--active' : ''
               }`}
             >
-              {opt.label}
+              {opt.icon !== undefined ? (
+                <>
+                  {opt.icon}
+                  <span>{opt.label}</span>
+                </>
+              ) : (
+                opt.label
+              )}
             </button>
           );
         })}
@@ -217,7 +225,14 @@ export function EditorialSegmentedToggle<T extends string>({
               active ? ' editorial-segmented__btn--active' : ''
             }`}
           >
-            {opt.label}
+            {opt.icon !== undefined ? (
+              <>
+                {opt.icon}
+                <span>{opt.label}</span>
+              </>
+            ) : (
+              opt.label
+            )}
           </button>
         );
       })}

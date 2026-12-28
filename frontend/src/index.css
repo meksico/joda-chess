@@ -3822,6 +3822,57 @@ a:focus-visible {
   border-top: 1px solid var(--border);
 }
 
+.editorial-menu-attribution {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--ed-touch-min);
+  padding: 0 4px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.editorial-menu-attribution:hover {
+  color: var(--ink);
+}
+
+/* Monochrome Flaticon UIcons 4.0.0 Thin Straight primitive (#178, REQ-UX-017) */
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ui-icon::before {
+  display: block;
+  line-height: 1;
+}
+
+.ui-icon--xs {
+  font-size: 11px;
+}
+
+.ui-icon--sm {
+  font-size: 13px;
+}
+
+.ui-icon--md {
+  font-size: 15px;
+}
+
+.ui-icon--lg {
+  font-size: 18px;
+}
+
 .editorial-streak-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5172,6 +5223,12 @@ a:focus-visible {
   line-height: 1.3;
 }
 
+.editorial-drill-banner__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .editorial-drill-banner--success {
   background: var(--panel-success-bg);
   border-color: var(--panel-success-border);
@@ -6304,6 +6361,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-width: 0;
   min-height: var(--ed-touch-min);
   padding: 0 12px;
@@ -6546,6 +6604,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   flex-shrink: 0;
   height: var(--ed-touch-min);
   padding: 0 10px;
@@ -7032,6 +7091,10 @@ a:focus-visible {
 .editorial-badge-icon {
   width: 18px;
   height: 18px;
+}
+
+.editorial-badge-icon-box .ui-icon {
+  font-size: 18px;
 }
 
 .editorial-badge-rank {

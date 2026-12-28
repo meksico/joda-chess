@@ -2,6 +2,17 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-28
+
+### Added
+- Bundled self-hosted offline Flaticon UIcons `4.0.0` Thin Straight webfont (`frontend/src/assets/uicons/uicons-thin-straight.woff2`, `528,928 B`, `wOF2`) and slim curated stylesheet (`frontend/src/assets/uicons/uicons-thin-straight.css`, `46` verified `.fi-ts-*` codepoints + attribution comment) (`Refs #177`, `Closes #178`, `REQ-UX-017`).
+- Added typed `<UiIcon />` React primitive (`frontend/src/components/UiIcon.tsx`) with `UICON_NAMES`, `UIconName`, `xs`/`sm`/`md`/`lg` sizes, decorative (`aria-hidden="true"`) vs labeled (`role="img"` + `aria-label`) accessibility modes, and bidirectional CSS/font parity unit tests (`frontend/src/components/UiIcon.test.tsx`).
+- Imported `uicons-thin-straight.css` in `frontend/src/main.tsx` and added monochrome `.ui-icon*`, `.editorial-badge-icon-box .ui-icon`, `.editorial-drill-banner__row`, touch-compliant `.editorial-menu-attribution` (`min-height: var(--ed-touch-min)`), and timer/footer flex gaps in `frontend/src/index.css` (`border-radius: 0px` intact).
+- Added optional `icon?: ReactNode` slot to `EditorialSegmentedToggle` (`tablist` and `group` modes) in `frontend/src/components/EditorialPrimitives.tsx` with accessible-name unit coverage in `EditorialShells.test.tsx`.
+
+### Changed
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.2.1` and synced `SRS.md` (`REQ-UX-017`) / `WBS.md`.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added
