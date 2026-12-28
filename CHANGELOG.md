@@ -2,6 +2,17 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-28
+
+### Added
+- Exported `squareToGridCell()`, `SquareGridDelta`, `computeSquareDelta()`, and `detectCastlingRookMove()` in `frontend/src/domain/boardGeometry.ts` with unit tests covering standard `8×8`, flipped, `6×6` mini-boards, and all 4 castling King/Rook pairs (`Closes #201`, `Closes #199`, `REQ-UX-020`).
+- Added smooth `300ms` opponent move FLIP glide animation (`cubic-bezier(0.22, 1, 0.36, 1)`) in `frontend/src/components/ChessBoard.tsx` across all 9 board arenas with zero caller prop changes: renders gliding sprites inside `.cb-glide-layer` (`z-index: 130`, `data-opponent-animating="true"`), glides King + companion Rook simultaneously on castling, cancels immediately on `pointerdown`/`click`/orientation changes, skips player tap/drag moves, initial mount, `boardId` changes, blunder rewinds/undos, cross-puzzle FEN swaps (`changedCount > 6`), and `prefers-reduced-motion: reduce` (`Closes #201`, `Closes #199`, `REQ-UX-020`).
+- Added Vitest unit tests (`ChessBoard.test.tsx`) and Playwright desktop/reduced-motion/mobile `390×844` E2E coverage (`frontend/e2e/board-piece-mechanics.spec.ts`) verifying opponent glide, player-move suppression, castling, flipped synchronous puzzle auto-replies, interaction cancellation, false-animation guards, reduced motion, and zero overflow (`Closes #201`).
+
+### Changed
+- Added scoped `.cb-sq--gliding-dest`, `.cb-glide-layer`, `.cb-glide-slot`, `.piece-wrap--gliding`, `@keyframes cbOpponentGlide` (preserving `translateX(-50%)` resting anchor), and `@media (prefers-reduced-motion: reduce)` disable rule inside `.cboard-stage` in `frontend/src/index.css` (`Closes #201`, `REQ-MLP-002`, `REQ-UX-020`).
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.6.0` and marked Feature `#199` and Milestone `v1.6.0` complete in `SRS.md` and `WBS.md`.
+
 ## [1.5.2] - 2026-12-28
 
 ### Added

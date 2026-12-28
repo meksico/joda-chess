@@ -1011,6 +1011,48 @@ a:focus-visible {
   transition: none;
 }
 
+.cb-sq--gliding-dest .piece-wrap--luxury {
+  opacity: 0;
+  transition: none;
+}
+
+.cb-glide-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 130;
+}
+
+.cb-glide-slot {
+  position: absolute;
+  width: var(--sq-size);
+  height: var(--sq-size);
+  left: calc(var(--glide-to-col, 0) * var(--sq-size));
+  top: calc(var(--glide-to-row, 0) * var(--sq-size));
+  pointer-events: none;
+  overflow: visible;
+}
+
+.piece-wrap--gliding {
+  z-index: 130;
+  transition: none;
+  will-change: transform;
+  animation: cbOpponentGlide 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cbOpponentGlide {
+  from {
+    transform: translate(
+      calc(-50% + (var(--glide-dx-cols, 0) * var(--sq-size))),
+      calc(var(--glide-dy-rows, 0) * var(--sq-size))
+    );
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .cb-drag-layer {
   position: absolute;
   inset: 0;
@@ -1130,6 +1172,9 @@ a:focus-visible {
   }
   .cb-drag-piece {
     transition: none;
+  }
+  .piece-wrap--gliding {
+    animation: none;
   }
 }
 

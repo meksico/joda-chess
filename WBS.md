@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`3/5 SP` · In Progress) — **`446 SP` cumulative** (`444 SP` Done, `2 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) — **`446 SP` cumulative** (`446 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,35 +10,36 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.6.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 20:16 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 20:38 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `99.5%` (`437 / 439 SP` · `83/84` stories) | **Value Delivery Ratio (`VDR`)** | `77.9%` | `GREEN` |
-| **Active Speed** | `26.0 min/SP` (`2.30 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.6%` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`439 / 439 SP` · `84/84` stories) | **Value Delivery Ratio (`VDR`)** | `77.9%` | `GREEN` |
+| **Active Speed** | `26.0 min/SP` (`2.31 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.5%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.47/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
-| **Total Spend (TCO)** | `645.12M` tok (`37.53M/601.76M/5.84M`) · `~$206.42` · Cache `94.1%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~0.9h · ~$0.95 | **Calibration Source** | `Local (85 stories)` | `RED` |
+| **Total Spend (TCO)** | `647.39M` tok (`37.75M/603.77M/5.87M`) · `~$206.71` · Cache `94.1%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `293.69M` | `~$83.95` | `40.7%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `192.61M` | `~$76.82` | `37.2%` | `███▌░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `95.98M` | `~$23.86` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `62.84M` | `~$21.79` | `10.6%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`645.12M`** | **`~$206.42`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `295.01M` | `~$84.11` | `40.7%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `193.08M` | `~$76.90` | `37.2%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `96.41M` | `~$23.90` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `62.89M` | `~$21.80` | `10.5%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`647.39M`** | **`~$206.71`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** Story [`#201`](https://github.com/meksico/joda-chess/issues/201) (`READY`, `2 SP`, Parent Feature [`#199`](https://github.com/meksico/joda-chess/issues/199), Milestone `v1.6.0`, `REQ-UX-020` — Smooth Opponent Move Glide Animation Across All 9 Arenas).
+1. **Active Target:** None — Milestone `v1.6.0` Complete (`5/5 SP`, Feature [`#199`](https://github.com/meksico/joda-chess/issues/199) DONE, `REQ-UX-020`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - Pick up [`#201`](https://github.com/meksico/joda-chess/issues/201) (`2 SP`, `v1.6.0`) to complete Feature [`#199`](https://github.com/meksico/joda-chess/issues/199) and Milestone `v1.6.0`.
-3. **Ready Queue (`v1.6.0` · `3/5 SP`):**
-   - [`#201`](https://github.com/meksico/joda-chess/issues/201) — Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas (`2 SP`, `P1`, `READY`, Parent `#199`, Depends on `#200`, `v1.6.0`)
-4. **Completed Queue (`v1.5.2` `#200` `3 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - Milestone `v1.6.0` is complete; confirm Cloud Run `v1.6.0` deploy or queue the next milestone.
+3. **Ready Queue (`v1.6.0` · `5/5 SP`):**
+   - None — Milestone `v1.6.0` Complete.
+4. **Completed Queue (`v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#201`](https://github.com/meksico/joda-chess/issues/201) — Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas (`2 SP`, `P1`, `DONE` — shipped `1.6.0`, Closes `#199`)
    - [`#200`](https://github.com/meksico/joda-chess/issues/200) — Implement ChessBoard Pointer Drag-and-Drop Lift, Touch Target Halo & Invalid-Drop Move-Guide Arrows (`3 SP`, `P1`, `DONE` — shipped `1.5.2`, Parent `#199`)
    - [`#196`](https://github.com/meksico/joda-chess/issues/196) — Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask (`3 SP`, `P1`, `DONE` — shipped `1.5.1`, Refs `#193`)
    - [`#193`](https://github.com/meksico/joda-chess/issues/193) — Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap` (`3 SP`, `P1`, `DONE` — shipped `1.5.0`)
@@ -64,7 +65,8 @@
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
-3. **Last Completed (`DONE` — `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+3. **Last Completed (`DONE` — `5/5 SP` in `v1.6.0` · `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#201`](https://github.com/meksico/joda-chess/issues/201) — **Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas** (`2 SP`, `P1`, Feature `#199` DONE, `v1.6.0` — shipped `1.6.0`)
    - [`#196`](https://github.com/meksico/joda-chess/issues/196) — **Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask** (`3 SP`, `P1`, `v1.5.1` — shipped `1.5.1`, Refs `#193`)
    - [`#193`](https://github.com/meksico/joda-chess/issues/193) — **Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap`** (`3 SP`, `P1`, `v1.5.0` — shipped `1.5.0`)
    - [`#190`](https://github.com/meksico/joda-chess/issues/190) — **[BUG] Roadmap epic tile illustrations reload on every section switch** (`2 SP`, `P1`, `v1.4.1` — fixed in `v1.4.1`)
@@ -127,7 +129,7 @@
 | `v1.4.0` | Illustrated 9-Theme Curriculum Epic Tiles (`REQ-UX-018`) | 54 transparent `472×422` WebP crests, split chevron ribbon `<EpicShieldCard />`, `useBoardTheme()`, WCAG AAA tokens & 9×9 Hub E2E audit | 7 | 7 |
 | `v1.5.0` | Seamless 9-Theme Vector Topographic Map Backdrop (`REQ-UX-019`) | Lightweight `360×360` SVG `<pattern>` on `RoadmapZigzagMap`, wrapped contours, intact compass rose, `--roadmap-topo-ink` tokens & 9-theme E2E audit | 3 | 3 |
 | `v1.5.1` | Seamless 9-Theme WebP Alpha-Mask Topographic Backdrop (`REQ-UX-019`) | Seam-cleaned lossless `562×500` WebP mask (`41.0 KB`), CSS `mask-image` `2×` HiDPI repeat, 9-theme `--roadmap-topo-ink` tinting & E2E verification | 3 | 3 |
-| `v1.6.0` | Interactive ChessBoard Drag-and-Drop Lift, Move Guides & Opponent Move Animation (`REQ-UX-020`) | Pointer drag lift (touch halo/offset vs mouse hover), snap-back + always-on L/ray move-guide arrows, and 300ms opponent glide animation (castling + reduced motion) across all 9 arenas | 5 | 3 |
+| `v1.6.0` | Interactive ChessBoard Drag-and-Drop Lift, Move Guides & Opponent Move Animation (`REQ-UX-020`) | Pointer drag lift (touch halo/offset vs mouse hover), snap-back + always-on L/ray move-guide arrows, and 300ms opponent glide animation (castling + reduced motion) across all 9 arenas | 5 | 5 |
 
 ---
 
@@ -271,9 +273,9 @@
 | [`#186`](https://github.com/meksico/joda-chess/issues/186) | Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9x9 E2E Audit in `HubView` *(Parent: #184)* | Story | P1 - High | 5 | DONE | — | v1.4.0 |
 | [`#193`](https://github.com/meksico/joda-chess/issues/193) | Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap` | Story | P1 - High | 3 | DONE | — | v1.5.0 |
 | [`#196`](https://github.com/meksico/joda-chess/issues/196) | Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask *(Refs: #193)* | Story | P1 - High | 3 | DONE | — | v1.5.1 |
-| [`#199`](https://github.com/meksico/joda-chess/issues/199) | **[FEAT] Interactive Chessboard Drag-and-Drop Lift, Invalid-Drop Move Guides & Opponent Move Animation (REQ-UX-020)** | Feature | P1 - High | Σ 5 | IN PROGRESS | — | v1.6.0 |
+| [`#199`](https://github.com/meksico/joda-chess/issues/199) | **[FEAT] Interactive Chessboard Drag-and-Drop Lift, Invalid-Drop Move Guides & Opponent Move Animation (REQ-UX-020)** | Feature | P1 - High | Σ 5 | DONE | — | v1.6.0 |
 | [`#200`](https://github.com/meksico/joda-chess/issues/200) | Implement ChessBoard Pointer Drag-and-Drop Lift, Touch Target Halo & Invalid-Drop Move-Guide Arrows *(Parent: #199)* | Story | P1 - High | 3 | DONE | — | v1.6.0 |
-| [`#201`](https://github.com/meksico/joda-chess/issues/201) | Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas *(Parent: #199, Depends on: #200)* | Story | P1 - High | 2 | READY | — | v1.6.0 |
+| [`#201`](https://github.com/meksico/joda-chess/issues/201) | Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas *(Parent: #199, Depends on: #200)* | Story | P1 - High | 2 | DONE | — | v1.6.0 |
 
 ---
 

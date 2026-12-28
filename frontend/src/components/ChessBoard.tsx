@@ -11,13 +11,17 @@ import {
 import {
   clientPointToSquare,
   computeMoveGuidePaths,
+  computeSquareDelta,
+  detectCastlingRookMove,
   FILES,
   RANKS,
   squareToBoardCenter,
+  squareToGridCell,
   type MoveGuidePath,
 } from '../domain/boardGeometry';
 import type {
   ArrowHint,
+  PieceColor,
   PieceType,
   PositionTacticalSummary,
   SquareControlInfo,
@@ -119,6 +123,40 @@ const OUTCOME_PILL_CLASSES: Record<TradeOutcome, string> = {
 const DRAG_THRESHOLD_PX = 6;
 const SNAPBACK_MS = 185;
 const GUIDE_FADE_MS = 250;
+const OPPONENT_GLIDE_MS = 310;
+const USER_MOVE_SUPPRESS_MS = 1200;
+
+interface RecentUserMove {
+  from: SquareCoord;
+  to: SquareCoord;
+  at: number;
+}
+
+interface GlidingPieceItem {
+  from: SquareCoord;
+  to: SquareCoord;
+  toCol: number;
+  toRow: number;
+  dxCols: number;
+  dyRows: number;
+  spriteUrl: string;
+}
+
+interface OpponentGlideState {
+  seq: number;
+  items: readonly GlidingPieceItem[];
+}
+
+function buildOccupantMap(summary: PositionTacticalSummary): Record<SquareCoord, string> {
+  const map: Record<SquareCoord, string> = {};
+  for (const [sq, control] of Object.entries(summary.attackerDefenderMap)) {
+    const occ = control?.occupant;
+    if (occ) {
+      map[sq] = `${occ.color}${occ.type}`;
+    }
+  }
+  return map;
+}
 
 interface PointerDragSession {
   pointerId: number;
@@ -207,6 +245,9 @@ export function ChessBoard({
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
   const [snapbackState, setSnapbackState] = useState<SnapbackState | null>(null);
   const [moveGuideState, setMoveGuideState] = useState<MoveGuideState | null>(null);
+  const [opponentGlideState, setOpponentGlideState] = useState<OpponentGlideState | null>(
+    null,
+  );
 
   const gridWellRef = useRef<HTMLDivElement | null>(null);
   const selectedSquareRef = useRef<SquareCoord | null>(selectedSquare);
@@ -220,6 +261,20 @@ export function ChessBoard({
   const snapbackTimerRef = useRef<number | null>(null);
   const guideFadeTimerRef = useRef<number | null>(null);
   const guideSeqRef = useRef(0);
+  const lastUserMoveRef = useRef<RecentUserMove | null>(null);
+  const prevBoardIdRef = useRef<string | undefined>(undefined);
+  const prevLastMoveKeyRef = useRef<string | null | undefined>(undefined);
+  const prevOccupantMapRef = useRef<Record<SquareCoord, string> | null>(null);
+  const prevOrientationKeyRef = useRef<string | undefined>(undefined);
+  const opponentGlideTimerRef = useRef<number | null>(null);
+  const opponentGlideSeqRef = useRef(0);
+
+  const lastMoveFrom = lastMove?.from ?? null;
+  const lastMoveTo = lastMove?.to ?? null;
+  const lastMoveKey =
+    lastMoveFrom !== null && lastMoveTo !== null ? `${lastMoveFrom}->${lastMoveTo}` : null;
+  const visibleFilesKey = visibleFiles.join(',');
+  const visibleRanksKey = visibleRanks.join(',');
 
   useLayoutEffect(() => {
     selectedSquareRef.current = selectedSquare;
@@ -246,8 +301,158 @@ export function ChessBoard({
       if (guideFadeTimerRef.current !== null) {
         window.clearTimeout(guideFadeTimerRef.current);
       }
+      if (opponentGlideTimerRef.current !== null) {
+        window.clearTimeout(opponentGlideTimerRef.current);
+      }
     };
   }, []);
+
+  const recordUserMove = useCallback((from: SquareCoord, to: SquareCoord) => {
+    lastUserMoveRef.current = { from, to, at: Date.now() };
+  }, []);
+
+  const cancelOpponentGlide = useCallback(() => {
+    if (opponentGlideTimerRef.current !== null) {
+      window.clearTimeout(opponentGlideTimerRef.current);
+      opponentGlideTimerRef.current = null;
+    }
+    setOpponentGlideState(null);
+  }, []);
+
+  useLayoutEffect(() => {
+    const nextOrientationKey = `${visibleFilesKey}|${visibleRanksKey}`;
+    if (prevOrientationKeyRef.current === undefined) {
+      prevOrientationKeyRef.current = nextOrientationKey;
+      return;
+    }
+    if (prevOrientationKeyRef.current !== nextOrientationKey) {
+      prevOrientationKeyRef.current = nextOrientationKey;
+      cancelOpponentGlide();
+    }
+  }, [visibleFilesKey, visibleRanksKey, cancelOpponentGlide]);
+
+  useLayoutEffect(() => {
+    const prevBoardId = prevBoardIdRef.current;
+    const prevLastMoveKey = prevLastMoveKeyRef.current;
+    const prevOccupantMap = prevOccupantMapRef.current;
+    const currentOccupantMap = buildOccupantMap(tacticalSummary);
+
+    prevBoardIdRef.current = boardId;
+    prevLastMoveKeyRef.current = lastMoveKey;
+    prevOccupantMapRef.current = currentOccupantMap;
+
+    if (prevLastMoveKey === undefined || prevOccupantMap === null) {
+      return;
+    }
+    if (prevBoardId !== boardId) {
+      cancelOpponentGlide();
+      return;
+    }
+    if (lastMoveFrom === null || lastMoveTo === null || lastMoveKey === null) {
+      cancelOpponentGlide();
+      return;
+    }
+    if (lastMoveKey === prevLastMoveKey) {
+      return;
+    }
+
+    cancelOpponentGlide();
+
+    if (prefersReducedMotion() || lastMoveFrom === lastMoveTo) {
+      return;
+    }
+
+    const recentUserMove = lastUserMoveRef.current;
+    if (
+      recentUserMove &&
+      recentUserMove.from === lastMoveFrom &&
+      recentUserMove.to === lastMoveTo &&
+      Date.now() - recentUserMove.at <= USER_MOVE_SUPPRESS_MS
+    ) {
+      return;
+    }
+
+    const fromNow = currentOccupantMap[lastMoveFrom];
+    const toNow = currentOccupantMap[lastMoveTo];
+    const fromPrev = prevOccupantMap[lastMoveFrom];
+    if (fromNow !== undefined || toNow === undefined || fromPrev === undefined) {
+      return;
+    }
+    if (fromPrev[0] !== toNow[0] || (fromPrev[1] !== toNow[1] && fromPrev[1] !== 'p')) {
+      return;
+    }
+
+    const allSquares = new Set<string>([
+      ...Object.keys(prevOccupantMap),
+      ...Object.keys(currentOccupantMap),
+    ]);
+    let changedCount = 0;
+    for (const sq of allSquares) {
+      if (prevOccupantMap[sq] !== currentOccupantMap[sq]) {
+        changedCount += 1;
+      }
+    }
+    // Guard against cross-puzzle/new-game FEN swaps while allowing castling and 2-ply puzzle replies.
+    if (changedCount > 6) {
+      return;
+    }
+
+    const files = visibleFilesRef.current;
+    const ranks = visibleRanksRef.current;
+    const delta = computeSquareDelta(lastMoveFrom, lastMoveTo, files, ranks);
+    const toCell = squareToGridCell(lastMoveTo, files, ranks);
+    if (!delta || !toCell) {
+      return;
+    }
+
+    const toColor = toNow[0] as PieceColor;
+    const toType = toNow[1] as PieceType;
+    const items: GlidingPieceItem[] = [
+      {
+        from: lastMoveFrom,
+        to: lastMoveTo,
+        toCol: toCell.col,
+        toRow: toCell.row,
+        dxCols: delta.dxCols,
+        dyRows: delta.dyRows,
+        spriteUrl: getLuxuryPieceSpriteUrl(toColor, toType),
+      },
+    ];
+
+    const rookMove = detectCastlingRookMove(lastMoveFrom, lastMoveTo, toType);
+    if (rookMove) {
+      const expectedRook = `${toColor}r`;
+      if (
+        currentOccupantMap[rookMove.from] === undefined &&
+        currentOccupantMap[rookMove.to] === expectedRook &&
+        prevOccupantMap[rookMove.from] === expectedRook
+      ) {
+        const rookDelta = computeSquareDelta(rookMove.from, rookMove.to, files, ranks);
+        const rookToCell = squareToGridCell(rookMove.to, files, ranks);
+        if (rookDelta && rookToCell) {
+          items.push({
+            from: rookMove.from,
+            to: rookMove.to,
+            toCol: rookToCell.col,
+            toRow: rookToCell.row,
+            dxCols: rookDelta.dxCols,
+            dyRows: rookDelta.dyRows,
+            spriteUrl: getLuxuryPieceSpriteUrl(toColor, 'r'),
+          });
+        }
+      }
+    }
+
+    opponentGlideSeqRef.current += 1;
+    setOpponentGlideState({
+      seq: opponentGlideSeqRef.current,
+      items,
+    });
+    opponentGlideTimerRef.current = window.setTimeout(() => {
+      opponentGlideTimerRef.current = null;
+      setOpponentGlideState(null);
+    }, OPPONENT_GLIDE_MS);
+  }, [boardId, lastMoveFrom, lastMoveTo, lastMoveKey, tacticalSummary, cancelOpponentGlide]);
 
   const cancelSnapback = useCallback(() => {
     if (snapbackTimerRef.current !== null) {
@@ -364,6 +569,7 @@ export function ChessBoard({
         return;
       }
 
+      cancelOpponentGlide();
       dismissMoveGuides();
       cancelSnapback();
 
@@ -397,7 +603,7 @@ export function ChessBoard({
         didDrag: false,
       };
     },
-    [cancelSnapback, dismissMoveGuides, onTapSquare],
+    [cancelOpponentGlide, cancelSnapback, dismissMoveGuides, onTapSquare],
   );
 
   const handleGridPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
@@ -495,6 +701,7 @@ export function ChessBoard({
         : null;
 
       if (dropSq !== null && legalTargetsRef.current.includes(dropSq)) {
+        recordUserMove(session.originSquare, dropSq);
         onTapSquare(dropSq);
         return;
       }
@@ -551,7 +758,7 @@ export function ChessBoard({
         legalTargetsRef.current,
       );
     },
-    [onTapSquare, showMoveGuides],
+    [onTapSquare, recordUserMove, showMoveGuides],
   );
 
   const handleGridPointerCancel = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
@@ -598,6 +805,10 @@ export function ChessBoard({
   const resolvedFrame = boardFrame ?? storedPref.frame;
 
   const legalTargetSet = useMemo(() => new Set(legalTargets), [legalTargets]);
+  const glidingDestSet = useMemo(
+    () => new Set(opponentGlideState?.items.map((item) => item.to) ?? []),
+    [opponentGlideState],
+  );
   const gemSet = useMemo(() => new Set(gemSquares), [gemSquares]);
   const mineSet = useMemo(() => new Set(mineSquares), [mineSquares]);
   const highlightSet = useMemo(() => new Set(highlightSquares), [highlightSquares]);
@@ -729,6 +940,7 @@ export function ChessBoard({
               const isDraggingOrigin =
                 dragState?.originSquare === sq.coord ||
                 snapbackState?.originSquare === sq.coord;
+              const isGlidingDest = glidingDestSet.has(sq.coord);
               const isDragHover = dragState?.hoverSquare === sq.coord;
               const isGem = gemSet.has(sq.coord);
               const isMine = mineSet.has(sq.coord);
@@ -771,6 +983,7 @@ export function ChessBoard({
                 isLastMove ? 'cb-sq--last' : '',
                 isSelected ? 'cb-sq--selected' : '',
                 isDraggingOrigin ? 'cb-sq--dragging-origin' : '',
+                isGlidingDest ? 'cb-sq--gliding-dest' : '',
                 isDragHover ? 'cb-sq--drag-hover' : '',
                 statusClass,
               ]
@@ -805,9 +1018,16 @@ export function ChessBoard({
                   data-key-square={isKeyHighlight ? 'true' : undefined}
                   data-lesson-highlight={isLessonHighlight ? 'true' : undefined}
                   onClick={(event) => {
+                    cancelOpponentGlide();
                     if (suppressNextClickRef.current && event.detail !== 0) {
                       suppressNextClickRef.current = false;
                       return;
+                    }
+                    if (
+                      selectedSquareRef.current &&
+                      legalTargetsRef.current.includes(sq.coord)
+                    ) {
+                      recordUserMove(selectedSquareRef.current, sq.coord);
                     }
                     onTapSquare(sq.coord);
                   }}
@@ -920,6 +1140,45 @@ export function ChessBoard({
                 visibleFiles={visibleFiles}
                 visibleRanks={visibleRanks}
               />
+            )}
+
+            {opponentGlideState && (
+              <div className="cb-glide-layer" aria-hidden="true">
+                {opponentGlideState.items.map((item) => (
+                  <div
+                    key={`${opponentGlideState.seq}-${item.to}`}
+                    className="cb-glide-slot"
+                    style={
+                      {
+                        '--glide-to-col': String(item.toCol),
+                        '--glide-to-row': String(item.toRow),
+                      } as CSSProperties
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      data-opponent-animating="true"
+                      data-glide-from={item.from}
+                      data-glide-to={item.to}
+                      className="piece-wrap--luxury piece-wrap--gliding"
+                      style={
+                        {
+                          '--glide-dx-cols': String(item.dxCols),
+                          '--glide-dy-rows': String(item.dyRows),
+                        } as CSSProperties
+                      }
+                    >
+                      <img
+                        src={item.spriteUrl}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="cb-drag-piece-img"
+                      />
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
 
             {(dragState || snapbackState) && (
