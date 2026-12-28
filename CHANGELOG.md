@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.3.0] - 2026-12-28
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00020-7vd`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret, and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.3.0`, `ok`), `/api/auth/config`, `GET /hub` (`200 text/html`), `GET /assets/index-BYFcT6pM.css` (`200 text/css`, `191,330 B`, zero `cdn-uicons.flaticon.com` references), and `GET /assets/uicons-thin-straight--W58XU2X.woff2` (`200`, `528,928 B`) (`Refs #179`, `Refs #177`, `REQ-INFRA-001`, `REQ-UX-017`).
+
 ### Added
 - Extracted shared `frontend/src/shared/uicons.ts` registry (`UICON_NAMES`, `UIconName`) so `domain/gamification.ts` stays strictly hexagonal (`Closes #179`, `Closes #177`, `REQ-UX-017`).
 - Added `BADGE_UICON_MAP` and `getBadgeIconName()` mapping all 32 Trophy Cabinet badges to 32 distinct `fi-ts-*` UIcons (fallback `'medal'`).
