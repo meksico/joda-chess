@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.4.0] - 2026-12-28
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00021-s67`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret (`jodachess-gemini-api-key:latest`), and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.4.0`, `ok`), `/api/auth/config`, `GET /hub` (`200 text/html`), `GET /assets/index-ClE0kd_L.css` (`200 text/css`, `194,357 B`, `--epic-ribbon-elo-bg` present, zero `cdn-uicons.flaticon.com` references), and spot-checked transparent epic WebPs (`/epic-tiles/forest/phase_1.webp` `36,094 B`, `/epic-tiles/sand/phase_6.webp` `50,970 B`, `/epic-tiles/obsidian/phase_2.webp` `25,726 B` — all `200 image/webp`, valid `RIFF`/`WEBP`) (`Refs #186`, `Refs #184`, `REQ-INFRA-001`, `REQ-UX-018`).
+
 ### Added
 - Added `EPIC_TILE_PHASE_ORDERS`, `EPIC_TILE_WIDTH` (`472`), `EPIC_TILE_HEIGHT` (`422`), and clamped `getEpicTileUrl()` in `frontend/src/shared/boardThemes.ts` with 54-file WebP `RIFF`/`WEBP` magic-byte and WCAG AAA (`>= 7.0:1`) ribbon token tests (`Closes #186`, `Closes #184`, `REQ-UX-018`).
 - Added reactive `useBoardTheme()` hook (`frontend/src/hooks/useBoardTheme.ts` + `useBoardTheme.test.ts`) combining `subscribeBoardStylePreference()` with a `MutationObserver` on `document.documentElement` `data-board-theme`.
