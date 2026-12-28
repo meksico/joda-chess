@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   MOVE12_TRIGGER_MOVES,
   type Move12CheckInCapture,
   type Move12TriggerMove,
 } from '../domain/move12CheckIn';
 import type { RapidClockState } from '../domain/rapidClock';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { AppRoute, RapidTimeControl } from '../shared/routes';
@@ -20,6 +18,7 @@ import type {
 } from '../shared/types';
 import { APP_VERSION } from '../shared/version';
 import type { GameFeedEntry, GameState } from '../state/gameStore';
+import { EditorialModal } from './EditorialModal';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
 
@@ -46,10 +45,7 @@ const SECONDARY_REACTIONS: readonly FeedbackReaction[] = [
   'confusing',
 ];
 
-const TRAY_ESTIMATED_WIDTH = 196;
 const LONG_PRESS_MS = 350;
-const HOVER_OPEN_DELAY_MS = 120;
-const HOVER_CLOSE_DELAY_MS = 180;
 
 export interface CoachTimelineEntry {
   seq: number;
@@ -108,41 +104,18 @@ interface ReactionChipsBarProps {
 
 function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
   const [trayOpen, setTrayOpen] = useState(false);
-  const [trayCoords, setTrayCoords] = useState<{ top: number; left: number }>({
-    top: 0,
-    left: 0,
-  });
   const triggerWrapRef = useRef<HTMLDivElement | null>(null);
-  const trayRef = useRef<HTMLDivElement | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
-  const hoverOpenTimerRef = useRef<number | null>(null);
-  const hoverCloseTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
 
-  const clearTimers = useCallback(() => {
+  const clearLongPressTimer = useCallback(() => {
     if (longPressTimerRef.current !== null) {
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
-    if (hoverOpenTimerRef.current !== null) {
-      window.clearTimeout(hoverOpenTimerRef.current);
-      hoverOpenTimerRef.current = null;
-    }
-    if (hoverCloseTimerRef.current !== null) {
-      window.clearTimeout(hoverCloseTimerRef.current);
-      hoverCloseTimerRef.current = null;
-    }
   }, []);
 
-  const positionAndOpenTray = useCallback(() => {
-    const el = triggerWrapRef.current;
-    if (!el) {
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - TRAY_ESTIMATED_WIDTH - 8));
-    const top = rect.top >= 56 ? rect.top - 44 : rect.bottom + 6;
-    setTrayCoords({ top, left });
+  const openTray = useCallback(() => {
     setTrayOpen(true);
   }, []);
 
@@ -150,69 +123,7 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
     setTrayOpen(false);
   }, []);
 
-  useDismissibleOverlay({
-    isOpen: trayOpen,
-    onClose: closeTray,
-    containerRef: trayRef,
-    triggerRef: triggerWrapRef,
-  });
-
-  useEffect(() => {
-    if (!trayOpen) {
-      return;
-    }
-    const handleScrollOrResize = () => {
-      setTrayOpen(false);
-    };
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
-    return () => {
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
-    };
-  }, [trayOpen]);
-
-  useEffect(() => clearTimers, [clearTimers]);
-
-  const scheduleHoverOpen = (pointerType: string) => {
-    if (pointerType !== 'mouse') {
-      return;
-    }
-    if (hoverCloseTimerRef.current !== null) {
-      window.clearTimeout(hoverCloseTimerRef.current);
-      hoverCloseTimerRef.current = null;
-    }
-    if (!trayOpen && hoverOpenTimerRef.current === null) {
-      hoverOpenTimerRef.current = window.setTimeout(() => {
-        hoverOpenTimerRef.current = null;
-        positionAndOpenTray();
-      }, HOVER_OPEN_DELAY_MS);
-    }
-  };
-
-  const scheduleHoverClose = (pointerType: string) => {
-    if (pointerType !== 'mouse') {
-      return;
-    }
-    if (hoverOpenTimerRef.current !== null) {
-      window.clearTimeout(hoverOpenTimerRef.current);
-      hoverOpenTimerRef.current = null;
-    }
-    if (hoverCloseTimerRef.current !== null) {
-      window.clearTimeout(hoverCloseTimerRef.current);
-    }
-    hoverCloseTimerRef.current = window.setTimeout(() => {
-      hoverCloseTimerRef.current = null;
-      setTrayOpen(false);
-    }, HOVER_CLOSE_DELAY_MS);
-  };
-
-  const cancelLongPress = () => {
-    if (longPressTimerRef.current !== null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-  };
+  useEffect(() => clearLongPressTimer, [clearLongPressTimer]);
 
   const helpfulActive = Boolean(card.reactions.helpful);
 
@@ -222,12 +133,7 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
       aria-label={t.reactionBarAria}
       className="mt-1.5 flex flex-wrap items-center gap-1"
     >
-      <div
-        ref={triggerWrapRef}
-        onPointerEnter={(event) => scheduleHoverOpen(event.pointerType)}
-        onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
-        className="inline-flex items-center"
-      >
+      <div ref={triggerWrapRef} className="inline-flex items-center">
         <button
           type="button"
           data-reaction-trigger="true"
@@ -236,21 +142,21 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
           title={t.reactionLabels.helpful}
           onPointerDown={() => {
             longPressFiredRef.current = false;
-            cancelLongPress();
+            clearLongPressTimer();
             longPressTimerRef.current = window.setTimeout(() => {
               longPressTimerRef.current = null;
               longPressFiredRef.current = true;
-              positionAndOpenTray();
+              openTray();
             }, LONG_PRESS_MS);
           }}
-          onPointerUp={cancelLongPress}
-          onPointerCancel={cancelLongPress}
-          onPointerLeave={cancelLongPress}
+          onPointerUp={clearLongPressTimer}
+          onPointerCancel={clearLongPressTimer}
+          onPointerLeave={clearLongPressTimer}
           onContextMenu={(event) => event.preventDefault()}
           onKeyDown={(event) => {
             if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
               event.preventDefault();
-              positionAndOpenTray();
+              openTray();
             }
           }}
           onClick={() => {
@@ -271,12 +177,12 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
           data-reaction-tray-toggle="true"
           aria-label={t.reactionMoreAria}
           aria-expanded={trayOpen}
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           onClick={() => {
             if (trayOpen) {
               closeTray();
             } else {
-              positionAndOpenTray();
+              openTray();
             }
           }}
           className={`min-h-[22px] select-none touch-manipulation rounded-r-full px-1 py-0.5 text-[10px] leading-tight font-semibold ${
@@ -304,49 +210,38 @@ function ReactionChipsBar({ t, card, onReact }: ReactionChipsBarProps) {
         ),
       )}
 
-      {trayOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={trayRef}
-            data-reaction-tray="true"
-            role="toolbar"
-            aria-label={t.reactionTrayAria}
-            onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse' && hoverCloseTimerRef.current !== null) {
-                window.clearTimeout(hoverCloseTimerRef.current);
-                hoverCloseTimerRef.current = null;
-              }
-            }}
-            onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
-            style={{ top: trayCoords.top, left: trayCoords.left }}
-            className="coach-reaction-tray editorial-popover fixed z-50 flex items-center gap-1 px-1.5 py-1"
-          >
-            {REACTION_ORDER.map((reaction) => {
-              const active = Boolean(card.reactions[reaction]);
-              return (
-                <button
-                  key={reaction}
-                  type="button"
-                  data-reaction-option={reaction}
-                  aria-pressed={active}
-                  aria-label={t.reactionAriaLabels[reaction]}
-                  title={t.reactionLabels[reaction]}
-                  onClick={() => {
-                    onReact(card, reaction);
-                    setTrayOpen(false);
-                  }}
-                  className={`flex min-h-[30px] min-w-[30px] items-center justify-center rounded-full text-sm leading-none transition-transform hover:scale-110 ${
-                    active ? 'arena-chip--active' : 'arena-chip'
-                  }`}
-                >
-                  {REACTION_ICONS[reaction]}
-                </button>
-              );
-            })}
-          </div>,
-          document.body,
-        )}
+      <EditorialModal
+        isOpen={trayOpen}
+        onClose={closeTray}
+        title={t.reactionTrayAria}
+        ariaLabel={t.reactionTrayAria}
+        closeAriaLabel={t.closeReactionTrayAria}
+        triggerRef={triggerWrapRef}
+        dataAttrs={{ 'data-reaction-tray': 'true' }}
+        size="sm"
+      >
+        <div role="group" aria-label={t.reactionTrayAria} className="editorial-reaction-grid">
+          {REACTION_ORDER.map((reaction) => {
+            const active = Boolean(card.reactions[reaction]);
+            return (
+              <button
+                key={reaction}
+                type="button"
+                data-reaction-option={reaction}
+                aria-pressed={active}
+                aria-label={t.reactionAriaLabels[reaction]}
+                onClick={() => {
+                  onReact(card, reaction);
+                  setTrayOpen(false);
+                }}
+                className={`editorial-reaction-btn ${active ? 'arena-btn--primary' : 'arena-btn'}`}
+              >
+                {t.reactionLabels[reaction]}
+              </button>
+            );
+          })}
+        </div>
+      </EditorialModal>
     </div>
   );
 }

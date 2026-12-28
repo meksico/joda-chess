@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEME_BY_ID, type BoardThemeId } from '../src/shared/boardThemes';
-import { assertZeroOverflow, NINE_VIEWPORTS, openSettingsFromMenu } from './navHelpers';
+import {
+  assertModalTouchContract,
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+  openSettingsFromMenu,
+} from './navHelpers';
 
 function hexToRgbString(hex: string): string {
   const clean = hex.replace('#', '');
@@ -68,15 +73,23 @@ test.describe('Curriculum Hub Editorial 3D Roadmap Theme Morphing (#106, #138)',
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
 
-    // Switch to Phase 6 via Phase Switcher popover and verify Orange/Blue/Green tabs + Graduation drawer
+    // Switch to Phase 6 via Phase Switcher modal and verify Orange/Blue/Green tabs + Graduation modal
     await page.getByTestId('roadmap-phase-switcher-btn').click();
+    await assertModalTouchContract(page, `#${ANCHORS.roadmapDrawerPhaseList}`, {
+      label: 'PhaseSwitcherModal',
+    });
     await page.getByRole('button', { name: /Phase 6:/i }).click();
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_6$/);
     await expect(page.getByTestId('phase6-color-tier-strip')).toBeVisible();
     await page.getByTestId('yusupov-graduation-toggle').click();
+    await assertModalTouchContract(page, `#${ANCHORS.roadmapGraduationDrawer}`, {
+      label: 'GraduationModal',
+    });
     await expect(page.locator('[data-color-tier-group="Orange"]')).toBeVisible();
     await expect(page.locator('[data-color-tier-group="Blue"]')).toBeVisible();
     await expect(page.locator('[data-color-tier-group="Green"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#${ANCHORS.roadmapGraduationDrawer}`)).toHaveCount(0);
     await assertZeroOverflow(page);
 
     await openSettingsFromMenu(page);
@@ -104,6 +117,11 @@ test.describe('Curriculum Hub Editorial 3D Roadmap Theme Morphing (#106, #138)',
     await page.getByTestId('woodpecker-drawer-toggle').click();
     await expect(page.getByTestId('woodpecker-strk06-badge')).toBeVisible();
     await expect(page.locator('[data-compression-bar="6"]')).toBeVisible();
+    await assertModalTouchContract(page, `#${ANCHORS.roadmapWoodpeckerDrawer}`, {
+      label: 'WoodpeckerModal 1280x800',
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#${ANCHORS.roadmapWoodpeckerDrawer}`)).toHaveCount(0);
     await page.waitForTimeout(260);
 
     const nordicState = await readEditorialState(page);

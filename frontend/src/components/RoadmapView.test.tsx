@@ -469,8 +469,8 @@ describe('RoadmapView editorial 3D zigzag (#138)', () => {
     expect(drawer.textContent ?? '').not.toMatch(DEV_ID_RE);
     expect(drawer.textContent ?? '').not.toMatch(STRK_RE);
 
-    // Click C1 chip -> notifies router with ('phase_5', 1) and shows Batch buttons when selectedCycle=1
-    await user.click(document.querySelector('[data-woodpecker-cycle="1"]')!);
+    // Click C1 bar inside open modal -> notifies router with ('phase_5', 1) and shows Batch buttons when selectedCycle=1
+    await user.click(drawer.querySelector('[data-compression-bar="1"]')!);
     expect(onSelectPhase).toHaveBeenCalledWith('phase_5', 1);
 
     rerender(
@@ -650,7 +650,9 @@ describe('RoadmapView editorial 3D zigzag (#138)', () => {
   });
 
   it('does not fetch woodpecker cycles when viewing Phase 1 (#115 Always-Free)', async () => {
+    const user = userEvent.setup();
     const getWoodpeckerCycles = vi.fn();
+    const onBackToBoard = vi.fn();
     const api = createMockApi({ getWoodpeckerCycles });
     render(
       <RoadmapView
@@ -662,12 +664,22 @@ describe('RoadmapView editorial 3D zigzag (#138)', () => {
         onSelectPhase={vi.fn()}
         onOpenModule={vi.fn()}
         onToggleLang={vi.fn()}
-        onBackToBoard={vi.fn()}
+        onBackToBoard={onBackToBoard}
       />,
     );
     await waitFor(() => {
       expect(document.getElementById(ANCHORS.roadmapZigzagViewport)).not.toBeNull();
     });
     expect(getWoodpeckerCycles).not.toHaveBeenCalled();
+
+    // Gate Info opens as backdrop modal and Escape closes ONLY the modal (not onBackToBoard)
+    await user.click(screen.getByTestId('roadmap-gate-info-btn'));
+    const infoModal = screen.getByTestId('roadmap-gate-info-modal');
+    expect(infoModal).toHaveAttribute('role', 'dialog');
+    expect(infoModal).toHaveAttribute('aria-modal', 'true');
+    expect(infoModal.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('roadmap-gate-info-modal')).toBeNull();
+    expect(onBackToBoard).not.toHaveBeenCalled();
   });
 });

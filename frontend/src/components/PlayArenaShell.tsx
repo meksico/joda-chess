@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 import { CAPTURE_GLYPHS_BLACK } from '../domain/boardGeometry';
 import { BOT_LEVEL_ELO_LABELS } from '../domain/calibrator';
 import { isClockTrouble, formatClockMs } from '../domain/rapidClock';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import {
   usePlayArenaController,
   type PlayArenaShellProps,
@@ -13,6 +12,7 @@ import { AppTopBar } from './AppTopBar';
 import { BoardAdPill, ChessBoard } from './ChessBoard';
 import { CoachActionBar, CoachCorner } from './CoachCorner';
 import { EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialModal } from './EditorialModal';
 import { Move12CheckInModal } from './Move12CheckInModal';
 
 export type { PlayArenaShellProps };
@@ -57,15 +57,7 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
 
   const [modePopoverOpen, setModePopoverOpen] = useState(false);
   const modeTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const modePopoverRef = useRef<HTMLDivElement | null>(null);
   const closeModePopover = useCallback(() => setModePopoverOpen(false), []);
-
-  useDismissibleOverlay({
-    isOpen: modePopoverOpen,
-    onClose: closeModePopover,
-    containerRef: modePopoverRef,
-    triggerRef: modeTriggerRef,
-  });
 
   const renderTopbarBadge = () => {
     if (activeRapidClock) {
@@ -202,32 +194,21 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
       ? t.editorial.playModeRapidTitle(route.tc)
       : t.editorial.playModeSparringTitle;
 
-  const modePopover = modePopoverOpen ? (
-    <div
-      ref={modePopoverRef}
-      role="dialog"
-      data-testid="play-mode-popover"
-      aria-label={t.editorial.playModeSwitcherAria}
-      className="arena-popover-card editorial-popover editorial-play-mode-popover"
+  const modePopover = (
+    <EditorialModal
+      isOpen={modePopoverOpen}
+      onClose={closeModePopover}
+      dialogTestId="play-mode-popover"
+      title={t.editorial.playModeSwitcherTitle}
+      ariaLabel={t.editorial.playModeSwitcherAria}
+      closeAriaLabel={t.editorial.playModeSwitcherAria}
+      triggerRef={modeTriggerRef}
+      size="sm"
     >
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
-        <span className="editorial-display text-[13px]">
-          {t.editorial.playModeSwitcherTitle}
-        </span>
-        <button
-          type="button"
-          onClick={closeModePopover}
-          aria-label={t.editorial.playModeSwitcherAria}
-          className="editorial-roadmap-info-btn"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <label
           htmlFor={ANCHORS.playArenaScenarioSelect}
-          className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase"
+          className="editorial-modal__section-title"
         >
           {t.scenarioAria}
         </label>
@@ -239,7 +220,7 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
             closeModePopover();
             actions.handleScenarioChange(event.target.value);
           }}
-          className="arena-input min-h-[34px] w-full px-2 text-xs font-semibold"
+          className="editorial-modal__input"
         >
           <option value="sparring">{t.sparringOption}</option>
           {RAPID_TIME_CONTROLS.map((tc) => (
@@ -250,12 +231,10 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
         </select>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">
-            {t.editorial.playLevelLabel}
-          </span>
-          <span className="truncate text-[11px] font-medium text-[var(--ink)] editorial-tabular">
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="editorial-modal__section-title">{t.editorial.playLevelLabel}</span>
+          <span className="truncate text-xs font-medium text-[var(--ink)] editorial-tabular">
             {BOT_LEVEL_ELO_LABELS[displayLevel]}
           </span>
         </div>
@@ -267,13 +246,13 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
               ? t.rapid.cycleRapidLevelAria(displayLevel, BOT_LEVEL_ELO_LABELS[displayLevel])
               : t.cycleDifficultyAria
           }
-          className="arena-btn min-h-[32px] shrink-0 px-3 text-xs font-bold editorial-tabular"
+          className="arena-btn editorial-play-mode-modal__level-btn shrink-0 editorial-tabular"
         >
           Lv{displayLevel}
         </button>
       </div>
-    </div>
-  ) : null;
+    </EditorialModal>
+  );
 
   return (
     <EditorialArenaShell
@@ -323,23 +302,25 @@ export function PlayArenaShell(props: PlayArenaShellProps) {
           rightSlot={renderTopbarBadge()}
         />
       }
-      columnOverlays={modePopover}
       portraitTopSlot={<CoachCorner {...coachProps} collapsible={true} hideFooter={true} />}
       board={boardNode}
       statusBar={statusBarNode}
       portraitActionBar={<CoachActionBar {...coachProps} />}
       desktopSidePanel={<CoachCorner {...coachProps} collapsible={false} hideFooter={false} />}
       overlays={
-        <Move12CheckInModal
-          t={t}
-          isOpen={move12ModalOpen}
-          triggerMove={move12TriggerMove}
-          currentMove={Math.max(move12TriggerMove, completedFullMoves)}
-          currentFen={activeFen}
-          initialCapture={move12Capture}
-          onSubmit={actions.handleMove12Submit}
-          onDismiss={actions.handleMove12Dismiss}
-        />
+        <>
+          {modePopover}
+          <Move12CheckInModal
+            t={t}
+            isOpen={move12ModalOpen}
+            triggerMove={move12TriggerMove}
+            currentMove={Math.max(move12TriggerMove, completedFullMoves)}
+            currentFen={activeFen}
+            initialCapture={move12Capture}
+            onSubmit={actions.handleMove12Submit}
+            onDismiss={actions.handleMove12Dismiss}
+          />
+        </>
       }
     />
   );

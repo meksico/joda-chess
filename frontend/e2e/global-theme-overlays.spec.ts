@@ -3,6 +3,7 @@ import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEME_BY_ID, BOARD_THEMES } from '../src/shared/boardThemes';
 import {
   assertEditorialContract,
+  assertModalTouchContract,
   assertZeroOverflow,
   NINE_VIEWPORTS,
   openAccountMenu,
@@ -319,22 +320,42 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
       label: '/signin obsidian 320x568',
     });
 
-    // Portrait (375x667) overlays: account menu, streak popover, and SettingsModal
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/hub');
-    const menu = await openAccountMenu(page);
-    await assertZeroOverflow(page, { checkVertical: true });
-    await page.keyboard.press('Escape');
-    await expect(menu).toHaveCount(0);
+    // Portrait (375x667) & SE (320x568) overlays: account menu, streak modal, and SettingsModal
+    for (const vp of [
+      { width: 320, height: 568 },
+      { width: 375, height: 667 },
+      { width: 390, height: 844 },
+      { width: 568, height: 320 },
+      { width: 844, height: 390 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/hub');
+      const menu = await openAccountMenu(page);
+      await assertModalTouchContract(page, `#${ANCHORS.accountMenuPopover}`, {
+        label: `AccountMenu ${vp.width}x${vp.height}`,
+      });
+      await page.mouse.click(4, 4);
+      await expect(menu).toHaveCount(0);
 
-    await page.locator(`#${ANCHORS.streakHudPill}`).click();
-    await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
-    await assertZeroOverflow(page, { checkVertical: true });
-    await page.keyboard.press('Escape');
+      await page.locator(`#${ANCHORS.streakHudPill}`).click();
+      await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toBeVisible();
+      await assertModalTouchContract(page, `#${ANCHORS.streakHudPopover}`, {
+        label: `StreakModal ${vp.width}x${vp.height}`,
+      });
+      await page.keyboard.press('Escape');
+      await expect(page.locator(`#${ANCHORS.streakHudPopover}`)).toHaveCount(0);
 
-    const modal = await openSettingsFromMenu(page);
-    await assertZeroOverflow(page, { checkVertical: true });
-    await page.keyboard.press('Escape');
-    await expect(modal).toHaveCount(0);
+      const modal = await openSettingsFromMenu(page);
+      await assertModalTouchContract(page, `#${ANCHORS.settingsModal}`, {
+        label: `SettingsBoard ${vp.width}x${vp.height}`,
+      });
+      await modal.getByRole('tab', { name: /schedule/i }).click();
+      await assertModalTouchContract(page, `#${ANCHORS.settingsModal}`, {
+        label: `SettingsSchedule ${vp.width}x${vp.height}`,
+      });
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+    }
   });
 });

@@ -233,7 +233,10 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     expect(streakPill).toHaveTextContent('|');
 
     fireEvent.click(streakPill);
-    expect(document.getElementById(ANCHORS.streakHudPopover)).toHaveClass('editorial-popover');
+    const streakDialog = document.getElementById(ANCHORS.streakHudPopover)!;
+    expect(streakDialog).toHaveClass('editorial-modal');
+    expect(streakDialog.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
+    expect(streakDialog.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.getElementById(ANCHORS.streakHudPopover)).toBeNull();
 
@@ -242,14 +245,16 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     expect(avatarBtn).toHaveClass('editorial-avatar-btn');
 
     fireEvent.click(avatarBtn);
-    const menu = document.getElementById(ANCHORS.accountMenuPopover);
-    expect(menu).toHaveClass('editorial-popover');
+    const menu = document.getElementById(ANCHORS.accountMenuPopover)!;
+    expect(menu).toHaveClass('editorial-modal');
+    expect(menu.parentElement).toHaveAttribute('data-editorial-modal-backdrop', 'true');
+    expect(menu.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
 
     fireEvent.click(avatarBtn);
-    expect(document.getElementById(ANCHORS.accountMenuPopover)).not.toBeNull();
-    fireEvent.pointerDown(document.body);
+    const reopenedMenu = document.getElementById(ANCHORS.accountMenuPopover)!;
+    fireEvent.pointerDown(reopenedMenu.parentElement!);
     expect(document.getElementById(ANCHORS.accountMenuPopover)).toBeNull();
   });
 
@@ -291,7 +296,7 @@ describe('AppTopBar & global navigation menu (#120)', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Account Menu' }));
-    expect(document.getElementById(ANCHORS.accountMenuPopover)).toHaveClass('editorial-popover');
+    expect(document.getElementById(ANCHORS.accountMenuPopover)).toHaveClass('editorial-modal');
     fireEvent.keyDown(document, { key: 'Escape' });
 
     rerender(

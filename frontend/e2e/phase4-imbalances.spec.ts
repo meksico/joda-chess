@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import {
   assertEditorialContract,
+  assertModalTouchContract,
   assertZeroOverflow,
   navigateViaMenu,
   NINE_VIEWPORTS,
@@ -314,6 +315,9 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
     await assertEditorialContract(page, {
       rootSelector: `#${ANCHORS.move12CheckinModal}`,
       hasTopBar: false,
+      label: 'Move12CheckInModal',
+    });
+    await assertModalTouchContract(page, `#${ANCHORS.move12CheckinModal}`, {
       label: 'Move12CheckInModal',
     });
 

@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
-import { assertEditorialContract, assertZeroOverflow, NINE_VIEWPORTS } from './navHelpers';
+import {
+  assertEditorialContract,
+  assertModalTouchContract,
+  assertZeroOverflow,
+  NINE_VIEWPORTS,
+} from './navHelpers';
 
 test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#72, #115)', () => {
   test('redirects /woodpecker?cycle=6 to unified Roadmap, verifies Cycles 1–7, Back/Forward, and STRK-06 sprint runner', async ({
@@ -15,13 +20,16 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerStrip}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerCycles}`)).toBeVisible();
 
-    // Open progressive disclosure drawer for KPIs, sprint-exempt badge & bottleneck queue
+    // Open progressive disclosure modal for KPIs, sprint-exempt badge & bottleneck queue
     await page.getByTestId('woodpecker-drawer-toggle').click();
     await expect(page.locator(`#${ANCHORS.roadmapDrawerWoodpeckerBottleneck}`)).toBeVisible();
     await expect(page.getByTestId('woodpecker-strk06-badge')).toBeVisible();
+    await assertModalTouchContract(page, `#${ANCHORS.roadmapWoodpeckerDrawer}`, {
+      label: 'WoodpeckerModal 844x390',
+    });
 
-    // 2. Switch to Cycle 1 -> URL updates & Back/Forward restores Cycle 6 (drawer stays open)
-    await page.locator('[data-woodpecker-cycle="1"]').click();
+    // 2. Switch to Cycle 1 via compression bar inside open modal -> URL updates & Back/Forward restores Cycle 6
+    await page.locator('[data-compression-bar="1"]').click();
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_5&cycle=1$/);
     await expect(page.locator('[data-module-code="WP-5.1.3"]').first()).toBeVisible();
 

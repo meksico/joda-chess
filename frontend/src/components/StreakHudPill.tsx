@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { isTodayQualified } from '../domain/gamification';
-import { useDismissibleOverlay } from '../hooks/useDismissibleOverlay';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
 import type { GamificationSummaryResponse } from '../shared/types';
+import { EditorialModal } from './EditorialModal';
 
 export interface StreakHudPillProps {
   t: CopyDictionary;
@@ -22,16 +22,8 @@ export function StreakHudPill({
 }: StreakHudPillProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   const closePopover = useCallback(() => setOpen(false), []);
-
-  useDismissibleOverlay({
-    isOpen: open,
-    onClose: closePopover,
-    containerRef: popoverRef,
-    triggerRef,
-  });
 
   const g = t.gamification;
   const streak = summary?.streak.currentDailyStreak ?? 0;
@@ -110,135 +102,25 @@ export function StreakHudPill({
         <span>{shields}</span>
       </button>
 
-      {open && (
-        <div
-          ref={popoverRef}
-          id={ANCHORS.streakHudPopover}
-          role="dialog"
-          aria-label={g.streakPopoverTitle}
-          className={
-            isEditorial
-              ? 'arena-popover-card editorial-popover fixed top-[56px] right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-4rem)] flex-col gap-2 overflow-y-auto p-2.5'
-              : 'arena-popover-card fixed top-10 md:top-12 right-2 z-40 flex w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-3rem)] flex-col gap-2 overflow-y-auto rounded-xl p-2.5'
-          }
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span aria-hidden="true">🔥</span>
-              <span className="arena-text truncate text-xs font-extrabold">
-                {g.streakPopoverTitle}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={closePopover}
-              aria-label={g.closeStreakPopoverAria}
-              className="arena-btn rounded-md px-2 py-0.5 text-[10px] font-bold"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div className="arena-surface-subtle flex items-center justify-between gap-1.5 rounded-lg px-2 py-1 text-[10px]">
-            <span
-              className={`rounded-full border px-1.5 py-0.5 font-bold ${
-                qualifiedToday ? 'arena-card--success' : 'arena-card--info'
-              }`}
-            >
-              {qualifiedToday ? `✓ ${g.todayQualifiedBadge}` : g.todayPendingBadge}
-            </span>
-            <span className="arena-text-soft truncate">
-              {g.todayMinutesLabel(minutesToday, dailyGoalMin)}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5 text-center">
-            <div className="arena-surface-card rounded-lg px-1.5 py-1">
-              <div className="arena-text-muted text-[9px] font-semibold">
-                {g.currentStreakLabel}
-              </div>
-              <div className="arena-text-warning text-sm font-extrabold">{streak}d</div>
-            </div>
-            <div className="arena-surface-card rounded-lg px-1.5 py-1">
-              <div className="arena-text-muted text-[9px] font-semibold">
-                {g.longestStreakLabel}
-              </div>
-              <div className="arena-text text-sm font-extrabold">{longest}d</div>
-            </div>
-            <div className="arena-surface-card rounded-lg px-1.5 py-1">
-              <div className="arena-text-muted text-[9px] font-semibold">{g.shieldsLabel}</div>
-              <div className="arena-text-info text-sm font-extrabold">
-                {g.shieldsValue(shields, 2)}
-              </div>
-            </div>
-          </div>
-
-          {reboundActive && (
-            <div
-              role="status"
-              className="arena-card--warning rounded-lg border px-2 py-1 text-[10px] leading-snug font-semibold"
-            >
-              {g.reboundWeekBanner(reboundDone, 5, pausedPeak)}
-            </div>
-          )}
-
-          <div
-            id={ANCHORS.streakHudCadence}
-            className="arena-surface-subtle flex flex-col gap-1 rounded-lg p-2"
-          >
-            <div className="flex items-center justify-between gap-1 text-[10px]">
-              <span className="arena-text font-bold">{g.weeklyCadenceTitle}</span>
-              <span
-                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold ${
-                  ratio.balanced
-                    ? 'arena-card--success'
-                    : ratio.phase1GraceActive
-                      ? 'arena-card--purple'
-                      : 'arena-panel-badge'
-                }`}
-              >
-                {ratio.balanced
-                  ? g.cadenceBalancedBadge
-                  : ratio.phase1GraceActive
-                    ? g.cadencePhase1GraceBadge
-                    : g.cadenceBuildingBadge}
-              </span>
-            </div>
-            <div
-              aria-hidden="true"
-              className="arena-progress-track flex h-2 w-full overflow-hidden rounded-full"
-            >
-              <span className="bg-sky-500" style={{ width: `${curWidth}%` }} />
-              <span className="bg-emerald-500" style={{ width: `${rapWidth}%` }} />
-              <span className="bg-amber-500" style={{ width: `${revWidth}%` }} />
-            </div>
-            <div className="arena-text-soft flex items-center justify-between gap-1 text-[9px]">
-              <span>
-                {g.cadenceSegments.curriculum} {Math.round(ratio.curriculumPct)}%
-              </span>
-              <span>
-                {g.cadenceSegments.rapid} {Math.round(ratio.rapidPct)}%
-              </span>
-              <span>
-                {g.cadenceSegments.review} {Math.round(ratio.reviewPct)}%
-              </span>
-            </div>
-            <div className="arena-text-muted flex items-center justify-between text-[9px]">
-              <span>{g.cadenceWeeksLabel(weeklyCadenceStreak)}</span>
-              <span>{summary?.timezone ?? 'UTC'}</span>
-            </div>
-          </div>
-
-          <p className="arena-text-muted m-0 text-[9px] leading-snug">{g.todayRuleHint}</p>
-
-          <div className="grid grid-cols-2 gap-1.5">
+      <EditorialModal
+        isOpen={open}
+        onClose={closePopover}
+        dialogId={ANCHORS.streakHudPopover}
+        title={g.streakPopoverTitle}
+        titleIcon="🔥"
+        ariaLabel={g.streakPopoverTitle}
+        closeAriaLabel={g.closeStreakPopoverAria}
+        triggerRef={triggerRef}
+        size="sm"
+        footer={
+          <>
             <button
               type="button"
               onClick={() => {
                 closePopover();
                 onOpenBadges();
               }}
-              className="arena-btn--active-warning min-h-[30px] rounded-lg px-2 py-1 text-[10px] font-bold"
+              className="arena-btn--active-warning editorial-modal__footer-btn"
             >
               {g.openBadgesBtn(unlockedCount, totalBadges)}
             </button>
@@ -248,13 +130,109 @@ export function StreakHudPill({
                 closePopover();
                 onOpenSettings();
               }}
-              className="arena-btn min-h-[30px] rounded-lg px-2 py-1 text-[10px] font-bold"
+              className="arena-btn editorial-modal__footer-btn"
             >
               ⚙️ {g.openSettingsBtn}
             </button>
+          </>
+        }
+      >
+        <div className="arena-surface-subtle flex items-center justify-between gap-2 px-2.5 py-2 text-[11px]">
+          <span
+            className={`border px-2 py-0.5 font-bold ${
+              qualifiedToday ? 'arena-card--success' : 'arena-card--info'
+            }`}
+          >
+            {qualifiedToday ? `✓ ${g.todayQualifiedBadge}` : g.todayPendingBadge}
+          </span>
+          <span className="arena-text-soft truncate editorial-tabular">
+            {g.todayMinutesLabel(minutesToday, dailyGoalMin)}
+          </span>
+        </div>
+
+        <div className="editorial-streak-kpis text-center">
+          <div className="arena-surface-card px-2 py-2">
+            <div className="arena-text-muted text-[9.5px] font-semibold">
+              {g.currentStreakLabel}
+            </div>
+            <div className="arena-text-warning text-base font-extrabold editorial-tabular">
+              {streak}d
+            </div>
+          </div>
+          <div className="arena-surface-card px-2 py-2">
+            <div className="arena-text-muted text-[9.5px] font-semibold">
+              {g.longestStreakLabel}
+            </div>
+            <div className="arena-text text-base font-extrabold editorial-tabular">
+              {longest}d
+            </div>
+          </div>
+          <div className="arena-surface-card px-2 py-2">
+            <div className="arena-text-muted text-[9.5px] font-semibold">{g.shieldsLabel}</div>
+            <div className="arena-text-info text-base font-extrabold editorial-tabular">
+              {g.shieldsValue(shields, 2)}
+            </div>
           </div>
         </div>
-      )}
+
+        {reboundActive && (
+          <div
+            role="status"
+            className="arena-card--warning border px-2.5 py-2 text-[11px] leading-snug font-semibold"
+          >
+            {g.reboundWeekBanner(reboundDone, 5, pausedPeak)}
+          </div>
+        )}
+
+        <div
+          id={ANCHORS.streakHudCadence}
+          className="arena-surface-subtle flex flex-col gap-1.5 p-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-[10.5px]">
+            <span className="arena-text font-bold">{g.weeklyCadenceTitle}</span>
+            <span
+              className={`border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                ratio.balanced
+                  ? 'arena-card--success'
+                  : ratio.phase1GraceActive
+                    ? 'arena-card--purple'
+                    : 'arena-panel-badge'
+              }`}
+            >
+              {ratio.balanced
+                ? g.cadenceBalancedBadge
+                : ratio.phase1GraceActive
+                  ? g.cadencePhase1GraceBadge
+                  : g.cadenceBuildingBadge}
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            className="arena-progress-track flex h-2.5 w-full overflow-hidden"
+          >
+            <span className="bg-sky-500" style={{ width: `${curWidth}%` }} />
+            <span className="bg-emerald-500" style={{ width: `${rapWidth}%` }} />
+            <span className="bg-amber-500" style={{ width: `${revWidth}%` }} />
+          </div>
+          <div className="arena-text-soft flex items-center justify-between gap-1 text-[10px] editorial-tabular">
+            <span>
+              {g.cadenceSegments.curriculum} {Math.round(ratio.curriculumPct)}%
+            </span>
+            <span>
+              {g.cadenceSegments.rapid} {Math.round(ratio.rapidPct)}%
+            </span>
+            <span>
+              {g.cadenceSegments.review} {Math.round(ratio.reviewPct)}%
+            </span>
+          </div>
+          <div className="arena-text-muted flex items-center justify-between text-[10px] editorial-tabular">
+            <span>{g.cadenceWeeksLabel(weeklyCadenceStreak)}</span>
+            <span>{summary?.timezone ?? 'UTC'}</span>
+          </div>
+        </div>
+
+        <p className="arena-text-muted m-0 text-[10px] leading-snug">{g.todayRuleHint}</p>
+      </EditorialModal>
     </div>
   );
 }
