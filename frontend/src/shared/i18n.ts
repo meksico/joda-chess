@@ -1043,6 +1043,8 @@ export interface CopyDictionary {
     playResetBtn: string;
     lessonHeaderSubtitle: (tabLabel: string, phaseOrder: number) => string;
     lessonConceptStepper: (current: number, total: number) => string;
+    lessonConceptExpandAria: string;
+    lessonConceptCollapseAria: string;
     lessonStartPracticeCta: string;
     lessonBackToLessonCta: string;
     lessonMicroCheckPrefix: string;
@@ -1562,7 +1564,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       microCheckRetryBadge: 'Try Again',
       microCheckTryAgainBtn: 'Try Again',
       microCheckWrongMove: (moveSan) => `${moveSan} is not the lesson target move yet.`,
-      microCheckContinuePracticeBtn: 'Continue to Practice →',
+      microCheckContinuePracticeBtn: 'Practice →',
       learnNoLessonsV030Title: 'Coming in v0.3.0',
       learnNoLessonsV030Desc:
         'This phase module is mapped on the roadmap; interactive lesson cards and drills arrive in v0.3.0.',
@@ -2473,6 +2475,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       playResetBtn: 'Reset',
       lessonHeaderSubtitle: (tabLabel, phaseOrder) => `${tabLabel} · Phase ${phaseOrder}`,
       lessonConceptStepper: (current, total) => `CONCEPT ${current} / ${total}`,
+      lessonConceptExpandAria: 'Expand concept card',
+      lessonConceptCollapseAria: 'Collapse concept card',
       lessonStartPracticeCta: 'Start Practice →',
       lessonBackToLessonCta: '← Lesson',
       lessonMicroCheckPrefix: 'Micro-check:',
@@ -2995,7 +2999,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       microCheckRetryBadge: 'Спробуйте ще',
       microCheckTryAgainBtn: 'Спробувати ще',
       microCheckWrongMove: (moveSan) => `Хід ${moveSan} ще не є цільовим ходом уроку.`,
-      microCheckContinuePracticeBtn: 'Перейти до практики →',
+      microCheckContinuePracticeBtn: 'До практики →',
       learnNoLessonsV030Title: 'Скоро у v0.3.0',
       learnNoLessonsV030Desc:
         'Цей модуль уже є на дорожній карті; інтерактивні уроки та вправи зʼявляться у v0.3.0.',
@@ -3907,6 +3911,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       playResetBtn: 'Скинути',
       lessonHeaderSubtitle: (tabLabel, phaseOrder) => `${tabLabel} · Етап ${phaseOrder}`,
       lessonConceptStepper: (current, total) => `КОНЦЕПТ ${current} / ${total}`,
+      lessonConceptExpandAria: 'Розгорнути картку концепту',
+      lessonConceptCollapseAria: 'Згорнути картку концепту',
       lessonStartPracticeCta: 'Почати практику →',
       lessonBackToLessonCta: '← Урок',
       lessonMicroCheckPrefix: 'Мікро-перевірка:',

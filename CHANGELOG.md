@@ -2,6 +2,16 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-28
+
+### Fixed
+- Converted portrait Concept Card in `LessonCardRunner.tsx` to `EditorialCollapsibleStrip` (collapsed by default on playable lessons, auto-collapsed on micro-check solve, expanded for unplayable cards, preserving `#learn-arena__lesson` / `#learn-arena__practice` tabpanel anchors for valid `aria-controls`) so portrait iOS Safari (`~680px` `dvh`) keeps a full-width chessboard with zero side gaps (`Closes #169`, `REQ-MLP-014`, `REQ-UX-013`).
+- Clamped `.editorial-drill-strip` `max-height` defensively for short portrait viewports and added `-webkit-overflow-scrolling: touch` on `.editorial-collapsible-strip__body`.
+- Replaced single-line flex clipping on `.editorial-play-action-btn` with locked-height (`height: var(--ed-bottom-bar-h)`) centered 2-line safe wrapping across default and compact breakpoints in `frontend/src/index.css`.
+- Shortened `curriculum.microCheckContinuePracticeBtn` to `Practice →` (EN) / `До практики →` (UK) and added `editorial.lessonConceptExpandAria` / `editorial.lessonConceptCollapseAria` in `frontend/src/shared/i18n.ts`.
+- Added portrait collapsible-card unit test in `LessonCardRunner.test.tsx` and `390×680` slab-frame full-width board + unclipped button E2E regression test in `frontend/e2e/roadmap-lessons.spec.ts`.
+- Bumped unified SemVer across all 6 canonical files to `1.0.1` and synced `SRS.md` / `WBS.md`.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

@@ -164,6 +164,102 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
   });
 
+  test('keeps full-width slab board and unclipped wrapped action bar buttons in iOS Safari portrait 390x680 (#169)', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('jodachess.boardFrame', 'slab');
+    });
+    await page.setViewportSize({ width: 390, height: 680 });
+    await page.goto('/learn/mg_1_1_1?tab=lesson');
+
+    const board = page.locator(`#${ANCHORS.learnArenaBoard}`);
+    await expect(board).toBeVisible();
+    await expect(board).toHaveAttribute('data-board-frame', 'slab');
+
+    const toggle = page.getByTestId('lesson-concept-toggle');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    const assertFullWidthBoardAndButtons = async (ctx: string) => {
+      const metrics = await page.evaluate((boardId) => {
+        const boardEl = document.getElementById(boardId)!;
+        const boardRect = boardEl.getBoundingClientRect();
+        const buttons = Array.from(
+          document.querySelectorAll<HTMLButtonElement>('.editorial-play-action-bar .editorial-play-action-btn'),
+        ).map((btn) => {
+          const r = btn.getBoundingClientRect();
+          return {
+            text: (btn.textContent ?? '').trim(),
+            width: r.width,
+            height: r.height,
+            scrollWidth: btn.scrollWidth,
+            clientWidth: btn.clientWidth,
+            scrollHeight: btn.scrollHeight,
+            clientHeight: btn.clientHeight,
+          };
+        });
+        return {
+          vw: window.innerWidth,
+          boardLeft: boardRect.left,
+          boardRight: boardRect.right,
+          boardWidth: boardRect.width,
+          buttons,
+        };
+      }, ANCHORS.learnArenaBoard);
+
+      expect(metrics.boardWidth, `full-width board (${ctx})`).toBeGreaterThanOrEqual(388);
+      expect(metrics.boardLeft, `left margin (${ctx})`).toBeLessThanOrEqual(1);
+      expect(metrics.vw - metrics.boardRight, `right margin (${ctx})`).toBeLessThanOrEqual(1);
+      for (const btn of metrics.buttons) {
+        expect(btn.height, `button height "${btn.text}" (${ctx})`).toBeGreaterThanOrEqual(45);
+        expect(btn.height, `button height "${btn.text}" (${ctx})`).toBeLessThanOrEqual(48);
+        expect(btn.scrollWidth, `no horizontal clip "${btn.text}" (${ctx})`).toBeLessThanOrEqual(
+          btn.clientWidth + 1,
+        );
+        expect(btn.scrollHeight, `no vertical clip "${btn.text}" (${ctx})`).toBeLessThanOrEqual(
+          btn.clientHeight + 1,
+        );
+      }
+    };
+
+    const toggleBox = await toggle.boundingBox();
+    expect(toggleBox).not.toBeNull();
+    expect(toggleBox!.height).toBeGreaterThanOrEqual(35);
+    expect(toggleBox!.height).toBeLessThanOrEqual(38);
+    await assertFullWidthBoardAndButtons('collapsed pre-solve EN');
+
+    // Expand concept card, then collapse back to full-width board
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#learn-arena__concept-body')).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Solve micro-check -> 2-line solved strip visible, board still full width, Practice → CTA fits
+    await page.getByRole('button', { name: 'b2', exact: true }).click();
+    await page.getByRole('button', { name: 'b4', exact: true }).click();
+    await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
+    await expect(page.getByRole('button', { name: 'Practice →' })).toBeVisible();
+    await assertFullWidthBoardAndButtons('collapsed solved EN');
+    await assertEditorialContract(page, {
+      rootSelector: `#${ANCHORS.learnArena}`,
+      topbarVariant: 'editorial-game',
+      bottomNav: 'hidden',
+      hasBoard: true,
+      hasActionBar: true,
+      checkVerticalOverflow: true,
+      label: '/learn/mg_1_1_1 390x680 slab solved EN',
+    });
+
+    // Verify UK solved CTA ("До практики →") also renders unclipped
+    await switchMenuLanguage(page, 'uk');
+    await expect(page.getByRole('button', { name: 'До практики →' })).toBeVisible();
+    await assertFullWidthBoardAndButtons('collapsed solved UK');
+    await assertZeroOverflow(page, { checkVertical: true });
+    await switchMenuLanguage(page, 'en');
+  });
+
   test('keeps constant orthographic diamond aspect ratio across scroll and opacity=1 without WebKit perspective distortion (#147)', async ({
     page,
   }) => {
