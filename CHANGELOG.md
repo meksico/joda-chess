@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.5.1] - 2026-12-28
+
+### Added
+- Added reproducible `scripts/build_roadmap_topo_tile.py` and gitignored `docs/MLP/roadmap-topo-source.png` (`1125×2000` RGBA) to extract one seamless repeating `562×500` tile, smooth 1px outer wrap edges, linearly interpolate baked internal seams outside the exact compass rose needle tips (`y=162..309`, `x=229..375`), normalize stroke alpha (`2.0×`, floor `<=2`) with flat white RGB, and emit lossless `frontend/src/assets/roadmap-topo-tile.webp` (`41.0 KB`, `RIFF`/`WEBP` and seam-mean verified) (`Closes #196`, `Refs #193`, `REQ-UX-019`).
+
+### Changed
+- Replaced the inline `360×360` SVG `<pattern>` in `<RoadmapTopoBackdrop />` with a plain `aria-hidden` `<div>` masked via CSS `mask-image` / `-webkit-mask-image` (`281px 250px` 2× HiDPI, `repeat`, `top center`, `alpha`) and tinted across all 9 themes with `background-color: var(--roadmap-topo-ink)` (served hashed from `/assets/` with immutable caching) (`Closes #196`, `Refs #193`, `REQ-UX-019`).
+- Updated unit tests (`RoadmapTopoBackdrop.test.tsx`, `RoadmapZigzagMap.test.tsx`) and 9-theme Playwright E2E checks (`frontend/e2e/roadmap-lessons.spec.ts`) to assert zero child SVG nodes, WebP magic bytes/size cap, `200 image/webp` immutable HTTP response, and computed CSS mask/tint parity across all 9 themes.
+- Bumped unified SemVer across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json` to `1.5.1` and synced `SRS.md` (`REQ-UX-019`), `docs/MLP/UI_CONTRACT.md`, and `WBS.md`.
+
+### Removed
+- Removed the inline SVG `<pattern>`, `HorizontalWrappedRidge`, `VerticalWrappedRidge`, and `useId` markup from `frontend/src/components/RoadmapTopoBackdrop.tsx` (`Closes #196`, `Refs #193`).
+
 ## [1.5.0] - 2026-12-28
 
 ### Deployed

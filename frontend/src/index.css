@@ -3507,8 +3507,17 @@ a:focus-visible {
   pointer-events: none;
   user-select: none;
   z-index: 0;
-  color: var(--roadmap-topo-ink);
-  overflow: hidden;
+  background-color: var(--roadmap-topo-ink);
+  -webkit-mask-image: url('./assets/roadmap-topo-tile.webp');
+  mask-image: url('./assets/roadmap-topo-tile.webp');
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 281px 250px;
+  mask-size: 281px 250px;
+  -webkit-mask-position: top center;
+  mask-position: top center;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
 }
 
 @media (forced-colors: active) {

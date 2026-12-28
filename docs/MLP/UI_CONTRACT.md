@@ -109,7 +109,7 @@ Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action b
 
 ---
 
-## 9. Seamless 9-Theme Roadmap Topographic Backdrop (`REQ-UX-019`, `v1.5.0`)
+## 9. Seamless 9-Theme Roadmap Topographic Backdrop (`REQ-UX-019`, `v1.5.1`)
 
-- **Vector Pattern & Layering:** `<RoadmapTopoBackdrop />` (`360×360` `<pattern patternUnits="userSpaceOnUse">`, `useId()` scoped) renders as the first child of `.roadmap-zigzag-plane` (`min-height: 100%`) with `pointer-events: none`, `z-index: 0`, `aria-hidden="true"`, and `@media (forced-colors: active)` hidden.
-- **Theme Token & Flat Stacking:** Tinted solely via `currentColor` bound to `--roadmap-topo-ink` across `:root` and all 9 `[data-board-theme="..."]` blocks (`1.40:1–2.00:1` decorative contrast against `--bg`). `.roadmap-zigzag-viewport` / `#roadmap-drawer` `background: var(--bg)` and flat orthographic stacking (`#147`) stay untouched.
+- **Lossless WebP Alpha Mask & Layering:** `<RoadmapTopoBackdrop />` (plain `<div>`, zero SVG nodes) renders as the first child of `.roadmap-zigzag-plane` (`min-height: 100%`) with `pointer-events: none`, `z-index: 0`, `aria-hidden="true"`, and `@media (forced-colors: active)` hidden. The tile (`frontend/src/assets/roadmap-topo-tile.webp`, `562×500` lossless RGBA WebP, `41.0 KB`, seam-cleaned by `scripts/build_roadmap_topo_tile.py` from gitignored `docs/MLP/roadmap-topo-source.png`) tiles seamlessly at `2×` HiDPI via CSS `mask-image` / `-webkit-mask-image` (`281px 250px`, `repeat`, `top center`, `alpha`).
+- **Theme Token & Flat Stacking:** Tinted solely via `background-color: var(--roadmap-topo-ink)` across `:root` and all 9 `[data-board-theme="..."]` blocks (`1.40:1–2.00:1` decorative contrast against `--bg`). Vite hashes the asset into `/assets/` for immutable caching. `.roadmap-zigzag-viewport` / `#roadmap-drawer` `background: var(--bg)` and flat orthographic stacking (`#147`) stay untouched.

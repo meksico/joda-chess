@@ -250,7 +250,8 @@ describe('RoadmapZigzagMap (#138)', () => {
     const topoRule = topoRuleMatch![1];
     expect(topoRule).toContain('pointer-events: none;');
     expect(topoRule).toContain('z-index: 0;');
-    expect(topoRule).toContain('color: var(--roadmap-topo-ink);');
+    expect(topoRule).toContain('background-color: var(--roadmap-topo-ink);');
+    expect(topoRule).toContain('mask-repeat: repeat;');
 
     expect(css).toMatch(
       /@media\s*\(forced-colors:\s*active\)\s*\{\s*\.roadmap-zigzag-topo\s*\{\s*display:\s*none;\s*\}\s*\}/,

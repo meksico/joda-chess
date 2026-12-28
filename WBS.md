@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) — **`438 SP` cumulative** (`438 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) — **`441 SP` cumulative** (`441 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,36 +10,37 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.4.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 17:24 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-28 18:31 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `100.0%` (`431 / 431 SP` · `81/81` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
-| **Active Speed** | `26.3 min/SP` (`2.28 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.45/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
-| **Total Spend (TCO)** | `635.83M` tok (`36.70M/593.39M/5.74M`) · `~$204.59` · Cache `94.2%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`434 / 434 SP` · `82/82` stories) | **Value Delivery Ratio (`VDR`)** | `78.3%` | `GREEN` |
+| **Active Speed** | `26.2 min/SP` (`2.29 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `10.1%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.47/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
+| **Total Spend (TCO)** | `640.07M` tok (`36.98M/597.33M/5.76M`) · `~$205.03` · Cache `94.2%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `289.66M` | `~$83.55` | `40.8%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `191.35M` | `~$76.64` | `37.5%` | `████░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `94.86M` | `~$23.73` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `59.97M` | `~$20.68` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`635.83M`** | **`~$204.59`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `292.27M` | `~$83.77` | `40.9%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `192.08M` | `~$76.73` | `37.4%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `95.53M` | `~$23.83` | `11.6%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `60.19M` | `~$20.71` | `10.1%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`640.07M`** | **`~$205.03`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** None (`v1.5.0` Complete — `438/438 SP` Done; Story [`#193`](https://github.com/meksico/joda-chess/issues/193) shipped in `1.5.0`, Bug [`#190`](https://github.com/meksico/joda-chess/issues/190) fixed in `1.4.1`, Feature [`#184`](https://github.com/meksico/joda-chess/issues/184) and Stories `#185`–`#186` shipped in `1.4.0`).
+1. **Active Target:** None (`v1.5.1` Complete — `441/441 SP` Done; Story [`#196`](https://github.com/meksico/joda-chess/issues/196) shipped in `1.5.1`, Story [`#193`](https://github.com/meksico/joda-chess/issues/193) shipped in `1.5.0`, Bug [`#190`](https://github.com/meksico/joda-chess/issues/190) fixed in `1.4.1`, Feature [`#184`](https://github.com/meksico/joda-chess/issues/184) and Stories `#185`–`#186` shipped in `1.4.0`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - All planned stories through `v1.5.0` (`#193`), `v1.4.0` (`#185`–`#186`), `v1.3.0` (`#178`–`#179`), `v1.2.0` (`#176`), `v1.1.0` (`#172`–`#173`), and `v1.0.0` (`#152`–`#160`) are complete.
-   - Next step: optionally deploy `v1.5.0` to Cloud Run (explicit human confirmation required) or scope the next feature/milestone in GitHub Issues.
+   - All planned stories through `v1.5.1` (`#196`), `v1.5.0` (`#193`), `v1.4.0` (`#185`–`#186`), `v1.3.0` (`#178`–`#179`), `v1.2.0` (`#176`), `v1.1.0` (`#172`–`#173`), and `v1.0.0` (`#152`–`#160`) are complete.
+   - Next step: optionally deploy `v1.5.1` to Cloud Run (explicit human confirmation required) or scope the next feature/milestone in GitHub Issues.
 3. **Ready Queue:**
-   - *(Empty — all planned stories through `v1.5.0` complete.)*
-4. **Completed Queue (`v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - *(Empty — all planned stories through `v1.5.1` complete.)*
+4. **Completed Queue (`v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#196`](https://github.com/meksico/joda-chess/issues/196) — Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask (`3 SP`, `P1`, `DONE` — shipped `1.5.1`, Refs `#193`)
    - [`#193`](https://github.com/meksico/joda-chess/issues/193) — Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap` (`3 SP`, `P1`, `DONE` — shipped `1.5.0`)
    - [`#190`](https://github.com/meksico/joda-chess/issues/190) — Bug: Roadmap epic tile illustrations reload on every section switch (`2 SP`, `P1`, `DONE` — fixed in `v1.4.1`)
    - [`#186`](https://github.com/meksico/joda-chess/issues/186) — Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9×9 E2E Audit in `HubView` (`5 SP`, `P1`, `DONE` — Parent Feature `#184`, `REQ-UX-018`, shipped `1.4.0`)
@@ -63,7 +64,8 @@
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
-3. **Last Completed (`DONE` — `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+3. **Last Completed (`DONE` — `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#196`](https://github.com/meksico/joda-chess/issues/196) — **Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask** (`3 SP`, `P1`, `v1.5.1` — shipped `1.5.1`, Refs `#193`)
    - [`#193`](https://github.com/meksico/joda-chess/issues/193) — **Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap`** (`3 SP`, `P1`, `v1.5.0` — shipped `1.5.0`)
    - [`#190`](https://github.com/meksico/joda-chess/issues/190) — **[BUG] Roadmap epic tile illustrations reload on every section switch** (`2 SP`, `P1`, `v1.4.1` — fixed in `v1.4.1`)
    - [`#186`](https://github.com/meksico/joda-chess/issues/186) — **Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9×9 E2E Audit in `HubView`** (`5 SP`, `P1`, Feature `#184` DONE, `v1.4.0` — shipped `1.4.0`)
@@ -124,6 +126,7 @@
 | `v1.3.0` | Self-Hosted Flaticon UIcons `4.0.0` Thin Straight (`REQ-UX-017`) | Offline UIcons `4.0.0` (`fi-ts-*`), `<UiIcon />`, full emoji & 32-badge migration, `44px` attribution, anti-emoji gate & 9×9 audit | 8 | 8 |
 | `v1.4.0` | Illustrated 9-Theme Curriculum Epic Tiles (`REQ-UX-018`) | 54 transparent `472×422` WebP crests, split chevron ribbon `<EpicShieldCard />`, `useBoardTheme()`, WCAG AAA tokens & 9×9 Hub E2E audit | 7 | 7 |
 | `v1.5.0` | Seamless 9-Theme Vector Topographic Map Backdrop (`REQ-UX-019`) | Lightweight `360×360` SVG `<pattern>` on `RoadmapZigzagMap`, wrapped contours, intact compass rose, `--roadmap-topo-ink` tokens & 9-theme E2E audit | 3 | 3 |
+| `v1.5.1` | Seamless 9-Theme WebP Alpha-Mask Topographic Backdrop (`REQ-UX-019`) | Seam-cleaned lossless `562×500` WebP mask (`41.0 KB`), CSS `mask-image` `2×` HiDPI repeat, 9-theme `--roadmap-topo-ink` tinting & E2E verification | 3 | 3 |
 
 ---
 
@@ -266,6 +269,7 @@
 | [`#185`](https://github.com/meksico/joda-chess/issues/185) | Slice 54 Transparent 9-Theme Epic Crest WebP Assets (472x422), Design Reference & Cold-Start Handoff Package *(Parent: #184)* | Story | P1 - High | 2 | DONE | — | v1.4.0 |
 | [`#186`](https://github.com/meksico/joda-chess/issues/186) | Implement Illustrated 9-Theme `<EpicShieldCard />` with Split Chevron Ribbon, Reactive Theme Hook & 9x9 E2E Audit in `HubView` *(Parent: #184)* | Story | P1 - High | 5 | DONE | — | v1.4.0 |
 | [`#193`](https://github.com/meksico/joda-chess/issues/193) | Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap` | Story | P1 - High | 3 | DONE | — | v1.5.0 |
+| [`#196`](https://github.com/meksico/joda-chess/issues/196) | Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask *(Refs: #193)* | Story | P1 - High | 3 | DONE | — | v1.5.1 |
 
 ---
 
