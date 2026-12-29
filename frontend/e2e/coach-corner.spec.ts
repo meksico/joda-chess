@@ -216,7 +216,7 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
       'true',
     );
     await expect(hintCard).toContainText(/Simpler:/i);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Feedback saved/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Open tray and pick "Show arrows"
     const arrowsResPromise = page.waitForResponse(

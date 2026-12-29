@@ -25,11 +25,10 @@ test.describe('Stockfish 19 WASM Web Worker & Tactical Analyzer E2E', () => {
     await expect(adPill).toContainText(/e2:\s*0A vs 4D/i);
 
     await page.getByRole('button', { name: /^hint$/i }).click();
-    const toast = page.locator(`#${ANCHORS.toastBanner}`);
-    await expect(toast).toBeVisible({ timeout: 15000 });
-    await expect(toast).toContainText(/Hint:/i);
-
-    await page.getByRole('button', { name: /dismiss notification/i }).click();
+    await expect(page.locator(`#${ANCHORS.playArenaArrows} line`)).not.toHaveCount(0, {
+      timeout: 15000,
+    });
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     await page.getByTestId('play-mode-switcher-btn').click();
     await page.getByLabel(/select game mode/i).selectOption('rapid:15+10');

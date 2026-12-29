@@ -455,26 +455,10 @@ export function ImbalanceTaggerArena({
           onBadgesUnlockedRef.current(res.newlyUnlockedBadges);
         } else {
           onRefreshGamificationRef.current?.();
-          if (mod.moduleId === 'im_4_4_6' && res.passedGate) {
-            onNotifyRef.current(
-              tRef.current.toasts.imbalanceBossCleared(res.score100, res.stars),
-              'success',
-            );
-          } else {
-            onNotifyRef.current(
-              tRef.current.curriculum.imbalanceSessionSavedToast(
-                res.score100,
-                res.stars,
-                res.passedGate,
-              ),
-              res.passedGate ? 'success' : 'warning',
-            );
-          }
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          onNotifyRef.current(tRef.current.toasts.puzzleSessionLockedPreview, 'warning');
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.puzzleSessionError, 'error');
@@ -598,7 +582,6 @@ export function ImbalanceTaggerArena({
           }),
         );
         setCompleted(true);
-        onNotifyRef.current(tRef.current.toasts.puzzleModuleTimedOut, 'warning');
         return;
       }
 
@@ -633,7 +616,6 @@ export function ImbalanceTaggerArena({
             };
           });
           playSound('blunder');
-          onNotifyRef.current(tRef.current.toasts.imbalanceItemTimedOut, 'warning');
         } else if (isPuzzleStep) {
           setSlot((prev) => {
             if (!prev.puzzleSession) {
@@ -652,7 +634,6 @@ export function ImbalanceTaggerArena({
             return { ...prev, puzzleSession: updatedSession };
           });
           playSound('blunder');
-          onNotifyRef.current(tRef.current.toasts.puzzleItemTimedOut, 'warning');
         }
       }
     }, 500);
@@ -1009,7 +990,6 @@ export function ImbalanceTaggerArena({
     setSlot((prev) =>
       prev.tagger ? { ...prev, tagger: { ...prev.tagger, hintRevealed: true } } : prev,
     );
-    onNotify(t.toasts.imbalanceHintRevealed, 'info');
   };
 
   const handleToggleTaggerVault = () => {
@@ -1027,7 +1007,6 @@ export function ImbalanceTaggerArena({
           : rec,
       ),
     );
-    onNotify(t.toasts.puzzleVaultFlagged(nextFlagged), 'info');
   };
 
   const handleCommitTaggerPlan = () => {
@@ -1074,13 +1053,8 @@ export function ImbalanceTaggerArena({
 
     if (evalRes.solved) {
       playSound('win');
-      onNotify(t.toasts.imbalanceCommittedSolved(evalRes.pointsEarned), 'success');
     } else {
       playSound('blunder');
-      onNotify(
-        t.toasts.imbalanceCommittedMissed(evalRes.pointsEarned, evalRes.tacticalBlunder),
-        'warning',
-      );
     }
   };
 
@@ -1116,14 +1090,6 @@ export function ImbalanceTaggerArena({
             : prev,
         );
         playSound('move');
-        if (matchedOpt) {
-          onNotify(
-            t.toasts.imbalanceBoardMoveMatched(preview.san, matchedOpt.optionId.toUpperCase()),
-            'info',
-          );
-        } else {
-          onNotify(t.toasts.imbalanceBoardMoveSelected(preview.san), 'info');
-        }
         return;
       }
 
@@ -1160,9 +1126,6 @@ export function ImbalanceTaggerArena({
         setSlot((prev) => ({ ...prev, sandboxState: nextState }));
         if (nextState.lastMoveBlunder) {
           playSound('blunder');
-          if (nextState.lastMove) {
-            onNotify(t.toasts.sandboxHangDetected(nextState.lastMove.san), 'warning');
-          }
         } else if (targetHadEnemy) {
           playSound('capture');
         } else {
@@ -1201,7 +1164,6 @@ export function ImbalanceTaggerArena({
         if (outcome.kind === 'solved') {
           setStepBanner(null);
           playSound('win');
-          onNotify(t.toasts.puzzleSolved(outcome.playerMoveSan ?? ''), 'success');
           if (updatedItem) {
             const attempt = enrichNonTaggerAttempt(buildPuzzleAttemptPayload(updatedItem));
             setRecords((prev) =>
@@ -1216,21 +1178,12 @@ export function ImbalanceTaggerArena({
             replySan: outcome.opponentReplySan ?? '',
           });
           playSound(outcome.isCapture ? 'capture' : 'move');
-          onNotify(
-            t.toasts.puzzleCorrectStep(
-              outcome.playerMoveSan ?? '',
-              outcome.opponentReplySan ?? '',
-            ),
-            'info',
-          );
         } else if (outcome.kind === 'wrong_retry') {
           setStepBanner(null);
           playSound('blunder');
-          onNotify(t.toasts.puzzleWrongRetry(outcome.playerMoveSan ?? ''), 'warning');
         } else if (outcome.kind === 'wrong_failed') {
           setStepBanner(null);
           playSound('blunder');
-          onNotify(t.toasts.puzzleDiagnosticMissed(outcome.playerMoveSan ?? ''), 'warning');
           if (updatedItem) {
             const attempt = enrichNonTaggerAttempt(buildPuzzleAttemptPayload(updatedItem));
             setRecords((prev) =>
@@ -1269,7 +1222,6 @@ export function ImbalanceTaggerArena({
       return;
     }
     setSlot((prev) => ({ ...prev, puzzleSession: res.state }));
-    onNotify(t.toasts.puzzleHintRevealed, 'info');
   };
 
   const handlePuzzleSkip = () => {
@@ -1308,12 +1260,10 @@ export function ImbalanceTaggerArena({
           : rec,
       ),
     );
-    onNotify(t.toasts.puzzleVaultFlagged(nextFlagged), 'info');
   };
 
   const handleSandboxRewind = () => {
     if (!allowSandboxRewind || !isSandboxStep || undoStack.length === 0 || botThinking) {
-      onNotify(t.toasts.rewindUnavailable, 'info');
       return;
     }
     const previous = undoStack[undoStack.length - 1];
@@ -1322,7 +1272,6 @@ export function ImbalanceTaggerArena({
     setSlot((prev) => ({ ...prev, sandboxState: previous }));
     setSelectedSquare(null);
     setSandboxHintArrows([]);
-    onNotify(t.toasts.rewindSuccess(previous.lastMove?.san ?? null), 'info');
   };
 
   const handleSandboxHint = async () => {
@@ -1371,7 +1320,6 @@ export function ImbalanceTaggerArena({
       }
     }
     if (!hintMove) {
-      onNotify(t.toasts.engineNoMoves, 'info');
       return;
     }
     setSandboxHintArrows([{ from: hintMove.from, to: hintMove.to, color: 'green' }]);
@@ -1386,7 +1334,6 @@ export function ImbalanceTaggerArena({
           }
         : prev,
     );
-    onNotify(t.toasts.engineHint(hintMove.san, hintMove.uci), 'info');
   };
 
   const handleNextOrFinish = () => {
@@ -1441,7 +1388,6 @@ export function ImbalanceTaggerArena({
     setSessionResult(null);
     setLockedPreview(false);
     setSubmitError(false);
-    onNotify(t.toasts.puzzleRestarted, 'info');
   };
 
   const c = t.curriculum;

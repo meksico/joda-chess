@@ -231,7 +231,6 @@ export function MiniGameArena({
       setElapsedSec(nextElapsed);
       if (timeLimitSec !== null && nextElapsed >= timeLimitSec) {
         setSandboxState((prev) => applyTimeoutLoss(prev));
-        onNotifyRef.current(tRef.current.toasts.sandboxTimeExpired, 'warning');
       }
     }, 500);
     return () => {
@@ -277,15 +276,10 @@ export function MiniGameArena({
           onBadgesUnlockedRef.current(res.newlyUnlockedBadges);
         } else {
           onRefreshGamificationRef.current?.();
-          onNotifyRef.current(
-            tRef.current.toasts.sandboxSessionSaved(res.score100, res.stars),
-            res.passedGate || finishedState.outcome.status === 'won' ? 'success' : 'warning',
-          );
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          onNotifyRef.current(tRef.current.toasts.sandboxSessionLockedPreview, 'warning');
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.sandboxSessionError, 'error');
@@ -460,11 +454,9 @@ export function MiniGameArena({
       setSessionResult(null);
       setLockedPreview(false);
       setSubmitError(false);
-      if (!silent) {
-        onNotify(t.toasts.sandboxRestarted, 'info');
-      }
+      void silent;
     },
-    [exercise, mod.moduleId, onNotify, randomizationSeed, runCounter, t.toasts.sandboxRestarted],
+    [exercise, mod.moduleId, randomizationSeed, runCounter],
   );
 
   const handleTapSquare = (square: SquareCoord) => {
@@ -492,20 +484,6 @@ export function MiniGameArena({
         } else {
           playSound('move');
         }
-
-        if (nextState.lastMoveBlunder && nextState.lastMove) {
-          onNotify(t.toasts.sandboxHangDetected(nextState.lastMove.san), 'warning');
-        } else if (
-          nextState.config.engineType === 'rook_gem_maze' &&
-          nextState.remainingGems.length < prevGemsLeft &&
-          nextState.outcome.status === 'playing'
-        ) {
-          const totalGems = nextState.collectedGems.length + nextState.remainingGems.length;
-          onNotify(
-            t.toasts.sandboxGemCollected(nextState.collectedGems.length, totalGems),
-            'info',
-          );
-        }
         return;
       }
     }
@@ -520,7 +498,6 @@ export function MiniGameArena({
 
   const handleRewind = () => {
     if (undoStack.length === 0 || !isPlaying) {
-      onNotify(t.toasts.rewindUnavailable, 'info');
       return;
     }
     botTurnSeqRef.current += 1;
@@ -530,7 +507,6 @@ export function MiniGameArena({
     setSandboxState(previous);
     setSelectedSquare(null);
     setHintArrows([]);
-    onNotify(t.toasts.rewindSuccess(sandboxState.lastMove?.san ?? null), 'info');
   };
 
   const handleHint = async () => {
@@ -576,13 +552,11 @@ export function MiniGameArena({
     }
 
     if (!hintMove) {
-      onNotify(t.toasts.engineNoMoves, 'info');
       return;
     }
 
     setHintArrows([{ from: hintMove.from, to: hintMove.to, color: 'green' }]);
     setSandboxState((prev) => ({ ...prev, hintsUsed: prev.hintsUsed + 1 }));
-    onNotify(t.toasts.engineHint(hintMove.san, hintMove.uci), 'info');
   };
 
   const isPortrait = usePortraitLayout();

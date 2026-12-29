@@ -26,6 +26,10 @@ export function useToast(): {
 
   const showToast = useCallback(
     (message: string, tone: ToastTone = 'info') => {
+      // REQ-UX-021: Display error toasts only; non-error calls must not clear active errors.
+      if (tone !== 'error') {
+        return;
+      }
       clearExistingTimer();
       const id = nextIdRef.current++;
       setToast({ id, message, tone });

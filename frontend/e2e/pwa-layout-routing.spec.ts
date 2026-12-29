@@ -284,6 +284,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await page.goto('/scorecard/nonexistent-game');
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveClass(/editorial-toast--error/);
   });
 
   test('dismisses Streak and Account Menu popovers on Escape and click-outside, and dismisses toast', async ({
@@ -321,7 +322,12 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     await switchMenuLanguage(page, 'uk');
     const toast = page.locator(`#${ANCHORS.toastBanner}`);
+    await expect(toast).toHaveCount(0);
+
+    await page.goto('/scorecard/nonexistent-game');
+    await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
     await expect(toast).toBeVisible();
+    await expect(toast).toHaveClass(/editorial-toast--error/);
     await page.getByRole('button', { name: /закрити сповіщення/i }).click();
     await expect(toast).toHaveCount(0);
   });

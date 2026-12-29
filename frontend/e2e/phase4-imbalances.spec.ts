@@ -214,7 +214,7 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
 
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
     await expect(page.getByText(/Phase 4 Synthesis Boss Mastered!/i)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/IM-4\.4\.6 Phase 4 Boss mastered/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Verify Mistake Vault navigation via global ☰ menu & Back/Forward history parity
     await navigateViaMenu(page, /mistake vault/i);
@@ -340,7 +340,7 @@ test.describe('Phase 4 Imbalances: ImbalanceTaggerArena, Zero-Hint Gates & IM-4.
 
     await expect(modal).toHaveCount(0);
     await expect(clock).toHaveAttribute('data-running', 'true');
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Move-12 check-in logged/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // 5. Resign & open Scorecard -> pre-populates SelfReviewPanel & persists move12Imbalances
     await page.getByRole('button', { name: /resign current rapid game/i }).click();

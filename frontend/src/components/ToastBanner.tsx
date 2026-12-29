@@ -16,7 +16,7 @@ const TONE_CLASSES: Record<ToastMessage['tone'], string> = {
 };
 
 export function ToastBanner({ toast, t, onDismiss }: ToastBannerProps) {
-  if (!toast) {
+  if (!toast || toast.tone !== 'error') {
     return null;
   }
 

@@ -58,7 +58,7 @@ test.describe('Phase 2 Guided & Unlabeled Mix Diagnostic Puzzle Runner & Mistake
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toContainText(/Score 98\/100/);
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toContainText(/GATE PASSED/);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
   });
 
   test('enforces ST-2.4.6 Unlabeled Mix Diagnostic rules (hidden tags, zero hints, 15:00 clock, bilingual UK) & Mistake Vault deep link', async ({

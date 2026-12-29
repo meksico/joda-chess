@@ -97,7 +97,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
     expect(pulseRes.status()).toBe(201);
 
     await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/pulse saved/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Confirm pulse is persisted in backend admin feedback API
     const adminRes = await request.get('/api/admin/feedback?filter=pulse', {
@@ -294,7 +294,7 @@ test.describe('Post-Game 5D Scorecard, Highlight Move & 5s Feedback Pulse E2E', 
       'false',
     );
     await expect(page.getByTestId('self-review-engine-gate')).toContainText('12. Nd5 (+3)');
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Cold reload /scorecard/<gameId>?tab=review and verify saved review persists
     await page.reload();

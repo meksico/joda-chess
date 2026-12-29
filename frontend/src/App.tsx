@@ -14,7 +14,7 @@ import { ScorecardViewShell } from './components/ScorecardViewShell';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { SignInView } from './components/SignInView';
 import { ToastBanner } from './components/ToastBanner';
-import { DEFAULT_USER_SETTINGS, getBadgeLocalizedTitle } from './domain/gamification';
+import { DEFAULT_USER_SETTINGS } from './domain/gamification';
 import type { Move12CheckInCapture } from './domain/move12CheckIn';
 import { useAppRouter } from './hooks/useAppRouter';
 import { clearHubControllerCache } from './hooks/useHubController';
@@ -130,14 +130,12 @@ export function App({
     DEFAULT_PLAY_ROUTE as Extract<AppRoute, { name: 'play' }>,
   );
   const scorecardReturnRouteRef = useRef<AppRoute | null>(null);
-  const gamificationSummaryRef = useRef<GamificationSummaryResponse | null>(gamificationSummary);
-  gamificationSummaryRef.current = gamificationSummary;
   const { toast, showToast, dismissToast } = useToast();
   const t = COPY[lang];
 
   const handleRouteNotice = useCallback(
     (notice: RouteNoticeKey) => {
-      showToast(COPY[langRef.current].toasts.routeNotices[notice], 'warning');
+      showToast(COPY[langRef.current].toasts.routeNotices[notice], 'error');
     },
     [showToast],
   );
@@ -175,17 +173,9 @@ export function App({
       if (badges.length === 0) {
         return;
       }
-      const activeLang = langRef.current;
-      const activeCopy = COPY[activeLang];
-      const firstTitle = getBadgeLocalizedTitle(badges[0], activeLang);
-      const message =
-        badges.length === 1
-          ? activeCopy.toasts.badgeUnlockedSingle(firstTitle)
-          : activeCopy.toasts.badgeUnlockedMultiple(firstTitle, badges.length - 1);
-      showToast(message, 'success');
       void refreshGamificationSummary();
     },
-    [refreshGamificationSummary, showToast],
+    [refreshGamificationSummary],
   );
 
   const handleOpenSettings = useCallback(
@@ -211,30 +201,10 @@ export function App({
     async (patch: Required<UserSettingsPatch>) => {
       setSettingsSaving(true);
       setSettingsSaveError(null);
-      const prevUnlockedIds = new Set(
-        (gamificationSummaryRef.current?.achievements ?? [])
-          .filter((item) => item.unlocked)
-          .map((item) => item.badgeId),
-      );
       try {
         const updatedUser = await api.patchMe({ settings: patch });
         setUser(updatedUser);
-        const refreshed = await refreshGamificationSummary();
-        const newlyUnlocked = (refreshed?.achievements ?? []).filter(
-          (item) => item.unlocked && !prevUnlockedIds.has(item.badgeId),
-        );
-        const activeLang = langRef.current;
-        const activeCopy = COPY[activeLang];
-        if (newlyUnlocked.length > 0) {
-          const firstTitle = getBadgeLocalizedTitle(newlyUnlocked[0], activeLang);
-          const msg =
-            newlyUnlocked.length === 1
-              ? activeCopy.toasts.badgeUnlockedSingle(firstTitle)
-              : activeCopy.toasts.badgeUnlockedMultiple(firstTitle, newlyUnlocked.length - 1);
-          showToast(msg, 'success');
-        } else {
-          showToast(activeCopy.toasts.settingsSaved, 'success');
-        }
+        await refreshGamificationSummary();
         if (isSettingsOpen) {
           navigate(stripSettingsParam(route), { replace: true });
         }
@@ -384,7 +354,6 @@ export function App({
     (nextLang: Lang) => {
       userToggledLangRef.current = true;
       setLang(nextLang);
-      showToast(COPY[nextLang].toasts.langSwitched, 'info');
       if (!requiresFirebaseGate && route.name !== 'signin') {
         void Promise.resolve(api.patchMe({ preferredLang: nextLang }))
           .then((updated) => {
@@ -397,7 +366,7 @@ export function App({
           });
       }
     },
-    [api, requiresFirebaseGate, route.name, showToast],
+    [api, requiresFirebaseGate, route.name],
   );
 
   const handleToggleLang = useCallback(() => {
@@ -409,8 +378,6 @@ export function App({
     (nextPersona: Persona) => {
       userToggledPersonaRef.current = true;
       setPersona(nextPersona);
-      const activeCopy = COPY[langRef.current];
-      showToast(activeCopy.toasts.personaSwitched(activeCopy.coachNames[nextPersona]), 'info');
       if (!requiresFirebaseGate && route.name !== 'signin') {
         void Promise.resolve(api.patchMe({ preferredPersona: nextPersona }))
           .then((updated) => {
@@ -423,25 +390,16 @@ export function App({
           });
       }
     },
-    [api, requiresFirebaseGate, route.name, showToast],
+    [api, requiresFirebaseGate, route.name],
   );
 
   const handleTogglePersona = useCallback(() => {
     handleSelectPersona(persona === 'academy' ? 'hustler' : 'academy');
   }, [handleSelectPersona, persona]);
 
-  const handleToggleVisualAid = useCallback(
-    (key: keyof VisualAidsState) => {
-      setVisualAids((prev) => {
-        const nextValue = !prev[key];
-        const persisted = saveVisualAidsPreference({ [key]: nextValue });
-        const activeCopy = COPY[langRef.current];
-        showToast(activeCopy.toasts.aidToggled(activeCopy.aidLabels[key], nextValue), 'info');
-        return persisted;
-      });
-    },
-    [showToast],
-  );
+  const handleToggleVisualAid = useCallback((key: keyof VisualAidsState) => {
+    setVisualAids((prev) => saveVisualAidsPreference({ [key]: !prev[key] }));
+  }, []);
 
   const handleSignIn = async () => {
     setAuthError(null);
@@ -457,17 +415,12 @@ export function App({
         setPersona(loadedUser.preferredPersona);
       }
       void refreshGamificationSummary();
-      const toastMsg =
-        auth.provider === 'firebase'
-          ? t.toasts.signedInGoogle(loadedUser.email)
-          : t.toasts.signedIn;
-      showToast(toastMsg, 'success');
       const target = pendingRouteRef.current ?? DEFAULT_HUB_ROUTE;
       pendingRouteRef.current = null;
       navigate(target);
     } catch (err: unknown) {
       if (err instanceof AuthCancelledError) {
-        showToast(t.signinCancelled, 'info');
+        // User intentionally cancelled sign-in; no error toast.
       } else if (err instanceof AuthForbiddenError) {
         setAuthError(t.signinNotAllowed);
         await auth.signOut();
@@ -494,22 +447,20 @@ export function App({
     setUser(DEFAULT_USER);
     setGamificationSummary(null);
     clearHubControllerCache(api);
-    showToast(t.toasts.signedOut, 'info');
     navigate({ name: 'signin' });
   };
 
   const handleMissingGame = useCallback(() => {
-    showToast(COPY[langRef.current].toasts.routeNotices.missingGame, 'warning');
+    showToast(COPY[langRef.current].toasts.routeNotices.missingGame, 'error');
     navigate(lastPlayRouteRef.current, { replace: true });
   }, [navigate, showToast]);
 
   const handleMissingModule = useCallback(() => {
-    showToast(COPY[langRef.current].toasts.routeNotices.missingModule, 'warning');
+    showToast(COPY[langRef.current].toasts.routeNotices.missingModule, 'error');
     navigate(DEFAULT_ROADMAP_ROUTE, { replace: true });
   }, [navigate, showToast]);
 
   const handlePulseSaved = () => {
-    showToast(t.toasts.pulseSubmitted, 'success');
     navigate(lastPlayRouteRef.current);
   };
 
@@ -522,7 +473,7 @@ export function App({
       gameId: string,
       scores5d: Scores5D,
       debriefNotes: readonly DebriefNote[],
-      customToast?: { message: string; tone?: ToastTone },
+      _customToast?: { message: string; tone?: ToastTone },
       initialTab?: ScorecardTab,
       move12Capture?: Move12CheckInCapture | null,
     ) => {
@@ -535,17 +486,13 @@ export function App({
       if (move12Capture) {
         setMove12CaptureByGameId((prev) => ({ ...prev, [gameId]: move12Capture }));
       }
-      showToast(
-        customToast?.message ?? COPY[langRef.current].toasts.gameSaved,
-        customToast?.tone ?? 'success',
-      );
       navigate(
         initialTab
           ? { name: 'scorecard', gameId, tab: initialTab }
           : { name: 'scorecard', gameId },
       );
     },
-    [navigate, showToast],
+    [navigate],
   );
 
   const effectiveSettings: UserSettings = user.settings ??

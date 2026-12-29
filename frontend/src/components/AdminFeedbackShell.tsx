@@ -294,21 +294,20 @@ export function AdminFeedbackShell({
 
   const handleRefresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1);
-    onNotify?.(t.toasts.adminRefreshed, 'info');
-  }, [onNotify, t.toasts.adminRefreshed]);
+  }, []);
 
   const handleCopyText = useCallback(
     async (value: string, successMessage: string) => {
+      void successMessage;
       try {
         if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(value);
-          onNotify?.(successMessage, 'success');
           return;
         }
       } catch {
         // Fallback notice below
       }
-      onNotify?.(t.toasts.copyFailed, 'warning');
+      onNotify?.(t.toasts.copyFailed, 'error');
     },
     [onNotify, t.toasts.copyFailed],
   );

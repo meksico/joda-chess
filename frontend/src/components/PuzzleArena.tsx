@@ -225,7 +225,6 @@ export function PuzzleArena({
         setSelectedSquare(null);
         setStepBanner(null);
         setSessionState((prev) => applyModuleTimeout(prev, nextItemMs, nextModuleSec));
-        onNotifyRef.current(tRef.current.toasts.puzzleModuleTimedOut, 'warning');
         return;
       }
 
@@ -234,7 +233,6 @@ export function PuzzleArena({
         setStepBanner(null);
         setSessionState((prev) => applyPuzzleItemTimeout(prev, nextItemMs));
         playSound('blunder');
-        onNotifyRef.current(tRef.current.toasts.puzzleItemTimedOut, 'warning');
       }
     }, 500);
 
@@ -281,15 +279,10 @@ export function PuzzleArena({
           onBadgesUnlockedRef.current(res.newlyUnlockedBadges);
         } else {
           onRefreshGamificationRef.current?.();
-          onNotifyRef.current(
-            tRef.current.toasts.puzzleSessionSaved(res.score100, res.stars, res.passedGate),
-            res.passedGate ? 'success' : 'warning',
-          );
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          onNotifyRef.current(tRef.current.toasts.puzzleSessionLockedPreview, 'warning');
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.puzzleSessionError, 'error');
@@ -374,21 +367,17 @@ export function PuzzleArena({
       if (outcome.kind === 'solved') {
         setStepBanner(null);
         playSound('win');
-        onNotify(t.toasts.puzzleSolved(outcome.playerMoveSan ?? ''), 'success');
       } else if (outcome.kind === 'correct_step') {
         playSound(outcome.isCapture ? 'capture' : 'move');
         const pSan = outcome.playerMoveSan ?? '';
         const rSan = outcome.opponentReplySan ?? '';
         setStepBanner({ playerSan: pSan, replySan: rSan });
-        onNotify(t.toasts.puzzleCorrectStep(pSan, rSan), 'info');
       } else if (outcome.kind === 'wrong_failed') {
         setStepBanner(null);
         playSound('blunder');
-        onNotify(t.toasts.puzzleDiagnosticMissed(outcome.playerMoveSan ?? ''), 'warning');
       } else if (outcome.kind === 'wrong_retry') {
         setStepBanner(null);
         playSound('blunder');
-        onNotify(t.toasts.puzzleWrongRetry(outcome.playerMoveSan ?? ''), 'warning');
       }
       return;
     }
@@ -413,7 +402,6 @@ export function PuzzleArena({
       return;
     }
     setSessionState(res.state);
-    onNotify(t.toasts.puzzleHintRevealed, 'info');
   };
 
   const handleSkip = () => {
@@ -428,9 +416,7 @@ export function PuzzleArena({
     if (!activeItem) {
       return;
     }
-    const nextFlagged = !activeItem.flaggedForVault;
     setSessionState((prev) => toggleVaultFlag(prev));
-    onNotify(t.toasts.puzzleVaultFlagged(nextFlagged), 'info');
   };
 
   const handleNextOrFinish = () => {
@@ -462,7 +448,6 @@ export function PuzzleArena({
     setSessionResult(null);
     setLockedPreview(false);
     setSubmitError(false);
-    onNotify(t.toasts.puzzleRestarted, 'info');
   };
 
   const c = t.curriculum;

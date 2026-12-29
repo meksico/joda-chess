@@ -203,22 +203,49 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('renders ToastBanner with sharp 0px editorial styling and accessible dismiss (#158)', async () => {
+  it('renders ToastBanner strictly for error tone with sharp 0px editorial styling and accessible dismiss (#158, REQ-UX-021)', async () => {
     const user = userEvent.setup();
     const onDismiss = vi.fn();
 
-    render(
+    const { rerender } = render(
       <ToastBanner
         t={COPY.en}
         toast={{ id: 1, message: 'Settings saved.', tone: 'success' }}
         onDismiss={onDismiss}
       />,
     );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    rerender(
+      <ToastBanner
+        t={COPY.en}
+        toast={{ id: 2, message: 'Info message.', tone: 'info' }}
+        onDismiss={onDismiss}
+      />,
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    rerender(
+      <ToastBanner
+        t={COPY.en}
+        toast={{ id: 3, message: 'Warning message.', tone: 'warning' }}
+        onDismiss={onDismiss}
+      />,
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    rerender(
+      <ToastBanner
+        t={COPY.en}
+        toast={{ id: 4, message: 'Could not save settings.', tone: 'error' }}
+        onDismiss={onDismiss}
+      />,
+    );
 
     const toast = screen.getByRole('status');
     expect(toast).toHaveAttribute('id', ANCHORS.toastBanner);
-    expect(toast).toHaveClass('arena-toast', 'editorial-toast', 'editorial-toast--success');
-    expect(toast).toHaveTextContent('Settings saved.');
+    expect(toast).toHaveClass('arena-toast', 'editorial-toast', 'editorial-toast--error');
+    expect(toast).toHaveTextContent('Could not save settings.');
     expect(toast.innerHTML).not.toMatch(/\brounded(?:-[a-z0-9[\]]+)?\b/);
 
     await user.click(screen.getByRole('button', { name: COPY.en.dismissNotification }));
@@ -337,7 +364,7 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     expect(screen.queryByText('Zero-Hang Graduate')).not.toBeInTheDocument();
   });
 
-  it('emits role="status" unlock toast when saving SettingsModal unlocks ACH-ST-08 via PATCH /api/me', async () => {
+  it('silences unlock toast when saving SettingsModal unlocks ACH-ST-08 via PATCH /api/me (REQ-UX-021)', async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, '', '/profile/badges');
 
@@ -405,8 +432,19 @@ describe('StreakHudPill, FatigueBanner, SettingsModal & BadgeCabinetView (#46)',
     await waitFor(() => {
       expect(api.patchMe).toHaveBeenCalledTimes(1);
     });
-    const toast = await screen.findByRole('status');
-    expect(toast).toHaveTextContent(/Badge unlocked: Healthy Rest & Recovery/i);
+    // REQ-UX-021: Save/unlock confirmation toasts are silenced.
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    // Verify real save failures still surface an error toast.
+    vi.mocked(api.patchMe).mockRejectedValueOnce(new Error('Network down'));
+    await user.click(screen.getByRole('button', { name: /Account Menu/i }));
+    await user.click(screen.getByRole('button', { name: /Settings/i }));
+    await user.click(screen.getByRole('tab', { name: COPY.en.gamification.settingsTabSchedule }));
+    await user.click(screen.getByRole('button', { name: /Save Schedule/i }));
+
+    const errorToast = await screen.findByRole('status');
+    expect(errorToast).toHaveClass('editorial-toast--error');
+    expect(errorToast).toHaveTextContent(COPY.en.toasts.settingsSaveError);
   });
 
   it('canonicalizes legacy browser/initial Europe/Kiev timezone in SettingsModal (#86)', async () => {

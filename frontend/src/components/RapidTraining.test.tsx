@@ -218,7 +218,7 @@ describe('Live Rapid Training Mode (#52)', () => {
       );
     });
     expect(document.getElementById(ANCHORS.playArenaClock)).toHaveTextContent('10:00');
-    expect(screen.getByRole('status')).toHaveTextContent(/10\+5/);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('commits Rapid moves with Fischer increment, handles early resign, persists full telemetry to POST /api/games, and supports UK parity', async () => {
@@ -250,7 +250,8 @@ describe('Live Rapid Training Mode (#52)', () => {
     const resignBtn = screen.getByRole('button', { name: /здатися в поточній партії рапіду/i });
     await user.click(resignBtn);
 
-    expect(screen.getByRole('status')).toHaveTextContent(/рання здача/i);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(resignBtn).toBeDisabled();
 
     // Click Finish to save Rapid telemetry to POST /api/games
     await user.click(screen.getByRole('button', { name: /фініш/i }));

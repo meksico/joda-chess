@@ -334,13 +334,6 @@ export function LessonExamArena({
           ...prev,
           lastSavedAt: res.session?.updatedAt ?? new Date().toISOString(),
         }));
-        if (options.showToast) {
-          const answered = targetState.items.filter((i) => i.submittedUciMoves.length > 0).length;
-          onNotifyRef.current(
-            tRef.current.toasts.examCheckpointSaved(answered, targetState.items.length),
-            'success',
-          );
-        }
       } catch (err: unknown) {
         if (err instanceof ExamCooldownActiveError) {
           const remSec =
@@ -355,16 +348,10 @@ export function LessonExamArena({
                 ? err.details.resetBlockModuleIds
                 : examConfig.resetBlockModuleIds,
           });
-          onNotifyRef.current(
-            tRef.current.toasts.examCooldownBlocked(
-              formatCooldownCountdown(Math.max(60, remSec), langRef.current),
-            ),
-            'warning',
-          );
         } else if (err instanceof CurriculumGateLockedError) {
           // Silent local preview checkpoint when module is locked
         } else if (options.showToast) {
-          onNotifyRef.current(tRef.current.toasts.examCheckpointError, 'warning');
+          onNotifyRef.current(tRef.current.toasts.examCheckpointError, 'error');
         }
       } finally {
         setCheckpointSaving(false);
@@ -409,11 +396,6 @@ export function LessonExamArena({
         setSessionResult(res);
         onProgressUpdatedRef.current(res.progress);
 
-        const earnedPts =
-          res.examPointsEarned ??
-          computeLocalExamSummary(finalizedState, mod, annotatedRapidGamesCount).pointsEarned;
-        const maxPts = res.examPointsMax ?? 24;
-
         if (res.progress.status === 'cooldown' && res.cooldownUntil) {
           const remSec = computeCooldownRemainingSecFromIso(res.cooldownUntil);
           setCooldownState({
@@ -437,43 +419,10 @@ export function LessonExamArena({
           onRefreshGamificationRef.current?.();
           if (res.passedGate) {
             playSound('win');
-            onNotifyRef.current(
-              tRef.current.toasts.examPassed(earnedPts, maxPts, res.stars),
-              'success',
-            );
           } else if (res.resetModuleIds && res.resetModuleIds.length > 0) {
             playSound('blunder');
-            onNotifyRef.current(
-              tRef.current.toasts.examBlockResetApplied(
-                earnedPts,
-                maxPts,
-                res.resetModuleIds.length,
-              ),
-              'warning',
-            );
           } else if (res.cooldownUntil) {
             playSound('blunder');
-            onNotifyRef.current(
-              tRef.current.toasts.examCooldownApplied(
-                earnedPts,
-                maxPts,
-                examConfig.cooldownDays,
-              ),
-              'warning',
-            );
-          } else if (
-            examConfig.isGrandGraduation &&
-            earnedPts >= examConfig.passPoints
-          ) {
-            onNotifyRef.current(
-              tRef.current.toasts.examGrandGradPendingRapid(earnedPts, maxPts),
-              'info',
-            );
-          } else {
-            onNotifyRef.current(
-              tRef.current.toasts.examPassed(earnedPts, maxPts, res.stars),
-              'info',
-            );
           }
         }
       } catch (err: unknown) {
@@ -490,15 +439,8 @@ export function LessonExamArena({
                 ? err.details.resetBlockModuleIds
                 : examConfig.resetBlockModuleIds,
           });
-          onNotifyRef.current(
-            tRef.current.toasts.examCooldownBlocked(
-              formatCooldownCountdown(Math.max(60, remSec), langRef.current),
-            ),
-            'warning',
-          );
         } else if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          onNotifyRef.current(tRef.current.toasts.examLockedPreview, 'warning');
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.examSubmitError, 'error');
@@ -508,7 +450,7 @@ export function LessonExamArena({
         submittingRef.current = false;
       }
     },
-    [annotatedRapidGamesCount, api, cooldownState.active, examConfig, mod, playSound],
+    [api, cooldownState.active, examConfig, playSound],
   );
 
   // Live 60–180m exam countdown clock & periodic 30s server checkpoint sync
@@ -530,7 +472,6 @@ export function LessonExamArena({
       };
       setRunState(nextState);
       if (nextRem === 0) {
-        onNotifyRef.current(tRef.current.toasts.examClockExpired, 'warning');
         void submitExamForGrading(nextState, true);
         return;
       }
@@ -716,7 +657,6 @@ export function LessonExamArena({
     setContinueBanner(null);
     const fresh = createExamRunState({ module: mod, exercises });
     setRunState(fresh);
-    onNotify(t.toasts.examSessionReset, 'info');
   };
 
   const handleRetakeExam = () => {

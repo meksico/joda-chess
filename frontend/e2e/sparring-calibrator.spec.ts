@@ -72,7 +72,7 @@ test.describe('Street Sparring Calibrator & Blunder Takeback E2E', () => {
     const blunderAlert = page.locator(`#${ANCHORS.coachCornerBlunderAlert}`);
     await expect(blunderAlert).toBeVisible({ timeout: 15000 });
     await expect(blunderAlert).toContainText(/Ba6/i);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     await page.getByRole('button', { name: /^back$/i }).click();
     await expect(blunderAlert).toHaveCount(0);

@@ -217,7 +217,7 @@ describe("Coach's Corner UI", () => {
       );
     });
     expect(helpfulBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(/helpful/i);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     // Open tray via chevron button and pick Simpler
     const toggleBtn = whyGroup.querySelector(

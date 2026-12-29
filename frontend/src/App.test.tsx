@@ -95,15 +95,12 @@ describe('JodaChess PWA Shell', () => {
 
     await user.click(screen.getByRole('button', { name: /account menu/i }));
     await user.click(screen.getByRole('button', { name: 'UK' }));
-    const toast = screen.getByRole('status');
-    expect(toast).toHaveTextContent(/українську/i);
-
-    await user.click(screen.getByRole('button', { name: /закрити сповіщення/i }));
+    // REQ-UX-021: Non-error confirmation toasts are silenced.
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     // Restore English so subsequent tests using the default adapter start clean.
-    await user.click(screen.getByRole('button', { name: /меню акаунта/i }));
     await user.click(screen.getByRole('button', { name: 'EN' }));
+    await user.keyboard('{Escape}');
   });
 
   it('redirects / to /hub, renders HubView, and navigates to Roadmap and Play (#137)', async () => {

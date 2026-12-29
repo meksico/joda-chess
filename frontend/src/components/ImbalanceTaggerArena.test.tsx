@@ -444,7 +444,7 @@ describe('ImbalanceTaggerArena UI (#64, REQ-IMB-002, REQ-UX-009)', () => {
     });
 
     expect(screen.getByText(/60s diagnostic clock expired \(0\/100\)/i)).toBeInTheDocument();
-    expect(onNotify).toHaveBeenCalledWith(COPY.en.toasts.imbalanceItemTimedOut, 'warning');
+    expect(onNotify).not.toHaveBeenCalled();
   });
 
   it('sequences hybrid IMBALANCE_TAGGER + inline SANDBOX_DRILL via LessonCardRunner in one session', async () => {

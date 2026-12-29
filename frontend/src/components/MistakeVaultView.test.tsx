@@ -161,7 +161,7 @@ describe('MistakeVaultView component (#40)', () => {
     await waitFor(() => {
       expect(screen.getByText('Mistake Vault is Clear!')).toBeInTheDocument();
     });
-    expect(onNotify).toHaveBeenCalledWith(COPY.en.toasts.vaultGraduated, 'success');
+    expect(onNotify).not.toHaveBeenCalled();
   });
 
   it('closes back to Roadmap on Escape when no square is selected', async () => {

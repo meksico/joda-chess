@@ -145,14 +145,12 @@ test.describe('Global Board-Driven Theme Overlays & Gate Screens (#105)', () => 
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
 
-    await page.getByRole('button', { name: /account menu/i }).click();
-    await page
-      .locator(`#${ANCHORS.accountMenuPopover}`)
-      .getByRole('button', { name: 'UK', exact: true })
-      .click();
-    await page.keyboard.press('Escape');
+    // Trigger promoted route error toast so we still audit WCAG AA contrast + 0px contract across all 9 themes.
+    await page.goto('/scorecard/nonexistent-game');
+    await expect(page).toHaveURL(/\/play\?mode=sparring&level=1$/);
     const toast = page.locator(`#${ANCHORS.toastBanner}`);
     await expect(toast).toBeVisible();
+    await expect(toast).toHaveClass(/editorial-toast--error/);
     for (const meta of BOARD_THEMES) {
       await page.evaluate((themeId) => {
         document.documentElement.dataset.boardTheme = themeId;

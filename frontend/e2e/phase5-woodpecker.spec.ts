@@ -61,7 +61,7 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     const checkpointBtn = page.getByRole('button', { name: /Checkpoint Batch/i });
     await expect(checkpointBtn).toBeEnabled();
     await checkpointBtn.click();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/checkpoint saved/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // 5. Return to Unified Roadmap & verify Bottleneck Queue telemetry updated
     await page.getByRole('button', { name: /Roadmap/i }).click();
@@ -303,8 +303,8 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     }
     await page.getByRole('button', { name: /Finish & Save/i }).click();
 
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Woodpecker Initiated/i);
     await expect(page.locator('[data-badge-unlocked="ACH-PH-06"]')).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // 3. Verify WP-5.4.6 Boss completion with Cycle 6/7 verified -> ACH-PH-07 toast + Phase 6 unlock!
     mockSingleDayVerified = true;
@@ -349,9 +349,7 @@ test.describe('Phase 5 Woodpecker: Unified Roadmap, WoodpeckerArena & STRK-06 (#
     }
 
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(
-      /Single-Day Woodpecker Sprint/i,
-    );
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
     await expect(page.locator('[data-badge-unlocked="ACH-PH-07"]')).toBeVisible();
     await expect(page.locator('[data-phase-unlocked="phase_6"]')).toBeVisible();
 
