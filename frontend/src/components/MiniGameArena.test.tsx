@@ -751,4 +751,103 @@ describe('MiniGameArena (#39)', () => {
     expect(practice).toHaveAttribute('data-module-code', 'MG-1.1.3');
     expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
+
+  it('accumulates newest-first cards in Portrait EditorialMessageDeck (1/1 -> 1/2 Hint -> 1/3 Result -> 1/1 Reset) (#224)', async () => {
+    const user = userEvent.setup();
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+
+    try {
+      const quickGemExercise: Phase1ExerciseSpec = {
+        exerciseId: 'ex_mg_1_1_3_01',
+        moduleId: 'mg_1_1_3',
+        phaseId: 'phase_1',
+        mode: 'SANDBOX_DRILL',
+        fen: '8/8/8/8/8/8/8/R7 w - - 0 1',
+        playerColor: 'w',
+        themeTags: ['rook_gem_maze', 'collect_gems'],
+        ratingBand: 536,
+        prompt: {
+          en: 'Collect all gems safely.',
+          uk: 'Зберіть усі самоцвіти безпечно.',
+        },
+        sandboxConfig: {
+          engineType: 'rook_gem_maze',
+          boardDimensions: { files: 8, ranks: 8 },
+          botLevel: 1,
+          winCondition: 'collect_gems',
+          parMoves: 1,
+          maxMovesLimit: 6,
+          boardMask: [],
+          gemSquares: ['h1'],
+          mineSquares: [],
+          scriptedOpponentMoves: [],
+        },
+      };
+
+      render(
+        <MiniGameArena
+          t={COPY.en}
+          lang="en"
+          phase={PHASE_1}
+          module={makeModule()}
+          progress={makeProgress()}
+          exercise={quickGemExercise}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          api={createMockApi()}
+          onChangeTab={vi.fn()}
+          onToggleLang={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onProgressUpdated={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      const deck = document.querySelector<HTMLElement>('[data-deck-mode="portrait-deck"]');
+      expect(deck).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+
+      // Hint prepends at 1/2
+      await user.click(screen.getByRole('button', { name: /Hint/i }));
+      await waitFor(() => {
+        expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/2');
+      });
+      const afterHintCards = Array.from(
+        deck!.querySelectorAll<HTMLElement>('[data-deck-card-id]'),
+      ).map((el) => el.dataset.deckCardId);
+      expect(afterHintCards[0]).toMatch(/^hint-/);
+      expect(afterHintCards[1]).toBe('prompt');
+
+      // Navigate to older card and back
+      await user.click(screen.getByRole('button', { name: COPY.en.editorial.msgDeckNextAria }));
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('2/2');
+
+      // Finishing prepends Result card at 1/3 and auto-scrolls back to index 0
+      await user.click(screen.getByRole('button', { name: 'a1' }));
+      await user.click(screen.getByRole('button', { name: 'h1' }));
+      await waitFor(() => {
+        expect(document.getElementById(ANCHORS.learnArenaResult)).not.toBeNull();
+      });
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/3');
+      const afterResultCards = Array.from(
+        deck!.querySelectorAll<HTMLElement>('[data-deck-card-id]'),
+      ).map((el) => el.dataset.deckCardId);
+      expect(afterResultCards[0]).toBe('result');
+      expect(afterResultCards[2]).toBe('prompt');
+
+      // Play Again resets feed cleanly to 1/1 prompt
+      await user.click(screen.getByRole('button', { name: COPY.en.curriculum.sandboxPlayAgainBtn }));
+      await waitFor(() => {
+        expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+      });
+      expect(document.getElementById(ANCHORS.learnArenaResult)).toBeNull();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
+  });
 });

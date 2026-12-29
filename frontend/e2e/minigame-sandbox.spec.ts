@@ -154,4 +154,103 @@ test.describe('Phase 1 Mini-Games Dual-Rule Sandbox Engine (#39)', () => {
       expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);
     });
   }
+
+  test('locks Portrait board to 100% column width across slab/tray and keeps boardTop stable on Hint and Result (#224)', async ({
+    page,
+  }) => {
+    const portraitViewports = [
+      { name: 'SE Portrait', width: 320, height: 568 },
+      { name: 'Phone Portrait 375', width: 375, height: 667 },
+      { name: 'iOS Safari 390x680', width: 390, height: 680 },
+      { name: 'Phone Portrait 390', width: 390, height: 844 },
+      { name: 'Tablet Portrait 768', width: 768, height: 1024 },
+    ] as const;
+
+    for (const frame of ['slab', 'tray'] as const) {
+      for (const vp of portraitViewports) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto('/learn/mg_1_1_3?tab=practice');
+        await page.evaluate((mode) => {
+          window.localStorage.setItem('jodachess.boardFrame', mode);
+        }, frame);
+        await page.reload();
+
+        await expect(page.locator(`#${ANCHORS.learnArenaSandbox}`)).toBeVisible();
+        const deck = page.locator('[data-deck-mode="portrait-deck"]');
+        await expect(deck).toBeVisible();
+        await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/1');
+        await expect(deck.getByRole('slider')).toBeVisible();
+
+        await assertEditorialContract(page, {
+          rootSelector: `#${ANCHORS.learnArena}`,
+          topbarVariant: 'editorial-game',
+          bottomNav: 'hidden',
+          hasBoard: true,
+          hasActionBar: true,
+          checkVerticalOverflow: true,
+          label: `board-lock ${frame} @ ${vp.name}`,
+        });
+
+        const initialMetrics = await page.evaluate(() => {
+          const canvas = document.querySelector<HTMLElement>('.editorial-play-board-canvas')!;
+          const board = document.querySelector<HTMLElement>('.editorial-play-board-canvas .cboard')!;
+          const cr = canvas.getBoundingClientRect();
+          const br = board.getBoundingClientRect();
+          return {
+            canvasW: cr.width,
+            boardW: br.width,
+            boardTop: br.top,
+          };
+        });
+
+        expect(
+          Math.abs(initialMetrics.boardW - initialMetrics.canvasW),
+          `Expected 100%-width board in ${frame} @ ${vp.name} (board=${initialMetrics.boardW}, canvas=${initialMetrics.canvasW})`,
+        ).toBeLessThanOrEqual(1.5);
+
+        // Trigger Hint -> 1/2, navigate drum buttons, and assert zero board jump/shrink
+        await page.getByRole('button', { name: /hint/i }).click();
+        await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+        await deck.getByRole('button', { name: /older message/i }).click();
+        await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+        await deck.getByRole('button', { name: /newer message/i }).click();
+        await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+
+        const afterHintMetrics = await page.evaluate(() => {
+          const board = document.querySelector<HTMLElement>('.editorial-play-board-canvas .cboard')!;
+          const br = board.getBoundingClientRect();
+          return { boardW: br.width, boardTop: br.top };
+        });
+        expect(Math.abs(afterHintMetrics.boardW - initialMetrics.boardW)).toBeLessThanOrEqual(1);
+        expect(Math.abs(afterHintMetrics.boardTop - initialMetrics.boardTop)).toBeLessThanOrEqual(1);
+
+        // Complete the Rook Gem Maze on Phone Portrait 390 to verify Result card stability (1/3)
+        if (vp.width === 390 && vp.height === 844) {
+          const route = ['h1', 'h3', 'c3', 'c8', 'a8', 'a7', 'h7', 'h8'] as const;
+          await page.getByRole('button', { name: 'a1', exact: true }).click();
+          await page.getByRole('button', { name: route[0], exact: true }).click();
+          for (let i = 1; i < route.length; i += 1) {
+            await page.getByRole('button', { name: route[i - 1], exact: true }).click();
+            await page.getByRole('button', { name: route[i], exact: true }).click();
+          }
+          await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
+          await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/3');
+
+          const afterResultMetrics = await page.evaluate(() => {
+            const board = document.querySelector<HTMLElement>('.editorial-play-board-canvas .cboard')!;
+            const br = board.getBoundingClientRect();
+            return { boardW: br.width, boardTop: br.top };
+          });
+          expect(
+            Math.abs(afterResultMetrics.boardW - initialMetrics.boardW),
+            `Board width changed on Result (${frame})`,
+          ).toBeLessThanOrEqual(1);
+          expect(
+            Math.abs(afterResultMetrics.boardTop - initialMetrics.boardTop),
+            `Board top jumped on Result (${frame})`,
+          ).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
 });

@@ -1064,6 +1064,12 @@ export interface CopyDictionary {
     hybridHeaderSubtitle: (phaseOrder: number, kindLabel: string) => string;
     drillMovesCompact: (moves: number) => string;
     drillScoreCompact: (score: number) => string;
+    msgDeckAria: string;
+    msgDeckPrevAria: string;
+    msgDeckNextAria: string;
+    msgDeckScrubberAria: string;
+    msgDeckCounterAria: (current: number, total: number) => string;
+    msgDeckHintMove: (san: string) => string;
     imbalanceHeaderSubtitle: (phaseOrder: number, kindLabel: string) => string;
     woodpeckerHeaderSubtitle: (phaseOrder: number, modeLabel: string) => string;
     woodpeckerKpiSolved: string;
@@ -2502,6 +2508,12 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Phase ${phaseOrder} · ${kindLabel}`,
       drillMovesCompact: (moves) => `Moves: ${moves}`,
       drillScoreCompact: (score) => `Score: ${score}/100`,
+      msgDeckAria: 'Arena messages',
+      msgDeckPrevAria: 'Newer message',
+      msgDeckNextAria: 'Older message',
+      msgDeckScrubberAria: 'Scroll arena messages',
+      msgDeckCounterAria: (current, total) => `Message ${current} of ${total}`,
+      msgDeckHintMove: (san) => `Suggested move: ${san}`,
       imbalanceHeaderSubtitle: (phaseOrder, kindLabel) => `Phase ${phaseOrder} · ${kindLabel}`,
       woodpeckerHeaderSubtitle: (phaseOrder, modeLabel) => `Phase ${phaseOrder} · ${modeLabel}`,
       woodpeckerKpiSolved: 'SOLVED',
@@ -3941,6 +3953,12 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hybridHeaderSubtitle: (phaseOrder, kindLabel) => `Етап ${phaseOrder} · ${kindLabel}`,
       drillMovesCompact: (moves) => `Ходів: ${moves}`,
       drillScoreCompact: (score) => `Бал: ${score}/100`,
+      msgDeckAria: 'Повідомлення арени',
+      msgDeckPrevAria: 'Новіше повідомлення',
+      msgDeckNextAria: 'Старіше повідомлення',
+      msgDeckScrubberAria: 'Прокрутка повідомлень арени',
+      msgDeckCounterAria: (current, total) => `Повідомлення ${current} з ${total}`,
+      msgDeckHintMove: (san) => `Рекомендований хід: ${san}`,
       imbalanceHeaderSubtitle: (phaseOrder, kindLabel) => `Етап ${phaseOrder} · ${kindLabel}`,
       woodpeckerHeaderSubtitle: (phaseOrder, modeLabel) => `Етап ${phaseOrder} · ${modeLabel}`,
       woodpeckerKpiSolved: 'РОЗВʼЯЗАНО',
