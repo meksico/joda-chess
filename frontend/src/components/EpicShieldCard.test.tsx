@@ -15,7 +15,7 @@ const SAMPLE_EPIC: HubEpicCardModel = {
   unlocked: true,
 };
 
-describe('EpicShieldCard (#186, REQ-UX-018)', () => {
+describe('EpicShieldCard (#186, #212, REQ-UX-018, REQ-UX-023)', () => {
   it('renders 3-layer crest art, split chevron ribbon, shield body, and handles clicks', () => {
     const onSelect = vi.fn();
     render(
@@ -23,7 +23,6 @@ describe('EpicShieldCard (#186, REQ-UX-018)', () => {
         epic={SAMPLE_EPIC}
         theme="forest"
         phaseLabel="PHASE 3"
-        progressLabel="Progress"
         onSelect={onSelect}
       />,
     );
@@ -51,8 +50,15 @@ describe('EpicShieldCard (#186, REQ-UX-018)', () => {
       'editorial-shield-card__title',
     );
     expect(screen.getByText('Convert winning king and rook endgames cleanly.')).toBeInTheDocument();
-    expect(screen.getByText('Progress')).toBeInTheDocument();
-    expect(screen.getByText('12/24')).toHaveClass('editorial-tabular');
+    expect(screen.queryByText(/Progress/i)).toBeNull();
+    expect(button.querySelector('.editorial-shield-card__progress-row')).toBeNull();
+    const bar = button.querySelector<HTMLElement>('.editorial-shield-card__bar');
+    const count = screen.getByText('12/24');
+    expect(bar).not.toBeNull();
+    expect(count).toHaveClass('editorial-shield-card__progress-count', 'editorial-tabular');
+    expect(
+      Boolean(bar && (bar.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    ).toBe(true);
 
     const fill = button.querySelector<HTMLElement>('.editorial-shield-card__bar-fill');
     expect(fill).toHaveStyle({ width: '50%' });
@@ -68,7 +74,6 @@ describe('EpicShieldCard (#186, REQ-UX-018)', () => {
         epic={{ ...SAMPLE_EPIC, phaseId: 'phase_6', order: 6, eloLabel: '1700–2200' }}
         theme="obsidian"
         phaseLabel="ЕТАП 6"
-        progressLabel="Прогрес"
         onSelect={vi.fn()}
       />,
     );
@@ -77,7 +82,11 @@ describe('EpicShieldCard (#186, REQ-UX-018)', () => {
     expect(img).toHaveAttribute('src', '/epic-tiles/obsidian/phase_6.webp');
     expect(screen.getByText('ЕТАП 6')).toBeInTheDocument();
     expect(screen.getByText('1700–2200')).toBeInTheDocument();
-    expect(screen.getByText('Прогрес')).toBeInTheDocument();
+    expect(screen.queryByText(/Прогрес/i)).toBeNull();
+    expect(screen.getByText('12/24')).toHaveClass(
+      'editorial-shield-card__progress-count',
+      'editorial-tabular',
+    );
   });
 
   it('renders accessible-hidden skeleton with matching 3-layer anatomy', () => {

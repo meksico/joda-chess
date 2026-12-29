@@ -493,9 +493,90 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
   });
 
-  test('audits HubView across all 9 viewports and all 9 themes with WCAG AA & 0px radius (#137, #186)', async ({
+  test('audits HubView across all 9 viewports and all 9 themes with WCAG AA & 0px radius (#137, #186, #212)', async ({
     page,
   }) => {
+    const assertCompactEpicShieldCards = async (label: string) => {
+      const issues = await page.evaluate((epicsId) => {
+        const epicsRoot = document.getElementById(epicsId);
+        if (!epicsRoot) return ['missing #hub-view__epics'];
+        const cards = Array.from(epicsRoot.querySelectorAll<HTMLElement>('.editorial-shield-card'));
+        if (cards.length !== 6) return [`expected 6 epic cards, found ${cards.length}`];
+        const problems: string[] = [];
+        for (const card of cards) {
+          const phaseId = card.getAttribute('data-phase-id') ?? 'unknown';
+          if (card.querySelector('.editorial-shield-card__progress-row')) {
+            problems.push(`${phaseId}: unexpected .editorial-shield-card__progress-row`);
+          }
+          const cardText = card.textContent ?? '';
+          if (/\b(Progress|Прогрес)\b/i.test(cardText)) {
+            problems.push(`${phaseId}: forbidden visible Progress label`);
+          }
+          const inner = card.querySelector<HTMLElement>('.editorial-shield-card__inner');
+          const bar = card.querySelector<HTMLElement>('.editorial-shield-card__bar');
+          const count = card.querySelector<HTMLElement>('.editorial-shield-card__progress-count');
+          if (!inner || !bar || !count) {
+            problems.push(`${phaseId}: missing inner/bar/count element`);
+            continue;
+          }
+          const innerRect = inner.getBoundingClientRect();
+          const barRect = bar.getBoundingClientRect();
+          const countRect = count.getBoundingClientRect();
+          if (barRect.width <= 0 || barRect.height <= 0 || countRect.width <= 0 || countRect.height <= 0) {
+            problems.push(`${phaseId}: zero-sized bar or count`);
+          }
+          if (!/^\d+\/\d+$/.test((count.textContent ?? '').trim())) {
+            problems.push(`${phaseId}: unexpected counter text '${count.textContent}'`);
+          }
+          if (barRect.bottom > countRect.top + 1) {
+            problems.push(`${phaseId}: bar bottom (${barRect.bottom}) > count top (${countRect.top})`);
+          }
+          if (barRect.bottom > innerRect.bottom - 23 + 1) {
+            problems.push(
+              `${phaseId}: bar bottom (${barRect.bottom}) enters 23px V-shoulder (${innerRect.bottom - 23})`,
+            );
+          }
+          const textAlign = window.getComputedStyle(count).textAlign;
+          if (textAlign !== 'center') {
+            problems.push(`${phaseId}: expected textAlign center, got ${textAlign}`);
+          }
+          const innerCenterX = (innerRect.left + innerRect.right) / 2;
+          const countCenterX = (countRect.left + countRect.right) / 2;
+          if (Math.abs(countCenterX - innerCenterX) > 1.5) {
+            problems.push(
+              `${phaseId}: counter center (${countCenterX}) misaligned vs inner (${innerCenterX})`,
+            );
+          }
+          if (count.scrollWidth > count.clientWidth + 1) {
+            problems.push(`${phaseId}: counter overflows horizontally`);
+          }
+          if (countRect.left < innerRect.left - 0.5 || countRect.right > innerRect.right + 0.5) {
+            problems.push(`${phaseId}: counter escapes inner horizontal bounds`);
+          }
+          if (countRect.bottom > innerRect.bottom - 1) {
+            problems.push(`${phaseId}: counter escapes inner bottom bound`);
+          }
+          const walker = document.createTreeWalker(count, NodeFilter.SHOW_TEXT);
+          const textNode = walker.nextNode();
+          if (textNode && textNode.textContent?.trim()) {
+            const range = document.createRange();
+            range.selectNodeContents(textNode);
+            const textRect = range.getBoundingClientRect();
+            const distFromTip = innerRect.bottom - countRect.bottom;
+            const polygonWidthAtBottom =
+              distFromTip < 23 ? innerRect.width * (distFromTip / 23) : innerRect.width;
+            if (textRect.width > polygonWidthAtBottom - 4) {
+              problems.push(
+                `${phaseId}: textWidth (${textRect.width}) exceeds V-notch width (${polygonWidthAtBottom - 4})`,
+              );
+            }
+          }
+        }
+        return problems;
+      }, ANCHORS.hubEpicsCarousel);
+      expect(issues, `compact epic shield cards (${label})`).toEqual([]);
+    };
+
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on('console', (msg) => {
@@ -571,6 +652,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
             '.editorial-shield-card__inner',
             '.editorial-shield-card__bar',
             '.editorial-shield-card__bar-fill',
+            '.editorial-shield-card__progress-count',
           ];
           const nonZeroEpicRadii: Array<{ selector: string; radius: string }> = [];
           if (epicsRoot) {
@@ -617,6 +699,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       expect(styles.heroBg, `heroBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
       expect(styles.heroFg, `heroFg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accentInk));
       expect(styles.heroRadius, `heroRadius=${meta.id}`).toBe('0px');
+      await assertCompactEpicShieldCards(`theme=${meta.id}, vp=${vp.width}x${vp.height}`);
       expect(styles.tabBg, `tabBg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accent));
       expect(styles.tabFg, `tabFg=${meta.id}`).toBe(hexToRgbString(meta.editorial.accentInk));
       expect(styles.tabRadius, `tabRadius=${meta.id}`).toBe('0px');
@@ -647,6 +730,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
       for (const vp of NINE_VIEWPORTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.waitForTimeout(50);
+        await assertCompactEpicShieldCards(`theme=${themeId}, vp=${vp.width}x${vp.height}`);
         await assertZeroOverflow(page, {
           checkVertical: vp.isPortrait || (vp.width === 568 && vp.height === 320),
         });

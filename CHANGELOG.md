@@ -2,6 +2,15 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-29
+
+### Changed
+- Removed the visible `Progress` / `Прогрес` label from `<EpicShieldCard />` (`progressLabel` prop in `frontend/src/components/EpicShieldCard.tsx`, caller prop in `frontend/src/components/HubView.tsx`, unused `hubProgressLabel` keys in `frontend/src/shared/i18n.ts`, and `.editorial-shield-card__progress-row` CSS) (`REQ-UX-023`, `Closes #212`).
+- Moved `{epic.masteredModules}/{epic.totalModules}` directly below `.editorial-shield-card__bar` in a centered `.editorial-shield-card__progress-count.editorial-tabular` (`10px`, `font-weight: 700`, `line-height: 1.1`, `gap: 5px`) tucked inside the upper V-tip notch without adding vertical space.
+- Reduced `.editorial-shield-card__inner` height in `frontend/src/index.css` (`min-height: 162px` → `144px`; `padding: 30px 10px 32px` → `30px 10px 14px`); `<EpicShieldCardSkeleton />` inherits the compact height automatically.
+- Updated `frontend/src/components/EpicShieldCard.test.tsx`, extended the 9×9 Hub epic audit in `frontend/e2e/pwa-layout-routing.spec.ts` (asserting no visible label, bar-before-counter ordering, bar above `23px` V-shoulder, centered unclipped counter inside V-notch bounds, and `0px` radius), and updated Section 8 of `docs/MLP/UI_CONTRACT.md`.
+- Bumped unified SemVer to `1.7.1` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.7.0] - 2026-12-29
 
 ### Changed

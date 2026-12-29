@@ -996,7 +996,6 @@ export interface CopyDictionary {
     hubEpicsHeading: string;
     hubSwipeHint: string;
     hubPhasePrefix: (order: number) => string;
-    hubProgressLabel: string;
     hubSparringTitle: string;
     hubSparringSubtitle: string;
     hubRadarModalTitle: string;
@@ -2428,7 +2427,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubEpicsHeading: 'CURRICULUM EPICS',
       hubSwipeHint: 'SWIPE →',
       hubPhasePrefix: (order) => `PHASE ${order}`,
-      hubProgressLabel: 'Progress',
       hubSparringTitle: 'AI SPARRING →',
       hubSparringSubtitle: 'Adaptive engine match • Tactical feedback',
       hubRadarModalTitle: '5D SKILL RADAR',
@@ -3868,7 +3866,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       hubEpicsHeading: 'ЕПІКИ ПРОГРАМИ',
       hubSwipeHint: 'ГОРТАЙТЕ →',
       hubPhasePrefix: (order) => `ЕТАП ${order}`,
-      hubProgressLabel: 'Прогрес',
       hubSparringTitle: 'AI-СПАРИНГ →',
       hubSparringSubtitle: 'Адаптивна партія з рушієм • Тактичні підказки',
       hubRadarModalTitle: '5D-РАДАР НАВИЧОК',

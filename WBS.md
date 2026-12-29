@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`0/1 SP` · Ready) — **`452 SP` cumulative** (`451 SP` Done, `1 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`1/1 SP` · Done) — **`452 SP` cumulative** (`452 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,35 +10,34 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.7.1`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 09:04 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 09:27 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `99.8%` (`444 / 445 SP` · `86/87` stories) | **Value Delivery Ratio (`VDR`)** | `76.5%` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`445 / 445 SP` · `87/87` stories) | **Value Delivery Ratio (`VDR`)** | `76.5%` | `GREEN` |
 | **Active Speed** | `25.8 min/SP` (`2.32 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `12.3%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
-| **Total Spend (TCO)** | `679.01M` tok (`40.37M/632.60M/6.04M`) · `~$213.86` · Cache `94.0%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~0.4h · ~$0.48 | **Calibration Source** | `Local (88 stories)` | `RED` |
+| **Total Spend (TCO)** | `682.12M` tok (`40.76M/635.29M/6.07M`) · `~$214.64` · Cache `94.0%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `307.09M` | `~$85.69` | `40.1%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `198.36M` | `~$77.80` | `36.4%` | `███▌░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `99.50M` | `~$24.15` | `11.3%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `74.05M` | `~$26.23` | `12.3%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`679.01M`** | **`~$213.86`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `309.06M` | `~$86.20` | `40.2%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `198.93M` | `~$77.92` | `36.3%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `99.78M` | `~$24.18` | `11.3%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `74.35M` | `~$26.34` | `12.3%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`682.12M`** | **`~$214.64`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** Milestone `v1.7.1` (`0/1 SP`, Story [`#212`](https://github.com/meksico/joda-chess/issues/212) READY, `REQ-UX-023`).
-2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - Execute `#212` (`1 SP`, `REQ-UX-023` — Compact `<EpicShieldCard />` Progress Layout on Hub Dashboard).
-3. **Ready Queue (`v1.7.1` · `1/1 SP`):**
-   - [`#212`](https://github.com/meksico/joda-chess/issues/212) — Compact `EpicShieldCard` Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (`1 SP`, `P1`, `READY`, `REQ-UX-023`)
-4. **Completed Queue (`v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+1. **Active Target:** None — Milestone `v1.7.1` Complete (`1/1 SP`; Story [`#212`](https://github.com/meksico/joda-chess/issues/212) Done, `REQ-UX-023`).
+2. **Cold-Start Autopilot:** All active milestones complete; awaiting next milestone specification.
+3. **Ready Queue:** None — Milestone `v1.7.1` Complete.
+4. **Completed Queue (`v1.7.1` Complete `1/1 SP` · `v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#212`](https://github.com/meksico/joda-chess/issues/212) — Compact `EpicShieldCard` Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (`1 SP`, `P1`, `DONE` — shipped `1.7.1`, `REQ-UX-023`)
    - [`#208`](https://github.com/meksico/joda-chess/issues/208) — Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (`3 SP`, `P1`, `DONE` — shipped `1.7.0`, Closes `#206`, `REQ-UX-022`)
    - [`#207`](https://github.com/meksico/joda-chess/issues/207) — Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (`2 SP`, `P1`, `DONE` — shipped `1.6.1`, Parent `#206`, `REQ-UX-021`)
    - [`#201`](https://github.com/meksico/joda-chess/issues/201) — Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas (`2 SP`, `P1`, `DONE` — shipped `1.6.0`, Closes `#199`)
@@ -67,7 +66,10 @@
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
-3. **Last Completed (`DONE` — `5/5 SP` in `v1.6.0` · `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+3. **Last Completed (`DONE` — `1/1 SP` in `v1.7.1` · `5/5 SP` in `v1.7.0` · `5/5 SP` in `v1.6.0` · `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#212`](https://github.com/meksico/joda-chess/issues/212) — **Compact `EpicShieldCard` Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height)** (`1 SP`, `P1`, `v1.7.1` — shipped `1.7.1`, `REQ-UX-023`)
+   - [`#208`](https://github.com/meksico/joda-chess/issues/208) — **Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas** (`3 SP`, `P1`, Feature `#206` DONE, `v1.7.0` — shipped `1.7.0`, `REQ-UX-022`)
+   - [`#207`](https://github.com/meksico/joda-chess/issues/207) — **Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings** (`2 SP`, `P1`, Parent `#206`, `v1.7.0` — shipped `1.6.1`, `REQ-UX-021`)
    - [`#201`](https://github.com/meksico/joda-chess/issues/201) — **Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas** (`2 SP`, `P1`, Feature `#199` DONE, `v1.6.0` — shipped `1.6.0`)
    - [`#196`](https://github.com/meksico/joda-chess/issues/196) — **Replace SVG Roadmap Topographic Backdrop with Seamless 9-Theme WebP Alpha Mask** (`3 SP`, `P1`, `v1.5.1` — shipped `1.5.1`, Refs `#193`)
    - [`#193`](https://github.com/meksico/joda-chess/issues/193) — **Add Seamless 9-Theme Vector Topographic Map Background to `RoadmapZigzagMap`** (`3 SP`, `P1`, `v1.5.0` — shipped `1.5.0`)
@@ -133,7 +135,7 @@
 | `v1.5.1` | Seamless 9-Theme WebP Alpha-Mask Topographic Backdrop (`REQ-UX-019`) | Seam-cleaned lossless `562×500` WebP mask (`41.0 KB`), CSS `mask-image` `2×` HiDPI repeat, 9-theme `--roadmap-topo-ink` tinting & E2E verification | 3 | 3 |
 | `v1.6.0` | Interactive ChessBoard Drag-and-Drop Lift, Move Guides & Opponent Move Animation (`REQ-UX-020`) | Pointer drag lift (touch halo/offset vs mouse hover), snap-back + always-on L/ray move-guide arrows, and 300ms opponent glide animation (castling + reduced motion) across all 9 arenas | 5 | 5 |
 | `v1.7.0` | Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (`REQ-UX-021`, `REQ-UX-022`) | Silence all confirmation/warning toasts (promoting 4 real failures to error), move Portrait action bar + informer above board (bottom-anchored thumb zone), and move Desktop informer above board across all 9 arenas | 5 | 5 |
-| `v1.7.1` | Compact `EpicShieldCard` Progress Layout on Hub Dashboard (`REQ-UX-023`) | Remove visible `Progress`/`Прогрес` label, center `{mastered}/{total}` counter below bar inside upper V-tip notch, and reduce tile height by the removed line height | 1 | 0 |
+| `v1.7.1` | Compact `EpicShieldCard` Progress Layout on Hub Dashboard (`REQ-UX-023`) | Remove visible `Progress`/`Прогрес` label, center `{mastered}/{total}` counter below bar inside upper V-tip notch, and reduce tile height by the removed line height | 1 | 1 |
 
 ---
 
@@ -283,7 +285,7 @@
 | [`#206`](https://github.com/meksico/joda-chess/issues/206) | **[FEAT] Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (REQ-UX-021, REQ-UX-022)** | Feature | P1 - High | Σ 5 | DONE | `21.74M (825k/20.83M/86k) · ~$2.84` | v1.7.0 |
 | [`#207`](https://github.com/meksico/joda-chess/issues/207) | Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (REQ-UX-021) *(Parent: #206)* | Story | P1 - High | 2 | DONE | `12.30M (689k/11.55M/60k) · ~$1.86` | v1.7.0 |
 | [`#208`](https://github.com/meksico/joda-chess/issues/208) | Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (REQ-UX-022) *(Parent: #206)* | Story | P1 - High | 3 | DONE | `9.44M (136k/9.28M/26k) · ~$0.98` | v1.7.0 |
-| [`#212`](https://github.com/meksico/joda-chess/issues/212) | Compact EpicShieldCard Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (REQ-UX-023) | Story | P1 - High | 1 | READY | — | v1.7.1 |
+| [`#212`](https://github.com/meksico/joda-chess/issues/212) | Compact EpicShieldCard Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (REQ-UX-023) | Story | P1 - High | 1 | DONE | `3.11M (387k/2.69M/35k) · ~$0.78` | v1.7.1 |
 
 ---
 
