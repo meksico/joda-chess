@@ -82,6 +82,10 @@ describe('EditorialArenaShell (#152)', () => {
     expect(root).toHaveAttribute('data-arena-layout', 'portrait');
     expect(root).toHaveAttribute('data-play-layout', 'portrait');
     expect(root.querySelector('.editorial-play-portrait-body')).not.toBeNull();
+    expect(root.querySelector('.editorial-play-portrait-top')).not.toBeNull();
+    expect(
+      root.querySelector('.editorial-play-portrait-top')?.contains(screen.getByTestId('portrait-strip')),
+    ).toBe(true);
     expect(root.querySelector('.editorial-play-desktop-grid')).toBeNull();
     expect(root.querySelector('.cboard-stage')).not.toBeNull();
     expect(screen.getByTestId('portrait-strip')).toBeInTheDocument();
@@ -373,5 +377,21 @@ describe('UI_CONTRACT.md CSS height tokens (#152)', () => {
     expect(css).toMatch(/--ed-bottom-bar-h:\s*34px;/);
     expect(css).toMatch(/--ed-status-bar-h:\s*24px;/);
     expect(css).toMatch(/--ed-bottom-bar-h:\s*30px;/);
+  });
+
+  it('locks Portrait 100%-width board CSS and defines --msg-deck-needle across :root and all 9 themes (#224)', () => {
+    const cssPath = path.resolve(__dirname, '..', 'index.css');
+    const css = fs.readFileSync(cssPath, 'utf-8');
+
+    expect(css).toMatch(/\.editorial-play-portrait-top\s*\{/);
+    expect(css).toMatch(/\.editorial-msg-deck\s*\{/);
+    expect(css).toMatch(/--ed-board-extra-h:\s*28px;/);
+    expect(css).toMatch(/--ed-board-extra-h:\s*22px;/);
+    expect(css).toMatch(/--ed-deck-min-h:\s*80px;/);
+
+    const needleMatches = css.match(/--msg-deck-needle:\s*#[0-9A-Fa-f]{6};/g) ?? [];
+    expect(needleMatches.length).toBe(10); // :root + 9 themes
+    expect(css).toMatch(/\[data-board-theme="sand"\][\s\S]*?--msg-deck-needle:\s*#F5A623;/);
+    expect(css).toMatch(/\[data-board-theme="obsidian"\][\s\S]*?--msg-deck-needle:\s*#F5A623;/);
   });
 });

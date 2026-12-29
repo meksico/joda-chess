@@ -81,7 +81,7 @@ export function EditorialArenaShell({
           </>
         ) : resolvedPortrait ? (
           <div className="editorial-play-portrait-body">
-            {portraitTopSlot}
+            <div className="editorial-play-portrait-top">{portraitTopSlot}</div>
             {boardSection}
           </div>
         ) : (

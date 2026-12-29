@@ -2,6 +2,19 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] - 2026-12-29
+
+### Added
+- Pure domain helper `frontend/src/domain/arenaMessageFeed.ts` (`prependFeedEvent`, `upsertFeedEventInPlace`, `clampCardIndex`, `computeScrollProgress`, `computeDrumTranslatePx`, `scrubDeltaToProgress`) and `arenaMessageFeed.test.ts` (`REQ-UX-025`, `Closes #224`, `Refs #223`).
+- Shared `<EditorialMessageDeck />` (`frontend/src/components/EditorialMessageDeck.tsx` + `EditorialMessageDeck.test.tsx`): Portrait `portrait-deck` renders a fixed-height newest-first viewport (`scroll-snap-type: y proximity`, hidden scrollbar, top/bottom fade masks, auto-scroll to `1/N` on new prepend, scroll preserved on in-place updates) paired with a constant `36px` (`32px` `<= 360px`) rail featuring inline monochrome SVG `^`/`v` buttons, tabular `1/N` counter, and a mechanical vernier drum (`role="slider"`, `ArrowUp`/`ArrowDown`/`Home`/`End`, pointer drag scrubbing with `setPointerCapture` + `touch-action: none`, sliding tone-tinted ticks centered on `--msg-deck-needle`). Desktop `desktop-feed` renders the same newest-first stack without the drum rail.
+- Bilingual EN/UK `editorial.msgDeck*` keys in `frontend/src/shared/i18n.ts` and `--msg-deck-needle` across `:root` and all 9 board themes (`#D96B16` light / `#F5A623` dark `sand`/`obsidian`) in `frontend/src/index.css`.
+
+### Changed
+- Wrapped `portraitTopSlot` in `.editorial-play-portrait-top` inside `EditorialArenaShell.tsx` and locked `.editorial-play-board-zone` (`flex: 0 0 auto`) + `.editorial-play-board-canvas` height (`min(min(100vw, 430px) + var(--ed-board-extra-h) + safe-area, 100dvh - chrome - var(--ed-deck-min-h))`) with `0` horizontal `.cboard-stage` padding in Portrait so square boards stay 100% column-width in both `slab` and `tray` modes across `320×568`–`768×1024`; guarded legacy `.editorial-drill-strip` / `.editorial-collapsible-strip` heights until `#225`.
+- Migrated `MiniGameArena.tsx` onto `<EditorialMessageDeck />` (`#learn-arena__practice`, `#learn-arena__sandbox`/`#learn-arena__endgame`, `#learn-arena__sandbox-status`, `#learn-arena__timer`, `#learn-arena__result` preserved), accumulating newest-first events (Result → Blunder with Rewind CTA → Hint → Prompt updated in place) and resetting cleanly on restart/module change.
+- Added Portrait deck accumulation unit test (`MiniGameArena.test.tsx`), shell/token contract assertions (`EditorialShells.test.tsx`), 5-viewport `slab`/`tray` 100%-width & `boardTop` stability E2E audit (`frontend/e2e/minigame-sandbox.spec.ts`), and Section 12 in `docs/MLP/UI_CONTRACT.md`.
+- Bumped unified SemVer to `1.8.1` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.8.0] - 2026-12-29
 
 ### Deployed
