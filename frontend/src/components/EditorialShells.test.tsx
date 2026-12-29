@@ -90,6 +90,17 @@ describe('EditorialArenaShell (#152)', () => {
     expect(screen.getByTestId('col-overlay')).toBeInTheDocument();
     expect(screen.queryByTestId('desktop-panel')).toBeNull();
     expect(document.getElementById('editorial-bottom-nav')).toBeNull();
+
+    // REQ-UX-022: Portrait stacks TopSlot -> ActionBar -> StatusBar -> BoardCanvas.
+    const stripEl = screen.getByTestId('portrait-strip');
+    const actionEl = screen.getByTestId('action-bar');
+    const statusEl = screen.getByTestId('status-bar');
+    const boardCanvasEl = root.querySelector('.editorial-play-board-canvas')!;
+    expect(stripEl.compareDocumentPosition(actionEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(actionEl.compareDocumentPosition(statusEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      statusEl.compareDocumentPosition(boardCanvasEl) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('renders adaptive 2-column desktop layout without play-specific attribute by default', () => {
@@ -115,6 +126,34 @@ describe('EditorialArenaShell (#152)', () => {
     expect(screen.getByTestId('desktop-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('portrait-strip')).toBeNull();
     expect(screen.queryByTestId('action-bar')).toBeNull();
+
+    // REQ-UX-022: Desktop places StatusBar above BoardCanvas in the left column.
+    const statusEl = screen.getByTestId('status-bar');
+    const boardCanvasEl = root.querySelector('.editorial-play-board-canvas')!;
+    expect(
+      statusEl.compareDocumentPosition(boardCanvasEl) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('keeps portraitActionBar below emptyState outside .editorial-play-portrait-body (REQ-UX-022)', () => {
+    render(
+      <EditorialArenaShell
+        id="arena-empty"
+        ariaLabel="Empty Arena"
+        isPortrait
+        topBar={<header>Top</header>}
+        board={null}
+        desktopSidePanel={null}
+        emptyState={<div data-testid="empty-body">Empty</div>}
+        portraitActionBar={<div data-testid="empty-actions">Actions</div>}
+      />,
+    );
+
+    const root = document.getElementById('arena-empty')!;
+    expect(root.querySelector('.editorial-play-portrait-body')).toBeNull();
+    const emptyEl = screen.getByTestId('empty-body');
+    const actionsEl = screen.getByTestId('empty-actions');
+    expect(emptyEl.compareDocumentPosition(actionsEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('toggles EditorialCollapsibleStrip in uncontrolled and controlled modes and sets action bar columns', () => {

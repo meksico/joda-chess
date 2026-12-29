@@ -55,8 +55,9 @@ export function EditorialArenaShell({
 
   const boardSection = (
     <section className="editorial-play-board-zone">
-      <div className="editorial-play-board-canvas">{board}</div>
+      {resolvedPortrait ? portraitActionBar : null}
       {statusBar}
+      <div className="editorial-play-board-canvas">{board}</div>
     </section>
   );
 
@@ -82,7 +83,6 @@ export function EditorialArenaShell({
           <div className="editorial-play-portrait-body">
             {portraitTopSlot}
             {boardSection}
-            {portraitActionBar}
           </div>
         ) : (
           <div className="editorial-play-desktop-grid">

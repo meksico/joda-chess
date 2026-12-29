@@ -113,3 +113,14 @@ Non-modal chrome above (topbar `32×32px` controls, `46px` bottom nav / action b
 
 - **Lossless WebP Alpha Mask & Layering:** `<RoadmapTopoBackdrop />` (plain `<div>`, zero SVG nodes) renders as the first child of `.roadmap-zigzag-plane` (`min-height: 100%`) with `pointer-events: none`, `z-index: 0`, `aria-hidden="true"`, and `@media (forced-colors: active)` hidden. The tile (`frontend/src/assets/roadmap-topo-tile.webp`, `562×500` lossless RGBA WebP, `41.0 KB`, seam-cleaned by `scripts/build_roadmap_topo_tile.py` from gitignored `docs/MLP/roadmap-topo-source.png`) tiles seamlessly at `2×` HiDPI via CSS `mask-image` / `-webkit-mask-image` (`281px 250px`, `repeat`, `top center`, `alpha`).
 - **Theme Token & Flat Stacking:** Tinted solely via `background-color: var(--roadmap-topo-ink)` across `:root` and all 9 `[data-board-theme="..."]` blocks (`1.40:1–2.00:1` decorative contrast against `--bg`). Vite hashes the asset into `/assets/` for immutable caching. `.roadmap-zigzag-viewport` / `#roadmap-drawer` `background: var(--bg)` and flat orthographic stacking (`#147`) stay untouched.
+
+---
+
+## 10. Error-Only Toasts & Thumb-Ergonomic Above-Board Arena Controls (`REQ-UX-021`, `REQ-UX-022`, `v1.7.0`)
+
+- **Error-Only Toast Policy (`REQ-UX-021`, `v1.6.1`):** `useToast()` rejects any `tone !== 'error'` call without clearing active error toasts; `ToastBanner.tsx` renders `#toast-banner` (`.editorial-toast--error`, `bottom: calc(10px + env(safe-area-inset-bottom, 0px))`) exclusively for `tone === 'error'`. Four genuine failures (`routeNotices`, `coachError`, `copyFailed`, `examCheckpointError`) use `'error'`; all confirmation, status, and gameplay-warning toasts are silenced while inline arena cards/banners remain intact.
+- **Above-Board Controls & Game Informer (`REQ-UX-022`, `v1.7.0`):** Shared `EditorialArenaShell.tsx` governs all 9 board arenas:
+  - **Portrait:** `AppTopBar` → `portraitTopSlot` → *(flex-end slack on tall viewports)* → `.editorial-play-action-bar` (`padding-bottom: 0`, `border-top/bottom: 1px solid var(--border-strong)`) → `.editorial-play-status-bar` (`border-top: 0`, `border-bottom: 1px solid var(--border)`) → `.editorial-play-board-canvas` (`flex: 1 1 0%; min-height: 0; max-height: calc(min(100vw, 430px) + 32px + env(safe-area-inset-bottom, 0px))`) with `11px` compact-phone / `14px` tall-phone & tablet rank-8 crown headroom and bottom safe-area inset on `.cboard-stage`.
+  - **Landscape / Desktop:** Left column renders `.editorial-play-status-bar` above `.editorial-play-board-canvas`; right `desktopSidePanel` retains bottom action buttons.
+  - **Boardless Views:** `ScorecardViewShell` and empty `MistakeVaultView` retain bottom-mounted action bars with `env(safe-area-inset-bottom, 0px)`.
+  - **Automated Audit:** `assertEditorialContract()` enforces `statusBar.bottom <= board.top + 1` on all board arenas and `actionBar.bottom <= statusBar.top + 1` in Portrait across all 9 viewports × 9 themes.

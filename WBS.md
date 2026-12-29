@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`2/5 SP` · In Progress) — **`451 SP` cumulative** (`448 SP` Done, `3 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) — **`451 SP` cumulative** (`451 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,35 +10,36 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.7.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 08:11 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 08:55 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `99.3%` (`441 / 444 SP` · `85/86` stories) | **Value Delivery Ratio (`VDR`)** | `77.2%` | `GREEN` |
-| **Active Speed** | `25.9 min/SP` (`2.32 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `11.4%` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`444 / 444 SP` · `86/86` stories) | **Value Delivery Ratio (`VDR`)** | `77.2%` | `GREEN` |
+| **Active Speed** | `25.8 min/SP` (`2.32 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `11.4%` | `GREEN` |
 | **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
-| **Total Spend (TCO)** | `665.35M` tok (`38.95M/620.41M/5.99M`) · `~$210.83` · Cache `94.1%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~1.3h · ~$1.44 | **Calibration Source** | `Local (87 stories)` | `RED` |
+| **Total Spend (TCO)** | `674.79M` tok (`39.08M/629.68M/6.02M`) · `~$211.81` · Cache `94.2%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `301.46M` | `~$85.06` | `40.3%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `197.52M` | `~$77.70` | `36.9%` | `███▌░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `97.34M` | `~$23.97` | `11.4%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `69.02M` | `~$24.10` | `11.4%` | `█░░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`665.35M`** | **`~$210.83`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `307.09M` | `~$85.69` | `40.5%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `198.36M` | `~$77.80` | `36.7%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `99.50M` | `~$24.15` | `11.4%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `69.83M` | `~$24.17` | `11.4%` | `█░░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`674.79M`** | **`~$211.81`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** Milestone `v1.7.0` (`2/5 SP`, Feature [`#206`](https://github.com/meksico/joda-chess/issues/206) IN PROGRESS, Story [`#208`](https://github.com/meksico/joda-chess/issues/208) READY, `REQ-UX-022`).
+1. **Active Target:** None — Milestone `v1.7.0` Complete (`5/5 SP`, Feature [`#206`](https://github.com/meksico/joda-chess/issues/206) DONE, `REQ-UX-021`, `REQ-UX-022`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - Execute `#208` (`3 SP`, `REQ-UX-022`).
-3. **Ready Queue (`v1.7.0` · `3/5 SP`):**
-   - [`#208`](https://github.com/meksico/joda-chess/issues/208) — Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (`3 SP`, `P1`, `READY`, Parent `#206`, `REQ-UX-022`)
-4. **Completed Queue (`v1.6.1` `#207` `2 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - Milestone `v1.7.0` is complete; confirm Cloud Run `v1.7.0` deploy or queue the next milestone.
+3. **Ready Queue (`v1.7.0` · `5/5 SP`):**
+   - None — Milestone `v1.7.0` Complete.
+4. **Completed Queue (`v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#208`](https://github.com/meksico/joda-chess/issues/208) — Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (`3 SP`, `P1`, `DONE` — shipped `1.7.0`, Closes `#206`, `REQ-UX-022`)
    - [`#207`](https://github.com/meksico/joda-chess/issues/207) — Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (`2 SP`, `P1`, `DONE` — shipped `1.6.1`, Parent `#206`, `REQ-UX-021`)
    - [`#201`](https://github.com/meksico/joda-chess/issues/201) — Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas (`2 SP`, `P1`, `DONE` — shipped `1.6.0`, Closes `#199`)
    - [`#200`](https://github.com/meksico/joda-chess/issues/200) — Implement ChessBoard Pointer Drag-and-Drop Lift, Touch Target Halo & Invalid-Drop Move-Guide Arrows (`3 SP`, `P1`, `DONE` — shipped `1.5.2`, Parent `#199`)
@@ -131,7 +132,7 @@
 | `v1.5.0` | Seamless 9-Theme Vector Topographic Map Backdrop (`REQ-UX-019`) | Lightweight `360×360` SVG `<pattern>` on `RoadmapZigzagMap`, wrapped contours, intact compass rose, `--roadmap-topo-ink` tokens & 9-theme E2E audit | 3 | 3 |
 | `v1.5.1` | Seamless 9-Theme WebP Alpha-Mask Topographic Backdrop (`REQ-UX-019`) | Seam-cleaned lossless `562×500` WebP mask (`41.0 KB`), CSS `mask-image` `2×` HiDPI repeat, 9-theme `--roadmap-topo-ink` tinting & E2E verification | 3 | 3 |
 | `v1.6.0` | Interactive ChessBoard Drag-and-Drop Lift, Move Guides & Opponent Move Animation (`REQ-UX-020`) | Pointer drag lift (touch halo/offset vs mouse hover), snap-back + always-on L/ray move-guide arrows, and 300ms opponent glide animation (castling + reduced motion) across all 9 arenas | 5 | 5 |
-| `v1.7.0` | Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (`REQ-UX-021`, `REQ-UX-022`) | Silence all confirmation/warning toasts (promoting 4 real failures to error), move Portrait action bar + informer above board (bottom-anchored thumb zone), and move Desktop informer above board across all 9 arenas | 5 | 2 |
+| `v1.7.0` | Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (`REQ-UX-021`, `REQ-UX-022`) | Silence all confirmation/warning toasts (promoting 4 real failures to error), move Portrait action bar + informer above board (bottom-anchored thumb zone), and move Desktop informer above board across all 9 arenas | 5 | 5 |
 
 ---
 
@@ -278,9 +279,9 @@
 | [`#199`](https://github.com/meksico/joda-chess/issues/199) | **[FEAT] Interactive Chessboard Drag-and-Drop Lift, Invalid-Drop Move Guides & Opponent Move Animation (REQ-UX-020)** | Feature | P1 - High | Σ 5 | DONE | — | v1.6.0 |
 | [`#200`](https://github.com/meksico/joda-chess/issues/200) | Implement ChessBoard Pointer Drag-and-Drop Lift, Touch Target Halo & Invalid-Drop Move-Guide Arrows *(Parent: #199)* | Story | P1 - High | 3 | DONE | — | v1.6.0 |
 | [`#201`](https://github.com/meksico/joda-chess/issues/201) | Implement Smooth Opponent Move Glide Animation (Castling & Reduced Motion) Across All 9 Arenas *(Parent: #199, Depends on: #200)* | Story | P1 - High | 2 | DONE | — | v1.6.0 |
-| [`#206`](https://github.com/meksico/joda-chess/issues/206) | **[FEAT] Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (REQ-UX-021, REQ-UX-022)** | Feature | P1 - High | Σ 5 | IN PROGRESS | — | v1.7.0 |
-| [`#207`](https://github.com/meksico/joda-chess/issues/207) | Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (REQ-UX-021) *(Parent: #206)* | Story | P1 - High | 2 | DONE | — | v1.7.0 |
-| [`#208`](https://github.com/meksico/joda-chess/issues/208) | Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (REQ-UX-022) *(Parent: #206)* | Story | P1 - High | 3 | READY | — | v1.7.0 |
+| [`#206`](https://github.com/meksico/joda-chess/issues/206) | **[FEAT] Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (REQ-UX-021, REQ-UX-022)** | Feature | P1 - High | Σ 5 | DONE | `21.74M (825k/20.83M/86k) · ~$2.84` | v1.7.0 |
+| [`#207`](https://github.com/meksico/joda-chess/issues/207) | Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (REQ-UX-021) *(Parent: #206)* | Story | P1 - High | 2 | DONE | `12.30M (689k/11.55M/60k) · ~$1.86` | v1.7.0 |
+| [`#208`](https://github.com/meksico/joda-chess/issues/208) | Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (REQ-UX-022) *(Parent: #206)* | Story | P1 - High | 3 | DONE | `9.44M (136k/9.28M/26k) · ~$0.98` | v1.7.0 |
 
 ---
 

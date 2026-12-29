@@ -168,8 +168,8 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
             const boardRect = board?.getBoundingClientRect();
             return {
               insideBar: Boolean(bar && pill && bar.contains(pill)),
-              pillTop: pillRect?.top ?? -1,
-              boardBottom: boardRect?.bottom ?? -1,
+              pillBottom: pillRect?.bottom ?? -1,
+              boardTop: boardRect?.top ?? -1,
             };
           },
           {
@@ -179,7 +179,7 @@ test.describe('Landscape Board Visual Aids, Danger Halos, SVG Arrows & A/D Pill 
           },
         );
         expect(placement.insideBar, 'A/D pill should mount inside portrait status strip').toBe(true);
-        expect(placement.pillTop).toBeGreaterThanOrEqual(placement.boardBottom - 1);
+        expect(placement.pillBottom).toBeLessThanOrEqual(placement.boardTop + 1);
       }
 
       await assertZeroOverflow(page, vp.checkVertical);
