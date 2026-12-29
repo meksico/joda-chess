@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-29
+
+### Added
+- Extended `<EditorialMessageDeck />` with optional `feedId` and `ariaLive` props mapped strictly to the scrollable card container (`.editorial-msg-deck__viewport` / `.editorial-msg-deck__desktop-list`) so `#coach-corner__feed` excludes `topSlot` across both Portrait and Desktop (`REQ-UX-025`, `Closes #225`, `Closes #223`).
+- Automated 100%-width square portrait board invariant inside `assertEditorialContract()` (`frontend/e2e/navHelpers.ts`) verifying full column-width `.editorial-play-board-canvas` and `.cboard` across all 9 arenas.
+- Dedicated unit tests for Portrait `<EditorialMessageDeck />` adoption across `CoachCorner`, `LessonCardRunner`, `PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena`, and `MistakeVaultView`, plus E2E vernier drum drag/keyboard scrubbing, newest-first auto-scroll, `slab`/`tray` 5-viewport board-lock, and 9-theme `--msg-deck-needle` verification.
+
+### Changed
+- Rolled out newest-first `<EditorialMessageDeck />` (`portrait-deck` + `desktop-feed`) across the remaining 8 board arenas (`PuzzleArena`, `HybridPracticeRunner`, `ImbalanceTaggerArena`, `WoodpeckerArena`, `LessonExamArena` with horizontal `.editorial-exam-nav-strip` in `topSlot`, `MistakeVaultView` with folded `.editorial-vault-grad-bar--inline`, `LessonCardRunner` restoring the single-line `.editorial-play-status-bar`, and `PlayArenaShell`/`CoachCorner` replacing the collapsible portrait accordion with an always-open deck + docked `#coach-corner__etude-bar`).
+- Added `@media (orientation: portrait) and (max-height: 600px) { :root { --ed-deck-min-h: 58px; } }` and tightened `.editorial-msg-deck__rail` (`16px` buttons, `10px` min drum) so `320×568` retains 100%-width boards with docked strips.
+- Updated `docs/MLP/UI_CONTRACT.md` Section 12, `SRS.md`, and `WBS.md`, and bumped unified SemVer to `1.9.0` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.8.1] - 2026-12-29
 
 ### Added

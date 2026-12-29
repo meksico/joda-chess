@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -28,6 +27,8 @@ export interface EditorialMessageDeckProps {
   items: readonly ArenaDeckCard[];
   mode: 'portrait-deck' | 'desktop-feed';
   deckId?: string;
+  feedId?: string;
+  ariaLive?: 'polite' | 'off';
   ariaLabel: string;
   prevAriaLabel: string;
   nextAriaLabel: string;
@@ -40,7 +41,6 @@ export interface EditorialMessageDeckProps {
 
 const TICK_HEIGHT_PX = 8;
 const DRAG_PIXELS_PER_CARD = 20;
-const FALLBACK_DRUM_HEIGHT_PX = 56;
 
 function isReducedMotionPreferred(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -53,6 +53,8 @@ export function EditorialMessageDeck({
   items,
   mode,
   deckId,
+  feedId,
+  ariaLive,
   ariaLabel,
   prevAriaLabel,
   nextAriaLabel,
@@ -63,7 +65,6 @@ export function EditorialMessageDeck({
   className,
 }: EditorialMessageDeckProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const drumRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const prevTopIdRef = useRef<string | null>(items[0]?.id ?? null);
   const rafIdRef = useRef<number | null>(null);
@@ -73,10 +74,13 @@ export function EditorialMessageDeck({
     startProgress: number;
     latestProgress: number;
   } | null>(null);
+  const programmaticScrollRef = useRef<{
+    targetTop: number;
+    timerId: number | null;
+  } | null>(null);
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [drumHeightPx, setDrumHeightPx] = useState<number>(FALLBACK_DRUM_HEIGHT_PX);
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
 
   const itemCount = items.length;
@@ -110,6 +114,31 @@ export function EditorialMessageDeck({
     }
   }, []);
 
+  const clearProgrammaticScroll = useCallback(() => {
+    const active = programmaticScrollRef.current;
+    if (!active) {
+      return;
+    }
+    if (active.timerId !== null && typeof window !== 'undefined') {
+      window.clearTimeout(active.timerId);
+    }
+    programmaticScrollRef.current = null;
+  }, []);
+
+  const beginProgrammaticScroll = useCallback(
+    (targetTop: number, behavior: ScrollBehavior) => {
+      clearProgrammaticScroll();
+      if (behavior !== 'smooth' || typeof window === 'undefined') {
+        return;
+      }
+      const timerId = window.setTimeout(() => {
+        programmaticScrollRef.current = null;
+      }, 500);
+      programmaticScrollRef.current = { targetTop, timerId };
+    },
+    [clearProgrammaticScroll],
+  );
+
   const navigateToIndex = useCallback(
     (targetIdx: number, behavior?: ScrollBehavior) => {
       const clamped = clampCardIndex(targetIdx, itemCount);
@@ -117,37 +146,12 @@ export function EditorialMessageDeck({
       setScrollProgress(clamped);
       const offsets = getCardOffsets();
       const targetTop = offsets[clamped] ?? 0;
-      scrollViewportToTop(
-        targetTop,
-        behavior ?? (isReducedMotionPreferred() ? 'auto' : 'smooth'),
-      );
+      const resolvedBehavior = behavior ?? (isReducedMotionPreferred() ? 'auto' : 'smooth');
+      beginProgrammaticScroll(targetTop, resolvedBehavior);
+      scrollViewportToTop(targetTop, resolvedBehavior);
     },
-    [getCardOffsets, itemCount, scrollViewportToTop],
+    [beginProgrammaticScroll, getCardOffsets, itemCount, scrollViewportToTop],
   );
-
-  // Measure drum viewport height so active tick always sits centered on the needle.
-  useLayoutEffect(() => {
-    if (mode !== 'portrait-deck') {
-      return undefined;
-    }
-    const drum = drumRef.current;
-    if (!drum) {
-      return undefined;
-    }
-    const syncHeight = () => {
-      const measured = drum.clientHeight;
-      setDrumHeightPx(measured > 0 ? measured : FALLBACK_DRUM_HEIGHT_PX);
-    };
-    syncHeight();
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(syncHeight);
-    observer.observe(drum);
-    return () => {
-      observer.disconnect();
-    };
-  }, [mode, itemCount]);
 
   // Auto-scroll to 1/N when a brand-new card prepends; preserve scroll on in-place updates.
   useEffect(() => {
@@ -158,6 +162,7 @@ export function EditorialMessageDeck({
     const prevTopId = prevTopIdRef.current;
     prevTopIdRef.current = topId;
     if (itemCount === 0) {
+      clearProgrammaticScroll();
       setActiveIndex(0);
       setScrollProgress(0);
       return;
@@ -165,21 +170,24 @@ export function EditorialMessageDeck({
     if (prevTopId !== null && topId !== prevTopId) {
       setActiveIndex(0);
       setScrollProgress(0);
-      scrollViewportToTop(0, isReducedMotionPreferred() ? 'auto' : 'smooth');
+      const resolvedBehavior = isReducedMotionPreferred() ? 'auto' : 'smooth';
+      beginProgrammaticScroll(0, resolvedBehavior);
+      scrollViewportToTop(0, resolvedBehavior);
       return;
     }
     setActiveIndex((prev) => clampCardIndex(prev, itemCount));
     setScrollProgress((prev) => Math.min(Math.max(0, itemCount - 1), Math.max(0, prev)));
-  }, [itemCount, mode, scrollViewportToTop, topId]);
+  }, [beginProgrammaticScroll, clearProgrammaticScroll, itemCount, mode, scrollViewportToTop, topId]);
 
   useEffect(() => {
     return () => {
+      clearProgrammaticScroll();
       if (rafIdRef.current !== null && typeof window !== 'undefined') {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
     };
-  }, []);
+  }, [clearProgrammaticScroll]);
 
   const handleViewportScroll = () => {
     if (dragStateRef.current !== null) {
@@ -190,6 +198,13 @@ export function EditorialMessageDeck({
       const viewport = viewportRef.current;
       if (!viewport || dragStateRef.current !== null) {
         return;
+      }
+      const pending = programmaticScrollRef.current;
+      if (pending !== null) {
+        if (Math.abs(viewport.scrollTop - pending.targetTop) > 1.5) {
+          return;
+        }
+        clearProgrammaticScroll();
       }
       const offsets = getCardOffsets();
       const nextProgress = computeScrollProgress(viewport.scrollTop, offsets);
@@ -245,6 +260,7 @@ export function EditorialMessageDeck({
       return;
     }
     event.preventDefault();
+    clearProgrammaticScroll();
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragStateRef.current = {
       pointerId: event.pointerId,
@@ -310,7 +326,7 @@ export function EditorialMessageDeck({
         {topSlot !== undefined && topSlot !== null && (
           <div className="editorial-msg-deck__top-slot">{topSlot}</div>
         )}
-        <div className="editorial-msg-deck__desktop-list">
+        <div id={feedId} aria-live={ariaLive} className="editorial-msg-deck__desktop-list">
           {itemCount === 0
             ? emptyFallback ?? null
             : items.map((item) => (
@@ -340,7 +356,7 @@ export function EditorialMessageDeck({
     scrollProgress,
     Math.max(1, itemCount),
     TICK_HEIGHT_PX,
-    drumHeightPx,
+    0,
   );
   const showTopFade = itemCount > 1 && scrollProgress > 0.05;
   const showBottomFade = itemCount > 1 && scrollProgress < itemCount - 1.05;
@@ -362,7 +378,11 @@ export function EditorialMessageDeck({
         <div className="editorial-msg-deck__pane">
           <div
             ref={viewportRef}
+            id={feedId}
+            aria-live={ariaLive}
             onScroll={handleViewportScroll}
+            onWheel={clearProgrammaticScroll}
+            onTouchStart={clearProgrammaticScroll}
             className="editorial-msg-deck__viewport"
           >
             {itemCount === 0
@@ -419,7 +439,6 @@ export function EditorialMessageDeck({
           </button>
 
           <div
-            ref={drumRef}
             role="slider"
             tabIndex={0}
             aria-label={scrubberAriaLabel}

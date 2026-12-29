@@ -441,4 +441,48 @@ describe('LessonExamArena (#81, REQ-YUS-003)', () => {
     );
     expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
+
+  it('uses portrait EditorialMessageDeck with single-row horizontal exam nav in topSlot (#225)', async () => {
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    try {
+      const api = makeMockApi();
+      render(
+        <LessonExamArena
+          t={COPY.en}
+          lang="en"
+          phase={PHASE_6}
+          module={makeExamModule()}
+          progress={makeProgress()}
+          exercises={makeExamExercises(12, 2)}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          api={api}
+          onChangeTab={vi.fn()}
+          onToggleLang={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onOpenModule={vi.fn()}
+          onProgressUpdated={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(document.getElementById(ANCHORS.learnArenaExam)).not.toBeNull();
+      });
+      const deck = document.querySelector('[data-deck-mode="portrait-deck"]')!;
+      expect(deck).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      const nav = document.getElementById(ANCHORS.learnArenaExamNav)!;
+      expect(nav).toHaveClass('editorial-exam-nav-strip');
+      expect(nav).toHaveAttribute('data-scroll-x', 'true');
+      expect(deck.querySelector('.editorial-msg-deck__top-slot')?.contains(nav)).toBe(true);
+      expect(nav.querySelectorAll('button')).toHaveLength(12);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
+  });
 });

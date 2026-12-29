@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createWebAudioSoundFx, type SoundFxPort } from '../audio/soundFx';
+import {
+  prependFeedEvent,
+  upsertFeedEventInPlace,
+  type ArenaFeedEvent,
+} from '../domain/arenaMessageFeed';
 import { FILES, RANKS } from '../domain/boardGeometry';
 import { BOT_LEVEL_ELO_LABELS, selectCalibratedEngineMove } from '../domain/calibrator';
 import type { ArrowHint, SquareCoord } from '../domain/chessTypes';
@@ -81,6 +86,7 @@ import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
@@ -146,6 +152,24 @@ function formatClock(totalSeconds: number): string {
   const mins = Math.floor(clamped / 60);
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+type ImbalanceFeedPayload =
+  | { kind: 'prompt' }
+  | { kind: 'hint'; text: string; keySquares: readonly string[] }
+  | { kind: 'step'; playerSan: string; replySan: string }
+  | { kind: 'tagger_eval' }
+  | { kind: 'item_outcome'; status: 'solved' | 'failed'; text: string }
+  | { kind: 'result' };
+
+function createInitialImbalancePromptEvent(): ArenaFeedEvent<ImbalanceFeedPayload> {
+  return {
+    id: 'prompt',
+    kind: 'prompt',
+    tone: 'default',
+    seq: 1,
+    payload: { kind: 'prompt' },
+  };
 }
 
 function buildImbalanceSessionId(moduleId: string, runNumber: number): string {
@@ -281,13 +305,31 @@ export function ImbalanceTaggerArena({
   const [sessionResult, setSessionResult] = useState<CurriculumSessionResponse | null>(null);
   const [lockedPreview, setLockedPreview] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<boolean>(false);
+  const [feedEvents, setFeedEvents] = useState<ArenaFeedEvent<ImbalanceFeedPayload>[]>(() => [
+    createInitialImbalancePromptEvent(),
+  ]);
 
   const sessionStartedAtRef = useRef<number>(Date.now());
   const itemStartedAtRef = useRef<number>(Date.now());
   const activeSessionIdRef = useRef<string>(buildImbalanceSessionId(mod.moduleId, 1));
   const submittedSessionIdRef = useRef<string | null>(null);
   const recordedSandboxIdxRef = useRef<number | null>(null);
+  const outcomeAddedIdxRef = useRef<number | null>(null);
+  const feedSeqRef = useRef<number>(1);
+  const resultAddedForRunRef = useRef<boolean>(false);
   const botTurnSeqRef = useRef<number>(0);
+
+  const pushFeedEvent = useCallback((event: Omit<ArenaFeedEvent<ImbalanceFeedPayload>, 'seq'>) => {
+    const nextSeq = feedSeqRef.current + 1;
+    feedSeqRef.current = nextSeq;
+    setFeedEvents((prev) => prependFeedEvent(prev, { ...event, seq: nextSeq }));
+  }, []);
+
+  const resetItemFeed = useCallback(() => {
+    feedSeqRef.current = 1;
+    outcomeAddedIdxRef.current = null;
+    setFeedEvents([createInitialImbalancePromptEvent()]);
+  }, []);
   const ownedEngineRef = useRef<ChessEnginePort | null>(null);
   const soundFxRef = useRef<SoundFxPort | null>(null);
 
@@ -365,6 +407,9 @@ export function ImbalanceTaggerArena({
     activeSessionIdRef.current = buildImbalanceSessionId(mod.moduleId, 1);
     submittedSessionIdRef.current = null;
     recordedSandboxIdxRef.current = null;
+    outcomeAddedIdxRef.current = null;
+    feedSeqRef.current = 1;
+    resultAddedForRunRef.current = false;
     setRunCounter(1);
     setCurrentIndex(0);
     setRecords(buildInitialRecords(exercisesRef.current));
@@ -382,6 +427,7 @@ export function ImbalanceTaggerArena({
     setSessionResult(null);
     setLockedPreview(false);
     setSubmitError(false);
+    setFeedEvents([createInitialImbalancePromptEvent()]);
   }, [mod.moduleId, exerciseSignature]);
 
   const activeExercise = exercises[currentIndex] ?? null;
@@ -506,7 +552,22 @@ export function ImbalanceTaggerArena({
           : rec,
       ),
     );
-  }, [activeSandbox, currentIndex, isSandboxStep, playSound]);
+    if (outcomeAddedIdxRef.current !== currentIndex) {
+      outcomeAddedIdxRef.current = currentIndex;
+      pushFeedEvent({
+        id: `sandbox-outcome-${currentIndex}-${feedSeqRef.current + 1}`,
+        kind: 'item_outcome',
+        tone: won ? 'success' : 'danger',
+        payload: {
+          kind: 'item_outcome',
+          status: won ? 'solved' : 'failed',
+          text: won
+            ? tRef.current.curriculum.endgameItemClearedBanner
+            : tRef.current.curriculum.endgameItemMissedBanner,
+        },
+      });
+    }
+  }, [activeSandbox, currentIndex, isSandboxStep, playSound, pushFeedEvent]);
 
   // Shared module countdown + per-item 60s diagnostic timer
   useEffect(() => {
@@ -615,6 +676,15 @@ export function ImbalanceTaggerArena({
               tagger: { ...prev.tagger, evaluation: evalRes },
             };
           });
+          if (outcomeAddedIdxRef.current !== currentIndex) {
+            outcomeAddedIdxRef.current = currentIndex;
+            pushFeedEvent({
+              id: `tagger-eval-${currentIndex}`,
+              kind: 'tagger_eval',
+              tone: 'warning',
+              payload: { kind: 'tagger_eval' },
+            });
+          }
           playSound('blunder');
         } else if (isPuzzleStep) {
           setSlot((prev) => {
@@ -630,6 +700,23 @@ export function ImbalanceTaggerArena({
                   idx === currentIndex ? { ...rec, status: 'timed_out', attempt } : rec,
                 ),
               );
+              if (outcomeAddedIdxRef.current !== currentIndex) {
+                outcomeAddedIdxRef.current = currentIndex;
+                const expectedUci =
+                  timedItem.exercise.solutionTree.uciMoves[timedItem.plyIndex] ??
+                  timedItem.exercise.solutionTree.uciMoves[0] ??
+                  '';
+                pushFeedEvent({
+                  id: `puzzle-timeout-${currentIndex}`,
+                  kind: 'item_outcome',
+                  tone: 'danger',
+                  payload: {
+                    kind: 'item_outcome',
+                    status: 'failed',
+                    text: tRef.current.curriculum.puzzleTimedOutBanner(expectedUci),
+                  },
+                });
+              }
             }
             return { ...prev, puzzleSession: updatedSession };
           });
@@ -650,6 +737,7 @@ export function ImbalanceTaggerArena({
     itemTimeLimitSec,
     moduleTimeLimitSec,
     playSound,
+    pushFeedEvent,
   ]);
 
   // Execute opponent reply during inline sparring steps
@@ -782,10 +870,25 @@ export function ImbalanceTaggerArena({
     [finalizedAttempts, mod, moduleElapsedSec, moduleTimedOut],
   );
 
-  // Auto-submit once per completed run (idempotent via sessionId)
+  // Auto-submit once per completed run (idempotent via sessionId) and prepend Result at 1/N
   useEffect(() => {
     if (!completed || records.length === 0) {
       return;
+    }
+    if (!resultAddedForRunRef.current) {
+      resultAddedForRunRef.current = true;
+      const nextSeq = feedSeqRef.current + 1;
+      feedSeqRef.current = nextSeq;
+      const passed = sessionResult ? sessionResult.passedGate : localSummary.passedGate;
+      setFeedEvents((prev) =>
+        upsertFeedEventInPlace(prev, {
+          id: 'result',
+          kind: 'result',
+          tone: passed ? 'success' : 'warning',
+          seq: nextSeq,
+          payload: { kind: 'result' },
+        }),
+      );
     }
     const sessionId = activeSessionIdRef.current;
     if (submittedSessionIdRef.current === sessionId) {
@@ -793,7 +896,14 @@ export function ImbalanceTaggerArena({
     }
     submittedSessionIdRef.current = sessionId;
     void submitFinishedSession(finalizedAttempts);
-  }, [completed, finalizedAttempts, records.length, submitFinishedSession]);
+  }, [
+    completed,
+    finalizedAttempts,
+    localSummary.passedGate,
+    records.length,
+    sessionResult,
+    submitFinishedSession,
+  ]);
 
   const activePlayerColor = isTaggerStep
     ? activeTagger.exercise.playerColor
@@ -990,6 +1100,16 @@ export function ImbalanceTaggerArena({
     setSlot((prev) =>
       prev.tagger ? { ...prev, tagger: { ...prev.tagger, hintRevealed: true } } : prev,
     );
+    pushFeedEvent({
+      id: `hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'info',
+      payload: {
+        kind: 'hint',
+        text: activeTagger.exercise.hintText[lang],
+        keySquares: activeTagger.exercise.imbalanceConfig.keySquares,
+      },
+    });
   };
 
   const handleToggleTaggerVault = () => {
@@ -1050,6 +1170,14 @@ export function ImbalanceTaggerArena({
           : rec,
       ),
     );
+
+    outcomeAddedIdxRef.current = currentIndex;
+    pushFeedEvent({
+      id: `tagger-eval-${currentIndex}`,
+      kind: 'tagger_eval',
+      tone: evalRes.solved ? 'success' : 'danger',
+      payload: { kind: 'tagger_eval' },
+    });
 
     if (evalRes.solved) {
       playSound('win');
@@ -1172,12 +1300,31 @@ export function ImbalanceTaggerArena({
               ),
             );
           }
+          outcomeAddedIdxRef.current = currentIndex;
+          pushFeedEvent({
+            id: `puzzle-solved-${currentIndex}-${feedSeqRef.current + 1}`,
+            kind: 'item_outcome',
+            tone: 'success',
+            payload: {
+              kind: 'item_outcome',
+              status: 'solved',
+              text: t.curriculum.endgameItemClearedBanner,
+            },
+          });
         } else if (outcome.kind === 'correct_step') {
+          const pSan = outcome.playerMoveSan ?? '';
+          const rSan = outcome.opponentReplySan ?? '';
           setStepBanner({
-            playerSan: outcome.playerMoveSan ?? '',
-            replySan: outcome.opponentReplySan ?? '',
+            playerSan: pSan,
+            replySan: rSan,
           });
           playSound(outcome.isCapture ? 'capture' : 'move');
+          pushFeedEvent({
+            id: `step-${feedSeqRef.current + 1}`,
+            kind: 'step',
+            tone: 'info',
+            payload: { kind: 'step', playerSan: pSan, replySan: rSan },
+          });
         } else if (outcome.kind === 'wrong_retry') {
           setStepBanner(null);
           playSound('blunder');
@@ -1192,6 +1339,21 @@ export function ImbalanceTaggerArena({
               ),
             );
           }
+          const nextExpected =
+            updatedItem?.exercise.solutionTree.uciMoves[updatedItem.plyIndex] ??
+            updatedItem?.exercise.solutionTree.uciMoves[0] ??
+            '';
+          outcomeAddedIdxRef.current = currentIndex;
+          pushFeedEvent({
+            id: `puzzle-failed-${currentIndex}-${feedSeqRef.current + 1}`,
+            kind: 'item_outcome',
+            tone: 'danger',
+            payload: {
+              kind: 'item_outcome',
+              status: 'failed',
+              text: t.curriculum.puzzleTimedOutBanner(nextExpected),
+            },
+          });
         }
         return;
       }
@@ -1222,6 +1384,21 @@ export function ImbalanceTaggerArena({
       return;
     }
     setSlot((prev) => ({ ...prev, puzzleSession: res.state }));
+    const updated = getActivePuzzleItem(res.state);
+    const fallbackUci =
+      updated?.exercise.solutionTree.uciMoves[updated.plyIndex] ??
+      updated?.exercise.solutionTree.uciMoves[0] ??
+      '';
+    pushFeedEvent({
+      id: `hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'warning',
+      payload: {
+        kind: 'hint',
+        text: updated?.exercise.hintText?.[lang] ?? t.editorial.msgDeckHintMove(fallbackUci),
+        keySquares: [],
+      },
+    });
   };
 
   const handlePuzzleSkip = () => {
@@ -1241,6 +1418,21 @@ export function ImbalanceTaggerArena({
           idx === currentIndex ? { ...rec, status: 'failed', attempt } : rec,
         ),
       );
+      const nextExpected =
+        updatedItem.exercise.solutionTree.uciMoves[updatedItem.plyIndex] ??
+        updatedItem.exercise.solutionTree.uciMoves[0] ??
+        '';
+      outcomeAddedIdxRef.current = currentIndex;
+      pushFeedEvent({
+        id: `puzzle-skip-${currentIndex}-${feedSeqRef.current + 1}`,
+        kind: 'item_outcome',
+        tone: 'danger',
+        payload: {
+          kind: 'item_outcome',
+          status: 'failed',
+          text: t.curriculum.puzzleTimedOutBanner(nextExpected),
+        },
+      });
     }
     playSound('blunder');
   };
@@ -1334,6 +1526,16 @@ export function ImbalanceTaggerArena({
           }
         : prev,
     );
+    pushFeedEvent({
+      id: `hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'info',
+      payload: {
+        kind: 'hint',
+        text: t.editorial.msgDeckHintMove(hintMove.san),
+        keySquares: [],
+      },
+    });
   };
 
   const handleNextOrFinish = () => {
@@ -1352,6 +1554,7 @@ export function ImbalanceTaggerArena({
 
     itemStartedAtRef.current = Date.now();
     recordedSandboxIdxRef.current = null;
+    resetItemFeed();
     setItemElapsedSec(0);
     setCurrentIndex(nextIndex);
     setRecords((prev) =>
@@ -1371,6 +1574,8 @@ export function ImbalanceTaggerArena({
     activeSessionIdRef.current = buildImbalanceSessionId(mod.moduleId, nextRun);
     submittedSessionIdRef.current = null;
     recordedSandboxIdxRef.current = null;
+    resultAddedForRunRef.current = false;
+    resetItemFeed();
     setRunCounter(nextRun);
     setCurrentIndex(0);
     setRecords(buildInitialRecords(exercises));
@@ -1814,25 +2019,207 @@ export function ImbalanceTaggerArena({
     );
   })();
 
-  const isExpandedResult = completed || Boolean(isTaggerStep && activeTagger?.evaluation !== null);
+  void stepBanner;
+  void expectedPuzzleUci;
 
-  const panelBodyNode = (
-    <>
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+  const deckCards: ArenaDeckCard[] = feedEvents.map((event) => {
+    const payload = event.payload;
+    if (payload.kind === 'result') {
+      return {
+        id: event.id,
+        tone: displayedPassedGate ? 'success' : 'warning',
+        content: (
+          <section
+            id={ANCHORS.learnArenaResult}
+            role="status"
+            aria-label={
+              displayedPassedGate ? c.imbalanceResultTitlePassed : c.imbalanceResultTitleRetry
+            }
+            className={`editorial-drill-result${
+              displayedPassedGate
+                ? ' editorial-drill-result--success'
+                : ' editorial-drill-result--warning'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <h2 className="editorial-display m-0 text-[18px]">
+                {displayedPassedGate
+                  ? c.imbalanceResultTitlePassed
+                  : c.imbalanceResultTitleRetry}
+              </h2>
+              <EditorialTag tone={displayedPassedGate ? 'success' : 'warning'}>
+                {displayedPassedGate ? c.puzzleGatePassedBadge : c.puzzleGateResetBadge}
+              </EditorialTag>
+            </div>
 
-      <div
-        id={ANCHORS.learnArenaPractice}
-        role="tabpanel"
-        aria-label={c.learnTabPractice}
-        data-module-id={mod.moduleId}
-        data-module-code={mod.code}
-        className="flex min-w-0 flex-col gap-2"
-      >
-        <section
-          id={ANCHORS.learnArenaImbalance}
-          aria-label={c.imbalanceArenaAria}
-          className="flex min-w-0 flex-col gap-2"
-        >
+            {isBossModule && displayedPassedGate && (
+              <p className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold">
+                {c.imbalanceBossMasteredBanner}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <EditorialTag tone="accent" className="editorial-tabular">
+                {c.sandboxScoreSummary(displayedScore, displayedStars)}
+              </EditorialTag>
+              <EditorialTag tone="muted" ariaLabel={c.starsAria(displayedStars)}>
+                {'★'.repeat(displayedStars)}
+                {'☆'.repeat(Math.max(0, 3 - displayedStars))}
+              </EditorialTag>
+              <EditorialTag tone="default" className="editorial-tabular">
+                {c.imbalanceSummaryLine(
+                  localSummary.solvedCount,
+                  localSummary.totalCount,
+                  displayedAccuracy,
+                  localSummary.blunderCount,
+                )}
+              </EditorialTag>
+            </div>
+
+            {submitting && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
+                {c.sandboxSavingResult}
+              </p>
+            )}
+
+            {lockedPreview && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--panel-warning-text)]">
+                {t.toasts.puzzleSessionLockedPreview}
+              </p>
+            )}
+
+            {submitError && (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="m-0 text-[10px] font-semibold text-[var(--panel-danger-text)]">
+                  {t.toasts.puzzleSessionError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void submitFinishedSession(finalizedAttempts)}
+                  className="arena-btn--danger px-2 py-0.5 text-[10px] font-bold uppercase"
+                >
+                  {c.roadmapRetryBtn}
+                </button>
+              </div>
+            )}
+          </section>
+        ),
+      };
+    }
+
+    if (payload.kind === 'hint') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--info"
+          >
+            <p className="m-0 font-semibold">{payload.text}</p>
+            {payload.keySquares.length > 0 && (
+              <p className="m-0 font-mono text-[9.5px]">
+                {c.imbalanceKeySquaresLabel(payload.keySquares.join(', '))}
+              </p>
+            )}
+          </div>
+        ),
+      };
+    }
+
+    if (payload.kind === 'step') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--info m-0 font-bold"
+          >
+            {c.puzzleStepBanner(payload.playerSan, payload.replySan)}
+          </p>
+        ),
+      };
+    }
+
+    if (payload.kind === 'tagger_eval' && activeTagger && activeTagger.evaluation !== null) {
+      return {
+        id: event.id,
+        tone: activeTagger.evaluation.solved ? 'success' : 'danger',
+        content: (
+          <div
+            role="status"
+            data-imbalance-score={activeTagger.evaluation.pointsEarned}
+            data-tactical-blunder={
+              activeTagger.evaluation.tacticalBlunder ? 'true' : 'false'
+            }
+            className={`editorial-drill-result${
+              activeTagger.evaluation.solved
+                ? ' editorial-drill-result--success'
+                : ' editorial-drill-result--danger'
+            }`}
+          >
+            {activeTagger.evaluation.timedOut ? (
+              <p className="m-0 text-[10.5px] font-bold text-[var(--panel-warning-text)]">
+                {c.imbalanceTimedOutBanner}
+              </p>
+            ) : (
+              <p className="editorial-tabular m-0 text-[10.5px] font-extrabold">
+                {c.imbalanceScoreSummaryBanner(
+                  activeTagger.evaluation.pointsEarned,
+                  activeTagger.evaluation.imbalancePoints,
+                  activeTagger.evaluation.favoredSidePoints,
+                  activeTagger.evaluation.planPoints,
+                )}
+              </p>
+            )}
+
+            {activeTagger.evaluation.tacticalBlunder && (
+              <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-bold">
+                {c.imbalanceTacticalBlunderBanner(
+                  activeTagger.evaluation.tacticalPenalty,
+                  refutationSan,
+                )}
+              </p>
+            )}
+
+            <p className="m-0 text-[10px] text-[var(--muted)]">
+              {c.imbalanceGroundTruthLine(
+                activeTagger.exercise.imbalanceConfig.primaryImbalances
+                  .map(formatCategoryName)
+                  .join(' + '),
+                c.imbalanceFavoredSides[activeTagger.exercise.imbalanceConfig.favoredSide],
+              )}
+            </p>
+          </div>
+        ),
+      };
+    }
+
+    if (payload.kind === 'item_outcome') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            className={`editorial-drill-banner font-bold ${
+              payload.status === 'solved'
+                ? 'editorial-drill-banner--success'
+                : 'editorial-drill-banner--danger'
+            }`}
+          >
+            <p className="m-0">{payload.text}</p>
+          </div>
+        ),
+      };
+    }
+
+    return {
+      id: event.id,
+      tone: event.tone,
+      content: (
+        <div className="flex min-w-0 flex-col gap-2">
           {totalItems > 1 && (
             <div
               aria-label={c.imbalanceProgressBadge(
@@ -1873,82 +2260,7 @@ export function ImbalanceTaggerArena({
             </div>
           )}
 
-          {completed ? (
-            <section
-              id={ANCHORS.learnArenaResult}
-              role="status"
-              aria-label={
-                displayedPassedGate ? c.imbalanceResultTitlePassed : c.imbalanceResultTitleRetry
-              }
-              className={`editorial-drill-result${
-                displayedPassedGate
-                  ? ' editorial-drill-result--success'
-                  : ' editorial-drill-result--warning'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <h2 className="editorial-display m-0 text-[18px]">
-                  {displayedPassedGate
-                    ? c.imbalanceResultTitlePassed
-                    : c.imbalanceResultTitleRetry}
-                </h2>
-                <EditorialTag tone={displayedPassedGate ? 'success' : 'warning'}>
-                  {displayedPassedGate ? c.puzzleGatePassedBadge : c.puzzleGateResetBadge}
-                </EditorialTag>
-              </div>
-
-              {isBossModule && displayedPassedGate && (
-                <p className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold">
-                  {c.imbalanceBossMasteredBanner}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <EditorialTag tone="accent" className="editorial-tabular">
-                  {c.sandboxScoreSummary(displayedScore, displayedStars)}
-                </EditorialTag>
-                <EditorialTag tone="muted" ariaLabel={c.starsAria(displayedStars)}>
-                  {'★'.repeat(displayedStars)}
-                  {'☆'.repeat(Math.max(0, 3 - displayedStars))}
-                </EditorialTag>
-                <EditorialTag tone="default" className="editorial-tabular">
-                  {c.imbalanceSummaryLine(
-                    localSummary.solvedCount,
-                    localSummary.totalCount,
-                    displayedAccuracy,
-                    localSummary.blunderCount,
-                  )}
-                </EditorialTag>
-              </div>
-
-              {submitting && (
-                <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
-                  {c.sandboxSavingResult}
-                </p>
-              )}
-
-              {lockedPreview && (
-                <p className="m-0 text-[10px] font-semibold text-[var(--panel-warning-text)]">
-                  {t.toasts.puzzleSessionLockedPreview}
-                </p>
-              )}
-
-              {submitError && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="m-0 text-[10px] font-semibold text-[var(--panel-danger-text)]">
-                    {t.toasts.puzzleSessionError}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void submitFinishedSession(finalizedAttempts)}
-                    className="arena-btn--danger px-2 py-0.5 text-[10px] font-bold uppercase"
-                  >
-                    {c.roadmapRetryBtn}
-                  </button>
-                </div>
-              )}
-            </section>
-          ) : isTaggerStep && activeTagger ? (
+          {isTaggerStep && activeTagger ? (
             <div className="flex min-w-0 flex-col gap-2">
               <div className="editorial-drill-card">
                 <div className="flex flex-wrap items-center justify-between gap-1">
@@ -2154,70 +2466,6 @@ export function ImbalanceTaggerArena({
                   })}
                 </div>
               </div>
-
-              {!isZeroHintGate && activeTagger.hintRevealed && activeTagger.exercise.hintText && (
-                <div
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--info"
-                >
-                  <p className="m-0 font-semibold">{activeTagger.exercise.hintText[lang]}</p>
-                  {activeTagger.exercise.imbalanceConfig.keySquares.length > 0 && (
-                    <p className="m-0 font-mono text-[9.5px]">
-                      {c.imbalanceKeySquaresLabel(
-                        activeTagger.exercise.imbalanceConfig.keySquares.join(', '),
-                      )}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {activeTagger.evaluation !== null && (
-                <div
-                  role="status"
-                  data-imbalance-score={activeTagger.evaluation.pointsEarned}
-                  data-tactical-blunder={
-                    activeTagger.evaluation.tacticalBlunder ? 'true' : 'false'
-                  }
-                  className={`editorial-drill-result${
-                    activeTagger.evaluation.solved
-                      ? ' editorial-drill-result--success'
-                      : ' editorial-drill-result--danger'
-                  }`}
-                >
-                  {activeTagger.evaluation.timedOut ? (
-                    <p className="m-0 text-[10.5px] font-bold text-[var(--panel-warning-text)]">
-                      {c.imbalanceTimedOutBanner}
-                    </p>
-                  ) : (
-                    <p className="editorial-tabular m-0 text-[10.5px] font-extrabold">
-                      {c.imbalanceScoreSummaryBanner(
-                        activeTagger.evaluation.pointsEarned,
-                        activeTagger.evaluation.imbalancePoints,
-                        activeTagger.evaluation.favoredSidePoints,
-                        activeTagger.evaluation.planPoints,
-                      )}
-                    </p>
-                  )}
-
-                  {activeTagger.evaluation.tacticalBlunder && (
-                    <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-bold">
-                      {c.imbalanceTacticalBlunderBanner(
-                        activeTagger.evaluation.tacticalPenalty,
-                        refutationSan,
-                      )}
-                    </p>
-                  )}
-
-                  <p className="m-0 text-[10px] text-[var(--muted)]">
-                    {c.imbalanceGroundTruthLine(
-                      activeTagger.exercise.imbalanceConfig.primaryImbalances
-                        .map(formatCategoryName)
-                        .join(' + '),
-                      c.imbalanceFavoredSides[activeTagger.exercise.imbalanceConfig.favoredSide],
-                    )}
-                  </p>
-                </div>
-              )}
             </div>
           ) : isSandboxStep && activeSandbox && slot.sandboxExercise ? (
             <div id={ANCHORS.learnArenaSandboxStatus} className="editorial-drill-card">
@@ -2234,23 +2482,6 @@ export function ImbalanceTaggerArena({
               <p className="m-0 text-[11px] font-semibold text-[var(--ink)]">
                 {slot.sandboxExercise.prompt[lang]}
               </p>
-
-              {activeSandbox.outcome.status !== 'playing' && (
-                <div
-                  role="status"
-                  className={`editorial-drill-banner font-bold ${
-                    activeSandbox.outcome.status === 'won'
-                      ? 'editorial-drill-banner--success'
-                      : 'editorial-drill-banner--danger'
-                  }`}
-                >
-                  <p className="m-0">
-                    {activeSandbox.outcome.status === 'won'
-                      ? c.endgameItemClearedBanner
-                      : c.endgameItemMissedBanner}
-                  </p>
-                </div>
-              )}
             </div>
           ) : isPuzzleStep && activePuzzleItem ? (
             <div id={ANCHORS.learnArenaPuzzleStatus} className="editorial-drill-card">
@@ -2275,46 +2506,41 @@ export function ImbalanceTaggerArena({
               <p className="m-0 text-[11px] font-semibold text-[var(--ink)]">
                 {activePuzzleItem.exercise.prompt[lang]}
               </p>
-
-              {stepBanner && (
-                <p
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--info m-0 font-bold"
-                >
-                  {c.puzzleStepBanner(stepBanner.playerSan, stepBanner.replySan)}
-                </p>
-              )}
-
-              {activePuzzleItem.hintRevealed && activePuzzleItem.exercise.hintText && (
-                <p
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--warning m-0 font-semibold"
-                >
-                  {activePuzzleItem.exercise.hintText[lang]}
-                </p>
-              )}
-
-              {activePuzzleItem.status !== 'active' && (
-                <div
-                  role="status"
-                  className={`editorial-drill-banner font-bold ${
-                    activePuzzleItem.status === 'solved'
-                      ? 'editorial-drill-banner--success'
-                      : 'editorial-drill-banner--danger'
-                  }`}
-                >
-                  <p className="m-0">
-                    {activePuzzleItem.status === 'solved'
-                      ? c.endgameItemClearedBanner
-                      : c.puzzleTimedOutBanner(expectedPuzzleUci)}
-                  </p>
-                </div>
-              )}
             </div>
           ) : null}
-        </section>
-      </div>
-    </>
+        </div>
+      ),
+    };
+  });
+
+  const deckNode = (
+    <div
+      id={ANCHORS.learnArenaPractice}
+      role="tabpanel"
+      aria-label={c.learnTabPractice}
+      data-module-id={mod.moduleId}
+      data-module-code={mod.code}
+      className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+    >
+      <section
+        id={ANCHORS.learnArenaImbalance}
+        aria-label={c.imbalanceArenaAria}
+        className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+      >
+        <EditorialMessageDeck
+          items={deckCards}
+          mode={isPortrait ? 'portrait-deck' : 'desktop-feed'}
+          ariaLabel={t.editorial.msgDeckAria}
+          prevAriaLabel={t.editorial.msgDeckPrevAria}
+          nextAriaLabel={t.editorial.msgDeckNextAria}
+          scrubberAriaLabel={t.editorial.msgDeckScrubberAria}
+          counterAriaLabel={t.editorial.msgDeckCounterAria}
+          topSlot={
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          }
+        />
+      </section>
+    </div>
   );
 
   return (
@@ -2378,13 +2604,7 @@ export function ImbalanceTaggerArena({
       portraitTopSlot={
         <>
           {progressBarNode}
-          <div
-            className={`editorial-drill-strip editorial-drill-strip--imbalance${
-              isExpandedResult ? ' editorial-drill-strip--result' : ''
-            }`}
-          >
-            {panelBodyNode}
-          </div>
+          {deckNode}
         </>
       }
       board={boardNode}
@@ -2412,7 +2632,7 @@ export function ImbalanceTaggerArena({
             ]}
           />
           {progressBarNode}
-          <div className="editorial-drill-side-body">{panelBodyNode}</div>
+          <div className="editorial-drill-side-body">{deckNode}</div>
           {actionBarNode}
         </aside>
       }

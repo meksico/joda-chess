@@ -270,10 +270,18 @@ export async function assertEditorialContract(
 
       const stage = hasBoard ? root.querySelector<HTMLElement>('.cboard-stage') : null;
       const stageRect = stage ? stage.getBoundingClientRect() : null;
+      const canvas = hasBoard
+        ? root.querySelector<HTMLElement>('.editorial-play-board-canvas')
+        : null;
+      const canvasRect = canvas ? canvas.getBoundingClientRect() : null;
+      const portraitBody = root.querySelector<HTMLElement>('.editorial-play-portrait-body');
+      const isPortraitArena = Boolean(portraitBody && isVisible(portraitBody));
       const boardEl = hasBoard
         ? root.querySelector<HTMLElement>('.cboard-stage .cboard, .cboard-stage')
         : null;
       const boardRect = boardEl ? boardEl.getBoundingClientRect() : null;
+      const boardCols = Number.parseInt(boardEl?.getAttribute('data-board-cols') ?? '0', 10) || 0;
+      const boardRows = Number.parseInt(boardEl?.getAttribute('data-board-rows') ?? '0', 10) || 0;
       const pieces = hasBoard
         ? Array.from(root.querySelectorAll<HTMLImageElement>('.cboard-stage img.piece-img'))
         : [];
@@ -313,7 +321,12 @@ export async function assertEditorialContract(
         uiFontFamily,
         displayFonts,
         nonZeroRadiusEls,
+        isPortraitArena,
         boardTop: boardRect ? Math.round(boardRect.top * 10) / 10 : null,
+        boardWidth: boardRect ? Math.round(boardRect.width * 10) / 10 : 0,
+        boardCanvasWidth: canvasRect ? Math.round(canvasRect.width * 10) / 10 : 0,
+        boardCols,
+        boardRows,
         boardStageWidth: stageRect ? Math.round(stageRect.width) : 0,
         boardStageHeight: stageRect ? Math.round(stageRect.height) : 0,
         pieceCount: pieces.length,
@@ -428,6 +441,17 @@ export async function assertEditorialContract(
   if (opts.hasBoard) {
     expect(snap.boardStageWidth, `board stage width${ctx}`).toBeGreaterThan(100);
     expect(snap.boardStageHeight, `board stage height${ctx}`).toBeGreaterThan(100);
+    if (snap.isPortraitArena && snap.boardCols > 0 && snap.boardCols === snap.boardRows) {
+      const expectedColWidth = Math.min(snap.vw, 430) - (snap.vw > 430 ? 2 : 0);
+      expect(
+        snap.boardCanvasWidth,
+        `portrait board canvas full width${ctx} (canvas=${snap.boardCanvasWidth}, expected>=${expectedColWidth - 2})`,
+      ).toBeGreaterThanOrEqual(expectedColWidth - 2);
+      expect(
+        snap.boardWidth,
+        `portrait square board 100% column width${ctx} (board=${snap.boardWidth}, expected>=${expectedColWidth - 2})`,
+      ).toBeGreaterThanOrEqual(expectedColWidth - 2);
+    }
     expect(snap.pieceCount, `piece image count${ctx}`).toBeGreaterThan(0);
     expect(snap.invalidPieces, `invalid satin WebP pieces${ctx}`).toEqual([]);
   }

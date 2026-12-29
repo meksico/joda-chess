@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
@@ -221,5 +222,50 @@ describe('MistakeVaultView component (#40)', () => {
     expect(list).toHaveAttribute('data-scroll-x', 'true');
     expect(root.querySelector('.editorial-drill-progress-track')).not.toBeNull();
     expect(root.textContent ?? '').not.toMatch(devIdRe);
+  });
+
+  it('uses portrait EditorialMessageDeck, folds graduation bar inside prompt card, and prepends Hint (#225)', async () => {
+    const user = userEvent.setup();
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    try {
+      render(
+        <MistakeVaultView
+          t={COPY.en}
+          lang="en"
+          visualAids={DEFAULT_VISUAL_AIDS}
+          api={createVaultApi()}
+          onClearModuleFilter={vi.fn()}
+          onOpenModule={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onToggleLang={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(document.getElementById(ANCHORS.mistakeVaultList)).not.toBeNull();
+      });
+      const deck = document.querySelector<HTMLElement>('[data-deck-mode="portrait-deck"]')!;
+      expect(deck).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      expect(deck.querySelector('.editorial-vault-grad-bar--inline')).not.toBeNull();
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+
+      await user.click(screen.getByRole('button', { name: COPY.en.curriculum.microCheckHintBtn }));
+      await waitFor(() => {
+        expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/2');
+      });
+      const cardIds = Array.from(deck.querySelectorAll<HTMLElement>('[data-deck-card-id]')).map(
+        (el) => el.dataset.deckCardId,
+      );
+      expect(cardIds[0]).toMatch(/^vault-hint-/);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
   });
 });

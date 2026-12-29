@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { prependFeedEvent, type ArenaFeedEvent } from '../domain/arenaMessageFeed';
 import type { ArrowHint, SquareCoord } from '../domain/chessTypes';
 import { requiresHybridEndgameRunner } from '../domain/endgameJudge';
 import { requiresImbalanceTaggerRunner } from '../domain/imbalanceTagger';
@@ -50,11 +51,8 @@ import {
 } from '../shared/types';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
-import {
-  EditorialArenaActionBar,
-  EditorialArenaShell,
-  EditorialCollapsibleStrip,
-} from './EditorialArenaShell';
+import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import { HybridPracticeRunner } from './HybridPracticeRunner';
@@ -90,6 +88,11 @@ export interface LessonCardRunnerProps {
 }
 
 type MicroCheckStatus = 'idle' | 'retry' | 'solved';
+
+type LessonFeedPayload =
+  | { kind: 'micro_solved'; text: string }
+  | { kind: 'micro_retry'; wrongSan: string | null; hintText: string }
+  | { kind: 'micro_hint'; hintText: string };
 
 const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
@@ -194,10 +197,19 @@ export function LessonCardRunner({
   const [microStatus, setMicroStatus] = useState<MicroCheckStatus>('idle');
   const [lastWrongSan, setLastWrongSan] = useState<string | null>(null);
   const [hintRevealed, setHintRevealed] = useState<boolean>(false);
-  const [conceptExpanded, setConceptExpanded] = useState<boolean>(false);
+  const [lessonFeedEvents, setLessonFeedEvents] = useState<ArenaFeedEvent<LessonFeedPayload>[]>(
+    [],
+  );
+  const feedSeqRef = useRef<number>(0);
   const isPortrait = usePortraitLayout();
   const onMissingModuleRef = useRef(onMissingModule);
   onMissingModuleRef.current = onMissingModule;
+
+  const pushLessonEvent = useCallback((event: Omit<ArenaFeedEvent<LessonFeedPayload>, 'seq'>) => {
+    const nextSeq = feedSeqRef.current + 1;
+    feedSeqRef.current = nextSeq;
+    setLessonFeedEvents((prev) => prependFeedEvent(prev, { ...event, seq: nextSeq }));
+  }, []);
 
   const activeLesson: LessonBlock | null = useMemo(() => {
     if (!detail || detail.lessons.length === 0) {
@@ -213,13 +225,14 @@ export function LessonCardRunner({
     setMicroStatus('idle');
     setLastWrongSan(null);
     setHintRevealed(false);
+    feedSeqRef.current = 0;
+    setLessonFeedEvents([]);
   }, []);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setLessonIndex(0);
-    setConceptExpanded(false);
     void api
       .getCurriculumModule(moduleId)
       .then((loaded) => {
@@ -250,7 +263,6 @@ export function LessonCardRunner({
     if (activeLesson) {
       resetLessonBoardState(activeLesson);
     }
-    setConceptExpanded(false);
   }, [activeLesson, resetLessonBoardState, tab]);
 
   const parsedBoard = useMemo(() => parseLessonFen(boardFen), [boardFen]);
@@ -314,12 +326,30 @@ export function LessonCardRunner({
           setSelectedSquare(null);
           setMicroStatus('solved');
           setLastWrongSan(null);
-          setConceptExpanded(false);
+          pushLessonEvent({
+            id: `micro-solved-${feedSeqRef.current + 1}`,
+            kind: 'micro_solved',
+            tone: 'success',
+            payload: {
+              kind: 'micro_solved',
+              text: activeLesson.microCheck.successNote[lang],
+            },
+          });
         } else {
           setSelectedSquare(null);
           setMicroStatus('retry');
           setLastWrongSan(outcome.san);
           setHintRevealed(true);
+          pushLessonEvent({
+            id: `micro-retry-${feedSeqRef.current + 1}`,
+            kind: 'micro_retry',
+            tone: 'warning',
+            payload: {
+              kind: 'micro_retry',
+              wrongSan: outcome.san,
+              hintText: activeLesson.microCheck.hintNote[lang],
+            },
+          });
         }
         return;
       }
@@ -345,6 +375,22 @@ export function LessonCardRunner({
 
   const handleResetBoard = () => {
     resetLessonBoardState(activeLesson);
+  };
+
+  const handleMicroCheckHint = () => {
+    if (!activeLesson?.microCheck || microStatus === 'solved') {
+      return;
+    }
+    setHintRevealed(true);
+    pushLessonEvent({
+      id: `micro-hint-${feedSeqRef.current + 1}`,
+      kind: 'micro_hint',
+      tone: 'info',
+      payload: {
+        kind: 'micro_hint',
+        hintText: activeLesson.microCheck.hintNote[lang],
+      },
+    });
   };
 
   const useLessonExamRunner = useMemo(
@@ -651,7 +697,7 @@ export function LessonCardRunner({
       <button
         type="button"
         disabled={tab !== 'lesson' || !microCheck || microStatus === 'solved'}
-        onClick={() => setHintRevealed(true)}
+        onClick={handleMicroCheckHint}
         className="editorial-play-action-btn"
       >
         {t.hintBtn}
@@ -697,90 +743,150 @@ export function LessonCardRunner({
     />
   );
 
-  const statusBarNode =
-    isPortrait && tab === 'lesson' && microCheck ? (
-      <div
-        id={ANCHORS.learnArenaMicrocheck}
-        aria-label={c.microCheckTitle}
-        className="editorial-play-status-bar editorial-lesson-micro-strip"
-      >
-        <div className="editorial-lesson-micro-strip__row">
-          <span aria-hidden="true" className={microBoxCls}>
-            {microBoxGlyph}
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--ink)]">
-            {microStatus === 'idle' && (
-              <span className="mr-1 font-bold">{t.editorial.lessonMicroCheckPrefix}</span>
-            )}
-            {microCheck.prompt[lang]}
-          </span>
-          {microStatus === 'solved' && (
-            <EditorialTag tone="accent">{c.microCheckSolvedBadge}</EditorialTag>
-          )}
-          {microStatus === 'retry' && (
-            <EditorialTag tone="warning">{c.microCheckRetryBadge}</EditorialTag>
-          )}
-        </div>
-        {microStatus === 'solved' && (
-          <p className="m-0 text-[10.5px] font-semibold text-[var(--ink)]">
-            {microCheck.successNote[lang]}
-          </p>
-        )}
-        {microStatus === 'retry' && (
-          <p className="m-0 text-[10.5px] text-[var(--muted)]">
-            {lastWrongSan ? `${c.microCheckWrongMove(lastWrongSan)} ` : ''}
-            {microCheck.hintNote[lang]}
-          </p>
-        )}
-        {microStatus === 'idle' && hintRevealed && (
-          <p className="m-0 text-[10.5px] text-[var(--muted)]">{microCheck.hintNote[lang]}</p>
-        )}
+  const statusBarNode = (
+    <div className="editorial-play-status-bar">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className={`editorial-turn-swatch${
+            parsedBoard.turn === 'b' ? ' editorial-turn-swatch--black' : ''
+          }`}
+        />
+        <span className="truncate font-semibold">{c.turnToMoveLabel(parsedBoard.turn)}</span>
       </div>
-    ) : (
-      <div className="editorial-play-status-bar">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`editorial-turn-swatch${
-              parsedBoard.turn === 'b' ? ' editorial-turn-swatch--black' : ''
-            }`}
-          />
-          <span className="truncate font-semibold">{c.turnToMoveLabel(parsedBoard.turn)}</span>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span
-            aria-label={c.starsAria(progress.stars)}
-            className="editorial-tabular text-[11px] font-bold text-[var(--ink)]"
-          >
-            {statusStarsLabel}
-          </span>
-          <EditorialTag tone={progress.status === 'mastered' ? 'accent' : 'muted'}>
-            {statusPillLabel}
-          </EditorialTag>
-        </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <span
+          aria-label={c.starsAria(progress.stars)}
+          className="editorial-tabular text-[11px] font-bold text-[var(--ink)]"
+        >
+          {statusStarsLabel}
+        </span>
+        <EditorialTag tone={progress.status === 'mastered' ? 'accent' : 'muted'}>
+          {statusPillLabel}
+        </EditorialTag>
       </div>
-    );
+    </div>
+  );
 
-  const panelInnerNode =
-    tab === 'lesson' ? (
-      !activeLesson ? (
-        <div className="editorial-lesson-banner editorial-lesson-banner--warning">
-          <h2 className="editorial-lesson-card__title m-0">
-            {c.learnNoLessonsReleaseTitle(mod.playableInRelease)}
-          </h2>
-          <p className="m-0 text-[11px] text-[var(--muted)]">
-            {c.learnNoLessonsReleaseDesc(mod.playableInRelease)}
-          </p>
-          <button
-            type="button"
-            onClick={() => onBackToRoadmap(phase.phaseId)}
-            className="arena-btn self-start px-2.5 py-1 text-[11px] font-bold uppercase"
-          >
-            {c.learnBackRoadmap}
-          </button>
-        </div>
-      ) : (
-        <>
+  const deckCards: ArenaDeckCard[] = [];
+
+  for (const event of lessonFeedEvents) {
+    const payload = event.payload;
+    if (payload.kind === 'micro_solved') {
+      deckCards.push({
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div role="status" className="editorial-lesson-banner editorial-lesson-banner--success">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-[var(--ink)]">{payload.text}</span>
+              <EditorialTag tone="accent">{c.microCheckSolvedBadge}</EditorialTag>
+            </div>
+          </div>
+        ),
+      });
+    } else if (payload.kind === 'micro_retry') {
+      deckCards.push({
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div role="status" className="editorial-lesson-banner editorial-lesson-banner--warning">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold text-[var(--ink)]">
+                {payload.wrongSan ? c.microCheckWrongMove(payload.wrongSan) : c.microCheckRetryBadge}
+              </span>
+              <EditorialTag tone="warning">{c.microCheckRetryBadge}</EditorialTag>
+            </div>
+            <p className="m-0 text-[10.5px] text-[var(--muted)]">{payload.hintText}</p>
+          </div>
+        ),
+      });
+    } else {
+      deckCards.push({
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div role="status" className="editorial-drill-banner editorial-drill-banner--info">
+            <p className="m-0 text-[11px] font-semibold text-[var(--ink)]">{payload.hintText}</p>
+          </div>
+        ),
+      });
+    }
+  }
+
+  if (tab === 'lesson') {
+    if (!activeLesson) {
+      deckCards.push({
+        id: 'lesson-locked',
+        tone: 'warning',
+        content: (
+          <div className="editorial-lesson-banner editorial-lesson-banner--warning">
+            <h2 className="editorial-lesson-card__title m-0">
+              {c.learnNoLessonsReleaseTitle(mod.playableInRelease)}
+            </h2>
+            <p className="m-0 text-[11px] text-[var(--muted)]">
+              {c.learnNoLessonsReleaseDesc(mod.playableInRelease)}
+            </p>
+            <button
+              type="button"
+              onClick={() => onBackToRoadmap(phase.phaseId)}
+              className="arena-btn self-start px-2.5 py-1 text-[11px] font-bold uppercase"
+            >
+              {c.learnBackRoadmap}
+            </button>
+          </div>
+        ),
+      });
+    } else {
+      if (
+        mod.phaseId === 'phase_6' &&
+        progress.status === 'cooldown' &&
+        computeCooldownRemainingSecFromIso(progress.cooldownUntil) > 0
+      ) {
+        deckCards.push({
+          id: 'lesson-cooldown',
+          tone: 'warning',
+          content: (
+            <section
+              id={ANCHORS.examCooldownBanner}
+              aria-label={t.exam.cooldownBannerAria}
+              className="editorial-lesson-banner editorial-lesson-banner--warning"
+            >
+              <div className="font-extrabold text-[var(--ink)]">
+                {t.exam.lessonCooldownTitle(
+                  formatCooldownCountdown(
+                    computeCooldownRemainingSecFromIso(progress.cooldownUntil),
+                    lang,
+                  ),
+                )}
+              </div>
+              <p className="m-0 text-[10px] text-[var(--muted)]">{t.exam.lessonCooldownDesc}</p>
+              {onOpenModule && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {collectModuleRemedialLinks(examExercises, mod)
+                    .slice(0, 5)
+                    .map((remId, idx) => (
+                      <button
+                        key={remId}
+                        type="button"
+                        data-module-id={remId}
+                        onClick={() => onOpenModule(remId, 'lesson')}
+                        className="arena-btn min-h-[24px] px-2 py-0.5 text-[10px] font-bold"
+                      >
+                        {t.editorial.lessonRemedialBtn(idx + 1)}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </section>
+          ),
+        });
+      }
+
+      deckCards.push({
+        id: 'lesson-concept',
+        tone: 'default',
+        content: (
           <div className="editorial-lesson-card">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="editorial-lesson-card__kicker editorial-tabular">
@@ -812,337 +918,317 @@ export function LessonCardRunner({
                     </button>
                   </div>
                 )}
-                <EditorialTag tone="muted">
-                  {c.tierLabel(mod.tierCode)}
-                </EditorialTag>
+                <EditorialTag tone="muted">{c.tierLabel(mod.tierCode)}</EditorialTag>
               </div>
             </div>
 
-            <h2 className="editorial-lesson-card__title m-0">
-              {activeLesson.title[lang]}
-            </h2>
+            <h2 className="editorial-lesson-card__title m-0">{activeLesson.title[lang]}</h2>
 
             <LessonMarkdownBody markdown={activeLesson.bodyMarkdown[lang]} />
+
+            {mod.phaseId === 'phase_6' && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <EditorialTag tone="muted">
+                  {t.exam.bookTierBadge(
+                    getYusupovBookInfo(mod).bookNumber,
+                    t.exam.colorTierLabels[getYusupovBookInfo(mod).colorTier],
+                  )}
+                </EditorialTag>
+                <EditorialTag tone="danger">{t.exam.zeroHintsBadge}</EditorialTag>
+              </div>
+            )}
           </div>
+        ),
+      });
 
-              {mod.moduleId === 'im_4_4_5' && onStartMove12Rapid && (
-                <section
-                  data-testid="im445-rapid-launcher"
-                  aria-label={t.move12.modalAria}
-                  className="editorial-lesson-banner editorial-lesson-banner--warning"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-extrabold text-[var(--ink)]">
-                        {t.editorial.lessonMove12Title}
-                      </div>
-                      <div className="editorial-tabular mt-0.5 text-[10px] font-semibold text-[var(--muted)]">
-                        {t.editorial.lessonMove12Progress(
-                          Math.min(
-                            10,
-                            Math.floor(
-                              gamificationSummary?.achievements.find(
-                                (item) => item.badgeId === 'ACH-PH-04',
-                              )?.progressValue ?? 0,
-                            ),
-                          ),
-                          10,
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onStartMove12Rapid}
-                      className="arena-btn min-h-[30px] shrink-0 px-2.5 py-1 text-[11px] font-extrabold"
-                    >
-                      {t.move12.launchRapidCtaBtn}
-                    </button>
-                  </div>
-                </section>
-              )}
+      if (microCheck) {
+        deckCards.push({
+          id: 'lesson-microcheck',
+          tone: microStatus === 'solved' ? 'success' : microStatus === 'retry' ? 'warning' : 'accent',
+          content: (
+            <section
+              id={ANCHORS.learnArenaMicrocheck}
+              aria-label={c.microCheckTitle}
+              className={`editorial-lesson-banner${
+                microStatus === 'solved'
+                  ? ' editorial-lesson-banner--success'
+                  : microStatus === 'retry'
+                    ? ' editorial-lesson-banner--warning'
+                    : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden="true" className={microBoxCls}>
+                    {microBoxGlyph}
+                  </span>
+                  <h3 className="m-0 text-[11px] font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                    {c.microCheckTitle}
+                  </h3>
+                </div>
+                {microStatus === 'solved' ? (
+                  <EditorialTag tone="accent">{c.microCheckSolvedBadge}</EditorialTag>
+                ) : microStatus === 'retry' ? (
+                  <EditorialTag tone="warning">{c.microCheckRetryBadge}</EditorialTag>
+                ) : null}
+              </div>
 
-              {mod.moduleId === WOODPECKER_RAPID_AUDIT_MODULE_ID && onStartTransferRapid && (
-                <section
-                  data-testid="wp545-rapid-audit-launcher"
-                  aria-label={t.woodpecker.transfer545BannerTitle}
-                  className="editorial-lesson-banner"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-extrabold text-[var(--ink)]">
-                        {t.editorial.lessonWpAuditTitle}
-                      </div>
-                      <div className="editorial-tabular mt-0.5 text-[10px] font-semibold text-[var(--muted)]">
-                        {t.editorial.lessonWpAuditProgress(
-                          Math.min(
-                            WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                            gamificationSummary?.streak.validRapidGamesCount ?? 0,
-                          ),
-                          Math.min(
-                            WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                            gamificationSummary?.streak.validSelfReviewsCount ?? 0,
-                          ),
-                          WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onStartTransferRapid}
-                      className="arena-btn min-h-[30px] shrink-0 px-2.5 py-1 text-[11px] font-extrabold"
-                    >
-                      {t.woodpecker.transfer545LaunchRapidBtn}
-                    </button>
-                  </div>
-                </section>
-              )}
+              <p className="m-0 text-[11.5px] font-semibold text-[var(--ink)]">
+                {microCheck.prompt[lang]}
+              </p>
 
-              {mod.moduleId === WOODPECKER_TRANSFER_BOSS_MODULE_ID && (
-                <section
-                  data-testid="wp546-lesson-gate-notice"
-                  aria-label={t.woodpecker.transfer546Title}
-                  className="editorial-lesson-banner editorial-lesson-banner--success"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="m-0 min-w-0 flex-1 text-[10px] font-semibold text-[var(--ink)]">
-                      {t.editorial.lessonWpBossNote}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => onBackToRoadmap('phase_5', 6)}
-                      className="arena-btn min-h-[28px] shrink-0 px-2.5 py-1 text-[10px] font-extrabold"
-                    >
-                      {t.woodpecker.transfer546VerifyCycleBtn}
-                    </button>
-                  </div>
-                </section>
-              )}
-
-              {mod.phaseId === 'phase_6' &&
-                progress.status === 'cooldown' &&
-                computeCooldownRemainingSecFromIso(progress.cooldownUntil) > 0 && (
-                  <section
-                    id={ANCHORS.examCooldownBanner}
-                    aria-label={t.exam.cooldownBannerAria}
-                    className="editorial-lesson-banner editorial-lesson-banner--warning"
-                  >
-                    <div className="font-extrabold text-[var(--ink)]">
-                      {t.exam.lessonCooldownTitle(
-                        formatCooldownCountdown(
-                          computeCooldownRemainingSecFromIso(progress.cooldownUntil),
-                          lang,
-                        ),
-                      )}
-                    </div>
-                    <p className="m-0 text-[10px] text-[var(--muted)]">
-                      {t.exam.lessonCooldownDesc}
-                    </p>
-                    {onOpenModule && (
-                      <div className="flex flex-wrap items-center gap-1">
-                        {collectModuleRemedialLinks(examExercises, mod)
-                          .slice(0, 5)
-                          .map((remId, idx) => (
-                            <button
-                              key={remId}
-                              type="button"
-                              data-module-id={remId}
-                              onClick={() => onOpenModule(remId, 'lesson')}
-                              className="arena-btn min-h-[24px] px-2 py-0.5 text-[10px] font-bold"
-                            >
-                              {t.editorial.lessonRemedialBtn(idx + 1)}
-                            </button>
-                          ))}
-                      </div>
-                    )}
-                  </section>
-                )}
-
-              {mod.moduleId === YUSUPOV_GRAND_GRAD_MODULE_ID && (
-                <section
-                  data-testid="yu6318-grand-grad-card"
-                  aria-label={t.editorial.lessonGrandGradTitle}
-                  className="editorial-lesson-banner editorial-lesson-banner--success"
-                >
-                  <div className="font-extrabold text-[var(--ink)]">
-                    {t.editorial.lessonGrandGradTitle}
-                  </div>
-                  <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
-                    {t.editorial.lessonGrandGradDesc(
-                      gamificationSummary?.streak.validSelfReviewsCount ?? 0,
-                      YUSUPOV_ANNOTATED_GAMES_REQUIRED,
-                    )}
+              {microStatus === 'solved' && (
+                <div className="flex flex-col gap-1.5">
+                  <p className="m-0 text-[11px] font-bold text-[var(--ink)]">
+                    {microCheck.successNote[lang]}
                   </p>
-                </section>
-              )}
-
-              {mod.phaseId === 'phase_6' && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <EditorialTag tone="muted">
-                    {t.exam.bookTierBadge(
-                      getYusupovBookInfo(mod).bookNumber,
-                      t.exam.colorTierLabels[getYusupovBookInfo(mod).colorTier],
-                    )}
-                  </EditorialTag>
-                  <EditorialTag tone="danger">{t.exam.zeroHintsBadge}</EditorialTag>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleResetBoard}
+                      className="arena-btn min-h-[26px] px-2.5 py-1 text-[10px] font-bold"
+                    >
+                      {c.microCheckTryAgainBtn}
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {!isPortrait && microCheck && (
-                <section
-                  id={ANCHORS.learnArenaMicrocheck}
-                  aria-label={c.microCheckTitle}
-                  className={`editorial-lesson-banner${
-                    microStatus === 'solved'
-                      ? ' editorial-lesson-banner--success'
-                      : microStatus === 'retry'
-                        ? ' editorial-lesson-banner--warning'
-                        : ''
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span aria-hidden="true" className={microBoxCls}>
-                        {microBoxGlyph}
-                      </span>
-                      <h3 className="m-0 text-[11px] font-extrabold uppercase tracking-wider text-[var(--ink)]">
-                        {c.microCheckTitle}
-                      </h3>
-                    </div>
-                    {microStatus === 'solved' ? (
-                      <EditorialTag tone="accent">{c.microCheckSolvedBadge}</EditorialTag>
-                    ) : microStatus === 'retry' ? (
-                      <EditorialTag tone="warning">{c.microCheckRetryBadge}</EditorialTag>
-                    ) : null}
-                  </div>
-
-                  <p className="m-0 text-[11.5px] font-semibold text-[var(--ink)]">
-                    {microCheck.prompt[lang]}
-                  </p>
-
-                  {microStatus === 'solved' && (
-                    <div className="flex flex-col gap-1.5">
-                      <p className="m-0 text-[11px] font-bold text-[var(--ink)]">
-                        {microCheck.successNote[lang]}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={handleResetBoard}
-                          className="arena-btn min-h-[26px] px-2.5 py-1 text-[10px] font-bold"
-                        >
-                          {c.microCheckTryAgainBtn}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {microStatus === 'retry' && (
-                    <div className="flex flex-col gap-1">
-                      {lastWrongSan && (
-                        <p className="m-0 text-[10.5px] font-bold text-[var(--ink)]">
-                          {c.microCheckWrongMove(lastWrongSan)}
-                        </p>
-                      )}
-                      <p className="m-0 text-[11px] text-[var(--muted)]">
-                        {microCheck.hintNote[lang]}
-                      </p>
-                    </div>
-                  )}
-
-                  {microStatus === 'idle' && hintRevealed && (
-                    <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] text-[var(--ink)]">
-                      {microCheck.hintNote[lang]}
+              {microStatus === 'retry' && (
+                <div className="flex flex-col gap-1">
+                  {lastWrongSan && (
+                    <p className="m-0 text-[10.5px] font-bold text-[var(--ink)]">
+                      {c.microCheckWrongMove(lastWrongSan)}
                     </p>
                   )}
-
-                  {microStatus !== 'solved' && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setHintRevealed(true)}
-                        className="arena-btn min-h-[24px] px-2 py-0.5 text-[10px] font-bold"
-                      >
-                        {c.microCheckHintBtn}
-                      </button>
-                    </div>
-                  )}
-                </section>
+                  <p className="m-0 text-[11px] text-[var(--muted)]">{microCheck.hintNote[lang]}</p>
+                </div>
               )}
-            </>
-          )
-    ) : (
-      <div className="editorial-lesson-card">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <h2 className="editorial-lesson-card__title m-0">{c.practiceTitle}</h2>
-          <div className="flex flex-wrap items-center gap-1">
-            <EditorialTag tone="muted">{c.modeLabels[mod.primaryMode]}</EditorialTag>
-            {mod.isDiagnosticMix && (
-              <EditorialTag tone="danger">{c.diagnosticNoHintsBadge}</EditorialTag>
-            )}
+
+              {microStatus === 'idle' && hintRevealed && (
+                <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] text-[var(--ink)]">
+                  {microCheck.hintNote[lang]}
+                </p>
+              )}
+
+              {microStatus !== 'solved' && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleMicroCheckHint}
+                    className="arena-btn min-h-[24px] px-2 py-0.5 text-[10px] font-bold"
+                  >
+                    {c.microCheckHintBtn}
+                  </button>
+                </div>
+              )}
+            </section>
+          ),
+        });
+      }
+
+      if (mod.moduleId === 'im_4_4_5' && onStartMove12Rapid) {
+        deckCards.push({
+          id: 'lesson-im445-launcher',
+          tone: 'warning',
+          content: (
+            <section
+              data-testid="im445-rapid-launcher"
+              aria-label={t.move12.modalAria}
+              className="editorial-lesson-banner editorial-lesson-banner--warning"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="font-extrabold text-[var(--ink)]">
+                    {t.editorial.lessonMove12Title}
+                  </div>
+                  <div className="editorial-tabular mt-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                    {t.editorial.lessonMove12Progress(
+                      Math.min(
+                        10,
+                        Math.floor(
+                          gamificationSummary?.achievements.find(
+                            (item) => item.badgeId === 'ACH-PH-04',
+                          )?.progressValue ?? 0,
+                        ),
+                      ),
+                      10,
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onStartMove12Rapid}
+                  className="arena-btn min-h-[30px] shrink-0 px-2.5 py-1 text-[11px] font-extrabold"
+                >
+                  {t.move12.launchRapidCtaBtn}
+                </button>
+              </div>
+            </section>
+          ),
+        });
+      }
+
+      if (mod.moduleId === WOODPECKER_RAPID_AUDIT_MODULE_ID && onStartTransferRapid) {
+        deckCards.push({
+          id: 'lesson-wp545-launcher',
+          tone: 'info',
+          content: (
+            <section
+              data-testid="wp545-rapid-audit-launcher"
+              aria-label={t.woodpecker.transfer545BannerTitle}
+              className="editorial-lesson-banner"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="font-extrabold text-[var(--ink)]">
+                    {t.editorial.lessonWpAuditTitle}
+                  </div>
+                  <div className="editorial-tabular mt-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                    {t.editorial.lessonWpAuditProgress(
+                      Math.min(
+                        WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                        gamificationSummary?.streak.validRapidGamesCount ?? 0,
+                      ),
+                      Math.min(
+                        WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                        gamificationSummary?.streak.validSelfReviewsCount ?? 0,
+                      ),
+                      WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onStartTransferRapid}
+                  className="arena-btn min-h-[30px] shrink-0 px-2.5 py-1 text-[11px] font-extrabold"
+                >
+                  {t.woodpecker.transfer545LaunchRapidBtn}
+                </button>
+              </div>
+            </section>
+          ),
+        });
+      }
+
+      if (mod.moduleId === WOODPECKER_TRANSFER_BOSS_MODULE_ID) {
+        deckCards.push({
+          id: 'lesson-wp546-notice',
+          tone: 'success',
+          content: (
+            <section
+              data-testid="wp546-lesson-gate-notice"
+              aria-label={t.woodpecker.transfer546Title}
+              className="editorial-lesson-banner editorial-lesson-banner--success"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="m-0 min-w-0 flex-1 text-[10px] font-semibold text-[var(--ink)]">
+                  {t.editorial.lessonWpBossNote}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onBackToRoadmap('phase_5', 6)}
+                  className="arena-btn min-h-[28px] shrink-0 px-2.5 py-1 text-[10px] font-extrabold"
+                >
+                  {t.woodpecker.transfer546VerifyCycleBtn}
+                </button>
+              </div>
+            </section>
+          ),
+        });
+      }
+
+      if (mod.moduleId === YUSUPOV_GRAND_GRAD_MODULE_ID) {
+        deckCards.push({
+          id: 'lesson-yu6318-card',
+          tone: 'success',
+          content: (
+            <section
+              data-testid="yu6318-grand-grad-card"
+              aria-label={t.editorial.lessonGrandGradTitle}
+              className="editorial-lesson-banner editorial-lesson-banner--success"
+            >
+              <div className="font-extrabold text-[var(--ink)]">
+                {t.editorial.lessonGrandGradTitle}
+              </div>
+              <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
+                {t.editorial.lessonGrandGradDesc(
+                  gamificationSummary?.streak.validSelfReviewsCount ?? 0,
+                  YUSUPOV_ANNOTATED_GAMES_REQUIRED,
+                )}
+              </p>
+            </section>
+          ),
+        });
+      }
+    }
+  } else {
+    deckCards.push({
+      id: 'practice-overview',
+      tone: 'default',
+      content: (
+        <div className="editorial-lesson-card">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <h2 className="editorial-lesson-card__title m-0">{c.practiceTitle}</h2>
+            <div className="flex flex-wrap items-center gap-1">
+              <EditorialTag tone="muted">{c.modeLabels[mod.primaryMode]}</EditorialTag>
+              {mod.isDiagnosticMix && (
+                <EditorialTag tone="danger">{c.diagnosticNoHintsBadge}</EditorialTag>
+              )}
+            </div>
+          </div>
+
+          <p className="m-0 text-[12px] text-[var(--muted)]">{mod.objective[lang]}</p>
+
+          <dl className="m-0 grid grid-cols-1 gap-1 border-t border-[var(--border)] pt-2 text-[10.5px] text-[var(--muted)]">
+            <div>
+              <dd className="m-0">
+                {c.practicePoolSummary(exercises.length || mod.sessionDrawCount, mod.poolSize)}
+              </dd>
+            </div>
+            <div>
+              <dd className="m-0">{c.formatGateRule(mod.exitGate)}</dd>
+            </div>
+            <div>
+              <dd className="m-0">
+                {c.rubricSummary(
+                  mod.exitGate.starRubric.oneStarMin,
+                  mod.exitGate.starRubric.twoStarMin,
+                  mod.exitGate.starRubric.threeStarMin,
+                )}
+              </dd>
+            </div>
+            <div>
+              <dd className="m-0">
+                {c.practiceMistakeVaultSummary(mistakeVaultExerciseIds.length)}
+              </dd>
+            </div>
+          </dl>
+
+          <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-[10.5px] text-[var(--ink)]">
+            {c.practiceRunnerRoadmapNote}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onChangeTab('lesson')}
+              className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
+            >
+              {c.practiceReviewLessonBtn}
+            </button>
+            <button
+              type="button"
+              onClick={onBackToBoard}
+              className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
+            >
+              {c.practiceOpenSparringBtn}
+            </button>
           </div>
         </div>
-
-        <p className="m-0 text-[12px] text-[var(--muted)]">{mod.objective[lang]}</p>
-
-        <dl className="m-0 grid grid-cols-1 gap-1 border-t border-[var(--border)] pt-2 text-[10.5px] text-[var(--muted)]">
-          <div>
-            <dd className="m-0">
-              {c.practicePoolSummary(exercises.length || mod.sessionDrawCount, mod.poolSize)}
-            </dd>
-          </div>
-          <div>
-            <dd className="m-0">{c.formatGateRule(mod.exitGate)}</dd>
-          </div>
-          <div>
-            <dd className="m-0">
-              {c.rubricSummary(
-                mod.exitGate.starRubric.oneStarMin,
-                mod.exitGate.starRubric.twoStarMin,
-                mod.exitGate.starRubric.threeStarMin,
-              )}
-            </dd>
-          </div>
-          <div>
-            <dd className="m-0">
-              {c.practiceMistakeVaultSummary(mistakeVaultExerciseIds.length)}
-            </dd>
-          </div>
-        </dl>
-
-        <p className="m-0 border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-[10.5px] text-[var(--ink)]">
-          {c.practiceRunnerRoadmapNote}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onChangeTab('lesson')}
-            className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
-          >
-            {c.practiceReviewLessonBtn}
-          </button>
-          <button
-            type="button"
-            onClick={onBackToBoard}
-            className="arena-btn min-h-[28px] px-2.5 py-1 text-[10px] font-bold"
-          >
-            {c.practiceOpenSparringBtn}
-          </button>
-        </div>
-      </div>
-    );
-
-  const conceptStripTitle =
-    tab === 'lesson'
-      ? totalLessons > 1
-        ? t.editorial.lessonConceptStepper(lessonIndex + 1, totalLessons)
-        : activeLesson
-          ? c.lessonTypeLabels[activeLesson.contentType]
-          : c.learnTabLesson
-      : c.practiceTitle;
-  const conceptStripMeta =
-    tab === 'lesson' ? c.tierLabel(mod.tierCode) : c.modeLabels[mod.primaryMode];
-  const isConceptExpanded = tab === 'lesson' && !activeLesson ? true : conceptExpanded;
+      ),
+    });
+  }
 
   const activeTabPanelAttrs = {
     id: tab === 'lesson' ? ANCHORS.learnArenaLesson : ANCHORS.learnArenaPractice,
@@ -1153,31 +1239,23 @@ export function LessonCardRunner({
       : {}),
   };
 
-  const panelBodyNode = (
-    <>
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-      <div {...activeTabPanelAttrs} className="flex min-w-0 flex-col gap-2">
-        {panelInnerNode}
-      </div>
-    </>
-  );
-
-  const portraitConceptSlot = (
-    <div {...activeTabPanelAttrs} className="flex min-w-0 shrink-0 flex-col">
-      <EditorialCollapsibleStrip
-        title={conceptStripTitle}
-        meta={conceptStripMeta}
-        panelId="learn-arena__concept-body"
-        toggleTestId="lesson-concept-toggle"
-        expanded={isConceptExpanded}
-        onToggle={setConceptExpanded}
-        expandAriaLabel={t.editorial.lessonConceptExpandAria}
-        collapseAriaLabel={t.editorial.lessonConceptCollapseAria}
-        className="editorial-lesson-concept-strip"
-      >
-        <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-        <div className="flex min-w-0 flex-col gap-2">{panelInnerNode}</div>
-      </EditorialCollapsibleStrip>
+  const deckNode = (
+    <div
+      {...activeTabPanelAttrs}
+      className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+    >
+      <EditorialMessageDeck
+        items={deckCards}
+        mode={isPortrait ? 'portrait-deck' : 'desktop-feed'}
+        ariaLabel={t.editorial.msgDeckAria}
+        prevAriaLabel={t.editorial.msgDeckPrevAria}
+        nextAriaLabel={t.editorial.msgDeckNextAria}
+        scrubberAriaLabel={t.editorial.msgDeckScrubberAria}
+        counterAriaLabel={t.editorial.msgDeckCounterAria}
+        topSlot={
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+        }
+      />
     </div>
   );
 
@@ -1228,13 +1306,13 @@ export function LessonCardRunner({
           }
         />
       }
-      portraitTopSlot={portraitConceptSlot}
+      portraitTopSlot={deckNode}
       board={boardNode}
       statusBar={statusBarNode}
       portraitActionBar={actionBarNode}
       desktopSidePanel={
         <aside className="editorial-arena-side-panel">
-          <div className="editorial-lesson-side-body">{panelBodyNode}</div>
+          <div className="editorial-lesson-side-body">{deckNode}</div>
           {actionBarNode}
         </aside>
       }

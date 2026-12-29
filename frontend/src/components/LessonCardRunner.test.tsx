@@ -226,13 +226,13 @@ describe('LessonCardRunner (#38)', () => {
     // Play wrong move (a2 -> a3)
     await user.click(screen.getByRole('button', { name: 'a2' }));
     await user.click(screen.getByRole('button', { name: 'a3' }));
-    expect(screen.getByText(/Follow the green arrow from b2 to b4/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Follow the green arrow from b2 to b4/i).length).toBeGreaterThanOrEqual(1);
     expect(onNotify).not.toHaveBeenCalled();
 
     // Play correct micro-check move (b2 -> b4)
     await user.click(screen.getByRole('button', { name: 'b2' }));
     await user.click(screen.getByRole('button', { name: 'b4' }));
-    expect(screen.getByText(/Exact move! You are ready to launch the drill/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Exact move! You are ready to launch the drill/i).length).toBeGreaterThanOrEqual(1);
     expect(onNotify).not.toHaveBeenCalled();
 
     // Continue to practice tab
@@ -277,26 +277,24 @@ describe('LessonCardRunner (#38)', () => {
       expect(document.getElementById(ANCHORS.learnArenaBoard)).not.toBeNull();
     });
 
-    const toggle = screen.getByTestId('lesson-concept-toggle');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('lesson-concept-toggle')).toBeNull();
+    expect(document.querySelector('.editorial-lesson-micro-strip')).toBeNull();
+    const deck = document.querySelector<HTMLElement>('[data-deck-mode="portrait-deck"]');
+    expect(deck).not.toBeNull();
     expect(document.getElementById(ANCHORS.learnArenaLesson)).not.toBeNull();
-    expect(screen.queryByText('Goal:')).toBeNull();
-
-    // Expand and collapse manually
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Goal:').tagName).toBe('STRONG');
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/2');
 
-    // Re-expand, then solve micro-check -> auto-collapses & shows compact Practice CTA
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // Solve micro-check -> prepends solved card at 1/3 and shows compact Practice CTA
     await user.click(screen.getByRole('button', { name: 'b2' }));
     await user.click(screen.getByRole('button', { name: 'b4' }));
     await waitFor(() => {
-      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/3');
     });
+    const cards = Array.from(deck!.querySelectorAll<HTMLElement>('[data-deck-card-id]')).map(
+      (el) => el.dataset.deckCardId,
+    );
+    expect(cards[0]).toMatch(/^micro-solved-/);
     expect(screen.getByRole('button', { name: COPY.en.curriculum.microCheckContinuePracticeBtn })).toHaveTextContent(
       'Practice →',
     );
@@ -338,7 +336,7 @@ describe('LessonCardRunner (#38)', () => {
     await user.click(screen.getByRole('button', { name: 'e2' }));
     await user.click(screen.getByRole('button', { name: 'e4' }));
 
-    expect(screen.getByText(/Чудовий хід пішаком!/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Чудовий хід пішаком!/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('invokes onMissingModule when API returns null (404)', async () => {

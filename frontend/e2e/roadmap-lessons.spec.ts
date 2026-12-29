@@ -180,9 +180,11 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await expect(board).toBeVisible();
     await expect(board).toHaveAttribute('data-board-frame', 'slab');
 
-    const toggle = page.getByTestId('lesson-concept-toggle');
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('lesson-concept-toggle')).toHaveCount(0);
+    await expect(page.locator('.editorial-lesson-micro-strip')).toHaveCount(0);
+    const deck = page.locator('[data-deck-mode="portrait-deck"]');
+    await expect(deck).toBeVisible();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
 
     const assertFullWidthBoardAndButtons = async (ctx: string) => {
       const metrics = await page.evaluate((boardId) => {
@@ -226,25 +228,28 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
       }
     };
 
-    const toggleBox = await toggle.boundingBox();
-    expect(toggleBox).not.toBeNull();
-    expect(toggleBox!.height).toBeGreaterThanOrEqual(35);
-    expect(toggleBox!.height).toBeLessThanOrEqual(38);
-    await assertFullWidthBoardAndButtons('collapsed pre-solve EN');
+    const initialBoardTop = await page.evaluate((boardId) => {
+      return document.getElementById(boardId)!.getBoundingClientRect().top;
+    }, ANCHORS.learnArenaBoard);
+    await assertFullWidthBoardAndButtons('portrait deck pre-solve EN');
 
-    // Expand concept card, then collapse back to full-width board
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#learn-arena__concept-body')).toBeVisible();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // Verify deck ^/v navigation and keyboard slider before solving
+    await deck.getByRole('button', { name: /older message/i }).click();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+    await deck.getByRole('button', { name: /newer message/i }).click();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
 
-    // Solve micro-check -> 2-line solved strip visible, board still full width, Practice → CTA fits
+    // Solve micro-check -> solved card prepends at 1/3, board stays full width & <=1px top shift
     await page.getByRole('button', { name: 'b2', exact: true }).click();
     await page.getByRole('button', { name: 'b4', exact: true }).click();
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/3');
+    const solvedBoardTop = await page.evaluate((boardId) => {
+      return document.getElementById(boardId)!.getBoundingClientRect().top;
+    }, ANCHORS.learnArenaBoard);
+    expect(Math.abs(solvedBoardTop - initialBoardTop)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('button', { name: 'Practice →' })).toBeVisible();
-    await assertFullWidthBoardAndButtons('collapsed solved EN');
+    await assertFullWidthBoardAndButtons('portrait deck solved EN');
     await assertEditorialContract(page, {
       rootSelector: `#${ANCHORS.learnArena}`,
       topbarVariant: 'editorial-game',
@@ -258,7 +263,7 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     // Verify UK solved CTA ("До практики →") also renders unclipped
     await switchMenuLanguage(page, 'uk');
     await expect(page.getByRole('button', { name: 'До практики →' })).toBeVisible();
-    await assertFullWidthBoardAndButtons('collapsed solved UK');
+    await assertFullWidthBoardAndButtons('portrait deck solved UK');
     await assertZeroOverflow(page, { checkVertical: true });
     await switchMenuLanguage(page, 'en');
   });

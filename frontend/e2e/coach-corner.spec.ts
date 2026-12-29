@@ -285,10 +285,8 @@ test.describe("Coach's Corner UI, EN/UK Toggle, 2 Personas & Micro-Feedback E2E"
       await page.goto('/play?mode=sparring&level=1');
 
       if (vp.width <= 1024 && vp.height > vp.width) {
-        const coachToggle = page.getByTestId('coach-note-toggle');
-        await expect(coachToggle).toHaveAttribute('aria-expanded', 'false');
-        await coachToggle.click();
-        await expect(coachToggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('[data-deck-mode="portrait-deck"]')).toBeVisible();
+        await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toBeVisible();
       }
 
       const whyResPromise = page.waitForResponse(

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createWebAudioSoundFx, type SoundFxPort } from '../audio/soundFx';
+import {
+  prependFeedEvent,
+  upsertFeedEventInPlace,
+  type ArenaFeedEvent,
+} from '../domain/arenaMessageFeed';
 import { FILES, RANKS } from '../domain/boardGeometry';
 import {
   BOT_LEVEL_ELO_LABELS,
@@ -76,6 +81,7 @@ import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 import { EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
@@ -131,6 +137,30 @@ function formatClock(totalSeconds: number): string {
   const mins = Math.floor(clamped / 60);
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+type HybridFeedPayload =
+  | { kind: 'prompt' }
+  | { kind: 'blunder'; san: string }
+  | { kind: 'hint'; text: string }
+  | { kind: 'step'; playerSan: string; replySan: string }
+  | { kind: 'wrong_retry'; wrongSan: string }
+  | {
+      kind: 'step_outcome';
+      source: 'puzzle' | 'sandbox';
+      status: 'solved' | 'failed' | 'timed_out';
+      text: string;
+    }
+  | { kind: 'result' };
+
+function createInitialHybridPromptEvent(): ArenaFeedEvent<HybridFeedPayload> {
+  return {
+    id: 'prompt',
+    kind: 'prompt',
+    tone: 'default',
+    seq: 1,
+    payload: { kind: 'prompt' },
+  };
 }
 
 function buildHybridSessionId(moduleId: string, runNumber: number): string {
@@ -240,6 +270,9 @@ export function HybridPracticeRunner({
   const [lockedPreview, setLockedPreview] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<boolean>(false);
   const [streakBrokenAt, setStreakBrokenAt] = useState<number | null>(null);
+  const [feedEvents, setFeedEvents] = useState<ArenaFeedEvent<HybridFeedPayload>[]>(() => [
+    createInitialHybridPromptEvent(),
+  ]);
 
   const isStrictStreakTrial = useMemo(() => isStrictStreakTrialModule(mod), [mod]);
   const requiredStreak =
@@ -259,7 +292,24 @@ export function HybridPracticeRunner({
   const activeSessionIdRef = useRef<string>(buildHybridSessionId(mod.moduleId, 1));
   const submittedSessionIdRef = useRef<string | null>(null);
   const recordedSandboxIdxRef = useRef<number | null>(null);
+  const sandboxOutcomeCardIdxRef = useRef<number | null>(null);
+  const puzzleTimeoutCardIdxRef = useRef<number | null>(null);
+  const feedSeqRef = useRef<number>(1);
+  const resultAddedForRunRef = useRef<boolean>(false);
   const botTurnSeqRef = useRef<number>(0);
+
+  const pushFeedEvent = useCallback((event: Omit<ArenaFeedEvent<HybridFeedPayload>, 'seq'>) => {
+    const nextSeq = feedSeqRef.current + 1;
+    feedSeqRef.current = nextSeq;
+    setFeedEvents((prev) => prependFeedEvent(prev, { ...event, seq: nextSeq }));
+  }, []);
+
+  const resetItemFeed = useCallback(() => {
+    feedSeqRef.current = 1;
+    sandboxOutcomeCardIdxRef.current = null;
+    puzzleTimeoutCardIdxRef.current = null;
+    setFeedEvents([createInitialHybridPromptEvent()]);
+  }, []);
   const ownedEngineRef = useRef<ChessEnginePort | null>(null);
   const soundFxRef = useRef<SoundFxPort | null>(null);
 
@@ -339,6 +389,10 @@ export function HybridPracticeRunner({
     activeSessionIdRef.current = buildHybridSessionId(mod.moduleId, 1);
     submittedSessionIdRef.current = null;
     recordedSandboxIdxRef.current = null;
+    sandboxOutcomeCardIdxRef.current = null;
+    puzzleTimeoutCardIdxRef.current = null;
+    feedSeqRef.current = 1;
+    resultAddedForRunRef.current = false;
     setRunCounter(1);
     setCurrentIndex(0);
     setRecords(buildInitialRecords(exercisesRef.current));
@@ -357,6 +411,7 @@ export function HybridPracticeRunner({
     setLockedPreview(false);
     setSubmitError(false);
     setStreakBrokenAt(null);
+    setFeedEvents([createInitialHybridPromptEvent()]);
   }, [mod.moduleId, exerciseSignature, randomizationSeed]);
 
   const activeExercise = exercises[currentIndex] ?? null;
@@ -496,10 +551,12 @@ export function HybridPracticeRunner({
 
     // Strict zero-hint streak trial (e.g., EG-3.3.6): immediately reset streak to 0 on any failed round
     // and submit the partial run so backend resets currentStreak=0 and records the miss in Mistake Vault.
+    let computedBrokenAt: number | null = null;
     if (isStrictStreakTrial && !won) {
       const brokenAt = priorRecords
         .slice(0, currentIndex)
         .filter((rec) => rec.status === 'solved').length;
+      computedBrokenAt = brokenAt;
       setStreakBrokenAt(brokenAt);
       const sessionId = activeSessionIdRef.current;
       if (submittedSessionIdRef.current !== sessionId) {
@@ -513,12 +570,38 @@ export function HybridPracticeRunner({
         }
       }
     }
+
+    if (sandboxOutcomeCardIdxRef.current !== currentIndex) {
+      sandboxOutcomeCardIdxRef.current = currentIndex;
+      const reasonText = tRef.current.curriculum.sandboxOutcomeReasons[activeSandbox.outcome.reason];
+      const suffix =
+        isStrictStreakTrial && !won && computedBrokenAt !== null
+          ? tRef.current.curriculum.endgameStreakBrokenBanner(
+              computedBrokenAt,
+              requiredStreak ?? exercisesRef.current.length,
+            )
+          : won
+            ? tRef.current.curriculum.endgameItemClearedBanner
+            : tRef.current.curriculum.endgameItemMissedBanner;
+      pushFeedEvent({
+        id: `sandbox-outcome-${currentIndex}-${feedSeqRef.current + 1}`,
+        kind: 'step_outcome',
+        tone: won ? 'success' : 'danger',
+        payload: {
+          kind: 'step_outcome',
+          source: 'sandbox',
+          status: timedOut ? 'timed_out' : won ? 'solved' : 'failed',
+          text: `${reasonText} ${suffix}`,
+        },
+      });
+    }
   }, [
     activeSandbox,
     currentIndex,
     isSandboxStep,
     isStrictStreakTrial,
     playSound,
+    pushFeedEvent,
     requiredStreak,
     submitFinishedSession,
   ]);
@@ -609,6 +692,24 @@ export function HybridPracticeRunner({
                 idx === currentIndex ? { ...rec, status: 'timed_out', attempt } : rec,
               ),
             );
+            if (puzzleTimeoutCardIdxRef.current !== currentIndex) {
+              puzzleTimeoutCardIdxRef.current = currentIndex;
+              const expectedUci =
+                timedItem.exercise.solutionTree.uciMoves[timedItem.plyIndex] ??
+                timedItem.exercise.solutionTree.uciMoves[0] ??
+                '';
+              pushFeedEvent({
+                id: `puzzle-timeout-${currentIndex}`,
+                kind: 'step_outcome',
+                tone: 'danger',
+                payload: {
+                  kind: 'step_outcome',
+                  source: 'puzzle',
+                  status: 'timed_out',
+                  text: tRef.current.curriculum.puzzleTimedOutBanner(expectedUci),
+                },
+              });
+            }
           }
           return { ...prev, puzzleSession: updatedSession };
         });
@@ -645,6 +746,7 @@ export function HybridPracticeRunner({
     itemTimeLimitSec,
     moduleTimeLimitSec,
     playSound,
+    pushFeedEvent,
   ]);
 
   // Execute opponent reply during live sparring steps (Stockfish Lv 6-8 + hold_draw eval)
@@ -775,10 +877,25 @@ export function HybridPracticeRunner({
     [finalizedAttempts, mod, moduleElapsedSec, moduleTimedOut],
   );
 
-  // Auto-submit once per completed hybrid run (idempotent via sessionId)
+  // Auto-submit once per completed hybrid run (idempotent via sessionId) and prepend Result at 1/N
   useEffect(() => {
     if (!completed || records.length === 0) {
       return;
+    }
+    if (!resultAddedForRunRef.current) {
+      resultAddedForRunRef.current = true;
+      const nextSeq = feedSeqRef.current + 1;
+      feedSeqRef.current = nextSeq;
+      const passed = sessionResult ? sessionResult.passedGate : localSummary.passedGate;
+      setFeedEvents((prev) =>
+        upsertFeedEventInPlace(prev, {
+          id: 'result',
+          kind: 'result',
+          tone: passed ? 'success' : 'warning',
+          seq: nextSeq,
+          payload: { kind: 'result' },
+        }),
+      );
     }
     const sessionId = activeSessionIdRef.current;
     if (submittedSessionIdRef.current === sessionId) {
@@ -786,7 +903,14 @@ export function HybridPracticeRunner({
     }
     submittedSessionIdRef.current = sessionId;
     void submitFinishedSession(finalizedAttempts);
-  }, [completed, finalizedAttempts, records.length, submitFinishedSession]);
+  }, [
+    completed,
+    finalizedAttempts,
+    localSummary.passedGate,
+    records.length,
+    sessionResult,
+    submitFinishedSession,
+  ]);
 
   const activePlayerColor = isSandboxStep
     ? activeSandbox.playerColor
@@ -913,20 +1037,67 @@ export function HybridPracticeRunner({
           );
         }
 
+        const nextExpectedUci =
+          nextItem?.exercise.solutionTree.uciMoves[nextItem.plyIndex] ??
+          nextItem?.exercise.solutionTree.uciMoves[0] ??
+          '';
         if (outcome.kind === 'solved') {
           setStepBanner(null);
           playSound('win');
+          pushFeedEvent({
+            id: `puzzle-solved-${currentIndex}-${feedSeqRef.current + 1}`,
+            kind: 'step_outcome',
+            tone: 'success',
+            payload: {
+              kind: 'step_outcome',
+              source: 'puzzle',
+              status: 'solved',
+              text: t.curriculum.puzzleSolvedBanner(
+                nextItem?.lastMove?.san ?? '',
+                Boolean(nextItem?.matchedAltMove),
+              ),
+            },
+          });
         } else if (outcome.kind === 'correct_step') {
           playSound(outcome.isCapture ? 'capture' : 'move');
           const pSan = outcome.playerMoveSan ?? '';
           const rSan = outcome.opponentReplySan ?? '';
           setStepBanner({ playerSan: pSan, replySan: rSan });
+          pushFeedEvent({
+            id: `step-${feedSeqRef.current + 1}`,
+            kind: 'step',
+            tone: 'success',
+            payload: { kind: 'step', playerSan: pSan, replySan: rSan },
+          });
         } else if (outcome.kind === 'wrong_failed') {
           setStepBanner(null);
           playSound('blunder');
+          pushFeedEvent({
+            id: `puzzle-failed-${currentIndex}-${feedSeqRef.current + 1}`,
+            kind: 'step_outcome',
+            tone: 'danger',
+            payload: {
+              kind: 'step_outcome',
+              source: 'puzzle',
+              status: 'failed',
+              text: t.curriculum.puzzleDiagnosticMissedBanner(
+                nextItem?.lastWrongMoveSan ?? '—',
+                nextExpectedUci,
+              ),
+            },
+          });
         } else if (outcome.kind === 'wrong_retry') {
           setStepBanner(null);
           playSound('blunder');
+          pushFeedEvent({
+            id: `retry-${feedSeqRef.current + 1}`,
+            kind: 'wrong_retry',
+            tone: 'warning',
+            payload: {
+              kind: 'wrong_retry',
+              wrongSan: nextItem?.lastWrongMoveSan ?? '—',
+            },
+          });
         }
         return;
       }
@@ -966,6 +1137,14 @@ export function HybridPracticeRunner({
           setSandboxHintArrows([]);
           if (nextState.lastMoveBlunder) {
             playSound('blunder');
+            if (nextState.lastMove) {
+              pushFeedEvent({
+                id: `blunder-${feedSeqRef.current + 1}`,
+                kind: 'blunder',
+                tone: 'danger',
+                payload: { kind: 'blunder', san: nextState.lastMove.san },
+              });
+            }
           } else if (targetHadEnemy) {
             playSound('capture');
           } else {
@@ -992,6 +1171,20 @@ export function HybridPracticeRunner({
       return;
     }
     setSlot((prev) => ({ ...prev, puzzleSession: res.state }));
+    const updated = getActivePuzzleItem(res.state);
+    const fallbackUci =
+      updated?.exercise.solutionTree.uciMoves[updated.plyIndex] ??
+      updated?.exercise.solutionTree.uciMoves[0] ??
+      '';
+    pushFeedEvent({
+      id: `hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'info',
+      payload: {
+        kind: 'hint',
+        text: updated?.exercise.hintText?.[lang] ?? t.editorial.msgDeckHintMove(fallbackUci),
+      },
+    });
   };
 
   const handlePuzzleSkip = () => {
@@ -1011,6 +1204,24 @@ export function HybridPracticeRunner({
           idx === currentIndex ? { ...rec, status: 'failed', attempt } : rec,
         ),
       );
+      const nextExpectedUci =
+        skippedItem.exercise.solutionTree.uciMoves[skippedItem.plyIndex] ??
+        skippedItem.exercise.solutionTree.uciMoves[0] ??
+        '';
+      pushFeedEvent({
+        id: `puzzle-skip-${currentIndex}-${feedSeqRef.current + 1}`,
+        kind: 'step_outcome',
+        tone: 'danger',
+        payload: {
+          kind: 'step_outcome',
+          source: 'puzzle',
+          status: 'failed',
+          text: t.curriculum.puzzleDiagnosticMissedBanner(
+            skippedItem.lastWrongMoveSan ?? '—',
+            nextExpectedUci,
+          ),
+        },
+      });
     }
     playSound('blunder');
   };
@@ -1104,6 +1315,15 @@ export function HybridPracticeRunner({
           }
         : prev,
     );
+    pushFeedEvent({
+      id: `hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'info',
+      payload: {
+        kind: 'hint',
+        text: t.editorial.msgDeckHintMove(hintMove.san),
+      },
+    });
   };
 
   const handleNextOrFinish = () => {
@@ -1122,6 +1342,7 @@ export function HybridPracticeRunner({
 
     itemStartedAtRef.current = Date.now();
     recordedSandboxIdxRef.current = null;
+    resetItemFeed();
     setItemElapsedSec(0);
     setCurrentIndex(nextIndex);
     setRecords((prev) =>
@@ -1141,6 +1362,8 @@ export function HybridPracticeRunner({
     activeSessionIdRef.current = buildHybridSessionId(mod.moduleId, nextRun);
     submittedSessionIdRef.current = null;
     recordedSandboxIdxRef.current = null;
+    resultAddedForRunRef.current = false;
+    resetItemFeed();
     setRunCounter(nextRun);
     setCurrentIndex(0);
     setRecords(buildInitialRecords(exercises));
@@ -1542,23 +1765,203 @@ export function HybridPracticeRunner({
     </EditorialArenaActionBar>
   );
 
-  const panelBodyNode = (
-    <>
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+  void stepBanner;
+  void expectedFirstUci;
 
-      <div
-        id={ANCHORS.learnArenaPractice}
-        role="tabpanel"
-        aria-label={c.learnTabPractice}
-        data-module-id={mod.moduleId}
-        data-module-code={mod.code}
-        className="flex min-w-0 flex-col gap-2"
-      >
-        <section
-          id={ANCHORS.learnArenaEndgame}
-          aria-label={c.endgameArenaAria}
-          className="flex flex-col gap-2"
-        >
+  const latestBlunderId =
+    feedEvents.find((event) => event.kind === 'blunder')?.id ?? null;
+
+  const deckCards: ArenaDeckCard[] = feedEvents.map((event) => {
+    const payload = event.payload;
+    if (payload.kind === 'result') {
+      return {
+        id: event.id,
+        tone: displayedPassedGate ? 'success' : 'warning',
+        content: (
+          <section
+            id={ANCHORS.learnArenaResult}
+            aria-label={
+              displayedPassedGate
+                ? c.endgameHybridResultTitlePassed
+                : c.endgameHybridResultTitleRetry
+            }
+            className={`editorial-drill-result${
+              displayedPassedGate
+                ? ' editorial-drill-result--success'
+                : ' editorial-drill-result--warning'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <h2 className="editorial-display m-0 text-[18px]">
+                {displayedPassedGate
+                  ? c.endgameHybridResultTitlePassed
+                  : c.endgameHybridResultTitleRetry}
+              </h2>
+              <EditorialTag tone="accent" className="editorial-tabular">
+                {c.sandboxScoreSummary(displayedScore, displayedStars)}
+              </EditorialTag>
+            </div>
+
+            <p className="m-0 text-[11px] font-semibold text-[var(--ink)]">
+              {c.endgameHybridSummaryLine(
+                localSummary.solvedCount,
+                localSummary.totalCount,
+                displayedAccuracy,
+              )}
+            </p>
+
+            {submitting && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
+                {c.sandboxSavingResult}
+              </p>
+            )}
+
+            {sessionResult && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--ink)]">
+                {sessionResult.gateReason}
+              </p>
+            )}
+
+            {phase4Unlocked && (
+              <p
+                role="status"
+                data-phase-unlocked="phase_4"
+                className="editorial-tag editorial-tag--success m-0 self-start"
+              >
+                {c.endgamePhase4UnlockedBanner}
+              </p>
+            )}
+
+            {lockedPreview && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--panel-warning-text)]">
+                {c.sandboxLockedPreviewNote}
+              </p>
+            )}
+
+            {submitError && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void submitFinishedSession(finalizedAttempts)}
+                  className="arena-btn--danger px-2 py-0.5 text-[10px] font-bold uppercase"
+                >
+                  {c.roadmapRetryBtn}
+                </button>
+              </div>
+            )}
+
+            {onOpenMistakeVault && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenMistakeVault(mod.moduleId)}
+                  className="arena-btn--active-warning min-h-[26px] px-2.5 py-1 text-[10px] font-extrabold uppercase"
+                >
+                  {c.puzzleOpenVaultBtn}
+                </button>
+              </div>
+            )}
+          </section>
+        ),
+      };
+    }
+
+    if (payload.kind === 'blunder') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--danger flex-row flex-wrap items-center justify-between gap-2 font-bold"
+          >
+            <span>{c.sandboxBlunderWarning(payload.san)}</span>
+            {allowSandboxRewind &&
+              !isCurrentResolved &&
+              undoStack.length > 0 &&
+              event.id === latestBlunderId && (
+                <button
+                  type="button"
+                  onClick={handleSandboxRewind}
+                  className="arena-btn--danger shrink-0 px-2 py-0.5 text-[10px] font-extrabold uppercase"
+                >
+                  {c.sandboxRewindBtn}
+                </button>
+              )}
+          </div>
+        ),
+      };
+    }
+
+    if (payload.kind === 'hint') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--info m-0 font-semibold"
+          >
+            {payload.text}
+          </p>
+        ),
+      };
+    }
+
+    if (payload.kind === 'step') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold"
+          >
+            {c.puzzleStepBanner(payload.playerSan, payload.replySan)}
+          </p>
+        ),
+      };
+    }
+
+    if (payload.kind === 'wrong_retry') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--warning m-0 font-bold"
+          >
+            {c.puzzleWrongRetryBanner(payload.wrongSan)}
+          </p>
+        ),
+      };
+    }
+
+    if (payload.kind === 'step_outcome') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            className={`editorial-drill-banner font-bold ${
+              payload.status === 'solved'
+                ? 'editorial-drill-banner--success'
+                : 'editorial-drill-banner--danger'
+            }`}
+          >
+            <span>{payload.text}</span>
+          </div>
+        ),
+      };
+    }
+
+    return {
+      id: event.id,
+      tone: event.tone,
+      content: (
+        <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             {!completed ? (
               <EditorialTag
@@ -1698,7 +2101,7 @@ export function HybridPracticeRunner({
             })}
           </div>
 
-          {!completed && activeExercise && isPuzzleStep && activePuzzleItem && (
+          {activeExercise && isPuzzleStep && activePuzzleItem && (
             <div id={ANCHORS.learnArenaPuzzleStatus} className="editorial-drill-card">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <p className="m-0 min-w-0 flex-1 text-[11.5px] font-semibold text-[var(--ink)]">
@@ -1732,71 +2135,10 @@ export function HybridPracticeRunner({
                   {c.puzzleDiagnosticBlindBanner}
                 </p>
               )}
-
-              {!slot.puzzleSession?.isDiagnosticMix &&
-                activePuzzleItem.hintRevealed &&
-                activePuzzleItem.exercise.hintText && (
-                  <p
-                    role="status"
-                    className="editorial-drill-banner editorial-drill-banner--info m-0 font-semibold"
-                  >
-                    {activePuzzleItem.exercise.hintText[lang]}
-                  </p>
-                )}
-
-              {stepBanner && activePuzzleItem.status === 'active' && (
-                <p
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold"
-                >
-                  {c.puzzleStepBanner(stepBanner.playerSan, stepBanner.replySan)}
-                </p>
-              )}
-
-              {activePuzzleItem.status === 'active' && activePuzzleItem.lastWrongMoveSan && (
-                <p
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--warning m-0 font-bold"
-                >
-                  {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
-                </p>
-              )}
-
-              {activePuzzleItem.status === 'solved' && (
-                <div
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--success font-bold"
-                >
-                  <span>
-                    {c.puzzleSolvedBanner(
-                      activePuzzleItem.lastMove?.san ?? '',
-                      activePuzzleItem.matchedAltMove,
-                    )}
-                  </span>
-                </div>
-              )}
-
-              {(activePuzzleItem.status === 'failed' ||
-                activePuzzleItem.status === 'timed_out') && (
-                <div
-                  role="status"
-                  className="editorial-drill-banner editorial-drill-banner--danger font-bold"
-                >
-                  <span>
-                    {activePuzzleItem.status === 'timed_out'
-                      ? c.puzzleTimedOutBanner(expectedFirstUci)
-                      : c.puzzleDiagnosticMissedBanner(
-                          activePuzzleItem.lastWrongMoveSan ?? '—',
-                          expectedFirstUci,
-                        )}
-                  </span>
-                </div>
-              )}
             </div>
           )}
 
-          {!completed &&
-            activeExercise &&
+          {activeExercise &&
             isSandboxStep &&
             activeSandbox &&
             slot.sandboxExercise && (
@@ -1863,157 +2205,57 @@ export function HybridPracticeRunner({
                     </EditorialTag>
                   )}
                 </div>
-
-                {activeSandbox.lastMoveBlunder &&
-                  activeSandbox.lastMove &&
-                  activeSandbox.outcome.status === 'playing' && (
-                    <div
-                      role="status"
-                      className="editorial-drill-banner editorial-drill-banner--danger flex-row flex-wrap items-center justify-between gap-2 font-bold"
-                    >
-                      <span>{c.sandboxBlunderWarning(activeSandbox.lastMove.san)}</span>
-                      {allowSandboxRewind && (
-                        <button
-                          type="button"
-                          onClick={handleSandboxRewind}
-                          className="arena-btn--danger shrink-0 px-2 py-0.5 text-[10px] font-extrabold uppercase"
-                        >
-                          {c.sandboxRewindBtn}
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                {activeSandbox.outcome.status !== 'playing' && (
-                  <div
-                    role="status"
-                    className={`editorial-drill-banner font-bold ${
-                      activeSandbox.outcome.status === 'won'
-                        ? 'editorial-drill-banner--success'
-                        : 'editorial-drill-banner--danger'
-                    }`}
-                  >
-                    <span>
-                      {isStrictStreakTrial &&
-                      activeSandbox.outcome.status !== 'won' &&
-                      streakBrokenAt !== null
-                        ? `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${c.endgameStreakBrokenBanner(streakBrokenAt, requiredStreak ?? totalItems)}`
-                        : `${c.sandboxOutcomeReasons[activeSandbox.outcome.reason]} ${
-                            activeSandbox.outcome.status === 'won'
-                              ? c.endgameItemClearedBanner
-                              : c.endgameItemMissedBanner
-                          }`}
-                    </span>
-                  </div>
-                )}
               </div>
             )}
+        </div>
+      ),
+    };
+  });
 
-          {completed && (
-            <section
-              id={ANCHORS.learnArenaResult}
-              aria-label={
-                displayedPassedGate
-                  ? c.endgameHybridResultTitlePassed
-                  : c.endgameHybridResultTitleRetry
-              }
-              className={`editorial-drill-result${
-                displayedPassedGate
-                  ? ' editorial-drill-result--success'
-                  : ' editorial-drill-result--warning'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <h2 className="editorial-display m-0 text-[18px]">
-                  {displayedPassedGate
-                    ? c.endgameHybridResultTitlePassed
-                    : c.endgameHybridResultTitleRetry}
-                </h2>
-                <EditorialTag tone="accent" className="editorial-tabular">
-                  {c.sandboxScoreSummary(displayedScore, displayedStars)}
-                </EditorialTag>
-              </div>
-
-              <p className="m-0 text-[11px] font-semibold text-[var(--ink)]">
-                {c.endgameHybridSummaryLine(
-                  localSummary.solvedCount,
-                  localSummary.totalCount,
-                  displayedAccuracy,
-                )}
-              </p>
-
-              {submitting && (
-                <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
-                  {c.sandboxSavingResult}
-                </p>
-              )}
-
-              {sessionResult && (
-                <p className="m-0 text-[10px] font-semibold text-[var(--ink)]">
-                  {sessionResult.gateReason}
-                </p>
-              )}
-
-              {phase4Unlocked && (
-                <p
-                  role="status"
-                  data-phase-unlocked="phase_4"
-                  className="editorial-tag editorial-tag--success m-0 self-start"
-                >
-                  {c.endgamePhase4UnlockedBanner}
-                </p>
-              )}
-
-              {lockedPreview && (
-                <p className="m-0 text-[10px] font-semibold text-[var(--panel-warning-text)]">
-                  {c.sandboxLockedPreviewNote}
-                </p>
-              )}
-
-              {submitError && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void submitFinishedSession(finalizedAttempts)}
-                    className="arena-btn--danger px-2 py-0.5 text-[10px] font-bold uppercase"
-                  >
-                    {c.roadmapRetryBtn}
-                  </button>
-                </div>
-              )}
-
-              {onOpenMistakeVault && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onOpenMistakeVault(mod.moduleId)}
-                    className="arena-btn--active-warning min-h-[26px] px-2.5 py-1 text-[10px] font-extrabold uppercase"
-                  >
-                    {c.puzzleOpenVaultBtn}
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-
-          {!isPortrait && (
-            <div className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[10px] text-[var(--muted)]">
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <span>{c.formatGateRule(mod.exitGate)}</span>
-                <span className="editorial-tabular">
-                  {c.rubricSummary(
-                    mod.exitGate.starRubric.oneStarMin,
-                    mod.exitGate.starRubric.twoStarMin,
-                    mod.exitGate.starRubric.threeStarMin,
-                  )}
-                </span>
-              </div>
-            </div>
-          )}
-        </section>
-      </div>
-    </>
+  const deckNode = (
+    <div
+      id={ANCHORS.learnArenaPractice}
+      role="tabpanel"
+      aria-label={c.learnTabPractice}
+      data-module-id={mod.moduleId}
+      data-module-code={mod.code}
+      className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+    >
+      <section
+        id={ANCHORS.learnArenaEndgame}
+        aria-label={c.endgameArenaAria}
+        className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+      >
+        <EditorialMessageDeck
+          items={deckCards}
+          mode={isPortrait ? 'portrait-deck' : 'desktop-feed'}
+          ariaLabel={t.editorial.msgDeckAria}
+          prevAriaLabel={t.editorial.msgDeckPrevAria}
+          nextAriaLabel={t.editorial.msgDeckNextAria}
+          scrubberAriaLabel={t.editorial.msgDeckScrubberAria}
+          counterAriaLabel={t.editorial.msgDeckCounterAria}
+          topSlot={
+            <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+          }
+        />
+      </section>
+    </div>
   );
+
+  const desktopMetaNode = !isPortrait ? (
+    <div className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[10px] text-[var(--muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <span>{c.formatGateRule(mod.exitGate)}</span>
+        <span className="editorial-tabular">
+          {c.rubricSummary(
+            mod.exitGate.starRubric.oneStarMin,
+            mod.exitGate.starRubric.twoStarMin,
+            mod.exitGate.starRubric.threeStarMin,
+          )}
+        </span>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <EditorialArenaShell
@@ -2049,15 +2291,7 @@ export function HybridPracticeRunner({
           }
         />
       }
-      portraitTopSlot={
-        <div
-          className={`editorial-drill-strip${
-            completed ? ' editorial-drill-strip--result' : ''
-          }`}
-        >
-          {panelBodyNode}
-        </div>
-      }
+      portraitTopSlot={deckNode}
       board={boardNode}
       statusBar={statusBarNode}
       portraitActionBar={actionBarNode}
@@ -2082,7 +2316,10 @@ export function HybridPracticeRunner({
               },
             ]}
           />
-          <div className="editorial-drill-side-body">{panelBodyNode}</div>
+          <div className="editorial-drill-side-body">
+            {deckNode}
+            {desktopMetaNode}
+          </div>
           {actionBarNode}
         </aside>
       }

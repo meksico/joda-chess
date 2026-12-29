@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 
@@ -190,5 +190,111 @@ describe('EditorialMessageDeck (#224)', () => {
     );
     expect(counter).toHaveTextContent('1/3');
     expect(viewport.scrollTop).toBe(0);
+  });
+
+  it('applies feedId and ariaLive strictly to the scrollable card list in both modes (#225)', () => {
+    const { unmount } = render(
+      <EditorialMessageDeck
+        items={makeCards(['a', 'b'])}
+        mode="portrait-deck"
+        feedId="custom-feed"
+        ariaLive="polite"
+        ariaLabel="Arena messages"
+        prevAriaLabel="Newer message"
+        nextAriaLabel="Older message"
+        scrubberAriaLabel="Scroll arena messages"
+        topSlot={<span>Header</span>}
+      />,
+    );
+    const portraitFeed = document.getElementById('custom-feed')!;
+    expect(portraitFeed).toHaveClass('editorial-msg-deck__viewport');
+    expect(portraitFeed).toHaveAttribute('aria-live', 'polite');
+    expect(portraitFeed.textContent).not.toContain('Header');
+    unmount();
+
+    render(
+      <EditorialMessageDeck
+        items={makeCards(['a', 'b'])}
+        mode="desktop-feed"
+        feedId="custom-feed"
+        ariaLive="polite"
+        ariaLabel="Arena messages"
+        prevAriaLabel="Newer message"
+        nextAriaLabel="Older message"
+        scrubberAriaLabel="Scroll arena messages"
+        topSlot={<span>Header</span>}
+      />,
+    );
+    const desktopFeed = document.getElementById('custom-feed')!;
+    expect(desktopFeed).toHaveClass('editorial-msg-deck__desktop-list');
+    expect(desktopFeed).toHaveAttribute('aria-live', 'polite');
+    expect(desktopFeed.textContent).not.toContain('Header');
+  });
+
+  it('ignores intermediate scroll ticks during programmatic smooth nav so buttons stay enabled', () => {
+    const origRaf = window.requestAnimationFrame;
+    const origCancelRaf = window.cancelAnimationFrame;
+    let nextRafId = 1;
+    const rafQueue = new Map<number, FrameRequestCallback>();
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      const id = nextRafId;
+      nextRafId += 1;
+      rafQueue.set(id, cb);
+      return id;
+    };
+    window.cancelAnimationFrame = (id: number) => {
+      rafQueue.delete(id);
+    };
+    const flushRaf = () => {
+      const pending = Array.from(rafQueue.entries());
+      rafQueue.clear();
+      act(() => {
+        for (const [, cb] of pending) {
+          cb(0);
+        }
+      });
+    };
+    try {
+      renderDeck(makeCards(['c2', 'c1']), 'portrait-deck');
+      const viewport = document.querySelector<HTMLElement>('.editorial-msg-deck__viewport')!;
+      const cards = Array.from(
+        document.querySelectorAll<HTMLElement>('.editorial-msg-deck__card'),
+      );
+      Object.defineProperty(cards[0], 'offsetTop', { value: 4, configurable: true });
+      Object.defineProperty(cards[1], 'offsetTop', { value: 59, configurable: true });
+      viewport.scrollTo = () => {
+        /* simulate async smooth scroll */
+      };
+
+      const prevBtn = screen.getByRole('button', { name: 'Newer message' });
+      const nextBtn = screen.getByRole('button', { name: 'Older message' });
+      const counter = screen.getByTestId('msg-deck-counter');
+
+      fireEvent.click(nextBtn);
+      expect(counter).toHaveTextContent('2/2');
+      expect(prevBtn).toBeEnabled();
+
+      // Intermediate scroll frame still near card 0 must not revert activeIndex or disable prevBtn
+      viewport.scrollTop = 3;
+      fireEvent.scroll(viewport);
+      flushRaf();
+      expect(counter).toHaveTextContent('2/2');
+      expect(prevBtn).toBeEnabled();
+
+      // Rapid click on Newer message transitions cleanly to 1/2
+      fireEvent.click(prevBtn);
+      expect(counter).toHaveTextContent('1/2');
+      expect(nextBtn).toBeEnabled();
+
+      // Manual wheel cancels programmatic lock and syncs immediately from scrollTop
+      viewport.scrollTop = 55;
+      fireEvent.wheel(viewport);
+      fireEvent.scroll(viewport);
+      flushRaf();
+      expect(counter).toHaveTextContent('2/2');
+    } finally {
+      window.requestAnimationFrame = origRaf;
+      window.cancelAnimationFrame = origCancelRaf;
+    }
   });
 });

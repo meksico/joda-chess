@@ -242,15 +242,21 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     expect(pageErrors).toEqual([]);
   });
 
-  test('collapses COACH NOTE on portrait mobile, auto-expands on live blunder, and switches Sparring/Rapid 4-col action bars', async ({
+  test('renders always-open portrait EditorialMessageDeck, prepends live blunder at 1/N, and switches Sparring/Rapid 4-col action bars (#225)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/play?mode=sparring&level=3');
 
-    const toggle = page.getByTestId('coach-note-toggle');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toHaveCount(0);
+    await expect(page.getByTestId('coach-note-toggle')).toHaveCount(0);
+    await expect(page.locator(`#${ANCHORS.coachCorner}`)).toHaveAttribute(
+      'data-coach-expanded',
+      'true',
+    );
+    const deck = page.locator('[data-deck-mode="portrait-deck"]');
+    await expect(deck).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toBeVisible();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/1');
     await expect(page.getByTestId('play-eval-badge')).toHaveText('+0.0');
     await expect(page.locator(`#${ANCHORS.editorialBottomNav}`)).toHaveCount(0);
 
@@ -265,14 +271,13 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       await expect(footer.getByRole('button', { name: label })).toBeVisible();
     }
 
-    // Manual toggle open / close
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toBeVisible();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const initialMetrics = await page.evaluate(() => {
+      const board = document.querySelector<HTMLElement>('.editorial-play-board-canvas .cboard')!;
+      const r = board.getBoundingClientRect();
+      return { width: r.width, top: r.top };
+    });
 
-    // Play 1. e4 then blunder 2. Ba6 -> COACH NOTE auto-expands
+    // Play 1. e4 then blunder 2. Ba6 -> blunder prepends at 1/N with <= 1px board shift
     await page.getByRole('button', { name: 'e2' }).click();
     await page.getByRole('button', { name: 'e4' }).click();
     await expect(page.getByTestId('play-move-counter')).toContainText(/Move 2|Move 1/, {
@@ -285,7 +290,15 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     await expect(page.locator(`#${ANCHORS.coachCornerBlunderAlert}`)).toBeVisible({
       timeout: 15_000,
     });
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const firstCardId = await deck.locator('[data-deck-card-id]').first().getAttribute('data-deck-card-id');
+    expect(firstCardId).toMatch(/^blunder-/);
+    const blunderMetrics = await page.evaluate(() => {
+      const board = document.querySelector<HTMLElement>('.editorial-play-board-canvas .cboard')!;
+      const r = board.getBoundingClientRect();
+      return { width: r.width, top: r.top };
+    });
+    expect(Math.abs(blunderMetrics.width - initialMetrics.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(blunderMetrics.top - initialMetrics.top)).toBeLessThanOrEqual(1);
     await assertEditorialContract(page, {
       rootSelector: `#${ANCHORS.playArena}`,
       topbarVariant: 'editorial-game',
@@ -293,7 +306,7 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       hasBoard: true,
       hasActionBar: true,
       checkVerticalOverflow: true,
-      label: '/play blunder expanded',
+      label: '/play blunder deck',
     });
 
     // Rewind via Back button in 4-col footer
@@ -336,6 +349,7 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       'data-coach-expanded',
       'true',
     );
+    await expect(page.locator('[data-deck-mode="desktop-feed"]')).toBeVisible();
 
     const geometry = await page.evaluate(
       ({ hudId, boardId, coachId }) => {
@@ -801,5 +815,171 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
+  });
+
+  test('verifies vernier drum drag/keyboard scrubbing, newest-first auto-scroll, and 100%-width portrait board lock across remaining arenas in slab/tray and 9 themes (#225)', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.route('**/api/curriculum/exams/yu_6_1_1/session', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          moduleId: 'yu_6_1_1',
+          phaseId: 'phase_6',
+          exists: false,
+          totalLimitSec: 3600,
+          remainingSec: 3600,
+          cooldownActive: false,
+          cooldownUntil: null,
+          cooldownRemainingSec: 0,
+          resetBlockModuleIds: [],
+          session: null,
+        }),
+      });
+    });
+
+    await page.route('**/api/curriculum/mistake-vault*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          total: 1,
+          items: [
+            {
+              state: {
+                exerciseId: 'ex_st_2_1_1_01',
+                moduleId: 'st_2_1_1',
+                phaseId: 'phase_2',
+                inMistakeVault: true,
+                streakCount: 1,
+                totalAttempts: 2,
+                totalMistakes: 1,
+                avgSolveTimeMs: 4200,
+                lastAttemptAt: '2026-12-29T10:00:00Z',
+              },
+              moduleTitle: { en: 'Pins & Skewers', uk: 'Зв’язки та рентгени' },
+              exercise: {
+                exerciseId: 'ex_st_2_1_1_01',
+                moduleId: 'st_2_1_1',
+                phaseId: 'phase_2',
+                mode: 'PUZZLE_GUIDED',
+                fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
+                playerColor: 'w',
+                themeTags: ['backRankMate'],
+                ratingBand: 900,
+                prompt: { en: 'Deliver mate on e8.', uk: 'Поставте мат на e8.' },
+                hintText: { en: 'Move the rook up the e-file.', uk: 'Підійміть туру по вертикалі e.' },
+                solutionTree: { uciMoves: ['e1e8'], altMoves: [] },
+                timeLimitSec: 60,
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    // 1. Vernier drum scrubber pointer drag, ^/v, keyboard slider & auto-scroll on /learn/mg_1_1_1?tab=lesson
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/learn/mg_1_1_1?tab=lesson');
+    const deck = page.locator('[data-deck-mode="portrait-deck"]');
+    await expect(deck).toBeVisible();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+    const slider = deck.getByRole('slider');
+    await slider.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+    await page.keyboard.press('Home');
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+    await page.keyboard.press('End');
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+
+    // Pointer drag up scrubs back to 1/2
+    const sliderBox = await slider.boundingBox();
+    expect(sliderBox).not.toBeNull();
+    const cx = sliderBox!.x + sliderBox!.width / 2;
+    const cy = sliderBox!.y + sliderBox!.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy - 28, { steps: 4 });
+    await page.mouse.up();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+
+    // Scroll to 2/2 then press Hint -> prepends at 1/3 and auto-scrolls viewport back to top
+    await deck.getByRole('button', { name: /older message/i }).click();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+    await page.getByRole('button', { name: /^Hint$/i }).first().click();
+    await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/3');
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.querySelector<HTMLElement>('.editorial-msg-deck__viewport')?.scrollTop ?? -1,
+        ),
+      )
+      .toBeLessThanOrEqual(2);
+
+    // 2. 100%-width portrait board lock across remaining 8 arenas in slab & tray across 5 portrait viewports
+    const portraitViewports = [
+      { name: 'SE Portrait', width: 320, height: 568 },
+      { name: 'Phone Portrait 375', width: 375, height: 667 },
+      { name: 'iOS Safari 390x680', width: 390, height: 680 },
+      { name: 'Phone Portrait 390', width: 390, height: 844 },
+      { name: 'Tablet Portrait 768', width: 768, height: 1024 },
+    ] as const;
+
+    const arenas: ReadonlyArray<{ path: string; rootId: string }> = [
+      { path: '/play?mode=sparring&level=1', rootId: ANCHORS.playArena },
+      { path: '/learn/mg_1_1_1?tab=lesson', rootId: ANCHORS.learnArena },
+      { path: '/learn/st_2_1_1?tab=practice', rootId: ANCHORS.learnArena },
+      { path: '/learn/eg_3_1_1?tab=practice', rootId: ANCHORS.learnArena },
+      { path: '/learn/im_4_1_1?tab=practice', rootId: ANCHORS.learnArena },
+      { path: '/learn/wp_5_1_1?tab=practice', rootId: ANCHORS.learnArena },
+      { path: '/learn/yu_6_1_1?tab=practice', rootId: ANCHORS.learnArenaExam },
+      { path: '/mistake-vault', rootId: ANCHORS.mistakeVault },
+    ];
+
+    for (const arena of arenas) {
+      for (const frame of ['slab', 'tray'] as const) {
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.goto(arena.path);
+        await page.evaluate((mode) => {
+          window.localStorage.setItem('jodachess.boardFrame', mode);
+        }, frame);
+        await page.reload();
+        for (const vp of portraitViewports) {
+          await page.setViewportSize({ width: vp.width, height: vp.height });
+          await page.waitForTimeout(40);
+          await expect(page.locator('.editorial-drill-strip')).toHaveCount(0);
+          await assertEditorialContract(page, {
+            rootSelector: `#${arena.rootId}`,
+            topbarVariant: 'editorial-game',
+            bottomNav: 'hidden',
+            hasBoard: true,
+            hasActionBar: true,
+            checkVerticalOverflow: true,
+            label: `${arena.path} | ${frame} | ${vp.name}`,
+          });
+        }
+      }
+    }
+
+    // 3. Verify --msg-deck-needle across all 9 themes on Play arena
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/play?mode=sparring&level=1');
+    for (const meta of BOARD_THEMES) {
+      await page.evaluate((themeId) => {
+        document.documentElement.dataset.boardTheme = themeId;
+        document.documentElement.dataset.boardMood =
+          themeId === 'sand' || themeId === 'obsidian' ? 'dark' : 'light';
+      }, meta.id);
+      const needleBg = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('.editorial-msg-deck__needle');
+        return el ? window.getComputedStyle(el).backgroundColor : '';
+      });
+      const expectedRgb =
+        meta.id === 'sand' || meta.id === 'obsidian' ? 'rgb(245, 166, 35)' : 'rgb(217, 107, 22)';
+      expect(needleBg, `--msg-deck-needle for ${meta.id}`).toBe(expectedRgb);
+    }
   });
 });
