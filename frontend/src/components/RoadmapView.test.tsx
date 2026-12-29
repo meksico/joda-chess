@@ -5,6 +5,7 @@ import { WOODPECKER_WINDOW_SPECS } from '../domain/woodpeckerRunner';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
 import { COPY } from '../shared/i18n';
+import * as roadmapTiles from '../shared/roadmapTiles';
 import type {
   CurriculumPhasesResponse,
   ModuleWithProgress,
@@ -651,6 +652,7 @@ describe('RoadmapView editorial 3D zigzag (#138)', () => {
 
   it('does not fetch woodpecker cycles when viewing Phase 1 (#115 Always-Free)', async () => {
     const user = userEvent.setup();
+    const preloadSpy = vi.spyOn(roadmapTiles, 'preloadRoadmapPhaseTiles');
     const getWoodpeckerCycles = vi.fn();
     const onBackToBoard = vi.fn();
     const api = createMockApi({ getWoodpeckerCycles });
@@ -670,6 +672,8 @@ describe('RoadmapView editorial 3D zigzag (#138)', () => {
     await waitFor(() => {
       expect(document.getElementById(ANCHORS.roadmapZigzagViewport)).not.toBeNull();
     });
+    expect(preloadSpy).toHaveBeenCalledWith('phase_1');
+    preloadSpy.mockRestore();
     expect(getWoodpeckerCycles).not.toHaveBeenCalled();
 
     // Gate Info opens as backdrop modal and Escape closes ONLY the modal (not onBackToBoard)

@@ -32,6 +32,10 @@
   --epic-ribbon-fold: #1D4223;
   /* Roadmap Topographic Map Backdrop defaults (Botanical Forest, #193, REQ-UX-019) */
   --roadmap-topo-ink: #BDD0BF;
+  /* Illustrated Phase 1 Roadmap Path defaults (Botanical Forest, #218, REQ-UX-024) */
+  --roadmap-path-active: #C88A16;
+  --roadmap-path-active-glow: rgba(217, 155, 28, 0.36);
+  --roadmap-path-locked: #96AB9A;
   /* Immutable Editorial Geometry Height Tokens (UI_CONTRACT.md, #152) */
   --ed-topbar-h: 52px;
   --ed-control-h: 32px;
@@ -197,6 +201,9 @@
   --epic-ribbon-elo-ink: #F4F1EA;
   --epic-ribbon-fold: #9B7A2C;
   --roadmap-topo-ink: #33504A;
+  --roadmap-path-active: #F2C95D;
+  --roadmap-path-active-glow: rgba(242, 201, 93, 0.44);
+  --roadmap-path-locked: #536E68;
 }
 
 [data-board-theme="forest"] {
@@ -240,6 +247,9 @@
   --epic-ribbon-elo-ink: #172A1A;
   --epic-ribbon-fold: #1D4223;
   --roadmap-topo-ink: #BDD0BF;
+  --roadmap-path-active: #C88A16;
+  --roadmap-path-active-glow: rgba(217, 155, 28, 0.36);
+  --roadmap-path-locked: #96AB9A;
 }
 
 [data-board-theme="nordic"] {
@@ -283,6 +293,9 @@
   --epic-ribbon-elo-ink: #122334;
   --epic-ribbon-fold: #173B5B;
   --roadmap-topo-ink: #B7CCE0;
+  --roadmap-path-active: #C68814;
+  --roadmap-path-active-glow: rgba(214, 152, 26, 0.36);
+  --roadmap-path-locked: #8FA6BE;
 }
 
 [data-board-theme="lavender"] {
@@ -326,6 +339,9 @@
   --epic-ribbon-elo-ink: #231436;
   --epic-ribbon-fold: #3C1B63;
   --roadmap-topo-ink: #CAC0E2;
+  --roadmap-path-active: #C48414;
+  --roadmap-path-active-glow: rgba(212, 148, 26, 0.36);
+  --roadmap-path-locked: #A296BE;
 }
 
 [data-board-theme="walnut"] {
@@ -369,6 +385,9 @@
   --epic-ribbon-elo-ink: #2B1B12;
   --epic-ribbon-fold: #4B2B15;
   --roadmap-topo-ink: #D3C5B4;
+  --roadmap-path-active: #B87810;
+  --roadmap-path-active-glow: rgba(198, 134, 22, 0.34);
+  --roadmap-path-locked: #AE9E8C;
 }
 
 [data-board-theme="monochrome"] {
@@ -412,6 +431,9 @@
   --epic-ribbon-elo-ink: #111111;
   --epic-ribbon-fold: #000000;
   --roadmap-topo-ink: #CFCFCF;
+  --roadmap-path-active: #B8800E;
+  --roadmap-path-active-glow: rgba(202, 144, 24, 0.34);
+  --roadmap-path-locked: #A3A3A3;
 }
 
 [data-board-theme="ochre"] {
@@ -455,6 +477,9 @@
   --epic-ribbon-elo-ink: #2E2208;
   --epic-ribbon-fold: #543803;
   --roadmap-topo-ink: #D9CB9B;
+  --roadmap-path-active: #A96D06;
+  --roadmap-path-active-glow: rgba(186, 124, 14, 0.36);
+  --roadmap-path-locked: #B2A378;
 }
 
 [data-board-theme="berry"] {
@@ -498,6 +523,9 @@
   --epic-ribbon-elo-ink: #2D1420;
   --epic-ribbon-fold: #5F1934;
   --roadmap-topo-ink: #DBBCC8;
+  --roadmap-path-active: #C08012;
+  --roadmap-path-active-glow: rgba(208, 144, 24, 0.36);
+  --roadmap-path-locked: #B594A2;
 }
 
 [data-board-theme="obsidian"] {
@@ -541,6 +569,9 @@
   --epic-ribbon-elo-ink: #F1F3F5;
   --epic-ribbon-fold: #9BA3AE;
   --roadmap-topo-ink: #363A41;
+  --roadmap-path-active: #F5CE62;
+  --roadmap-path-active-glow: rgba(245, 206, 98, 0.44);
+  --roadmap-path-locked: #555B66;
 }
 
 /* Dark mood surface polarity overrides (sand & obsidian, #100, #105) */
@@ -3903,6 +3934,173 @@ a:focus-visible {
   background: var(--bg);
   border-right: 1.5px solid var(--border-strong);
   border-bottom: 1.5px solid var(--border-strong);
+}
+
+/* Illustrated isometric Phase 1 roadmap tiles & golden SVG path (#218, REQ-UX-024) */
+.roadmap-zigzag-viewport--illustrated {
+  --zigzag-illustrated-w: 152px;
+  --zigzag-illustrated-h: 119px;
+}
+
+@media (max-width: 389px) {
+  .roadmap-zigzag-viewport--illustrated {
+    --zigzag-illustrated-w: 134px;
+    --zigzag-illustrated-h: 105px;
+  }
+}
+
+@media (max-width: 349px) {
+  .roadmap-zigzag-viewport--illustrated {
+    --zigzag-illustrated-w: 118px;
+    --zigzag-illustrated-h: 92px;
+  }
+}
+
+.roadmap-zigzag-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.roadmap-zigzag-path__glow {
+  stroke: var(--roadmap-path-active-glow);
+  stroke-width: 13px;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.roadmap-zigzag-path__line {
+  stroke-linecap: round;
+  fill: none;
+}
+
+.roadmap-zigzag-path__line--active {
+  stroke: var(--roadmap-path-active);
+  stroke-width: 4.5px;
+}
+
+.roadmap-zigzag-path__line--locked {
+  stroke: var(--roadmap-path-locked);
+  stroke-width: 3.5px;
+}
+
+.zigzag-slot--illustrated {
+  width: var(--zigzag-illustrated-w);
+  height: var(--zigzag-illustrated-h);
+}
+
+.zigzag-tile--illustrated {
+  position: relative;
+  transform: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.zigzag-tile--illustrated.is-selected {
+  box-shadow: none;
+}
+
+.zigzag-tile--illustrated.is-selected .zigzag-tile-art__img {
+  filter:
+    drop-shadow(0 0 8px var(--roadmap-path-active))
+    drop-shadow(0 6px 10px color-mix(in srgb, var(--ink) 26%, transparent));
+}
+
+.zigzag-tile--illustrated:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--border-strong);
+}
+
+.zigzag-tile-art__img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 5px 8px color-mix(in srgb, var(--ink) 20%, transparent));
+}
+
+.zigzag-tile--illustrated.zigzag-tile--locked .zigzag-tile-art__img {
+  filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+.zigzag-tile-art__aura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.zigzag-tile-art__aura--gold {
+  background: radial-gradient(
+    ellipse 56% 46% at 50% 60%,
+    var(--roadmap-path-active-glow) 0%,
+    color-mix(in srgb, var(--roadmap-path-active) 28%, transparent) 44%,
+    transparent 74%
+  );
+  animation: roadmapAuraPulse 3.2s ease-in-out infinite;
+}
+
+.zigzag-tile-art__aura--active {
+  background: radial-gradient(
+    ellipse 54% 44% at 50% 60%,
+    var(--roadmap-path-active-glow) 0%,
+    color-mix(in srgb, var(--roadmap-path-active) 24%, transparent) 40%,
+    transparent 72%
+  );
+  animation: roadmapAuraPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes roadmapAuraPulse {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.zigzag-star-badge {
+  position: absolute;
+  top: -28%;
+  left: 50%;
+  z-index: 3;
+  width: 58%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--ink) 24%, transparent));
+}
+
+.zigzag-next-badge--illustrated {
+  top: -22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zigzag-tile-art__aura--gold,
+  .zigzag-tile-art__aura--active {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+[data-reduced-motion="true"] .zigzag-tile-art__aura--gold,
+[data-reduced-motion="true"] .zigzag-tile-art__aura--active {
+  animation: none;
+  opacity: 0.85;
 }
 
 .editorial-roadmap-footer {

@@ -2,12 +2,27 @@ import type { Lang, ModuleWithProgress } from '../shared/types';
 
 export const ZIGZAG_COLUMNS = [50, 24, 50, 76] as const;
 export const ZIGZAG_ROW_STEP_PX = 62;
+export const ZIGZAG_ILLUSTRATED_ROW_STEP_PX = 104;
 export const ZIGZAG_TOP_PADDING_PX = 160;
 export const ZIGZAG_BOTTOM_PADDING_PX = 180;
 export const ZIGZAG_BASE_PLANE_PADDING_PX = ZIGZAG_TOP_PADDING_PX + ZIGZAG_BOTTOM_PADDING_PX;
 export const ZIGZAG_TILE_SIZE_PX = 118;
 export const ZIGZAG_HORIZON_MIN_SCALE = 0.62;
 export const ZIGZAG_HORIZON_MAX_SCALE = 1.06;
+
+export interface ZigzagLayoutOptions {
+  rowStepPx?: number;
+  topPaddingPx?: number;
+  bottomPaddingPx?: number;
+  includeFillers?: boolean;
+}
+
+export interface ZigzagEdge {
+  id: string;
+  fromIndex: number;
+  toIndex: number;
+  state: 'active' | 'locked';
+}
 
 export interface ZigzagNodePosition {
   index: number;
@@ -36,22 +51,29 @@ export interface HorizonTransform {
 
 /**
  * Computes total scrollable plane height for bottom-to-top zigzag modules.
- * 24-module Phases 1-5 yield 1766px; 18-module Phase 6 books yield 1394px.
+ * 24-module Phases 1-5 yield 1766px (classic) or 2732px (illustrated); Phase 6 books yield 1394px.
  */
-export function computePlaneHeight(count: number): number {
+export function computePlaneHeight(count: number, options?: ZigzagLayoutOptions): number {
+  const rowStepPx = options?.rowStepPx ?? ZIGZAG_ROW_STEP_PX;
+  const topPaddingPx = options?.topPaddingPx ?? ZIGZAG_TOP_PADDING_PX;
+  const bottomPaddingPx = options?.bottomPaddingPx ?? ZIGZAG_BOTTOM_PADDING_PX;
+  const basePaddingPx = topPaddingPx + bottomPaddingPx;
   if (count <= 1) {
-    return ZIGZAG_BASE_PLANE_PADDING_PX;
+    return basePaddingPx;
   }
-  return ZIGZAG_BASE_PLANE_PADDING_PX + (count - 1) * ZIGZAG_ROW_STEP_PX;
+  return basePaddingPx + (count - 1) * rowStepPx;
 }
 
 /**
  * Builds deterministic [50, 24, 50, 76] bottom-to-top zigzag coordinates
- * and safe-bounded isometric filler diamonds within xPct [24..76].
+ * and optional safe-bounded isometric filler diamonds within xPct [24..76].
  */
-export function buildZigzagLayout(count: number): ZigzagLayout {
+export function buildZigzagLayout(count: number, options?: ZigzagLayoutOptions): ZigzagLayout {
+  const rowStepPx = options?.rowStepPx ?? ZIGZAG_ROW_STEP_PX;
+  const bottomPaddingPx = options?.bottomPaddingPx ?? ZIGZAG_BOTTOM_PADDING_PX;
+  const includeFillers = options?.includeFillers ?? true;
   const safeCount = Math.max(0, Math.floor(count));
-  const planeHeightPx = computePlaneHeight(safeCount);
+  const planeHeightPx = computePlaneHeight(safeCount, options);
   if (safeCount === 0) {
     return { planeHeightPx, nodes: [], fillers: [] };
   }
@@ -71,34 +93,68 @@ export function buildZigzagLayout(count: number): ZigzagLayout {
 
   for (let i = 0; i < safeCount; i += 1) {
     const xPct = ZIGZAG_COLUMNS[i % ZIGZAG_COLUMNS.length];
-    const yPx = planeHeightPx - ZIGZAG_BOTTOM_PADDING_PX - i * ZIGZAG_ROW_STEP_PX;
+    const yPx = planeHeightPx - bottomPaddingPx - i * rowStepPx;
     nodes.push({
       index: i,
       lessonNumber: i + 1,
       xPct,
       yPx,
     });
-    if (xPct === 24) {
-      addFiller(76, yPx);
-    } else if (xPct === 76) {
-      addFiller(24, yPx);
+    if (includeFillers) {
+      if (xPct === 24) {
+        addFiller(76, yPx);
+      } else if (xPct === 76) {
+        addFiller(24, yPx);
+      }
     }
   }
 
-  const bottomY = nodes[0].yPx;
-  addFiller(24, bottomY + ZIGZAG_ROW_STEP_PX);
-  addFiller(76, bottomY + ZIGZAG_ROW_STEP_PX);
+  if (includeFillers) {
+    const bottomY = nodes[0].yPx;
+    addFiller(24, bottomY + rowStepPx);
+    addFiller(76, bottomY + rowStepPx);
 
-  const topNode = nodes[nodes.length - 1];
-  const topFrameY = topNode.yPx - ZIGZAG_ROW_STEP_PX;
-  if (topNode.xPct === 50) {
-    addFiller(24, topFrameY);
-    addFiller(76, topFrameY);
-  } else {
-    addFiller(50, topFrameY);
+    const topNode = nodes[nodes.length - 1];
+    const topFrameY = topNode.yPx - rowStepPx;
+    if (topNode.xPct === 50) {
+      addFiller(24, topFrameY);
+      addFiller(76, topFrameY);
+    } else {
+      addFiller(50, topFrameY);
+    }
   }
 
   return { planeHeightPx, nodes, fillers };
+}
+
+/**
+ * Builds sequential SVG connector edges between consecutive zigzag nodes.
+ * An edge is active (golden) only when both endpoints are unlocked/reached or NEXT.
+ */
+export function buildZigzagEdges(
+  nodes: readonly ZigzagNodePosition[],
+  modules: readonly ModuleWithProgress[],
+  nextModuleId: string | null,
+): ZigzagEdge[] {
+  const edgeCount = Math.min(nodes.length, modules.length) - 1;
+  if (edgeCount <= 0) {
+    return [];
+  }
+  const isReached = (entry: ModuleWithProgress): boolean =>
+    entry.progress.status !== 'locked' || entry.module.moduleId === nextModuleId;
+
+  const edges: ZigzagEdge[] = [];
+  for (let i = 0; i < edgeCount; i += 1) {
+    const fromNode = nodes[i];
+    const toNode = nodes[i + 1];
+    edges.push({
+      id: `edge-${fromNode.index}-${toNode.index}`,
+      fromIndex: i,
+      toIndex: i + 1,
+      state: isReached(modules[i]) && isReached(modules[i + 1]) ? 'active' : 'locked',
+    });
+  }
+  return edges;
 }
 
 /**

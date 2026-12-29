@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ANCHORS } from '../src/shared/anchors';
 import { BOARD_THEME_IDS } from '../src/shared/boardThemes';
+import { PHASE_1_ROADMAP_MODULE_IDS } from '../src/shared/roadmapTiles';
 import {
   assertEditorialContract,
   assertZeroOverflow,
@@ -262,109 +263,315 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await switchMenuLanguage(page, 'en');
   });
 
-  test('keeps constant orthographic diamond aspect ratio across scroll and opacity=1 without WebKit perspective distortion (#147)', async ({
+  test('keeps constant orthographic aspect ratio across scroll and opacity=1 on Phase 1 (illustrated) and Phase 2 (classic) without WebKit perspective distortion (#147, #218)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/roadmap?phase=phase_1');
-    const viewport = page.locator(`#${ANCHORS.roadmapZigzagViewport}`);
-    await expect(viewport).toBeVisible();
-    await expect(page.getByTestId('roadmap-next-badge')).toBeVisible();
 
-    const styleCheck = await page.evaluate((vpId) => {
-      const vp = document.getElementById(vpId)!;
-      const plane = vp.querySelector<HTMLElement>('.roadmap-zigzag-plane')!;
-      const slots = Array.from(vp.querySelectorAll<HTMLElement>('.zigzag-slot'));
-      // Strip will-change inline to mirror WebKit not flattening preserve-3d on opacity hints.
-      for (const slot of slots) {
-        slot.style.willChange = 'auto';
+    const verifyOrthographicPhase = async (
+      path: string,
+      expectedMinRatio: number,
+      expectedMaxRatio: number,
+      expectIllustrated: boolean,
+      expectNextBadge: boolean,
+    ) => {
+      await page.goto(path);
+      const viewport = page.locator(`#${ANCHORS.roadmapZigzagViewport}`);
+      await expect(viewport).toBeVisible();
+      await expect(viewport).toHaveAttribute(
+        'data-illustrated',
+        expectIllustrated ? 'true' : 'false',
+      );
+      if (expectNextBadge) {
+        await expect(page.getByTestId('roadmap-next-badge')).toBeVisible();
       }
-      return {
-        vpPerspective: window.getComputedStyle(vp).perspective,
-        planeTransformStyle: window.getComputedStyle(plane).transformStyle,
-        slotTransformStyles: [...new Set(slots.map((s) => window.getComputedStyle(s).transformStyle))],
-        maxScroll: Math.max(0, vp.scrollHeight - vp.clientHeight),
-      };
-    }, ANCHORS.roadmapZigzagViewport);
 
-    expect(styleCheck.vpPerspective).toBe('none');
-    expect(styleCheck.planeTransformStyle).toBe('flat');
-    expect(styleCheck.slotTransformStyles).toEqual(['flat']);
-
-    const scrollPositions = [0, Math.round(styleCheck.maxScroll / 2), styleCheck.maxScroll];
-    let sawTranslucent = false;
-    let sawOpaque = false;
-
-    for (const scrollTop of scrollPositions) {
-      const samples = await page.evaluate(
-        async ({ vpId, targetScroll }) => {
+      const styleCheck = await page.evaluate(
+        ({ vpId, isIllustrated }) => {
           const vp = document.getElementById(vpId)!;
-          vp.scrollTop = targetScroll;
-          await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-          const vpRect = vp.getBoundingClientRect();
-          const tiles = Array.from(
-            vp.querySelectorAll<HTMLElement>('.zigzag-tile'),
-          );
-          const measured: { opacity: number; ratio: number; isBg: boolean }[] = [];
-          for (const tile of tiles) {
-            const rect = tile.getBoundingClientRect();
-            const intersects = rect.bottom > vpRect.top && rect.top < vpRect.bottom;
-            if (!intersects || rect.height === 0) {
-              continue;
-            }
-            const slot = tile.closest<HTMLElement>('.zigzag-slot');
-            const opacity = slot ? Number.parseFloat(window.getComputedStyle(slot).opacity) : 1;
-            measured.push({
-              opacity,
-              ratio: rect.width / rect.height,
-              isBg: tile.classList.contains('zigzag-tile--bg'),
-            });
+          const plane = vp.querySelector<HTMLElement>('.roadmap-zigzag-plane')!;
+          const slots = Array.from(vp.querySelectorAll<HTMLElement>('.zigzag-slot'));
+          // Strip will-change inline to mirror WebKit not flattening preserve-3d on opacity hints.
+          for (const slot of slots) {
+            slot.style.willChange = 'auto';
           }
-          return measured;
+          const tileTransforms = isIllustrated
+            ? [
+                ...new Set(
+                  Array.from(vp.querySelectorAll<HTMLElement>('.zigzag-tile--illustrated')).map(
+                    (t) => window.getComputedStyle(t).transform,
+                  ),
+                ),
+              ]
+            : [];
+          return {
+            vpPerspective: window.getComputedStyle(vp).perspective,
+            planeTransformStyle: window.getComputedStyle(plane).transformStyle,
+            slotTransformStyles: [
+              ...new Set(slots.map((s) => window.getComputedStyle(s).transformStyle)),
+            ],
+            tileTransforms,
+            maxScroll: Math.max(0, vp.scrollHeight - vp.clientHeight),
+          };
         },
-        { vpId: ANCHORS.roadmapZigzagViewport, targetScroll: scrollTop },
+        { vpId: ANCHORS.roadmapZigzagViewport, isIllustrated: expectIllustrated },
       );
 
-      expect(samples.length).toBeGreaterThan(0);
-      for (const s of samples) {
-        if (!s.isBg && s.opacity < 0.99) {
-          sawTranslucent = true;
-        }
-        if (!s.isBg && s.opacity >= 0.999) {
-          sawOpaque = true;
-        }
-        expect(
-          s.ratio,
-          `aspect ratio drift at scrollTop=${scrollTop} opacity=${s.opacity} isBg=${s.isBg}`,
-        ).toBeGreaterThanOrEqual(1.44);
-        expect(
-          s.ratio,
-          `aspect ratio drift at scrollTop=${scrollTop} opacity=${s.opacity} isBg=${s.isBg}`,
-        ).toBeLessThanOrEqual(1.55);
+      expect(styleCheck.vpPerspective).toBe('none');
+      expect(styleCheck.planeTransformStyle).toBe('flat');
+      expect(styleCheck.slotTransformStyles).toEqual(['flat']);
+      if (expectIllustrated) {
+        expect(styleCheck.tileTransforms).toEqual(['none']);
       }
+
+      const scrollPositions = [0, Math.round(styleCheck.maxScroll / 2), styleCheck.maxScroll];
+      let sawTranslucent = false;
+      let sawOpaque = false;
+
+      for (const scrollTop of scrollPositions) {
+        const samples = await page.evaluate(
+          async ({ vpId, targetScroll }) => {
+            const vp = document.getElementById(vpId)!;
+            vp.scrollTop = targetScroll;
+            await new Promise<void>((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
+            );
+            const vpRect = vp.getBoundingClientRect();
+            const tiles = Array.from(vp.querySelectorAll<HTMLElement>('.zigzag-tile'));
+            const measured: { opacity: number; ratio: number; isBg: boolean }[] = [];
+            for (const tile of tiles) {
+              const rect = tile.getBoundingClientRect();
+              const intersects = rect.bottom > vpRect.top && rect.top < vpRect.bottom;
+              if (!intersects || rect.height === 0) {
+                continue;
+              }
+              const slot = tile.closest<HTMLElement>('.zigzag-slot');
+              const opacity = slot ? Number.parseFloat(window.getComputedStyle(slot).opacity) : 1;
+              measured.push({
+                opacity,
+                ratio: rect.width / rect.height,
+                isBg: tile.classList.contains('zigzag-tile--bg'),
+              });
+            }
+            return measured;
+          },
+          { vpId: ANCHORS.roadmapZigzagViewport, targetScroll: scrollTop },
+        );
+
+        expect(samples.length).toBeGreaterThan(0);
+        for (const s of samples) {
+          if (!s.isBg && s.opacity < 0.99) {
+            sawTranslucent = true;
+          }
+          if (!s.isBg && s.opacity >= 0.999) {
+            sawOpaque = true;
+          }
+          expect(
+            s.ratio,
+            `aspect ratio drift (${path}) at scrollTop=${scrollTop} opacity=${s.opacity} isBg=${s.isBg}`,
+          ).toBeGreaterThanOrEqual(expectedMinRatio);
+          expect(
+            s.ratio,
+            `aspect ratio drift (${path}) at scrollTop=${scrollTop} opacity=${s.opacity} isBg=${s.isBg}`,
+          ).toBeLessThanOrEqual(expectedMaxRatio);
+        }
+      }
+
+      expect(sawTranslucent, `sawTranslucent ${path}`).toBe(true);
+      expect(sawOpaque, `sawOpaque ${path}`).toBe(true);
+
+      if (expectNextBadge) {
+        const nextBadgeInfo = await page.evaluate((vpId) => {
+          const vp = document.getElementById(vpId)!;
+          const badge = vp.querySelector<HTMLElement>('[data-testid="roadmap-next-badge"]')!;
+          const slot = badge.closest<HTMLElement>('.zigzag-slot')!;
+          const tile = slot.querySelector<HTMLElement>('button.zigzag-tile')!;
+          const badgeRect = badge.getBoundingClientRect();
+          const tileRect = tile.getBoundingClientRect();
+          return {
+            badgeHeight: badgeRect.height,
+            badgeTop: badgeRect.top,
+            tileCenterY: tileRect.top + tileRect.height / 2,
+            slotZIndex: Number.parseInt(window.getComputedStyle(slot).zIndex, 10),
+          };
+        }, ANCHORS.roadmapZigzagViewport);
+
+        expect(nextBadgeInfo.badgeHeight).toBeGreaterThan(0);
+        expect(nextBadgeInfo.badgeTop).toBeLessThan(nextBadgeInfo.tileCenterY);
+        expect(nextBadgeInfo.slotZIndex).toBeGreaterThanOrEqual(6);
+      }
+    };
+
+    await verifyOrthographicPhase('/roadmap?phase=phase_1', 1.24, 1.32, true, true);
+    await verifyOrthographicPhase('/roadmap?phase=phase_2', 1.44, 1.55, false, false);
+  });
+
+  test('renders illustrated Phase 1 roadmap (24 WebPs + locked + stars_1..3), golden SVG path, HTTP cache, 9 themes & classic Phase 2 (#218, REQ-UX-024)', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    // Verify HTTP 200, image/webp MIME and 7-day Cache-Control on all 28 sliced assets.
+    const allAssetPaths = [
+      ...PHASE_1_ROADMAP_MODULE_IDS.map((id) => `/roadmap-tiles/phase_1/${id}.webp`),
+      '/roadmap-tiles/shared/locked.webp',
+      '/roadmap-tiles/shared/stars_1.webp',
+      '/roadmap-tiles/shared/stars_2.webp',
+      '/roadmap-tiles/shared/stars_3.webp',
+    ];
+    for (const assetPath of allAssetPaths) {
+      const res = await page.request.get(assetPath);
+      expect(res.status(), `status ${assetPath}`).toBe(200);
+      expect(res.headers()['content-type'] ?? '', `mime ${assetPath}`).toContain('image/webp');
+      const cc = res.headers()['cache-control'] ?? '';
+      expect(cc, `max-age ${assetPath}`).toContain('max-age=604800');
+      expect(cc, `swr ${assetPath}`).toContain('stale-while-revalidate=86400');
     }
 
-    expect(sawTranslucent).toBe(true);
-    expect(sawOpaque).toBe(true);
+    // Build mock phases payload exercising 1★, 2★, 3★, NEXT, unlocked & locked simultaneously.
+    const realPhasesRes = await page.request.get('/api/curriculum/phases');
+    expect(realPhasesRes.ok()).toBe(true);
+    const phasesPayload = (await realPhasesRes.json()) as {
+      phases: Array<{
+        phase: { phaseId: string };
+        masteredModules: number;
+        earnedStars: number;
+        modules: Array<{
+          module: { moduleId: string };
+          progress: { status: string; stars: number; bestScore100: number; attemptsCount: number };
+        }>;
+      }>;
+    };
+    const p1 = phasesPayload.phases.find((entry) => entry.phase.phaseId === 'phase_1')!;
+    p1.modules.forEach((entry, idx) => {
+      if (idx === 0) {
+        entry.progress = { ...entry.progress, status: 'mastered', stars: 1, bestScore100: 70, attemptsCount: 1 };
+      } else if (idx === 1) {
+        entry.progress = { ...entry.progress, status: 'mastered', stars: 2, bestScore100: 82, attemptsCount: 1 };
+      } else if (idx === 2) {
+        entry.progress = { ...entry.progress, status: 'mastered', stars: 3, bestScore100: 95, attemptsCount: 1 };
+      } else if (idx < 23) {
+        entry.progress = { ...entry.progress, status: 'unlocked', stars: 0, bestScore100: 0, attemptsCount: 0 };
+      } else {
+        entry.progress = { ...entry.progress, status: 'locked', stars: 0, bestScore100: 0, attemptsCount: 0 };
+      }
+    });
+    p1.masteredModules = 3;
+    p1.earnedStars = 6;
 
-    const nextBadgeInfo = await page.evaluate((vpId) => {
+    await page.route('**/api/curriculum/phases', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(phasesPayload),
+      });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/roadmap?phase=phase_1');
+    const viewport = page.locator(`#${ANCHORS.roadmapZigzagViewport}`);
+    await expect(viewport).toHaveAttribute('data-illustrated', 'true');
+    await expect(page.locator('.is-bg-only')).toHaveCount(0);
+
+    const pathSvg = page.getByTestId('roadmap-zigzag-path');
+    await expect(pathSvg).toBeVisible();
+    await expect(pathSvg.locator('[data-edge-id]')).toHaveCount(23);
+    await expect(pathSvg.locator('[data-edge-state="active"]')).toHaveCount(22);
+    await expect(pathSvg.locator('[data-edge-state="locked"]')).toHaveCount(1);
+    await expect(pathSvg.locator('.roadmap-zigzag-path__glow')).toHaveCount(22);
+    await expect(page.getByTestId('roadmap-tile-aura-gold')).toHaveCount(1);
+    await expect(page.getByTestId('roadmap-tile-aura-active')).toHaveCount(1);
+    await expect(page.getByTestId('roadmap-next-badge')).toBeVisible();
+
+    // Confirm all tile & star sprites decoded cleanly with exact pixel dimensions.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const tiles = Array.from(
+            document.querySelectorAll<HTMLImageElement>('img.zigzag-tile-art__img'),
+          );
+          const stars = Array.from(
+            document.querySelectorAll<HTMLImageElement>('img.zigzag-star-badge'),
+          );
+          return (
+            tiles.length === 24 &&
+            stars.length === 3 &&
+            tiles.every((img) => img.complete && img.naturalWidth === 184 && img.naturalHeight === 144) &&
+            stars.every((img) => img.complete && img.naturalWidth === 148 && img.naturalHeight === 82)
+          );
+        }),
+      )
+      .toBe(true);
+
+    // Scroll updates SVG edge x1 coordinates live to track horizon-pulled nodes.
+    const edgeScrollCheck = await page.evaluate(async (vpId) => {
       const vp = document.getElementById(vpId)!;
-      const badge = vp.querySelector<HTMLElement>('[data-testid="roadmap-next-badge"]')!;
-      const slot = badge.closest<HTMLElement>('.zigzag-slot')!;
-      const tile = slot.querySelector<HTMLElement>('button.zigzag-tile')!;
-      const badgeRect = badge.getBoundingClientRect();
-      const tileRect = tile.getBoundingClientRect();
-      return {
-        badgeHeight: badgeRect.height,
-        badgeTop: badgeRect.top,
-        tileCenterY: tileRect.top + tileRect.height / 2,
-        slotZIndex: Number.parseInt(window.getComputedStyle(slot).zIndex, 10),
-      };
+      const line = vp.querySelector<SVGLineElement>(
+        '[data-edge-id="edge-1-2"] line.roadmap-zigzag-path__line',
+      )!;
+      vp.scrollTop = 0;
+      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+      const x1Top = line.getAttribute('x1');
+      vp.scrollTop = Math.max(0, vp.scrollHeight - vp.clientHeight);
+      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+      const x1Bottom = line.getAttribute('x1');
+      return { x1Top, x1Bottom };
     }, ANCHORS.roadmapZigzagViewport);
+    expect(edgeScrollCheck.x1Bottom).not.toBe(edgeScrollCheck.x1Top);
 
-    expect(nextBadgeInfo.badgeHeight).toBeGreaterThan(0);
-    expect(nextBadgeInfo.badgeTop).toBeLessThan(nextBadgeInfo.tileCenterY);
-    expect(nextBadgeInfo.slotZIndex).toBeGreaterThanOrEqual(6);
+    // Verify all 9 themes define distinct active/locked path colors and pass Editorial Contract.
+    const expectedActiveColors: Record<(typeof BOARD_THEME_IDS)[number], string> = {
+      sand: '#F2C95D',
+      forest: '#C88A16',
+      nordic: '#C68814',
+      lavender: '#C48414',
+      walnut: '#B87810',
+      monochrome: '#B8800E',
+      ochre: '#A96D06',
+      berry: '#C08012',
+      obsidian: '#F5CE62',
+    };
+    for (const themeId of BOARD_THEME_IDS) {
+      await page.evaluate((id) => {
+        window.localStorage.setItem('jodachess.boardTheme', id);
+        document.documentElement.dataset.boardTheme = id;
+        document.documentElement.dataset.boardMood =
+          id === 'sand' || id === 'obsidian' ? 'dark' : 'light';
+      }, themeId);
+      const tokenVal = await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--roadmap-path-active').trim(),
+      );
+      expect(tokenVal.toUpperCase(), `path active ${themeId}`).toBe(expectedActiveColors[themeId]);
+      await assertEditorialContract(page, {
+        rootSelector: `#${ANCHORS.roadmapDrawer}`,
+        topbarVariant: 'editorial-roadmap',
+        bottomNav: 'visible',
+        checkVerticalOverflow: true,
+        label: `/roadmap phase_1 ${themeId}`,
+      });
+    }
+
+    // Phase 2 remains classic CSS 3D diamonds with fillers and zero SVG path.
+    await page.goto('/roadmap?phase=phase_2');
+    await expect(page.locator(`#${ANCHORS.roadmapZigzagViewport}`)).toHaveAttribute(
+      'data-illustrated',
+      'false',
+    );
+    await expect(page.getByTestId('roadmap-zigzag-path')).toHaveCount(0);
+    const phase2Fillers = await page.locator('.is-bg-only').count();
+    expect(phase2Fillers).toBeGreaterThan(0);
+
+    expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
+    expect(pageErrors, `Page errors: ${pageErrors.join(' | ')}`).toEqual([]);
   });
 
   test('switches Phase 1 to Phase 5 via phase switcher popover in portrait (375x667)', async ({

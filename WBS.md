@@ -2,7 +2,7 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`1/1 SP` · Done) + `v1.8.0` (`2/7 SP` · In Progress) — **`459 SP` cumulative** (`454 SP` Done, `5 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`1/1 SP` · Done) + `v1.8.0` (`7/7 SP` · Done) — **`459 SP` cumulative** (`459 SP` Done, `0 SP` Remaining)
 
 ---
 
@@ -10,35 +10,35 @@
 ## 0. Project Executive Summary Card
 
 > **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.8.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 10:20 UTC`
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 10:48 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `98.9%` (`447 / 452 SP` · `88/89` stories) | **Value Delivery Ratio (`VDR`)** | `75.5%` | `GREEN` |
-| **Active Speed** | `25.7 min/SP` (`2.33 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `13.3%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.49/SP` | **Rework Ratio (`RWR`)** | `12.4%` | `GREEN` |
-| **Total Spend (TCO)** | `692.09M` tok (`41.75M/644.19M/6.15M`) · `~$217.46` · Cache `93.9%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
-| **Remaining Forecast** | ~2.1h · ~$2.44 | **Calibration Source** | `Local (90 stories)` | `RED` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`452 / 452 SP` · `89/89` stories) | **Value Delivery Ratio (`VDR`)** | `75.6%` | `GREEN` |
+| **Active Speed** | `25.5 min/SP` (`2.36 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `13.3%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.48/SP` | **Rework Ratio (`RWR`)** | `12.3%` | `GREEN` |
+| **Total Spend (TCO)** | `697.47M` tok (`42.50M/648.77M/6.20M`) · `~$218.16` · Cache `93.9%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `310.00M` | `~$86.32` | `39.7%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `199.17M` | `~$77.96` | `35.8%` | `███▌░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `100.01M` | `~$24.20` | `11.1%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `82.91M` | `~$28.99` | `13.3%` | `█▌░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`692.09M`** | **`~$217.46`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `313.08M` | `~$86.68` | `39.7%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `200.62M` | `~$78.21` | `35.9%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `100.79M` | `~$24.27` | `11.1%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `82.98M` | `~$29.00` | `13.3%` | `█▌░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`697.47M`** | **`~$218.16`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** Milestone `v1.8.0` (`2/7 SP`, Feature [`#216`](https://github.com/meksico/joda-chess/issues/216) IN PROGRESS, Story [`#217`](https://github.com/meksico/joda-chess/issues/217) [`2 SP`] DONE, Story [`#218`](https://github.com/meksico/joda-chess/issues/218) [`5 SP`] READY, `REQ-UX-024`).
+1. **Active Target:** None — Milestone `v1.8.0` (`7/7 SP`) is **100% Complete** (`#216`, `#217`, `#218` DONE, `REQ-UX-024`, shipped `1.8.0`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - Execute `#218` (`5 SP`, Parent `#216`, `REQ-UX-024` — Illustrated Phase 1 `RoadmapZigzagMap`, Golden SVG Path, 9-Theme Tokens & 9×9 E2E Audit; see `docs/MLP/mini-game-illustrations/HANDOFF.md`).
-3. **Ready Queue (`v1.8.0` · `5/7 SP`):**
-   - [`#218`](https://github.com/meksico/joda-chess/issues/218) — Implement Illustrated Phase 1 `RoadmapZigzagMap` (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit (`5 SP`, `P1`, `READY`, Parent `#216`, Depends on `#217`, `REQ-UX-024`)
-4. **Completed Queue (`v1.8.0` In Progress `2/7 SP` · `v1.7.1` Complete `1/1 SP` · `v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - Optional: Deploy `v1.8.0` to Cloud Run (`europe-west1`) on explicit confirmation, or ratify the next milestone (`v1.9.0` / Phases 2–6 illustrated roadmap tiles).
+3. **Ready Queue:** *Empty — all planned `v0.1.0` → `v1.8.0` stories complete.*
+4. **Completed Queue (`v1.8.0` Complete `7/7 SP` · `v1.7.1` Complete `1/1 SP` · `v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#218`](https://github.com/meksico/joda-chess/issues/218) — Implement Illustrated Phase 1 `RoadmapZigzagMap` (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — Parent Feature `#216` DONE, shipped `1.8.0`, `REQ-UX-024`)
    - [`#217`](https://github.com/meksico/joda-chess/issues/217) — Slice 28 Transparent Phase 1 Roadmap Tile & Star WebP Assets (`184×144` / `148×82`, `225.3 KB`), Typed Registry/Preloader & HTTP Cache (`2 SP`, `P1`, `DONE` — Parent Feature `#216`, `REQ-UX-024`, `v1.8.0`)
    - [`#212`](https://github.com/meksico/joda-chess/issues/212) — Compact `EpicShieldCard` Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (`1 SP`, `P1`, `DONE` — shipped `1.7.1`, `REQ-UX-023`)
    - [`#208`](https://github.com/meksico/joda-chess/issues/208) — Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (`3 SP`, `P1`, `DONE` — shipped `1.7.0`, Closes `#206`, `REQ-UX-022`)
@@ -69,7 +69,8 @@
    - [`#138`](https://github.com/meksico/joda-chess/issues/138) — Story 4: 3D Perspective Zigzag Roadmap, Horizon Scroll & Phase 5/6 Drawers (`8 SP`, `P1`, `DONE` — shipped `v0.11.3`)
    - [`#139`](https://github.com/meksico/joda-chess/issues/139) — Story 5: Minimalist Play Arena (Portrait + Adaptive Desktop) & Full 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — shipped `v0.11.4`)
    - [`#147`](https://github.com/meksico/joda-chess/issues/147) — Bug: iOS Safari/Chrome 3D Roadmap perspective distortion & tile overlap (`2 SP`, `P1`, `DONE` — shipped `v0.11.5`)
-3. **Last Completed (`DONE` — `2/7 SP` in `v1.8.0` · `1/1 SP` in `v1.7.1` · `5/5 SP` in `v1.7.0` · `5/5 SP` in `v1.6.0` · `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+3. **Last Completed (`DONE` — `7/7 SP` in `v1.8.0` · `1/1 SP` in `v1.7.1` · `5/5 SP` in `v1.7.0` · `5/5 SP` in `v1.6.0` · `3/3 SP` in `v1.5.1` · `3/3 SP` in `v1.5.0` · `7/7 SP` in `v1.4.0` + `2 SP` in `v1.4.1` · `8/8 SP` in `v1.3.0` · `39/39 SP` in `v1.0.0` · `30/30 SP` in `v0.11.0` · `v0.10.0` Complete `15/15 SP`):**
+   - [`#218`](https://github.com/meksico/joda-chess/issues/218) — **Implement Illustrated Phase 1 `RoadmapZigzagMap` (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit** (`5 SP`, `P1`, Feature `#216` DONE, `v1.8.0` — shipped `1.8.0`, `REQ-UX-024`)
    - [`#217`](https://github.com/meksico/joda-chess/issues/217) — **Slice 28 Transparent Phase 1 Roadmap Tile & Star WebP Assets, Build Typed Registry/Preloader & HTTP Cache** (`2 SP`, `P1`, Parent `#216`, `v1.8.0` — `225.3 KB`, `REQ-UX-024`)
    - [`#212`](https://github.com/meksico/joda-chess/issues/212) — **Compact `EpicShieldCard` Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height)** (`1 SP`, `P1`, `v1.7.1` — shipped `1.7.1`, `REQ-UX-023`)
    - [`#208`](https://github.com/meksico/joda-chess/issues/208) — **Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas** (`3 SP`, `P1`, Feature `#206` DONE, `v1.7.0` — shipped `1.7.0`, `REQ-UX-022`)
@@ -140,7 +141,7 @@
 | `v1.6.0` | Interactive ChessBoard Drag-and-Drop Lift, Move Guides & Opponent Move Animation (`REQ-UX-020`) | Pointer drag lift (touch halo/offset vs mouse hover), snap-back + always-on L/ray move-guide arrows, and 300ms opponent glide animation (castling + reduced motion) across all 9 arenas | 5 | 5 |
 | `v1.7.0` | Error-Only Toast Policy & Thumb-Ergonomic Above-Board Arena Controls (`REQ-UX-021`, `REQ-UX-022`) | Silence all confirmation/warning toasts (promoting 4 real failures to error), move Portrait action bar + informer above board (bottom-anchored thumb zone), and move Desktop informer above board across all 9 arenas | 5 | 5 |
 | `v1.7.1` | Compact `EpicShieldCard` Progress Layout on Hub Dashboard (`REQ-UX-023`) | Remove visible `Progress`/`Прогрес` label, center `{mastered}/{total}` counter below bar inside upper V-tip notch, and reduce tile height by the removed line height | 1 | 1 |
-| `v1.8.0` | Illustrated Isometric Phase 1 Roadmap Tiles, Hybrid Star States & Golden SVG Zigzag Path (`REQ-UX-024`) | 28 transparent WebPs (`24` Phase 1 tiles + `locked` `184×144` + `stars_1..3` `148×82`), preloader/cache, dynamic golden/muted SVG zigzag path, `NEXT`/`ДАЛІ` & 3★ aura on Phase 1 (Phases 2–6 & lesson card unchanged) & 9×9 E2E audit | 7 | 2 |
+| `v1.8.0` | Illustrated Isometric Phase 1 Roadmap Tiles, Hybrid Star States & Golden SVG Zigzag Path (`REQ-UX-024`) | 28 transparent WebPs (`24` Phase 1 tiles + `locked` `184×144` + `stars_1..3` `148×82`), preloader/cache, dynamic golden/muted SVG zigzag path, `NEXT`/`ДАЛІ` & 3★ aura on Phase 1 (Phases 2–6 & lesson card unchanged) & 9×9 E2E audit | 7 | 7 |
 
 ---
 
@@ -291,9 +292,9 @@
 | [`#207`](https://github.com/meksico/joda-chess/issues/207) | Enforce Error-Only Toast Policy & Promote 4 Real Failure Warnings (REQ-UX-021) *(Parent: #206)* | Story | P1 - High | 2 | DONE | `12.30M (689k/11.55M/60k) · ~$1.86` | v1.7.0 |
 | [`#208`](https://github.com/meksico/joda-chess/issues/208) | Move Arena Action Bar & Game Informer Above Board for Thumb Reach Across All 9 Arenas (REQ-UX-022) *(Parent: #206)* | Story | P1 - High | 3 | DONE | `9.44M (136k/9.28M/26k) · ~$0.98` | v1.7.0 |
 | [`#212`](https://github.com/meksico/joda-chess/issues/212) | Compact EpicShieldCard Progress Layout (Remove Progress Label, Center Counter Below Bar & Reduce Tile Height) (REQ-UX-023) | Story | P1 - High | 1 | DONE | `3.11M (387k/2.69M/35k) · ~$0.78` | v1.7.1 |
-| [`#216`](https://github.com/meksico/joda-chess/issues/216) | **[FEAT] Illustrated Isometric Phase 1 Roadmap Tiles, Hybrid Star States & Golden SVG Zigzag Path (REQ-UX-024)** | Feature | P1 - High | Σ 7 | IN PROGRESS | `1.47M (177k/1.28M/14k) · ~$0.18` | v1.8.0 |
+| [`#216`](https://github.com/meksico/joda-chess/issues/216) | **[FEAT] Illustrated Isometric Phase 1 Roadmap Tiles, Hybrid Star States & Golden SVG Zigzag Path (REQ-UX-024)** | Feature | P1 - High | Σ 7 | DONE | `1.47M (177k/1.28M/14k) · ~$0.18` | v1.8.0 |
 | [`#217`](https://github.com/meksico/joda-chess/issues/217) | Slice 28 Transparent Phase 1 Roadmap Tile & Star WebP Assets, Build Typed Registry/Preloader & HTTP Cache (REQ-UX-024) *(Parent: #216)* | Story | P1 - High | 2 | DONE | `1.47M (177k/1.28M/14k) · ~$0.18` | v1.8.0 |
-| [`#218`](https://github.com/meksico/joda-chess/issues/218) | Implement Illustrated Phase 1 RoadmapZigzagMap (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit (REQ-UX-024) *(Parent: #216, Depends on: #217)* | Story | P1 - High | 5 | READY | — | v1.8.0 |
+| [`#218`](https://github.com/meksico/joda-chess/issues/218) | Implement Illustrated Phase 1 RoadmapZigzagMap (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit (REQ-UX-024) *(Parent: #216, Depends on: #217)* | Story | P1 - High | 5 | DONE | — | v1.8.0 |
 
 ---
 

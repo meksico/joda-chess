@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
+  buildZigzagEdges,
   buildZigzagLayout,
   computeHorizonTransform,
   computeInitialScrollTop,
   getReducedMotionHorizonTransform,
+  ZIGZAG_ILLUSTRATED_ROW_STEP_PX,
 } from '../domain/roadmapGeometry';
 import { ANCHORS } from '../shared/anchors';
 import type { CopyDictionary } from '../shared/i18n';
+import {
+  getRoadmapLockedTileUrl,
+  getRoadmapStarBadgeUrl,
+  getRoadmapTileUrl,
+  ROADMAP_STAR_BADGE_HEIGHT,
+  ROADMAP_STAR_BADGE_WIDTH,
+  ROADMAP_TILE_HEIGHT,
+  ROADMAP_TILE_WIDTH,
+} from '../shared/roadmapTiles';
 import type { Lang, ModuleWithProgress } from '../shared/types';
 import { RoadmapTopoBackdrop } from './RoadmapTopoBackdrop';
 import { UiIcon } from './UiIcon';
@@ -26,6 +37,12 @@ interface SlotEntry {
   baseXPct: number;
   yPx: number;
   isBg: boolean;
+  nodeIndex?: number;
+}
+
+interface EdgeLineEntry {
+  main: SVGLineElement | null;
+  glow: SVGLineElement | null;
 }
 
 function prefersReducedMotion(): boolean {
@@ -65,9 +82,32 @@ export function RoadmapZigzagMap({
 }: RoadmapZigzagMapProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const slotEntriesRef = useRef<Map<string, SlotEntry>>(new Map());
+  const edgeLinesRef = useRef<Map<string, EdgeLineEntry>>(new Map());
   const rafRef = useRef<number | null>(null);
 
-  const layout = useMemo(() => buildZigzagLayout(modules.length), [modules.length]);
+  const isIllustrated = useMemo(
+    () =>
+      modules.length > 0 &&
+      modules.every((entry) => getRoadmapTileUrl(entry.module.moduleId) !== null),
+    [modules],
+  );
+
+  const layout = useMemo(
+    () =>
+      buildZigzagLayout(
+        modules.length,
+        isIllustrated
+          ? { rowStepPx: ZIGZAG_ILLUSTRATED_ROW_STEP_PX, includeFillers: false }
+          : undefined,
+      ),
+    [modules.length, isIllustrated],
+  );
+
+  const edges = useMemo(
+    () => (isIllustrated ? buildZigzagEdges(layout.nodes, modules, nextModuleId) : []),
+    [isIllustrated, layout.nodes, modules, nextModuleId],
+  );
+
   const reducedMotion = prefersReducedMotion();
 
   const applyTransforms = useCallback(() => {
@@ -78,6 +118,7 @@ export function RoadmapZigzagMap({
     const isReduced = prefersReducedMotion();
     const vpHeight = viewport.clientHeight || 520;
     const scrollTop = viewport.scrollTop;
+    const liveNodes = new Map<number, { xPct: number; yPx: number; opacity: number }>();
 
     for (const entry of slotEntriesRef.current.values()) {
       const tf = isReduced
@@ -88,8 +129,43 @@ export function RoadmapZigzagMap({
       entry.el.style.opacity = entry.isBg
         ? (tf.opacity * 0.52).toFixed(3)
         : tf.opacity.toFixed(3);
+      if (entry.nodeIndex !== undefined) {
+        const slotH = entry.el.offsetHeight || 119;
+        const yAnchor = entry.yPx + slotH * 0.12 * tf.scale;
+        liveNodes.set(entry.nodeIndex, {
+          xPct: tf.xPct,
+          yPx: yAnchor,
+          opacity: tf.opacity,
+        });
+      }
     }
-  }, []);
+
+    if (isIllustrated) {
+      for (const edge of edges) {
+        const from = liveNodes.get(edge.fromIndex);
+        const to = liveNodes.get(edge.toIndex);
+        const lineEntry = edgeLinesRef.current.get(edge.id);
+        if (!from || !to || !lineEntry) {
+          continue;
+        }
+        const x1 = `${from.xPct.toFixed(3)}%`;
+        const y1 = from.yPx.toFixed(1);
+        const x2 = `${to.xPct.toFixed(3)}%`;
+        const y2 = to.yPx.toFixed(1);
+        const opacity = Math.min(from.opacity, to.opacity).toFixed(3);
+        for (const el of [lineEntry.main, lineEntry.glow]) {
+          if (!el) {
+            continue;
+          }
+          el.setAttribute('x1', x1);
+          el.setAttribute('y1', y1);
+          el.setAttribute('x2', x2);
+          el.setAttribute('y2', y2);
+          el.setAttribute('opacity', opacity);
+        }
+      }
+    }
+  }, [edges, isIllustrated]);
 
   const scheduleTransforms = useCallback(() => {
     if (typeof window === 'undefined') {
@@ -118,9 +194,13 @@ export function RoadmapZigzagMap({
     };
     viewport.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(viewport);
     return () => {
       viewport.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -159,14 +239,27 @@ export function RoadmapZigzagMap({
   }, [applyTransforms, modules.length, selectedModuleId, nextModuleId]);
 
   const setSlotRef = useCallback(
-    (key: string, baseXPct: number, yPx: number, isBg: boolean) =>
+    (key: string, baseXPct: number, yPx: number, isBg: boolean, nodeIndex?: number) =>
       (el: HTMLDivElement | null) => {
         if (el) {
-          slotEntriesRef.current.set(key, { el, baseXPct, yPx, isBg });
+          slotEntriesRef.current.set(key, { el, baseXPct, yPx, isBg, nodeIndex });
         } else {
           slotEntriesRef.current.delete(key);
         }
       },
+    [],
+  );
+
+  const setEdgeLineRef = useCallback(
+    (edgeId: string, kind: 'main' | 'glow') => (el: SVGLineElement | null) => {
+      const existing = edgeLinesRef.current.get(edgeId) ?? { main: null, glow: null };
+      existing[kind] = el;
+      if (!existing.main && !existing.glow) {
+        edgeLinesRef.current.delete(edgeId);
+      } else {
+        edgeLinesRef.current.set(edgeId, existing);
+      }
+    },
     [],
   );
 
@@ -177,13 +270,62 @@ export function RoadmapZigzagMap({
       role="region"
       aria-label={t.editorial.roadmapMapAria}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="roadmap-zigzag-viewport"
+      data-illustrated={isIllustrated ? 'true' : 'false'}
+      className={`roadmap-zigzag-viewport${
+        isIllustrated ? ' roadmap-zigzag-viewport--illustrated' : ''
+      }`}
     >
       <div
         className="roadmap-zigzag-plane"
         style={{ height: `${layout.planeHeightPx}px` }}
       >
         <RoadmapTopoBackdrop />
+
+        {isIllustrated && (
+          <svg
+            className="roadmap-zigzag-path"
+            data-testid="roadmap-zigzag-path"
+            aria-hidden="true"
+            width="100%"
+            height={layout.planeHeightPx}
+          >
+            {edges.map((edge) => {
+              const fromNode = layout.nodes[edge.fromIndex];
+              const toNode = layout.nodes[edge.toIndex];
+              if (!fromNode || !toNode) {
+                return null;
+              }
+              const y1 = (fromNode.yPx + 14).toFixed(1);
+              const y2 = (toNode.yPx + 14).toFixed(1);
+              return (
+                <g key={edge.id} data-edge-id={edge.id} data-edge-state={edge.state}>
+                  {edge.state === 'active' && (
+                    <line
+                      ref={setEdgeLineRef(edge.id, 'glow')}
+                      x1={`${fromNode.xPct}%`}
+                      y1={y1}
+                      x2={`${toNode.xPct}%`}
+                      y2={y2}
+                      className="roadmap-zigzag-path__glow"
+                    />
+                  )}
+                  <line
+                    ref={setEdgeLineRef(edge.id, 'main')}
+                    x1={`${fromNode.xPct}%`}
+                    y1={y1}
+                    x2={`${toNode.xPct}%`}
+                    y2={y2}
+                    className={
+                      edge.state === 'active'
+                        ? 'roadmap-zigzag-path__line roadmap-zigzag-path__line--active'
+                        : 'roadmap-zigzag-path__line roadmap-zigzag-path__line--locked'
+                    }
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
 
         {layout.fillers.map((filler) => (
           <div
@@ -211,10 +353,24 @@ export function RoadmapZigzagMap({
           const visualState = resolveVisualState(entry, isNext);
           const statusLabel = t.editorial.roadmapStatusLabels[progress.status];
           const clampedStars = Math.max(0, Math.min(3, Math.round(progress.stars)));
+          const isLocked = progress.status === 'locked';
+          const tileImgSrc = isIllustrated
+            ? isLocked
+              ? getRoadmapLockedTileUrl()
+              : (getRoadmapTileUrl(mod.moduleId) ?? getRoadmapLockedTileUrl())
+            : null;
+          const starBadgeUrl =
+            isIllustrated && progress.status === 'mastered'
+              ? getRoadmapStarBadgeUrl(clampedStars)
+              : null;
+          const isGoldMastered =
+            isIllustrated && progress.status === 'mastered' && clampedStars === 3;
+          const showActiveAura = isIllustrated && isNext && !isGoldMastered;
 
           const slotClasses = [
             'zigzag-slot',
             'zigzag-slot--interactive',
+            isIllustrated ? 'zigzag-slot--illustrated' : '',
             isNext ? 'zigzag-slot--next' : '',
             isSelected ? 'zigzag-slot--selected' : '',
           ]
@@ -223,6 +379,7 @@ export function RoadmapZigzagMap({
 
           const tileClasses = [
             'zigzag-tile',
+            isIllustrated ? 'zigzag-tile--illustrated' : '',
             `zigzag-tile--${visualState}`,
             isSelected ? 'is-selected' : '',
           ]
@@ -232,7 +389,7 @@ export function RoadmapZigzagMap({
           return (
             <div
               key={mod.moduleId}
-              ref={setSlotRef(`node:${mod.moduleId}`, node.xPct, node.yPx, false)}
+              ref={setSlotRef(`node:${mod.moduleId}`, node.xPct, node.yPx, false, idx)}
               className={slotClasses}
               style={{
                 left: `${node.xPct}%`,
@@ -243,7 +400,9 @@ export function RoadmapZigzagMap({
                 <span
                   data-testid="roadmap-next-badge"
                   aria-hidden="true"
-                  className="zigzag-next-badge"
+                  className={`zigzag-next-badge${
+                    isIllustrated ? ' zigzag-next-badge--illustrated' : ''
+                  }`}
                 >
                   {t.editorial.roadmapNextBadge}
                 </span>
@@ -266,31 +425,75 @@ export function RoadmapZigzagMap({
                 onClick={() => onSelectModule(mod.moduleId)}
                 className={tileClasses}
               >
-                <span className="zigzag-tile__inner">
-                  {progress.status === 'mastered' ? (
-                    <>
-                      <span className="zigzag-tile__check" aria-hidden="true">
-                        ✓
-                      </span>
-                      <span className="zigzag-tile__stars" aria-hidden="true">
-                        {[1, 2, 3].map((starIdx) => (starIdx <= clampedStars ? '★' : '☆')).join('')}
-                      </span>
-                    </>
-                  ) : progress.status === 'cooldown' ? (
-                    <>
+                {isIllustrated && tileImgSrc ? (
+                  <>
+                    {(isGoldMastered || showActiveAura) && (
+                      <span
+                        aria-hidden="true"
+                        data-testid={
+                          isGoldMastered ? 'roadmap-tile-aura-gold' : 'roadmap-tile-aura-active'
+                        }
+                        className={
+                          isGoldMastered
+                            ? 'zigzag-tile-art__aura zigzag-tile-art__aura--gold'
+                            : 'zigzag-tile-art__aura zigzag-tile-art__aura--active'
+                        }
+                      />
+                    )}
+                    <img
+                      src={tileImgSrc}
+                      alt=""
+                      aria-hidden="true"
+                      width={ROADMAP_TILE_WIDTH}
+                      height={ROADMAP_TILE_HEIGHT}
+                      decoding="async"
+                      draggable={false}
+                      className="zigzag-tile-art__img"
+                    />
+                    {starBadgeUrl && (
+                      <img
+                        src={starBadgeUrl}
+                        alt=""
+                        aria-hidden="true"
+                        data-testid="roadmap-star-badge"
+                        data-stars={clampedStars}
+                        width={ROADMAP_STAR_BADGE_WIDTH}
+                        height={ROADMAP_STAR_BADGE_HEIGHT}
+                        decoding="async"
+                        draggable={false}
+                        className="zigzag-star-badge"
+                      />
+                    )}
+                  </>
+                ) : (
+                  <span className="zigzag-tile__inner">
+                    {progress.status === 'mastered' ? (
+                      <>
+                        <span className="zigzag-tile__check" aria-hidden="true">
+                          ✓
+                        </span>
+                        <span className="zigzag-tile__stars" aria-hidden="true">
+                          {[1, 2, 3]
+                            .map((starIdx) => (starIdx <= clampedStars ? '★' : '☆'))
+                            .join('')}
+                        </span>
+                      </>
+                    ) : progress.status === 'cooldown' ? (
+                      <>
+                        <span className="zigzag-tile__num editorial-tabular">
+                          {node.lessonNumber}
+                        </span>
+                        <span className="zigzag-tile__cooldown" aria-hidden="true">
+                          <UiIcon name="hourglass-end" size="xs" />
+                        </span>
+                      </>
+                    ) : (
                       <span className="zigzag-tile__num editorial-tabular">
                         {node.lessonNumber}
                       </span>
-                      <span className="zigzag-tile__cooldown" aria-hidden="true">
-                        <UiIcon name="hourglass-end" size="xs" />
-                      </span>
-                    </>
-                  ) : (
-                    <span className="zigzag-tile__num editorial-tabular">
-                      {node.lessonNumber}
-                    </span>
-                  )}
-                </span>
+                    )}
+                  </span>
+                )}
               </button>
             </div>
           );
