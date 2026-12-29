@@ -2,6 +2,17 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-29
+
+### Changed
+- Reordered `EditorialArenaShell.tsx` across all 9 board arenas (`REQ-UX-022`, `Closes #208`, `Closes #206`):
+  - **Portrait:** `AppTopBar` → `portraitTopSlot` → *(flex-end slack)* → Action Bar (Hint/Back/Reset/Finish/etc.) → Game Informer (`statusBar`) → `ChessBoard`, bottom-anchored for one-handed thumb reach.
+  - **Landscape / Desktop:** Moved Game Informer (`statusBar`) above `ChessBoard` inside the left column; kept right side-panel action buttons at the bottom.
+  - **Boardless Views:** `ScorecardViewShell` and empty `MistakeVaultView` retain bottom-mounted action bars.
+- Updated `frontend/src/index.css` to bottom-dock `.editorial-play-portrait-body .editorial-play-board-zone`, clamp `.editorial-play-board-canvas` (`max-height: calc(min(100vw, 430px) + 32px + env(safe-area-inset-bottom, 0px))`) while keeping definite `flex: 1 1 0%; min-height: 0` sizing for `.cboard-stage`, add `11px` compact-phone / `14px` tall-phone & tablet rank-8 figurine crown headroom, move bottom safe-area padding to `.cboard-stage` / `.editorial-toast`, and eliminate doubled hairline borders between the action bar and informer.
+- Added Section 10 to `docs/MLP/UI_CONTRACT.md` and extended `assertEditorialContract()`, `EditorialShells.test.tsx`, `pwa-layout-routing.spec.ts`, and `board-visual-aids.spec.ts` to enforce the above-board ordering across all 9 arenas × 9 viewports × 9 themes.
+- Bumped unified SemVer to `1.7.0` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.6.1] - 2026-12-29
 
 ### Changed

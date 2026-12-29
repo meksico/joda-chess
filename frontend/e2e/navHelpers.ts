@@ -219,6 +219,8 @@ export async function assertEditorialContract(
         : [];
 
       const actionBar = root.querySelector<HTMLElement>('.editorial-play-action-bar');
+      const actionBarRect =
+        actionBar && isVisible(actionBar) ? actionBar.getBoundingClientRect() : null;
       const actionBarInDesktopGrid = Boolean(actionBar?.closest('.editorial-play-desktop-grid'));
       const actionBarBtnHeights =
         actionBar && isVisible(actionBar)
@@ -235,9 +237,10 @@ export async function assertEditorialContract(
 
       const statusBar = root.querySelector<HTMLElement>('.editorial-play-status-bar');
       const statusBarVisible = Boolean(statusBar && isVisible(statusBar));
+      const statusBarRect = statusBarVisible ? statusBar!.getBoundingClientRect() : null;
       const statusBarInDesktopGrid = Boolean(statusBar?.closest('.editorial-play-desktop-grid'));
-      const statusBarHeight = statusBarVisible
-        ? Math.round(statusBar!.getBoundingClientRect().height * 10) / 10
+      const statusBarHeight = statusBarRect
+        ? Math.round(statusBarRect.height * 10) / 10
         : null;
 
       const uiFontFamily = window.getComputedStyle(root).fontFamily;
@@ -267,6 +270,10 @@ export async function assertEditorialContract(
 
       const stage = hasBoard ? root.querySelector<HTMLElement>('.cboard-stage') : null;
       const stageRect = stage ? stage.getBoundingClientRect() : null;
+      const boardEl = hasBoard
+        ? root.querySelector<HTMLElement>('.cboard-stage .cboard, .cboard-stage')
+        : null;
+      const boardRect = boardEl ? boardEl.getBoundingClientRect() : null;
       const pieces = hasBoard
         ? Array.from(root.querySelectorAll<HTMLImageElement>('.cboard-stage img.piece-img'))
         : [];
@@ -296,13 +303,17 @@ export async function assertEditorialContract(
         bottomNavVisible,
         bottomNavTabHeights,
         actionBarInDesktopGrid,
+        actionBarBottom: actionBarRect ? Math.round(actionBarRect.bottom * 10) / 10 : null,
         actionBarBtnHeights,
         stripToggleHeights,
         statusBarInDesktopGrid,
+        statusBarTop: statusBarRect ? Math.round(statusBarRect.top * 10) / 10 : null,
+        statusBarBottom: statusBarRect ? Math.round(statusBarRect.bottom * 10) / 10 : null,
         statusBarHeight,
         uiFontFamily,
         displayFonts,
         nonZeroRadiusEls,
+        boardTop: boardRect ? Math.round(boardRect.top * 10) / 10 : null,
         boardStageWidth: stageRect ? Math.round(stageRect.width) : 0,
         boardStageHeight: stageRect ? Math.round(stageRect.height) : 0,
         pieceCount: pieces.length,
@@ -388,6 +399,20 @@ export async function assertEditorialContract(
     expect(snap.statusBarHeight, `status bar height${ctx}`).toBeGreaterThanOrEqual(
       expectedStatusH - 1,
     );
+  }
+
+  // REQ-UX-022: Status bar sits above the board everywhere; action bar sits above status bar in portrait.
+  if (opts.hasBoard && opts.hasActionBar && snap.statusBarBottom !== null && snap.boardTop !== null) {
+    expect(
+      snap.statusBarBottom,
+      `statusBar above board${ctx}`,
+    ).toBeLessThanOrEqual(snap.boardTop + 1);
+    if (!snap.actionBarInDesktopGrid && snap.actionBarBottom !== null && snap.statusBarTop !== null) {
+      expect(
+        snap.actionBarBottom,
+        `actionBar above statusBar in portrait${ctx}`,
+      ).toBeLessThanOrEqual(snap.statusBarTop + 1);
+    }
   }
 
   expect(snap.uiFontFamily, `UI font family${ctx}`).toMatch(/inter/i);

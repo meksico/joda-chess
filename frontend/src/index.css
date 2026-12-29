@@ -4424,9 +4424,25 @@ a:focus-visible {
   padding: 14px 10px 10px;
 }
 
+.editorial-play-portrait-body .editorial-play-board-zone {
+  justify-content: flex-end;
+}
+
+.editorial-play-portrait-body .editorial-play-board-canvas {
+  flex: 1 1 0%;
+  max-height: calc(min(100vw, 430px) + 32px + env(safe-area-inset-bottom, 0px));
+}
+
 .editorial-play-portrait-body .editorial-play-board-canvas .cboard-stage {
   align-items: flex-end;
-  padding: 8px 4px 8px;
+  padding: 14px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.editorial-play-portrait-body .editorial-play-action-bar,
+.editorial-play-portrait-body #coach-corner__footer.editorial-play-action-bar {
+  padding-bottom: 0;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .editorial-play-status-bar {
@@ -4445,6 +4461,11 @@ a:focus-visible {
   font-family: var(--font-ui);
   font-size: 12px;
   line-height: 1.2;
+}
+
+.editorial-play-portrait-body .editorial-play-status-bar {
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .editorial-play-desktop-grid .editorial-play-board-zone {
@@ -4748,7 +4769,13 @@ a:focus-visible {
 
 @media (orientation: portrait) and (max-width: 480px) {
   .editorial-play-portrait-body .editorial-play-board-canvas .cboard-stage {
-    padding: 6px 0 6px;
+    padding: 11px 0 env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 480px) and (min-height: 700px) {
+  .editorial-play-portrait-body .editorial-play-board-canvas .cboard-stage {
+    padding: 14px 0 calc(4px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -6159,7 +6186,7 @@ a:focus-visible {
     font-size: 14px;
   }
   .editorial-drill-strip--imbalance {
-    max-height: min(104px, 18.5dvh);
+    max-height: min(100px, 18dvh);
     padding: 5px 8px;
   }
   .editorial-drill-strip--woodpecker {
@@ -7089,7 +7116,7 @@ a:focus-visible {
 /* ToastBanner (#158, #172 — stays above modals at z-index: 200) */
 .arena-toast.editorial-toast {
   position: fixed;
-  bottom: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   z-index: 220;
   display: flex;

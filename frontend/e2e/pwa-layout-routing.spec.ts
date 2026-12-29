@@ -141,6 +141,7 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
             barTop: bar?.top ?? -1,
             barBottom: bar?.bottom ?? -1,
             footerTop: footer?.top ?? -1,
+            footerBottom: footer?.bottom ?? -1,
             scrollHeight: document.documentElement.scrollHeight,
             clientHeight: document.documentElement.clientHeight,
           };
@@ -162,9 +163,11 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
         expect(geometry.boardWidth).toBeGreaterThanOrEqual(300);
       }
       expect(geometry.boardHeight).toBeGreaterThanOrEqual(200);
-      expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
-      expect(geometry.boardBottom).toBeLessThanOrEqual(geometry.barTop + 1);
-      expect(geometry.barBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
+      // REQ-UX-022: Coach -> ActionBar -> StatusBar -> Board (bottom-anchored thumb zone).
+      expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
+      expect(geometry.footerBottom).toBeLessThanOrEqual(geometry.barTop + 1);
+      expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+      expect(geometry.clientHeight - geometry.boardBottom).toBeLessThanOrEqual(32);
       expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
       await assertZeroOverflow(page);
     });
@@ -190,12 +193,15 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
         const bar = document.getElementById(barId)?.getBoundingClientRect();
         const footer = document.getElementById(footerId)?.getBoundingClientRect();
         return {
+          coachBottom: coach?.bottom ?? -1,
           coachHeight: coach?.height ?? 0,
           boardWidth: boardRect?.width ?? 0,
+          boardTop: boardRect?.top ?? -1,
           boardBottom: boardRect?.bottom ?? -1,
           barTop: bar?.top ?? -1,
           barBottom: bar?.bottom ?? -1,
           footerTop: footer?.top ?? -1,
+          footerBottom: footer?.bottom ?? -1,
           scrollHeight: document.documentElement.scrollHeight,
           clientHeight: document.documentElement.clientHeight,
         };
@@ -210,8 +216,10 @@ test.describe('JodaChess PWA, Layout Guard, Routing & Overlay E2E', () => {
 
     expect(geometry.boardWidth).toBeGreaterThanOrEqual(381);
     expect(geometry.coachHeight).toBeGreaterThanOrEqual(32);
-    expect(geometry.boardBottom).toBeLessThanOrEqual(geometry.barTop + 1);
-    expect(geometry.barBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
+    expect(geometry.coachBottom).toBeLessThanOrEqual(geometry.footerTop + 1);
+    expect(geometry.footerBottom).toBeLessThanOrEqual(geometry.barTop + 1);
+    expect(geometry.barBottom).toBeLessThanOrEqual(geometry.boardTop + 1);
+    expect(geometry.clientHeight - geometry.boardBottom).toBeLessThanOrEqual(32);
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
     await assertZeroOverflow(page);
   });
