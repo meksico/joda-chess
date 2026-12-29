@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createWebAudioSoundFx, type SoundFxPort } from '../audio/soundFx';
+import {
+  prependFeedEvent,
+  upsertFeedEventInPlace,
+  type ArenaFeedEvent,
+} from '../domain/arenaMessageFeed';
 import { FILES, RANKS } from '../domain/boardGeometry';
 import type { ArrowHint, SquareCoord } from '../domain/chessTypes';
 import { formatThemeTag, getPuzzleLegalTargets } from '../domain/puzzleRunner';
@@ -54,6 +59,7 @@ import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 import { EditorialKpiStrip, EditorialSegmentedToggle, EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
@@ -80,6 +86,23 @@ export interface WoodpeckerArenaProps {
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
   onNotify: (message: string, tone?: ToastTone) => void;
+}
+
+type WoodpeckerFeedPayload =
+  | { kind: 'prompt' }
+  | { kind: 'step'; playerSan: string; replySan: string }
+  | { kind: 'outcome'; status: 'solved' | 'failed'; san: string; timeMs: number; expectedUci: string }
+  | { kind: 'blind_guess'; streak: number; penaltyPts: number; timeMs: number }
+  | { kind: 'result' };
+
+function createInitialWoodpeckerPromptEvent(): ArenaFeedEvent<WoodpeckerFeedPayload> {
+  return {
+    id: 'prompt',
+    kind: 'prompt',
+    tone: 'default',
+    seq: 1,
+    payload: { kind: 'prompt' },
+  };
 }
 
 function buildBatchId(moduleId: string, cycleNum: number, seq: number): string {
@@ -151,6 +174,9 @@ export function WoodpeckerArena({
   const [runCounter, setRunCounter] = useState<number>(1);
   const [telemetryLoaded, setTelemetryLoaded] = useState<boolean>(false);
   const [singleDaySprintVerified, setSingleDaySprintVerified] = useState<boolean>(false);
+  const [feedEvents, setFeedEvents] = useState<ArenaFeedEvent<WoodpeckerFeedPayload>[]>(() => [
+    createInitialWoodpeckerPromptEvent(),
+  ]);
 
   const isTransferBoss = mod.moduleId === WOODPECKER_TRANSFER_BOSS_MODULE_ID;
   const isRapidAuditModule = mod.moduleId === WOODPECKER_RAPID_AUDIT_MODULE_ID;
@@ -162,7 +188,22 @@ export function WoodpeckerArena({
   const batchSeqRef = useRef<number>(1);
   const activeSessionIdRef = useRef<string>(buildSessionId(mod.moduleId, 1));
   const submittedSessionIdRef = useRef<string | null>(null);
+  const feedSeqRef = useRef<number>(1);
+  const resultAddedForRunRef = useRef<boolean>(false);
+  const prevBlindGuessKeyRef = useRef<string>('');
   const soundFxRef = useRef<SoundFxPort | null>(null);
+
+  const pushFeedEvent = useCallback((event: Omit<ArenaFeedEvent<WoodpeckerFeedPayload>, 'seq'>) => {
+    const nextSeq = feedSeqRef.current + 1;
+    feedSeqRef.current = nextSeq;
+    setFeedEvents((prev) => prependFeedEvent(prev, { ...event, seq: nextSeq }));
+  }, []);
+
+  const resetItemFeed = useCallback(() => {
+    feedSeqRef.current = 1;
+    prevBlindGuessKeyRef.current = '';
+    setFeedEvents([createInitialWoodpeckerPromptEvent()]);
+  }, []);
   const visualAidsRef = useRef(visualAids);
   visualAidsRef.current = visualAids;
   const onNotifyRef = useRef(onNotify);
@@ -216,6 +257,9 @@ export function WoodpeckerArena({
     activeSessionIdRef.current = buildSessionId(currentMod.moduleId, 1);
     submittedSessionIdRef.current = null;
     batchSeqRef.current = 1;
+    feedSeqRef.current = 1;
+    resultAddedForRunRef.current = false;
+    prevBlindGuessKeyRef.current = '';
     setSelectedSquare(null);
     setStepBanner(null);
     setSessionResult(null);
@@ -224,6 +268,7 @@ export function WoodpeckerArena({
     setItemElapsedMs(0);
     setRunElapsedSec(0);
     setTelemetryLoaded(false);
+    setFeedEvents([createInitialWoodpeckerPromptEvent()]);
 
     const hydrate = async () => {
       let existingCycle: WoodpeckerCycleRecord | null = null;
@@ -421,10 +466,59 @@ export function WoodpeckerArena({
     [api, flushBatchCheckpoint, mod],
   );
 
-  // Auto-submit once per completed run (idempotent via sessionId)
+  // Prepend anti-guess alert card whenever blindGuessAlertActive triggers for a new guess
+  useEffect(() => {
+    if (!runState.blindGuessAlertActive) {
+      return;
+    }
+    const key = `${runState.currentIndex}:${runState.totalBlindGuesses}`;
+    if (prevBlindGuessKeyRef.current === key) {
+      return;
+    }
+    prevBlindGuessKeyRef.current = key;
+    pushFeedEvent({
+      id: `blind-guess-${runState.totalBlindGuesses}-${feedSeqRef.current + 1}`,
+      kind: 'blind_guess',
+      tone: 'danger',
+      payload: {
+        kind: 'blind_guess',
+        streak: runState.consecutiveBlindGuesses,
+        penaltyPts: runState.blindGuessPenaltyPts,
+        timeMs: runState.lastBlindGuessMs ?? 0,
+      },
+    });
+  }, [
+    pushFeedEvent,
+    runState.blindGuessAlertActive,
+    runState.blindGuessPenaltyPts,
+    runState.consecutiveBlindGuesses,
+    runState.currentIndex,
+    runState.lastBlindGuessMs,
+    runState.totalBlindGuesses,
+  ]);
+
+  // Auto-submit once per completed run (idempotent via sessionId) and prepend Result at 1/N
   useEffect(() => {
     if (!telemetryLoaded || !isCompleted || runState.items.length === 0) {
       return;
+    }
+    if (!resultAddedForRunRef.current) {
+      resultAddedForRunRef.current = true;
+      const nextSeq = feedSeqRef.current + 1;
+      feedSeqRef.current = nextSeq;
+      const passed =
+        sessionResult?.passedGate ??
+        summarizeWoodpeckerRun(runState, mod, Math.max(1, runState.totalElapsedSec || runElapsedSec))
+          .passedGate;
+      setFeedEvents((prev) =>
+        upsertFeedEventInPlace(prev, {
+          id: 'result',
+          kind: 'result',
+          tone: passed ? 'success' : 'warning',
+          seq: nextSeq,
+          payload: { kind: 'result' },
+        }),
+      );
     }
     const sessionId = activeSessionIdRef.current;
     if (submittedSessionIdRef.current === sessionId) {
@@ -432,7 +526,7 @@ export function WoodpeckerArena({
     }
     submittedSessionIdRef.current = sessionId;
     void submitFinishedSession(runState);
-  }, [isCompleted, runState, submitFinishedSession, telemetryLoaded]);
+  }, [isCompleted, mod, runElapsedSec, runState, sessionResult, submitFinishedSession, telemetryLoaded]);
 
   const currentFen = activeItem?.currentFen ?? exercises[0]?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1';
   const analysis = useMemo(() => analyzePosition(currentFen), [currentFen]);
@@ -492,10 +586,25 @@ export function WoodpeckerArena({
 
       setRunState(outcome.state);
       setItemElapsedMs(elapsedMs);
+      const updatedItem = getActiveWoodpeckerItem(outcome.state);
+      const nextExpectedUci =
+        updatedItem?.exercise.solutionTree.uciMoves[updatedItem.plyIndex] ?? '';
 
       if (outcome.kind === 'solved') {
         setStepBanner(null);
         playSound(outcome.isCapture ? 'capture' : 'win');
+        pushFeedEvent({
+          id: `outcome-solved-${runState.currentIndex}-${feedSeqRef.current + 1}`,
+          kind: 'outcome',
+          tone: 'success',
+          payload: {
+            kind: 'outcome',
+            status: 'solved',
+            san: updatedItem?.lastMove?.san ?? '',
+            timeMs: updatedItem?.timeSpentMs ?? elapsedMs,
+            expectedUci: nextExpectedUci,
+          },
+        });
       } else if (outcome.kind === 'correct_step') {
         playSound(outcome.isCapture ? 'capture' : 'move');
         if (outcome.playerMoveSan && outcome.opponentReplySan) {
@@ -503,10 +612,32 @@ export function WoodpeckerArena({
             playerSan: outcome.playerMoveSan,
             replySan: outcome.opponentReplySan,
           });
+          pushFeedEvent({
+            id: `step-${feedSeqRef.current + 1}`,
+            kind: 'step',
+            tone: 'info',
+            payload: {
+              kind: 'step',
+              playerSan: outcome.playerMoveSan,
+              replySan: outcome.opponentReplySan,
+            },
+          });
         }
       } else if (outcome.kind === 'wrong_failed') {
         setStepBanner(null);
         playSound('blunder');
+        pushFeedEvent({
+          id: `outcome-failed-${runState.currentIndex}-${feedSeqRef.current + 1}`,
+          kind: 'outcome',
+          tone: 'warning',
+          payload: {
+            kind: 'outcome',
+            status: 'failed',
+            san: updatedItem?.lastWrongMoveSan ?? '—',
+            timeMs: updatedItem?.timeSpentMs ?? elapsedMs,
+            expectedUci: nextExpectedUci,
+          },
+        });
       }
 
       if (outcome.shouldCheckpointBatch) {
@@ -533,10 +664,24 @@ export function WoodpeckerArena({
       return;
     }
     const elapsedMs = Date.now() - itemStartedAtRef.current;
+    const expectedUci = activeItem?.exercise.solutionTree.uciMoves[activeItem.plyIndex] ?? '';
+    const wrongSan = activeItem?.lastWrongMoveSan ?? '—';
     const { state: nextState, shouldCheckpointBatch } = skipWoodpeckerItem(runState, elapsedMs);
     setSelectedSquare(null);
     setStepBanner(null);
     setRunState(nextState);
+    pushFeedEvent({
+      id: `outcome-skip-${runState.currentIndex}-${feedSeqRef.current + 1}`,
+      kind: 'outcome',
+      tone: 'warning',
+      payload: {
+        kind: 'outcome',
+        status: 'failed',
+        san: wrongSan,
+        timeMs: elapsedMs,
+        expectedUci,
+      },
+    });
     playSound('blunder');
     if (shouldCheckpointBatch) {
       void flushBatchCheckpoint(nextState);
@@ -549,6 +694,9 @@ export function WoodpeckerArena({
     setStepBanner(null);
     itemStartedAtRef.current = Date.now();
     setItemElapsedMs(0);
+    if (!isLastItem) {
+      resetItemFeed();
+    }
     setRunState((prev) => advanceWoodpeckerItem(prev, elapsedSec));
   };
 
@@ -559,6 +707,8 @@ export function WoodpeckerArena({
     itemStartedAtRef.current = now;
     activeSessionIdRef.current = buildSessionId(mod.moduleId, nextRun);
     submittedSessionIdRef.current = null;
+    resultAddedForRunRef.current = false;
+    resetItemFeed();
     setRunCounter(nextRun);
     setSelectedSquare(null);
     setStepBanner(null);
@@ -754,368 +904,407 @@ export function WoodpeckerArena({
     </EditorialArenaActionBar>
   ) : null;
 
-  const panelBodyNode = (
+  void stepBanner;
+  void expectedFirstUci;
+
+  const deckCards: ArenaDeckCard[] = feedEvents.map((event) => {
+    const payload = event.payload;
+    if (payload.kind === 'result') {
+      return {
+        id: event.id,
+        tone: (sessionResult?.passedGate ?? localSummary.passedGate) ? 'success' : 'warning',
+        content: (
+          <section
+            id={ANCHORS.learnArenaResult}
+            aria-label={w.resultPassedTitle}
+            className={`editorial-drill-result${
+              (sessionResult?.passedGate ?? localSummary.passedGate)
+                ? ' editorial-drill-result--success'
+                : ' editorial-drill-result--warning'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="editorial-display m-0 text-[18px]">
+                {(sessionResult?.passedGate ?? localSummary.passedGate)
+                  ? w.resultPassedTitle
+                  : w.resultRetryTitle}
+              </h2>
+              <EditorialTag tone="accent" className="editorial-tabular">
+                {c.sandboxScoreSummary(
+                  sessionResult?.score100 ?? localSummary.score100,
+                  sessionResult?.stars ?? localSummary.stars,
+                )}
+              </EditorialTag>
+            </div>
+
+            <p className="editorial-tabular m-0 text-[11px] font-semibold text-[var(--ink)]">
+              {w.resultSummaryLine(
+                localSummary.solvedCount,
+                localSummary.totalCount,
+                localSummary.accuracyPct,
+                `${localSummary.avgSolveTimeSec.toFixed(1)}s`,
+              )}
+            </p>
+
+            {localSummary.speedCompressionRatio !== null && (
+              <p className="editorial-tabular m-0 text-[10.5px] font-bold text-[var(--panel-success-text)]">
+                {w.speedRatioBadge(localSummary.speedCompressionRatio)}
+              </p>
+            )}
+
+            {isSprintExempt && (
+              <p
+                data-testid="woodpecker-result-strk06"
+                className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold"
+              >
+                {w.resultSprintExemptConfirmed}
+              </p>
+            )}
+
+            {sessionResult?.unlockedPhaseIds.includes('phase_6') && (
+              <div
+                role="status"
+                data-phase-unlocked="phase_6"
+                className="editorial-drill-banner editorial-drill-banner--success font-extrabold"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{w.transferPhase6UnlockedBanner}</span>
+                  <button
+                    type="button"
+                    onClick={() => onBackToRoadmap('phase_6')}
+                    className="editorial-inline-btn"
+                  >
+                    {w.transferOpenPhase6Btn}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {sessionResult?.newlyUnlockedBadges &&
+              sessionResult.newlyUnlockedBadges.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {sessionResult.newlyUnlockedBadges.map((badge) => (
+                    <span
+                      key={badge.badgeId}
+                      data-badge-unlocked={badge.badgeId}
+                      className="editorial-tag editorial-tag--warning"
+                    >
+                      {badge.title[lang]}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+            {localSummary.totalBlindGuesses > 0 && (
+              <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-semibold">
+                {w.resultPenaltyNote(
+                  localSummary.totalBlindGuesses,
+                  localSummary.blindGuessPenaltyPts,
+                )}
+              </p>
+            )}
+
+            {submitting && (
+              <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
+                {c.sandboxSavingResult}
+              </p>
+            )}
+            {lockedPreview && (
+              <p className="editorial-drill-banner editorial-drill-banner--warning m-0 font-semibold">
+                {t.toasts.woodpeckerSessionLockedPreview}
+              </p>
+            )}
+            {submitError && (
+              <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-semibold">
+                {t.toasts.woodpeckerSessionError}
+              </p>
+            )}
+          </section>
+        ),
+      };
+    }
+
+    if (payload.kind === 'blind_guess') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="woodpecker-anti-guess-alert"
+            className="editorial-drill-banner editorial-drill-banner--danger font-bold"
+          >
+            {payload.streak >= 3
+              ? w.antiGuessStreakBanner(payload.streak, payload.penaltyPts)
+              : w.antiGuessBanner(
+                  formatSolveTimeSec(payload.timeMs),
+                  WOODPECKER_BLIND_GUESS_PENALTY_PTS,
+                  payload.streak,
+                )}
+          </div>
+        ),
+      };
+    }
+
+    if (payload.kind === 'step') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            aria-live="polite"
+            className="editorial-drill-banner editorial-drill-banner--info font-bold"
+          >
+            {w.stepBanner(payload.playerSan, payload.replySan)}
+          </div>
+        ),
+      };
+    }
+
+    if (payload.kind === 'outcome') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`editorial-drill-banner font-bold ${
+              payload.status === 'solved'
+                ? 'editorial-drill-banner--success'
+                : 'editorial-drill-banner--warning'
+            }`}
+          >
+            {payload.status === 'solved'
+              ? w.solvedBanner(payload.san, formatSolveTimeSec(payload.timeMs))
+              : w.missedBanner(payload.san, payload.expectedUci)}
+          </div>
+        ),
+      };
+    }
+
+    return {
+      id: event.id,
+      tone: event.tone,
+      content: (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div
+            id={ANCHORS.learnArenaWoodpeckerStatus}
+            className="flex flex-wrap items-center justify-between gap-1"
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+              <EditorialTag tone="info" className="editorial-tabular">
+                {w.progressBadge(
+                  Math.min(runState.currentIndex + 1, Math.max(1, runState.items.length)),
+                  runState.items.length,
+                )}
+              </EditorialTag>
+              {runState.resumedCompletedCount > 0 && (
+                <EditorialTag tone="muted" className="editorial-tabular">
+                  {w.deckResumedBadge(runState.resumedCompletedCount, runState.deckSize)}
+                </EditorialTag>
+              )}
+              {liveMetrics.ratio !== null && (
+                <EditorialTag tone="success" className="editorial-tabular">
+                  {w.speedRatioBadge(liveMetrics.ratio)}
+                </EditorialTag>
+              )}
+              {isSprintExempt && (
+                <EditorialTag tone="success" testId="woodpecker-arena-strk06">
+                  {w.strk06ExemptBadge}
+                </EditorialTag>
+              )}
+            </div>
+            <span className="editorial-tabular text-[10px] font-bold text-[var(--muted)]">
+              {c.statusLabels[progress.status]}
+            </span>
+          </div>
+
+          {cycleNumber !== null && (
+            <div
+              id={ANCHORS.learnArenaWoodpeckerBatchBar}
+              className="flex flex-wrap items-center justify-between gap-1 border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[10px]"
+            >
+              <span className="editorial-tabular font-bold text-[var(--ink)]">
+                {w.batchBufferLabel(
+                  runState.pendingBatchAttempts.length,
+                  runState.batchSize,
+                  runState.checkpointsSaved,
+                )}
+              </span>
+              <div className="flex items-center gap-1">
+                {runState.totalBlindGuesses > 0 && (
+                  <EditorialTag tone="danger" className="editorial-tabular">
+                    {w.antiGuessCountBadge(runState.totalBlindGuesses)}
+                  </EditorialTag>
+                )}
+                {activeItem && !isCompleted && (
+                  <button
+                    type="button"
+                    aria-pressed={activeItem.flaggedForVault}
+                    onClick={() => setRunState((prev) => toggleWoodpeckerVaultFlag(prev))}
+                    className={`editorial-inline-btn${
+                      activeItem.flaggedForVault ? ' editorial-inline-btn--active' : ''
+                    }`}
+                  >
+                    {activeItem.flaggedForVault ? c.puzzleFlaggedVaultBtn : c.puzzleFlagVaultBtn}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {isTransferBoss && (
+            <div
+              data-testid="wp546-cycle-gate-banner"
+              data-cycle-gate-verified={String(singleDaySprintVerified)}
+              className={`editorial-drill-banner font-semibold ${
+                singleDaySprintVerified
+                  ? 'editorial-drill-banner--success'
+                  : 'editorial-drill-banner--warning'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="min-w-0 flex-1">
+                  {singleDaySprintVerified
+                    ? w.transfer546BossBannerVerified
+                    : w.transfer546BossBannerLocked}
+                </span>
+                {!singleDaySprintVerified && (
+                  <button
+                    type="button"
+                    onClick={() => onBackToRoadmap('phase_5', 6)}
+                    className="editorial-inline-btn editorial-inline-btn--active"
+                  >
+                    {w.transfer546VerifyCycleBtn}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {isRapidAuditModule && (
+            <div
+              data-testid="wp545-rapid-audit-banner"
+              className="editorial-drill-banner editorial-drill-banner--info"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <div className="font-extrabold">{w.transfer545BannerTitle}</div>
+                  <div className="editorial-tabular mt-0.5 font-semibold">
+                    {w.transfer545ProgressLine(
+                      Math.min(
+                        WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                        gamificationSummary?.streak.validRapidGamesCount ?? 0,
+                      ),
+                      Math.min(
+                        WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                        gamificationSummary?.streak.validSelfReviewsCount ?? 0,
+                      ),
+                      WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
+                    )}
+                  </div>
+                </div>
+                {onStartTransferRapid && (
+                  <button
+                    type="button"
+                    onClick={onStartTransferRapid}
+                    className="editorial-inline-btn"
+                  >
+                    {w.transfer545LaunchRapidBtn}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {bottleneckMode !== null && (
+            <div
+              data-testid="woodpecker-bottleneck-banner"
+              className="editorial-drill-banner editorial-drill-banner--warning font-semibold"
+            >
+              <div className="font-extrabold">
+                {bottleneckMode === 'outliers_over_15s'
+                  ? w.bottleneck533Badge
+                  : w.bottleneck522Badge}
+              </div>
+              <div className="opacity-90">
+                {bottleneckMeta?.fromLiveTelemetry
+                  ? w.bottleneckLiveSourceNote(
+                      bottleneckMeta.missedCount,
+                      bottleneckMeta.slowCount,
+                      bottleneckMeta.outlierCount,
+                    )
+                  : w.bottleneckFallbackSourceNote}
+              </div>
+            </div>
+          )}
+
+          {activeItem && (
+            <div className="editorial-drill-card">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-1">
+                  <EditorialTag tone="muted">{w.zeroHintsLockedBadge}</EditorialTag>
+                  {activeItem.exercise.deckIndex !== null &&
+                    activeItem.exercise.deckIndex !== undefined && (
+                      <EditorialTag tone="default" className="editorial-tabular">
+                        #{activeItem.exercise.deckIndex}/700
+                      </EditorialTag>
+                    )}
+                  {activeItem.priorTimeMs !== null && (
+                    <EditorialTag tone="danger" className="editorial-tabular">
+                      {w.priorSolveTimeBadge(formatSolveTimeSec(activeItem.priorTimeMs))}
+                    </EditorialTag>
+                  )}
+                </div>
+                <EditorialTag tone="warning" className="editorial-tabular">
+                  Elo ~{activeItem.exercise.ratingBand}
+                </EditorialTag>
+              </div>
+
+              <p className="m-0 text-[11.5px] font-bold text-[var(--ink)]">
+                {activeItem.exercise.prompt[lang]}
+              </p>
+
+              {!mod.isDiagnosticMix && activeItem.exercise.themeTags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {activeItem.exercise.themeTags.slice(0, 3).map((tag) => (
+                    <EditorialTag key={tag} tone="info">
+                      {formatThemeTag(tag, lang)}
+                    </EditorialTag>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ),
+    };
+  });
+
+  const deckNode = (
     <div
       id={ANCHORS.learnArenaWoodpecker}
       data-session-type={runState.sessionType}
       data-cycle-number={cycleNumber ?? 'none'}
       data-module-id={mod.moduleId}
       data-module-code={mod.code}
-      className="flex min-w-0 flex-col gap-2"
+      className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
     >
-      <div
-        id={ANCHORS.learnArenaWoodpeckerStatus}
-        className="flex flex-wrap items-center justify-between gap-1"
-      >
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
-          <EditorialTag tone="info" className="editorial-tabular">
-            {w.progressBadge(
-              Math.min(runState.currentIndex + 1, Math.max(1, runState.items.length)),
-              runState.items.length,
-            )}
-          </EditorialTag>
-          {runState.resumedCompletedCount > 0 && (
-            <EditorialTag tone="muted" className="editorial-tabular">
-              {w.deckResumedBadge(runState.resumedCompletedCount, runState.deckSize)}
-            </EditorialTag>
-          )}
-          {liveMetrics.ratio !== null && (
-            <EditorialTag tone="success" className="editorial-tabular">
-              {w.speedRatioBadge(liveMetrics.ratio)}
-            </EditorialTag>
-          )}
-          {isSprintExempt && (
-            <EditorialTag tone="success" testId="woodpecker-arena-strk06">
-              {w.strk06ExemptBadge}
-            </EditorialTag>
-          )}
-        </div>
-        <span className="editorial-tabular text-[10px] font-bold text-[var(--muted)]">
-          {c.statusLabels[progress.status]}
-        </span>
-      </div>
-
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-
-      {cycleNumber !== null && (
-        <div
-          id={ANCHORS.learnArenaWoodpeckerBatchBar}
-          className="flex flex-wrap items-center justify-between gap-1 border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[10px]"
-        >
-          <span className="editorial-tabular font-bold text-[var(--ink)]">
-            {w.batchBufferLabel(
-              runState.pendingBatchAttempts.length,
-              runState.batchSize,
-              runState.checkpointsSaved,
-            )}
-          </span>
-          <div className="flex items-center gap-1">
-            {runState.totalBlindGuesses > 0 && (
-              <EditorialTag tone="danger" className="editorial-tabular">
-                {w.antiGuessCountBadge(runState.totalBlindGuesses)}
-              </EditorialTag>
-            )}
-            {activeItem && !isCompleted && (
-              <button
-                type="button"
-                aria-pressed={activeItem.flaggedForVault}
-                onClick={() => setRunState((prev) => toggleWoodpeckerVaultFlag(prev))}
-                className={`editorial-inline-btn${
-                  activeItem.flaggedForVault ? ' editorial-inline-btn--active' : ''
-                }`}
-              >
-                {activeItem.flaggedForVault ? c.puzzleFlaggedVaultBtn : c.puzzleFlagVaultBtn}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {isTransferBoss && (
-        <div
-          data-testid="wp546-cycle-gate-banner"
-          data-cycle-gate-verified={String(singleDaySprintVerified)}
-          className={`editorial-drill-banner font-semibold ${
-            singleDaySprintVerified
-              ? 'editorial-drill-banner--success'
-              : 'editorial-drill-banner--warning'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="min-w-0 flex-1">
-              {singleDaySprintVerified
-                ? w.transfer546BossBannerVerified
-                : w.transfer546BossBannerLocked}
-            </span>
-            {!singleDaySprintVerified && (
-              <button
-                type="button"
-                onClick={() => onBackToRoadmap('phase_5', 6)}
-                className="editorial-inline-btn editorial-inline-btn--active"
-              >
-                {w.transfer546VerifyCycleBtn}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {isRapidAuditModule && (
-        <div
-          data-testid="wp545-rapid-audit-banner"
-          className="editorial-drill-banner editorial-drill-banner--info"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="min-w-0 flex-1">
-              <div className="font-extrabold">{w.transfer545BannerTitle}</div>
-              <div className="editorial-tabular mt-0.5 font-semibold">
-                {w.transfer545ProgressLine(
-                  Math.min(
-                    WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                    gamificationSummary?.streak.validRapidGamesCount ?? 0,
-                  ),
-                  Math.min(
-                    WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                    gamificationSummary?.streak.validSelfReviewsCount ?? 0,
-                  ),
-                  WOODPECKER_RAPID_AUDIT_TARGET_GAMES,
-                )}
-              </div>
-            </div>
-            {onStartTransferRapid && (
-              <button
-                type="button"
-                onClick={onStartTransferRapid}
-                className="editorial-inline-btn"
-              >
-                {w.transfer545LaunchRapidBtn}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {bottleneckMode !== null && (
-        <div
-          data-testid="woodpecker-bottleneck-banner"
-          className="editorial-drill-banner editorial-drill-banner--warning font-semibold"
-        >
-          <div className="font-extrabold">
-            {bottleneckMode === 'outliers_over_15s'
-              ? w.bottleneck533Badge
-              : w.bottleneck522Badge}
-          </div>
-          <div className="opacity-90">
-            {bottleneckMeta?.fromLiveTelemetry
-              ? w.bottleneckLiveSourceNote(
-                  bottleneckMeta.missedCount,
-                  bottleneckMeta.slowCount,
-                  bottleneckMeta.outlierCount,
-                )
-              : w.bottleneckFallbackSourceNote}
-          </div>
-        </div>
-      )}
-
-      {runState.blindGuessAlertActive && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="woodpecker-anti-guess-alert"
-          className="editorial-drill-banner editorial-drill-banner--danger font-bold"
-        >
-          {runState.consecutiveBlindGuesses >= 3
-            ? w.antiGuessStreakBanner(
-                runState.consecutiveBlindGuesses,
-                runState.blindGuessPenaltyPts,
-              )
-            : w.antiGuessBanner(
-                formatSolveTimeSec(runState.lastBlindGuessMs ?? 0),
-                WOODPECKER_BLIND_GUESS_PENALTY_PTS,
-                runState.consecutiveBlindGuesses,
-              )}
-        </div>
-      )}
-
-      {isCompleted ? (
-        <section
-          id={ANCHORS.learnArenaResult}
-          aria-label={w.resultPassedTitle}
-          className={`editorial-drill-result${
-            (sessionResult?.passedGate ?? localSummary.passedGate)
-              ? ' editorial-drill-result--success'
-              : ' editorial-drill-result--warning'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="editorial-display m-0 text-[18px]">
-              {(sessionResult?.passedGate ?? localSummary.passedGate)
-                ? w.resultPassedTitle
-                : w.resultRetryTitle}
-            </h2>
-            <EditorialTag tone="accent" className="editorial-tabular">
-              {c.sandboxScoreSummary(
-                sessionResult?.score100 ?? localSummary.score100,
-                sessionResult?.stars ?? localSummary.stars,
-              )}
-            </EditorialTag>
-          </div>
-
-          <p className="editorial-tabular m-0 text-[11px] font-semibold text-[var(--ink)]">
-            {w.resultSummaryLine(
-              localSummary.solvedCount,
-              localSummary.totalCount,
-              localSummary.accuracyPct,
-              `${localSummary.avgSolveTimeSec.toFixed(1)}s`,
-            )}
-          </p>
-
-          {localSummary.speedCompressionRatio !== null && (
-            <p className="editorial-tabular m-0 text-[10.5px] font-bold text-[var(--panel-success-text)]">
-              {w.speedRatioBadge(localSummary.speedCompressionRatio)}
-            </p>
-          )}
-
-          {isSprintExempt && (
-            <p
-              data-testid="woodpecker-result-strk06"
-              className="editorial-drill-banner editorial-drill-banner--success m-0 font-bold"
-            >
-              {w.resultSprintExemptConfirmed}
-            </p>
-          )}
-
-          {sessionResult?.unlockedPhaseIds.includes('phase_6') && (
-            <div
-              role="status"
-              data-phase-unlocked="phase_6"
-              className="editorial-drill-banner editorial-drill-banner--success font-extrabold"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{w.transferPhase6UnlockedBanner}</span>
-                <button
-                  type="button"
-                  onClick={() => onBackToRoadmap('phase_6')}
-                  className="editorial-inline-btn"
-                >
-                  {w.transferOpenPhase6Btn}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {sessionResult?.newlyUnlockedBadges &&
-            sessionResult.newlyUnlockedBadges.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1">
-                {sessionResult.newlyUnlockedBadges.map((badge) => (
-                  <span
-                    key={badge.badgeId}
-                    data-badge-unlocked={badge.badgeId}
-                    className="editorial-tag editorial-tag--warning"
-                  >
-                    {badge.title[lang]}
-                  </span>
-                ))}
-              </div>
-            )}
-
-          {localSummary.totalBlindGuesses > 0 && (
-            <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-semibold">
-              {w.resultPenaltyNote(
-                localSummary.totalBlindGuesses,
-                localSummary.blindGuessPenaltyPts,
-              )}
-            </p>
-          )}
-
-          {submitting && (
-            <p className="m-0 text-[10px] font-semibold text-[var(--muted)]">
-              {c.sandboxSavingResult}
-            </p>
-          )}
-          {lockedPreview && (
-            <p className="editorial-drill-banner editorial-drill-banner--warning m-0 font-semibold">
-              {t.toasts.woodpeckerSessionLockedPreview}
-            </p>
-          )}
-          {submitError && (
-            <p className="editorial-drill-banner editorial-drill-banner--danger m-0 font-semibold">
-              {t.toasts.woodpeckerSessionError}
-            </p>
-          )}
-        </section>
-      ) : activeItem ? (
-        <>
-          <div className="editorial-drill-card">
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <div className="flex min-w-0 flex-wrap items-center gap-1">
-                <EditorialTag tone="muted">{w.zeroHintsLockedBadge}</EditorialTag>
-                {activeItem.exercise.deckIndex !== null &&
-                  activeItem.exercise.deckIndex !== undefined && (
-                    <EditorialTag tone="default" className="editorial-tabular">
-                      #{activeItem.exercise.deckIndex}/700
-                    </EditorialTag>
-                  )}
-                {activeItem.priorTimeMs !== null && (
-                  <EditorialTag tone="danger" className="editorial-tabular">
-                    {w.priorSolveTimeBadge(formatSolveTimeSec(activeItem.priorTimeMs))}
-                  </EditorialTag>
-                )}
-              </div>
-              <EditorialTag tone="warning" className="editorial-tabular">
-                Elo ~{activeItem.exercise.ratingBand}
-              </EditorialTag>
-            </div>
-
-            <p className="m-0 text-[11.5px] font-bold text-[var(--ink)]">
-              {activeItem.exercise.prompt[lang]}
-            </p>
-
-            {!mod.isDiagnosticMix && activeItem.exercise.themeTags.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {activeItem.exercise.themeTags.slice(0, 3).map((tag) => (
-                  <EditorialTag key={tag} tone="info">
-                    {formatThemeTag(tag, lang)}
-                  </EditorialTag>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {stepBanner && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="editorial-drill-banner editorial-drill-banner--info font-bold"
-            >
-              {w.stepBanner(stepBanner.playerSan, stepBanner.replySan)}
-            </div>
-          )}
-
-          {activeItem.status === 'solved' && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="editorial-drill-banner editorial-drill-banner--success font-bold"
-            >
-              {w.solvedBanner(
-                activeItem.lastMove?.san ?? '',
-                formatSolveTimeSec(activeItem.timeSpentMs),
-              )}
-            </div>
-          )}
-
-          {activeItem.status === 'failed' && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="editorial-drill-banner editorial-drill-banner--warning font-bold"
-            >
-              {w.missedBanner(activeItem.lastWrongMoveSan ?? '—', expectedFirstUci)}
-            </div>
-          )}
-        </>
-      ) : null}
+      <EditorialMessageDeck
+        items={deckCards}
+        mode={isPortrait ? 'portrait-deck' : 'desktop-feed'}
+        ariaLabel={t.editorial.msgDeckAria}
+        prevAriaLabel={t.editorial.msgDeckPrevAria}
+        nextAriaLabel={t.editorial.msgDeckNextAria}
+        scrubberAriaLabel={t.editorial.msgDeckScrubberAria}
+        counterAriaLabel={t.editorial.msgDeckCounterAria}
+        topSlot={
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+        }
+      />
     </div>
   );
 
@@ -1166,13 +1355,7 @@ export function WoodpeckerArena({
       portraitTopSlot={
         <>
           {kpiStripNode}
-          <div
-            className={`editorial-drill-strip editorial-drill-strip--woodpecker${
-              isCompleted ? ' editorial-drill-strip--result' : ''
-            }`}
-          >
-            {panelBodyNode}
-          </div>
+          {deckNode}
         </>
       }
       board={boardNode}
@@ -1200,7 +1383,7 @@ export function WoodpeckerArena({
             ]}
           />
           {kpiStripNode}
-          <div className="editorial-drill-side-body">{panelBodyNode}</div>
+          <div className="editorial-drill-side-body">{deckNode}</div>
           {actionBarNode}
         </aside>
       }

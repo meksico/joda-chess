@@ -693,4 +693,39 @@ describe('HybridPracticeRunner & LessonCardRunner hybrid orchestration (#58)', (
     expect(practice).toHaveAttribute('data-module-code', 'EG-3.4.6');
     expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
+
+  it('uses portrait EditorialMessageDeck and omits .editorial-drill-strip (#225)', () => {
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    try {
+      render(
+        <HybridPracticeRunner
+          t={COPY.en}
+          lang="en"
+          phase={PHASE_3}
+          module={HYBRID_MODULE_DETAIL.module}
+          progress={HYBRID_MODULE_DETAIL.progress}
+          exercises={HYBRID_EXERCISES}
+          mistakeVaultExerciseIds={[]}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          api={createMockApi(HYBRID_MODULE_DETAIL)}
+          onChangeTab={vi.fn()}
+          onToggleLang={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onProgressUpdated={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      expect(document.querySelector('[data-deck-mode="portrait-deck"]')).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
+  });
 });

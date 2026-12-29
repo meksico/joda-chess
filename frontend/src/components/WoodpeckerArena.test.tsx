@@ -533,4 +533,64 @@ describe('WoodpeckerArena (#72, REQ-WP-003)', () => {
     expect(screen.getByTestId('woodpecker-arena-strk06')).toHaveTextContent('Sprint Exempt');
     expect(root.textContent ?? '').not.toMatch(devIdRe);
   });
+
+  it('uses portrait EditorialMessageDeck with docked KPI strip and omits .editorial-drill-strip (#225)', async () => {
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    try {
+      const api = {
+        getWoodpeckerCycles: vi.fn(
+          async (): Promise<WoodpeckerCyclesListResponse> => ({
+            cycles: [],
+            activeCycleNumber: null,
+            latestCompletedCycleNumber: 5,
+            recommendedNextCycleNumber: 6,
+            totalCycles: 7,
+            targetWindows: [...WOODPECKER_WINDOW_SPECS],
+            bottleneckQueueIds: [],
+            cycle1BaselineAvgSec: 18,
+            bestSpeedCompressionRatio: 2.0,
+            singleDaySprintVerified: false,
+          }),
+        ),
+        submitCurriculumSession: vi.fn(),
+      } as unknown as ApiPort;
+      const cleanMod: ModuleSpec = {
+        ...makeModule('wp_5_3_2', 'WP-5.3.2'),
+        title: { en: 'Cycle 6 Sprint', uk: 'Спринт Циклу 6' },
+      };
+      render(
+        <WoodpeckerArena
+          t={COPY.en}
+          lang="en"
+          phase={PHASE_5}
+          module={cleanMod}
+          progress={makeProgress('wp_5_3_2')}
+          exercises={[makeExercise('wp_c6_1', 1)]}
+          visualAids={{ ...DEFAULT_VISUAL_AIDS, sound: false }}
+          api={api}
+          onChangeTab={vi.fn()}
+          onToggleLang={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onProgressUpdated={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(document.getElementById(ANCHORS.learnArenaWoodpecker)).not.toBeNull();
+      });
+      const deck = document.querySelector('[data-deck-mode="portrait-deck"]')!;
+      expect(deck).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      expect(document.querySelector('.editorial-kpi-strip')).not.toBeNull();
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createWebAudioSoundFx, type SoundFxPort } from '../audio/soundFx';
+import { prependFeedEvent, type ArenaFeedEvent } from '../domain/arenaMessageFeed';
 import type { ArrowHint, SquareCoord } from '../domain/chessTypes';
 import {
   buildPuzzleAttemptPayload,
@@ -34,6 +35,7 @@ import { usePortraitLayout } from '../hooks/usePortraitLayout';
 import { AppTopBar } from './AppTopBar';
 import { ChessBoard } from './ChessBoard';
 import { EditorialArenaActionBar, EditorialArenaShell } from './EditorialArenaShell';
+import { EditorialMessageDeck, type ArenaDeckCard } from './EditorialMessageDeck';
 import { EditorialTag } from './EditorialPrimitives';
 import { FatigueBanner } from './FatigueBanner';
 import type { SettingsTab } from './SettingsModal';
@@ -54,6 +56,22 @@ export interface MistakeVaultViewProps {
   onBadgesUnlocked?: (badges: readonly NewlyUnlockedBadge[]) => void;
   onRefreshGamification?: () => void;
   onNotify: (message: string, tone?: ToastTone) => void;
+}
+
+type VaultFeedPayload =
+  | { kind: 'prompt' }
+  | { kind: 'hint'; text: string }
+  | { kind: 'wrong_retry'; wrongSan: string }
+  | { kind: 'solved'; san: string; matchedAltMove: boolean };
+
+function createInitialVaultPromptEvent(): ArenaFeedEvent<VaultFeedPayload> {
+  return {
+    id: 'prompt',
+    kind: 'prompt',
+    tone: 'default',
+    seq: 1,
+    payload: { kind: 'prompt' },
+  };
 }
 
 function buildVaultSessionId(exerciseId: string): string {
@@ -117,9 +135,24 @@ export function MistakeVaultView({
   const [activeSession, setActiveSession] = useState<PuzzleSessionState | null>(null);
   const [saving, setSaving] = useState<boolean>(false);
   const [graduatedIds, setGraduatedIds] = useState<string[]>([]);
+  const [feedEvents, setFeedEvents] = useState<ArenaFeedEvent<VaultFeedPayload>[]>(() => [
+    createInitialVaultPromptEvent(),
+  ]);
 
   const itemStartedAtRef = useRef<number>(Date.now());
+  const feedSeqRef = useRef<number>(1);
   const soundFxRef = useRef<SoundFxPort | null>(null);
+
+  const pushFeedEvent = useCallback((event: Omit<ArenaFeedEvent<VaultFeedPayload>, 'seq'>) => {
+    const nextSeq = feedSeqRef.current + 1;
+    feedSeqRef.current = nextSeq;
+    setFeedEvents((prev) => prependFeedEvent(prev, { ...event, seq: nextSeq }));
+  }, []);
+
+  const resetItemFeed = useCallback(() => {
+    feedSeqRef.current = 1;
+    setFeedEvents([createInitialVaultPromptEvent()]);
+  }, []);
   const visualAidsRef = useRef(visualAids);
   visualAidsRef.current = visualAids;
 
@@ -145,6 +178,7 @@ export function MistakeVaultView({
 
   const initSessionForVaultItem = useCallback((entry: MistakeVaultItem | null) => {
     setSelectedSquare(null);
+    resetItemFeed();
     itemStartedAtRef.current = Date.now();
     if (entry?.exercise && isPhase2PuzzleExercise(entry.exercise)) {
       setActiveSession(
@@ -153,7 +187,7 @@ export function MistakeVaultView({
     } else {
       setActiveSession(null);
     }
-  }, []);
+  }, [resetItemFeed]);
 
   const loadVault = useCallback(async () => {
     setLoading(true);
@@ -227,11 +261,12 @@ export function MistakeVaultView({
         return prev;
       }
       itemStartedAtRef.current = Date.now();
+      resetItemFeed();
       return createPuzzleSession(buildSyntheticVaultModule(activePhase2Exercise), [
         activePhase2Exercise,
       ]);
     });
-  }, [activePhase2Exercise]);
+  }, [activePhase2Exercise, resetItemFeed]);
 
   const activePuzzleItem = activeSession ? getActivePuzzleItem(activeSession) : null;
   const boardFen =
@@ -353,13 +388,33 @@ export function MistakeVaultView({
       }
 
       setActiveSession(outcome.state);
+      const updatedItem = getActivePuzzleItem(outcome.state);
       if (outcome.kind === 'solved') {
         playSound('win');
+        pushFeedEvent({
+          id: `vault-solved-${feedSeqRef.current + 1}`,
+          kind: 'solved',
+          tone: 'success',
+          payload: {
+            kind: 'solved',
+            san: updatedItem?.lastMove?.san ?? '',
+            matchedAltMove: Boolean(updatedItem?.matchedAltMove),
+          },
+        });
         void recordVaultAttempt(outcome.state, activeVaultItem);
       } else if (outcome.kind === 'correct_step') {
         playSound(outcome.isCapture ? 'capture' : 'move');
       } else {
         playSound('blunder');
+        pushFeedEvent({
+          id: `vault-retry-${feedSeqRef.current + 1}`,
+          kind: 'wrong_retry',
+          tone: 'warning',
+          payload: {
+            kind: 'wrong_retry',
+            wrongSan: updatedItem?.lastWrongMoveSan ?? '—',
+          },
+        });
       }
       return;
     }
@@ -390,6 +445,20 @@ export function MistakeVaultView({
       return;
     }
     setActiveSession(res.state);
+    const updated = getActivePuzzleItem(res.state);
+    const fallbackUci =
+      updated?.exercise.solutionTree.uciMoves[updated.plyIndex] ??
+      updated?.exercise.solutionTree.uciMoves[0] ??
+      '';
+    pushFeedEvent({
+      id: `vault-hint-${feedSeqRef.current + 1}`,
+      kind: 'hint',
+      tone: 'info',
+      payload: {
+        kind: 'hint',
+        text: updated?.exercise.hintText?.[lang] ?? t.editorial.msgDeckHintMove(fallbackUci),
+      },
+    });
   };
 
   const handleResetActive = () => {
@@ -397,6 +466,7 @@ export function MistakeVaultView({
       return;
     }
     itemStartedAtRef.current = Date.now();
+    resetItemFeed();
     setSelectedSquare(null);
     setActiveSession(
       createPuzzleSession(buildSyntheticVaultModule(activePhase2Exercise), [
@@ -585,7 +655,7 @@ export function MistakeVaultView({
   );
 
   const graduationBarNode = activeVaultItem ? (
-    <div className="editorial-vault-grad-bar flex flex-col gap-1 border-b border-[var(--border)] bg-[var(--bg)]">
+    <div className="editorial-vault-grad-bar--inline">
       <div className="flex flex-nowrap items-center justify-between gap-2 text-[10px]">
         <span className="editorial-tabular shrink-0 font-extrabold uppercase text-[var(--ink)]">
           {c.mistakeVaultStreakBadge(
@@ -717,47 +787,103 @@ export function MistakeVaultView({
     </EditorialArenaActionBar>
   );
 
-  const promptDetailNode = (
-    <div className="flex min-w-0 flex-col gap-2">
-      <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
-
-      {activeVaultItem && activePhase2Exercise && (
-        <div className="editorial-drill-card">
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <span className="truncate text-[10px] font-bold uppercase tracking-[0.05em] text-[var(--muted)]">
-              {activeVaultItem.moduleTitle?.[lang] ?? t.editorial.vaultHeaderSubtitle}
-            </span>
-            <EditorialTag tone="success" className="editorial-tabular">
-              {activeVaultItem.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
-            </EditorialTag>
-          </div>
-          <p className="m-0 text-[11.5px] font-semibold text-[var(--ink)]">
-            {activePhase2Exercise.prompt[lang]}
+  const deckCards: ArenaDeckCard[] = feedEvents.map((event) => {
+    const payload = event.payload;
+    if (payload.kind === 'hint') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p className="editorial-drill-banner editorial-drill-banner--info m-0 font-semibold">
+            {payload.text}
           </p>
-          {activePhase2Exercise.themeTags.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {activePhase2Exercise.themeTags.map((tag) => (
-                <EditorialTag key={tag} tone="info">
-                  {formatThemeTag(tag, lang)}
+        ),
+      };
+    }
+
+    if (payload.kind === 'wrong_retry') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <p
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--warning m-0 font-bold"
+          >
+            {c.puzzleWrongRetryBanner(payload.wrongSan)}
+          </p>
+        ),
+      };
+    }
+
+    if (payload.kind === 'solved') {
+      return {
+        id: event.id,
+        tone: event.tone,
+        content: (
+          <div
+            role="status"
+            className="editorial-drill-banner editorial-drill-banner--success font-bold"
+          >
+            <span>{c.puzzleSolvedBanner(payload.san, payload.matchedAltMove)}</span>
+          </div>
+        ),
+      };
+    }
+
+    return {
+      id: event.id,
+      tone: event.tone,
+      content: (
+        <div className="editorial-drill-card">
+          {graduationBarNode}
+          {activeVaultItem && activePhase2Exercise ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="truncate text-[10px] font-bold uppercase tracking-[0.05em] text-[var(--muted)]">
+                  {activeVaultItem.moduleTitle?.[lang] ?? t.editorial.vaultHeaderSubtitle}
+                </span>
+                <EditorialTag tone="success" className="editorial-tabular">
+                  {activeVaultItem.state.streakCount}/{MISTAKE_VAULT_GRADUATION_STREAK}
                 </EditorialTag>
-              ))}
-            </div>
-          )}
-          {activePuzzleItem?.hintRevealed && activePhase2Exercise.hintText && (
-            <p className="editorial-drill-banner editorial-drill-banner--info m-0 font-semibold">
-              {activePhase2Exercise.hintText[lang]}
-            </p>
-          )}
-          {activePuzzleItem?.lastWrongMoveSan && (
-            <p
-              role="status"
-              className="editorial-drill-banner editorial-drill-banner--warning m-0 font-bold"
-            >
-              {c.puzzleWrongRetryBanner(activePuzzleItem.lastWrongMoveSan)}
-            </p>
+              </div>
+              <p className="m-0 text-[11.5px] font-semibold text-[var(--ink)]">
+                {activePhase2Exercise.prompt[lang]}
+              </p>
+              {activePhase2Exercise.themeTags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {activePhase2Exercise.themeTags.map((tag) => (
+                    <EditorialTag key={tag} tone="info">
+                      {formatThemeTag(tag, lang)}
+                    </EditorialTag>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="m-0 text-[11px] text-[var(--muted)]">{c.mistakeVaultSandboxNote}</p>
           )}
         </div>
-      )}
+      ),
+    };
+  });
+
+  const deckNode = (
+    <div
+      className={`editorial-msg-deck-host${isPortrait ? '' : ' editorial-msg-deck-host--desktop'}`}
+    >
+      <EditorialMessageDeck
+        items={deckCards}
+        mode={isPortrait ? 'portrait-deck' : 'desktop-feed'}
+        ariaLabel={t.editorial.msgDeckAria}
+        prevAriaLabel={t.editorial.msgDeckPrevAria}
+        nextAriaLabel={t.editorial.msgDeckNextAria}
+        scrubberAriaLabel={t.editorial.msgDeckScrubberAria}
+        counterAriaLabel={t.editorial.msgDeckCounterAria}
+        topSlot={
+          <FatigueBanner t={t} summary={gamificationSummary} onOpenSettings={onOpenSettings} />
+        }
+      />
     </div>
   );
 
@@ -770,10 +896,7 @@ export function MistakeVaultView({
       portraitTopSlot={
         <>
           {queueTabsNode}
-          {graduationBarNode}
-          <div className="editorial-drill-strip editorial-drill-strip--vault">
-            {promptDetailNode}
-          </div>
+          {deckNode}
         </>
       }
       board={boardNode}
@@ -782,8 +905,7 @@ export function MistakeVaultView({
       desktopSidePanel={
         <aside className="editorial-arena-side-panel">
           {queueTabsNode}
-          {graduationBarNode}
-          <div className="editorial-drill-side-body">{promptDetailNode}</div>
+          <div className="editorial-drill-side-body">{deckNode}</div>
           {actionBarNode}
         </aside>
       }

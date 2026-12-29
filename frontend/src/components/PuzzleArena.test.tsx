@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiPort } from '../ports/apiPort';
 import { ANCHORS } from '../shared/anchors';
@@ -397,5 +398,52 @@ describe('PuzzleArena component (#40)', () => {
     expect(practice).toHaveAttribute('data-module-id', 'st_2_1_5');
     expect(practice).toHaveAttribute('data-module-code', 'ST-2.1.5');
     expect(root.textContent ?? '').not.toMatch(devIdRe);
+  });
+
+  it('uses portrait EditorialMessageDeck, omits .editorial-drill-strip, and prepends Hint at 1/2 (#225)', async () => {
+    const user = userEvent.setup();
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    try {
+      render(
+        <PuzzleArena
+          t={COPY.en}
+          lang="en"
+          phase={PHASE_2_SPEC}
+          module={GUIDED_MODULE}
+          progress={BASE_PROGRESS}
+          exercises={GUIDED_EXERCISES}
+          mistakeVaultExerciseIds={[]}
+          visualAids={DEFAULT_VISUAL_AIDS}
+          api={createMockApi()}
+          onChangeTab={vi.fn()}
+          onToggleLang={vi.fn()}
+          onBackToRoadmap={vi.fn()}
+          onBackToBoard={vi.fn()}
+          onProgressUpdated={vi.fn()}
+          onNotify={vi.fn()}
+        />,
+      );
+
+      const deck = document.querySelector<HTMLElement>('[data-deck-mode="portrait-deck"]');
+      expect(deck).not.toBeNull();
+      expect(document.querySelector('.editorial-drill-strip')).toBeNull();
+      expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
+
+      await user.click(screen.getByRole('button', { name: /hint/i }));
+      await waitFor(() => {
+        expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/2');
+      });
+      const cardIds = Array.from(deck!.querySelectorAll<HTMLElement>('[data-deck-card-id]')).map(
+        (el) => el.dataset.deckCardId,
+      );
+      expect(cardIds[0]).toMatch(/^hint-/);
+      expect(cardIds[1]).toBe('prompt');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
+    }
   });
 });

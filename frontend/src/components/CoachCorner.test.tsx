@@ -325,7 +325,7 @@ describe("Coach's Corner UI", () => {
     expect(finishBtn).toHaveClass('arena-btn--primary');
   });
 
-  it('collapses COACH NOTE on portrait mobile, toggles with +/-, hides bottom nav, and uses editorial-game header (#139)', async () => {
+  it('renders always-open portrait EditorialMessageDeck with subbar in topSlot, hides bottom nav, and uses editorial-game header (#139, #225)', async () => {
     setViewport(390, 844);
     const user = userEvent.setup();
     render(<App api={createMockApi()} engine={createMockEngine()} />);
@@ -338,19 +338,15 @@ describe("Coach's Corner UI", () => {
     );
     expect(screen.getByTestId('play-eval-badge')).toHaveTextContent('+0.0');
 
-    const toggle = screen.getByTestId('coach-note-toggle');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveTextContent('+');
-    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeNull();
-
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveTextContent('−');
-    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeInTheDocument();
-
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(document.getElementById(ANCHORS.coachCornerFeed)).toBeNull();
+    expect(screen.queryByTestId('coach-note-toggle')).toBeNull();
+    expect(document.getElementById(ANCHORS.coachCorner)).toHaveAttribute('data-coach-expanded', 'true');
+    const deck = document.querySelector<HTMLElement>('[data-deck-mode="portrait-deck"]');
+    expect(deck).not.toBeNull();
+    const feed = document.getElementById(ANCHORS.coachCornerFeed);
+    expect(feed).toBeInTheDocument();
+    expect(feed).toHaveClass('editorial-msg-deck__viewport');
+    expect(document.getElementById(ANCHORS.coachCornerEtudeBar)).toBeInTheDocument();
+    expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
 
     // Status strip & 4-col Sparring action bar
     const boardBar = document.getElementById(ANCHORS.playArenaBoardBar)!;
@@ -377,7 +373,7 @@ describe("Coach's Corner UI", () => {
     expect(window.location.pathname).toBe('/hub');
   });
 
-  it('auto-expands collapsible COACH NOTE when pendingBlunder becomes non-null (#139)', () => {
+  it('prepends blunder alert at 1/N in always-open portrait EditorialMessageDeck (#139, #225)', () => {
     const baseState: CoachCornerProps['gameState'] = {
       mode: 'sparring',
       level: 3,
@@ -444,7 +440,9 @@ describe("Coach's Corner UI", () => {
     });
 
     const { rerender } = render(<CoachCorner {...makeProps(baseState)} />);
-    expect(screen.getByTestId('coach-note-toggle')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('coach-note-toggle')).toBeNull();
+    expect(document.querySelector('[data-deck-mode="portrait-deck"]')).not.toBeNull();
+    expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/1');
     expect(document.getElementById(ANCHORS.coachCornerBlunderAlert)).toBeNull();
 
     rerender(
@@ -469,14 +467,15 @@ describe("Coach's Corner UI", () => {
       />,
     );
 
-    expect(screen.getByTestId('coach-note-toggle')).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(ANCHORS.coachCorner)).toHaveAttribute('data-coach-expanded', 'true');
+    expect(screen.getByTestId('msg-deck-counter')).toHaveTextContent('1/2');
     const alert = document.getElementById(ANCHORS.coachCornerBlunderAlert);
     expect(alert).toBeInTheDocument();
     expect(within(alert!).getByRole('button', { name: COPY.en.rewindMoveBtn })).toBeInTheDocument();
     expect(within(alert!).getByRole('button', { name: COPY.en.keepMoveBtn })).toBeInTheDocument();
   });
 
-  it('renders Rapid 4-col action bar + clock and supports bilingual UK copy + expanded desktop layout (#139)', async () => {
+  it('renders Rapid 4-col action bar + clock and supports bilingual UK copy + desktop-feed layout (#139, #225)', async () => {
     window.history.replaceState(null, '', '/play?mode=rapid_training&tc=15%2B10&level=4');
     setViewport(1280, 800);
     const user = userEvent.setup();
@@ -485,6 +484,8 @@ describe("Coach's Corner UI", () => {
     expect(document.getElementById(ANCHORS.playArena)).toHaveAttribute('data-play-layout', 'desktop');
     expect(screen.queryByTestId('coach-note-toggle')).toBeNull();
     expect(document.getElementById(ANCHORS.coachCorner)).toHaveAttribute('data-coach-expanded', 'true');
+    expect(document.querySelector('[data-deck-mode="desktop-feed"]')).not.toBeNull();
+    expect(document.getElementById(ANCHORS.coachCornerFeed)).toHaveClass('editorial-msg-deck__desktop-list');
     expect(document.getElementById(ANCHORS.playArenaClock)).toBeInTheDocument();
     expect(document.getElementById(ANCHORS.editorialBottomNav)).toBeNull();
 
