@@ -2,6 +2,18 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-29
+
+### Added
+- Sliced 28 transparent isometric Phase 1 roadmap WebP assets (`225.3 KB` total: `mg_1_1_1..mg_1_4_6.webp` + `locked.webp` at `184×144` RGBA, `stars_1..3.webp` at `148×82` RGBA) via `scripts/slice_roadmap_tiles.py`, added typed registry & decoded preloader `frontend/src/shared/roadmapTiles.ts`, and configured 7-day HTTP caching (`public, max-age=604800, stale-while-revalidate=86400`) for `/roadmap-tiles/` (`REQ-UX-024`, `Closes #217`).
+- Exported `ZIGZAG_ILLUSTRATED_ROW_STEP_PX = 104`, `ZigzagLayoutOptions`, and pure `buildZigzagEdges()` in `frontend/src/domain/roadmapGeometry.ts` with backward-compatible `computePlaneHeight()` / `buildZigzagLayout()` options and unit tests (`REQ-UX-024`, `Closes #218`, `Closes #216`).
+- Added illustrated Phase 1 mode to `RoadmapZigzagMap.tsx` (wired to `preloadRoadmapPhaseTiles(selectedPhase)` in `RoadmapView.tsx`): renders 24 module sprites, `locked.webp`, floating `stars_1..3.webp` badges (`top: -28%`), warm `0px`-radius radial-gradient `3★` / `NEXT` auras (reduced-motion safe), crisp `NEXT` / `ДАЛІ` badge (`top: -22px`), and dynamic `<svg class="roadmap-zigzag-path">` above `<RoadmapTopoBackdrop />` syncing golden/muted connector lines live to horizon-pulled `tf.xPct` and `ResizeObserver` while keeping Phases 2–6 classic 3D diamonds and `#roadmap-drawer__module-card` unchanged (`Closes #218`, `Closes #216`).
+- Added `--roadmap-path-active`, `--roadmap-path-active-glow`, and `--roadmap-path-locked` tokens across `:root` and all 9 board themes in `frontend/src/index.css` plus responsive illustrated tile sizes (`152×119`, `134×105` `<= 389px`, `118×92` `<= 349px`), `:focus-visible` ring, and `prefers-reduced-motion: reduce` aura disable rules.
+
+### Changed
+- Extended `RoadmapZigzagMap.test.tsx`, `RoadmapView.test.tsx`, and `frontend/e2e/roadmap-lessons.spec.ts` (verifying all 28 WebPs HTTP `200`/`image/webp`/`Cache-Control`, exact `184×144` & `148×82` dimensions, scroll-synced SVG edges, 9-theme tokens & Editorial Contract, Phase 1 + Phase 2 `#147` flat orthographic stacking), inspected live screenshots at `390×844` (`forest`, `sand`), `320×568` (`obsidian`), and `1280×800` (`monochrome`), and documented Section 11 in `docs/MLP/UI_CONTRACT.md`.
+- Bumped unified SemVer to `1.8.0` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.7.1] - 2026-12-29
 
 ### Deployed

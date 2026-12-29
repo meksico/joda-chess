@@ -22,6 +22,7 @@ import {
 } from '../hooks/useRoadmapController';
 import { ANCHORS } from '../shared/anchors';
 import { isReleasePlayable } from '../shared/releases';
+import { preloadRoadmapPhaseTiles } from '../shared/roadmapTiles';
 import type { WoodpeckerCycleNumber } from '../shared/routes';
 import type { ModuleWithProgress } from '../shared/types';
 import { AppTopBar, useAppChrome } from './AppTopBar';
@@ -111,6 +112,7 @@ export function RoadmapView(props: RoadmapViewProps) {
     setWoodpeckerDrawerOpen(false);
     setGraduationDrawerOpen(false);
     setGateInfoOpen(false);
+    preloadRoadmapPhaseTiles(selectedPhase);
   }, [selectedPhase]);
 
   const activePhase6Tier = useMemo(() => {

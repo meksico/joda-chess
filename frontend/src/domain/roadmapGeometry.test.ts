@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ModuleWithProgress } from '../shared/types';
 import {
+  buildZigzagEdges,
   buildZigzagLayout,
   computeHorizonTransform,
   computeInitialScrollTop,
@@ -12,6 +13,7 @@ import {
   ZIGZAG_COLUMNS,
   ZIGZAG_HORIZON_MAX_SCALE,
   ZIGZAG_HORIZON_MIN_SCALE,
+  ZIGZAG_ILLUSTRATED_ROW_STEP_PX,
   ZIGZAG_ROW_STEP_PX,
 } from './roadmapGeometry';
 
@@ -172,5 +174,102 @@ describe('roadmapGeometry (#138)', () => {
     expect(formatEditorialPhaseTitle(5, 'Етап 5: Метод Вудпекера', 'uk')).toBe(
       'ЕТАП 5 · Метод Вудпекера',
     );
+  });
+
+  it('supports illustrated layout options (104px step, custom padding, no fillers) (#218)', () => {
+    expect(ZIGZAG_ILLUSTRATED_ROW_STEP_PX).toBe(104);
+    expect(computePlaneHeight(24, { rowStepPx: ZIGZAG_ILLUSTRATED_ROW_STEP_PX })).toBe(2732);
+    expect(computePlaneHeight(1, { topPaddingPx: 120, bottomPaddingPx: 140 })).toBe(260);
+    expect(computePlaneHeight(3, { rowStepPx: 80, topPaddingPx: 100, bottomPaddingPx: 120 })).toBe(
+      380,
+    );
+
+    const illustrated24 = buildZigzagLayout(24, {
+      rowStepPx: ZIGZAG_ILLUSTRATED_ROW_STEP_PX,
+      includeFillers: false,
+    });
+    expect(illustrated24.planeHeightPx).toBe(2732);
+    expect(illustrated24.fillers).toEqual([]);
+    expect(illustrated24.nodes).toHaveLength(24);
+    for (let i = 1; i < illustrated24.nodes.length; i += 1) {
+      expect(illustrated24.nodes[i - 1].yPx - illustrated24.nodes[i].yPx).toBe(104);
+    }
+
+    const padded = buildZigzagLayout(2, {
+      rowStepPx: 90,
+      topPaddingPx: 100,
+      bottomPaddingPx: 110,
+      includeFillers: false,
+    });
+    expect(padded.planeHeightPx).toBe(300);
+    expect(padded.nodes[0].yPx).toBe(190);
+    expect(padded.nodes[1].yPx).toBe(100);
+    expect(padded.fillers).toEqual([]);
+  });
+
+  it('builds active/locked sequential zigzag edges accurately across progress states (#218)', () => {
+    expect(buildZigzagEdges([], [], null)).toEqual([]);
+    const single = buildZigzagLayout(1, { includeFillers: false });
+    expect(buildZigzagEdges(single.nodes, [makeProgressModule('m1', 'mastered')], null)).toEqual([]);
+
+    const layout5 = buildZigzagLayout(5, {
+      rowStepPx: ZIGZAG_ILLUSTRATED_ROW_STEP_PX,
+      includeFillers: false,
+    });
+
+    // Fresh start: only node 0 is unlocked/NEXT, rest locked -> all edges locked.
+    const freshEdges = buildZigzagEdges(
+      layout5.nodes,
+      [
+        makeProgressModule('m1', 'unlocked'),
+        makeProgressModule('m2', 'locked'),
+        makeProgressModule('m3', 'locked'),
+        makeProgressModule('m4', 'locked'),
+        makeProgressModule('m5', 'locked'),
+      ],
+      'm1',
+    );
+    expect(freshEdges.map((e) => e.state)).toEqual(['locked', 'locked', 'locked', 'locked']);
+
+    // Mixed: mastered -> mastered -> NEXT -> locked -> locked.
+    const mixedEdges = buildZigzagEdges(
+      layout5.nodes,
+      [
+        makeProgressModule('m1', 'mastered'),
+        makeProgressModule('m2', 'mastered'),
+        makeProgressModule('m3', 'locked'),
+        makeProgressModule('m4', 'locked'),
+        makeProgressModule('m5', 'locked'),
+      ],
+      'm3',
+    );
+    expect(mixedEdges).toEqual([
+      { id: 'edge-0-1', fromIndex: 0, toIndex: 1, state: 'active' },
+      { id: 'edge-1-2', fromIndex: 1, toIndex: 2, state: 'active' },
+      { id: 'edge-2-3', fromIndex: 2, toIndex: 3, state: 'locked' },
+      { id: 'edge-3-4', fromIndex: 3, toIndex: 4, state: 'locked' },
+    ]);
+
+    // All mastered -> all active.
+    const allMastered = buildZigzagEdges(
+      layout5.nodes,
+      ['m1', 'm2', 'm3', 'm4', 'm5'].map((id) => makeProgressModule(id, 'mastered')),
+      null,
+    );
+    expect(allMastered.every((e) => e.state === 'active')).toBe(true);
+
+    // Non-contiguous locked gap isolates edges touching locked node.
+    const gapped = buildZigzagEdges(
+      layout5.nodes,
+      [
+        makeProgressModule('m1', 'mastered'),
+        makeProgressModule('m2', 'unlocked'),
+        makeProgressModule('m3', 'locked'),
+        makeProgressModule('m4', 'unlocked'),
+        makeProgressModule('m5', 'mastered'),
+      ],
+      null,
+    );
+    expect(gapped.map((e) => e.state)).toEqual(['active', 'locked', 'locked', 'active']);
   });
 });
