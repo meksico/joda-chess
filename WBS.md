@@ -2,43 +2,44 @@
 
 **Repository:** [`meksico/joda-chess`](https://github.com/meksico/joda-chess)
 **GitHub Project (v2):** [JodaChess v0.1 POC](https://github.com/users/meksico/projects/7)
-**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`1/1 SP` · Done) + `v1.8.0` (`7/7 SP` · Done) + `v1.9.0` (`8/8 SP` · Done) — **`467 SP` cumulative** (`467 SP` Done, `0 SP` Remaining)
+**Milestones:** `v0.1.0` (`65 SP` · Done) + `v0.2.0` (`65 SP` · Done) + `v0.3.0` (`65 SP` · Done) + `v0.4.0` (`65 SP` · Done) + `v0.5.0` (`14 SP` · Done) + `v0.6.0` (`10 SP` · Done) + `v0.7.0` (`18 SP` · Done) + `v0.8.0` (`8 SP` · Done) + `v0.9.0` (`13 SP` · Done) + `v0.10.0` (`15 SP` · Done) + `v0.11.0` (`30/30 SP` · Done) + `v1.0.0` (`39/39 SP` · Done) + `v1.1.0` (`8/8 SP` · Done) + `v1.2.0` (`3/3 SP` · Done) + `v1.3.0` (`8/8 SP` · Done) + `v1.4.0` (`7/7 SP` · Done) + Bug `#190` (`2 SP` · `v1.4.1` · Done) + `v1.5.0` (`3/3 SP` · Done) + `v1.5.1` (`3/3 SP` · Done) + `v1.6.0` (`5/5 SP` · Done) + `v1.7.0` (`5/5 SP` · Done) + `v1.7.1` (`1/1 SP` · Done) + `v1.8.0` (`7/7 SP` · Done) + `v1.9.0` (`8/8 SP` · Done) + `v1.9.1` (`3/3 SP` · Done) — **`470 SP` cumulative** (`470 SP` Done, `0 SP` Remaining)
 
 ---
 
 <!-- WBS-SUMMARY-CARD:START -->
 ## 0. Project Executive Summary Card
 
-> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.9.0`  
-> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 13:20 UTC`
+> **Project:** `JodaChess` · **Archetype:** `fullstack-web` · **Status:** `ACTIVE` · **Milestone:** `v1.9.1`  
+> **Navigation:** [Global Portfolio (`PORTFOLIO.md`)](https://github.com/meksico/agentic-library/blob/main/PORTFOLIO.md) · [SRS Baseline](./SRS.md) · [Telemetry Ledger](./.wbs/telemetry.jsonl) · **Last Synced:** `2026-12-29 14:29 UTC`
 
 | Delivery & Velocity | Value | PM / PO Health Score | Value | Band |
 | :--- | :--- | :--- | :---: | :---: |
-| **Progress (`SP`)** | `██████████` `100.0%` (`460 / 460 SP` · `91/91` stories) | **Value Delivery Ratio (`VDR`)** | `75.1%` | `GREEN` |
-| **Active Speed** | `25.2 min/SP` (`2.38 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `14.1%` | `GREEN` |
-| **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.50/SP` | **Rework Ratio (`RWR`)** | `12.2%` | `GREEN` |
-| **Total Spend (TCO)** | `745.09M` tok (`45.58M/692.93M/6.58M`) · `~$227.93` · Cache `93.8%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
+| **Progress (`SP`)** | `██████████` `100.0%` (`461 / 461 SP` · `91/91` stories) | **Value Delivery Ratio (`VDR`)** | `75.1%` | `GREEN` |
+| **Active Speed** | `25.1 min/SP` (`2.39 SP/hr`) | **Governance Overhead Tax (`OHT`)** | `14.1%` | `GREEN` |
+| **Unit Economics** | Pure `~$0.44/SP` · Loaded TCO `~$0.50/SP` | **Rework Ratio (`RWR`)** | `12.1%` | `GREEN` |
+| **Total Spend (TCO)** | `749.54M` tok (`45.85M/697.07M/6.62M`) · `~$228.43` · Cache `93.8%` | **Cost Perf. Index (`CPI`)** | `1.00` | `GREEN` |
 | **Remaining Forecast** | Completed | **Calibration Source** | `Completed` | `RED` |
 
 | Cost Decomposition Bucket | Absolute Tokens | API-Eq. USD | Share (`%`) | Distribution | Band |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `332.12M` | `~$90.67` | `39.8%` | `████░░░░░░` | `RED` |
-| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `214.52M` | `~$80.43` | `35.3%` | `███▌░░░░░░` | `AMBER` |
-| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `104.28M` | `~$24.75` | `10.9%` | `█░░░░░░░░░` | `GREEN` |
-| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `94.18M` | `~$32.07` | `14.1%` | `█▌░░░░░░░░` | `GREEN` |
-| **Total Project TCO (`Direct + Overhead`)** | **`745.09M`** | **`~$227.93`** | `100.0%` | `██████████` | **`RED`** |
+| **1. Planning & Discovery** *(SRS, arch, reading, plans)* | `334.00M` | `~$90.83` | `39.8%` | `████░░░░░░` | `RED` |
+| **2. Delivery & Coding** *(production code, UI, first-pass tests)* | `216.20M` | `~$80.69` | `35.3%` | `███▌░░░░░░` | `AMBER` |
+| **3. Verification & Rework** *(QA runs, test-fix loops, bugs)* | `104.74M` | `~$24.79` | `10.9%` | `█░░░░░░░░░` | `GREEN` |
+| **4. Governance & Ops** *(global rules, WBS/GitHub sync, git)* | `94.59M` | `~$32.11` | `14.1%` | `█▌░░░░░░░░` | `GREEN` |
+| **Total Project TCO (`Direct + Overhead`)** | **`749.54M`** | **`~$228.43`** | `100.0%` | `██████████` | **`RED`** |
 <!-- WBS-SUMMARY-CARD:END -->
 
 ---
 
 ## 1. Executive Status Board (Cold-Start Fast Track)
 
-1. **Active Target:** None — Milestone `v1.9.0` (`8/8 SP`, `DONE`) completed via Feature [`#223`](https://github.com/meksico/joda-chess/issues/223) and Story [`#225`](https://github.com/meksico/joda-chess/issues/225) (`REQ-UX-025`).
+1. **Active Target:** None — Milestone `v1.9.1` (`3/3 SP`, `DONE`) completed via Story [`#230`](https://github.com/meksico/joda-chess/issues/230) (`REQ-UX-025`, Refs `#223`, `#224`, `#225`).
 2. **Cold-Start Autopilot (`"please do next dev item"`):**
-   - No `READY` items remain. Plan next milestone or deploy `v1.9.0` to Cloud Run upon user confirmation.
+   - No `READY` items remain. Plan next milestone or deploy `v1.9.1` to Cloud Run upon user confirmation.
 3. **Ready Queue (`0 SP` Remaining):**
-   - *(Empty — all `v1.9.0` stories shipped)*
-4. **Completed Queue (`v1.9.0` Complete `8/8 SP` · `v1.8.0` Complete `7/7 SP` · `v1.7.1` Complete `1/1 SP` · `v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - *(Empty — all `v1.9.1` stories shipped)*
+4. **Completed Queue (`v1.9.1` Complete `3/3 SP` · `v1.9.0` Complete `8/8 SP` · `v1.8.0` Complete `7/7 SP` · `v1.7.1` Complete `1/1 SP` · `v1.7.0` Complete `5/5 SP` · `v1.6.0` Complete `5/5 SP` · `v1.5.1` Complete `3/3 SP` · `v1.5.0` Complete `3/3 SP` · `v1.4.0` Complete `7/7 SP` + Bug `#190` `v1.4.1` · `v1.3.0` Complete `8/8 SP` · `v1.2.0` Complete `3/3 SP` · `v1.1.0` Complete `8/8 SP` · `v1.0.0` Complete `39/39 SP` · `v0.11.0` Complete `30/30 SP`):**
+   - [`#230`](https://github.com/meksico/joda-chess/issues/230) — Revise Portrait `<EditorialMessageDeck />` to 3D Cylindrical Message Wheel & Knurled Mechanical Dial Across All 9 Arenas (`3 SP`, `P1`, `DONE` — shipped `1.9.1`, Refs `#223`, `#224`, `#225`, `REQ-UX-025`)
    - [`#225`](https://github.com/meksico/joda-chess/issues/225) — Roll Out `<EditorialMessageDeck />` Across Remaining 8 Board Arenas (Puzzle, Hybrid, Imbalance, Woodpecker, Exam, Vault, Lesson, Play/Coach), 9×9 100%-Width Board E2E Audit & `v1.9.0` Release (`5 SP`, `P1`, `DONE` — Parent Feature `#223` DONE, shipped `1.9.0`, `REQ-UX-025`)
    - [`#224`](https://github.com/meksico/joda-chess/issues/224) — Build Portrait 100%-Width Board Lock, `arenaMessageFeed` Domain Helper, `<EditorialMessageDeck />` with Vernier Drum Scrubber & `MiniGameArena` Pilot (`3 SP`, `P1`, `DONE` — Parent Feature `#223`, shipped `1.8.1`, `REQ-UX-025`)
    - [`#218`](https://github.com/meksico/joda-chess/issues/218) — Implement Illustrated Phase 1 `RoadmapZigzagMap` (24 Tiles, Locked/1–3★ Hybrid States, Golden SVG Path), 9-Theme Tokens & 9×9 E2E Audit (`5 SP`, `P1`, `DONE` — Parent Feature `#216` DONE, shipped `1.8.0`, `REQ-UX-024`)

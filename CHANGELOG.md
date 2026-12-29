@@ -2,6 +2,21 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.9.1] - 2026-12-29
+
+### Added
+- Pure 3D cylindrical wheel & knurled dial math helpers in `frontend/src/domain/arenaMessageFeed.ts` (`WheelCardTransform`, `computeWheelCardTransform`, `computeKnurlOffsetPx`, `computeCenteredCardOffsets`) with unit tests (`Closes #230`, `Refs #223, #224, #225, REQ-UX-025`).
+- 9-theme message wheel tokens in `frontend/src/index.css` (`--msg-deck-rail-bg`, `--msg-deck-drum-edge`, `--msg-deck-drum-mid`, `--msg-deck-drum-peak`, `--msg-deck-tick-minor`, `--msg-deck-tick-major`, `--msg-deck-needle-halo`, `--msg-deck-card-shadow`, `--msg-deck-card-shadow-active`) with dark metallic specular overrides for `sand`/`obsidian` while keeping exact `--msg-deck-needle` RGB values (`#D96B16` light / `#F5A623` dark).
+- Direct desktop mouse grab-drag scrolling on `.editorial-msg-deck__viewport` (ignoring interactive card buttons/links/inputs, preserving native mobile touch momentum) plus unit & E2E coverage for 3D transforms, reduced-motion flattening, `20–24px` knurled dial width, continuous tick shift, and viewport mouse drag.
+
+### Changed
+- Visually revised `<EditorialMessageDeck />` (`portrait-deck` mode) across all 9 board arenas to match the approved 3D system message wheel & knurled mechanical dial prototype while preserving `0px` border-radius (`UI_CONTRACT.md`) and omitting below-board demo dots/captions to keep the `100dvh` 100%-width portrait board lock intact:
+  - Centered wheel stage on `--bg` paper with dynamic `ResizeObserver` top/bottom spacers (`1/N` centered at `scrollTop = 0`), adaptive `mandatory`/`proximity` scroll-snap, dashed `.editorial-msg-deck__focus-window` brackets, and `28px` 3-stop paper fade masks (`14px` at `max-height: 600px`).
+  - 60fps ref-driven per-card `perspective(680px) translateZ(...) rotateX(...) scale(...)` drum tilt (flattened under `prefers-reduced-motion: reduce` and `[data-reduced-motion="true"]`) with active card elevation shadows and `min-height: 76px; justify-content: space-between` proportions at portrait `min-height: 660px`.
+  - Recessed `34px` (`32px` `<= 360px`) right rail with borderless `^`/`v` chevrons, centered `22px` (`20px` `<= 360px`, `max-height: 112px`) beveled cylindrical specular track with infinite `7px` minor / `28px` major repeating knurled ruler behind the flush needle, and tightly grouped `1/N` + `v` footer.
+- Fixed a race condition where `useLayoutEffect` calling `updateWheelVisuals()` during an in-flight programmatic smooth scroll reset `scrollProgressRef` to `viewport.scrollTop`, causing immediate drum drags after `End`/`ArrowDown` to start from `0`.
+- Updated `SRS.md`, `docs/MLP/UI_CONTRACT.md` Section 12, `WBS.md`, and bumped unified SemVer to `1.9.1` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.9.0] - 2026-12-29
 
 ### Deployed

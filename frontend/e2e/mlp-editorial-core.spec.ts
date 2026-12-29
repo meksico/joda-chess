@@ -880,12 +880,47 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
       });
     });
 
-    // 1. Vernier drum scrubber pointer drag, ^/v, keyboard slider & auto-scroll on /learn/mg_1_1_1?tab=lesson
+    // 1. 3D wheel transforms, reduced-motion flattening, knurled dial, viewport mouse drag & auto-scroll on /learn/mg_1_1_1?tab=lesson
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/learn/mg_1_1_1?tab=lesson');
     const deck = page.locator('[data-deck-mode="portrait-deck"]');
     await expect(deck).toBeVisible();
     await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
+
+    // Assert centered active card, 3D tilted neighbor card, and 20-24px knurled drum
+    const cards = deck.locator('.editorial-msg-deck__card');
+    await expect(cards.nth(0)).toHaveAttribute('data-deck-active', 'true');
+    await expect
+      .poll(() =>
+        cards.nth(1).evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .toMatch(/perspective\(680px\).*rotateX\(/);
+    const drumBox = await deck.locator('.editorial-msg-deck__drum').boundingBox();
+    expect(drumBox).not.toBeNull();
+    expect(drumBox!.width).toBeGreaterThanOrEqual(20);
+    expect(drumBox!.width).toBeLessThanOrEqual(24);
+    const ticksTransformBefore = await deck
+      .locator('.editorial-msg-deck__ticks')
+      .evaluate((el) => (el as HTMLElement).style.transform);
+
+    // Runtime reduced-motion toggle flattens 3D transforms immediately
+    await page.evaluate(() => {
+      document.documentElement.dataset.reducedMotion = 'true';
+    });
+    await expect
+      .poll(() =>
+        cards.nth(1).evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .toBe('none');
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.reducedMotion;
+    });
+    await expect
+      .poll(() =>
+        cards.nth(1).evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .toMatch(/perspective\(680px\).*rotateX\(/);
+
     const slider = deck.getByRole('slider');
     await slider.focus();
     await page.keyboard.press('ArrowDown');
@@ -895,20 +930,35 @@ test.describe('MLP Editorial UI Core & 9x9 Audit (#139, #152, REQ-MLP-007, REQ-M
     await page.keyboard.press('End');
     await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
 
-    // Pointer drag up scrubs back to 1/2
+    // Pointer drag up on knurled drum scrubs ticks continuously and snaps back to 1/2
     const sliderBox = await slider.boundingBox();
     expect(sliderBox).not.toBeNull();
     const cx = sliderBox!.x + sliderBox!.width / 2;
     const cy = sliderBox!.y + sliderBox!.height / 2;
     await page.mouse.move(cx, cy);
     await page.mouse.down();
+    await page.mouse.move(cx, cy - 6, { steps: 2 });
+    await expect
+      .poll(() =>
+        deck.locator('.editorial-msg-deck__ticks').evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .not.toBe(ticksTransformBefore);
     await page.mouse.move(cx, cy - 28, { steps: 4 });
     await page.mouse.up();
     await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/2');
 
-    // Scroll to 2/2 then press Hint -> prepends at 1/3 and auto-scrolls viewport back to top
-    await deck.getByRole('button', { name: /older message/i }).click();
+    // Direct desktop mouse drag on wheel viewport (avoiding inner buttons) advances to 2/2 and snaps
+    const vpBox = await deck.locator('.editorial-msg-deck__viewport').boundingBox();
+    expect(vpBox).not.toBeNull();
+    const vx = vpBox!.x + 14;
+    const vy = vpBox!.y + vpBox!.height / 2 + 20;
+    await page.mouse.move(vx, vy);
+    await page.mouse.down();
+    await page.mouse.move(vx, vy - 130, { steps: 6 });
+    await page.mouse.up();
     await expect(deck.getByTestId('msg-deck-counter')).toHaveText('2/2');
+
+    // Press Hint -> prepends at 1/3 and auto-scrolls viewport back to top
     await page.getByRole('button', { name: /^Hint$/i }).first().click();
     await expect(deck.getByTestId('msg-deck-counter')).toHaveText('1/3');
     await expect

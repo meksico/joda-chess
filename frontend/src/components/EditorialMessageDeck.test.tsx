@@ -297,4 +297,107 @@ describe('EditorialMessageDeck (#224)', () => {
       window.cancelAnimationFrame = origCancelRaf;
     }
   });
+
+  it('renders focus brackets, knurled ticks, active/3D transforms, and flattens under reduced motion', () => {
+    renderDeck(makeCards(['c3', 'c2', 'c1']), 'portrait-deck');
+    const root = document.getElementById('test-deck')!;
+    expect(root.querySelector('.editorial-msg-deck__focus-window')).toBeInTheDocument();
+    expect(root.querySelector('.editorial-msg-deck__ticks')).toBeInTheDocument();
+    expect(root.querySelector('.editorial-msg-deck__rail-footer')).toBeInTheDocument();
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-deck-card-id]'));
+    expect(cards[0]).toHaveAttribute('data-deck-active', 'true');
+    expect(cards[0].style.transform).toBe('none');
+    expect(cards[1]).toHaveAttribute('data-deck-active', 'false');
+    expect(cards[1].style.transform).toContain('perspective(680px)');
+    expect(cards[1].style.transform).toContain('rotateX(-26.00deg)');
+
+    // Toggling runtime reduced motion flattens 3D transforms immediately
+    act(() => {
+      document.documentElement.dataset.reducedMotion = 'true';
+    });
+    return Promise.resolve().then(() => {
+      expect(cards[1].style.transform).toBe('none');
+      delete document.documentElement.dataset.reducedMotion;
+    });
+  });
+
+  it('supports viewport mouse grab-drag scrubbing without hijacking card button clicks', () => {
+    const origPointerEvent = (globalThis as { PointerEvent?: typeof PointerEvent }).PointerEvent;
+    class MockPointerEvent extends MouseEvent {
+      readonly pointerId: number;
+      readonly pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 0;
+        this.pointerType = init.pointerType ?? 'mouse';
+      }
+    }
+    if (!origPointerEvent) {
+      Object.defineProperty(globalThis, 'PointerEvent', {
+        value: MockPointerEvent,
+        configurable: true,
+      });
+    }
+
+    try {
+      let buttonClicks = 0;
+      renderDeck(
+        [
+          {
+            id: 'c2',
+            tone: 'accent',
+            testId: 'card-c2',
+            content: (
+              <button
+                type="button"
+                onClick={() => {
+                  buttonClicks += 1;
+                }}
+              >
+                Action
+              </button>
+            ),
+          },
+          { id: 'c1', tone: 'default', testId: 'card-c1', content: <p>Older</p> },
+        ],
+        'portrait-deck',
+      );
+      const viewport = document.querySelector<HTMLElement>('.editorial-msg-deck__viewport')!;
+      const cards = Array.from(
+        document.querySelectorAll<HTMLElement>('.editorial-msg-deck__card'),
+      );
+      Object.defineProperty(cards[0], 'offsetTop', { value: 0, configurable: true });
+      Object.defineProperty(cards[1], 'offsetTop', { value: 100, configurable: true });
+      const counter = screen.getByTestId('msg-deck-counter');
+
+      // Dragging starting on an inner button does not enter dragging state or break click
+      const innerBtn = screen.getByRole('button', { name: 'Action' });
+      fireEvent.pointerDown(innerBtn, { pointerId: 2, pointerType: 'mouse', clientY: 120 });
+      fireEvent.pointerMove(viewport, { pointerId: 2, pointerType: 'mouse', clientY: 40 });
+      expect(viewport).not.toHaveClass('editorial-msg-deck__viewport--dragging');
+      fireEvent.pointerUp(innerBtn, { pointerId: 2, pointerType: 'mouse', clientY: 40 });
+      fireEvent.click(innerBtn);
+      expect(buttonClicks).toBe(1);
+      expect(counter).toHaveTextContent('1/2');
+
+      // Dragging on empty card space scrubs scrollTop and snaps to 2/2 on release
+      fireEvent.pointerDown(viewport, { pointerId: 3, pointerType: 'mouse', clientY: 180 });
+      fireEvent.pointerMove(viewport, { pointerId: 3, pointerType: 'mouse', clientY: 80 });
+      expect(viewport).toHaveClass('editorial-msg-deck__viewport--dragging');
+      expect(viewport.scrollTop).toBe(100);
+      expect(counter).toHaveTextContent('2/2');
+
+      fireEvent.pointerUp(viewport, { pointerId: 3, pointerType: 'mouse', clientY: 80 });
+      expect(viewport).not.toHaveClass('editorial-msg-deck__viewport--dragging');
+      expect(counter).toHaveTextContent('2/2');
+    } finally {
+      if (!origPointerEvent) {
+        Object.defineProperty(globalThis, 'PointerEvent', {
+          value: undefined,
+          configurable: true,
+        });
+      }
+    }
+  });
 });
