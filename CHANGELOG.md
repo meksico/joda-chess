@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.9.0] - 2026-12-29
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00028-xs4`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret (`jodachess-gemini-api-key:latest`), and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.9.0`, `ok`), `/api/auth/config` (`authProvider=firebase`, `firebaseConfig` present), `GET /play` and `GET /learn/mg_1_1_3` (`200 text/html; charset=utf-8`, `cache-control: no-cache`, `1,855 B`), `GET /assets/index-DmdtEGV1.css` (`200 text/css; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `211,453 B`, `.editorial-msg-deck__viewport`, `.editorial-msg-deck__ticks`, and `--ed-deck-min-h` present), and `GET /assets/index-bUc2n3yp.js` (`200 text/javascript; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `1,041,648 B`, `editorial-msg-deck` and `1.9.0` present) (`Refs #225, #224, #223, REQ-INFRA-001, REQ-UX-025`).
+
 ### Added
 - Extended `<EditorialMessageDeck />` with optional `feedId` and `ariaLive` props mapped strictly to the scrollable card container (`.editorial-msg-deck__viewport` / `.editorial-msg-deck__desktop-list`) so `#coach-corner__feed` excludes `topSlot` across both Portrait and Desktop (`REQ-UX-025`, `Closes #225`, `Closes #223`).
 - Automated 100%-width square portrait board invariant inside `assertEditorialContract()` (`frontend/e2e/navHelpers.ts`) verifying full column-width `.editorial-play-board-canvas` and `.cboard` across all 9 arenas.
