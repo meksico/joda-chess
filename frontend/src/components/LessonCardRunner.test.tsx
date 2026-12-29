@@ -227,13 +227,13 @@ describe('LessonCardRunner (#38)', () => {
     await user.click(screen.getByRole('button', { name: 'a2' }));
     await user.click(screen.getByRole('button', { name: 'a3' }));
     expect(screen.getByText(/Follow the green arrow from b2 to b4/i)).toBeInTheDocument();
-    expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/a3/i), 'warning');
+    expect(onNotify).not.toHaveBeenCalled();
 
     // Play correct micro-check move (b2 -> b4)
     await user.click(screen.getByRole('button', { name: 'b2' }));
     await user.click(screen.getByRole('button', { name: 'b4' }));
     expect(screen.getByText(/Exact move! You are ready to launch the drill/i)).toBeInTheDocument();
-    expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/b4/i), 'success');
+    expect(onNotify).not.toHaveBeenCalled();
 
     // Continue to practice tab
     await user.click(screen.getByRole('button', { name: COPY.en.curriculum.microCheckContinuePracticeBtn }));

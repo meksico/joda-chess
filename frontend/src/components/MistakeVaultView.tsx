@@ -300,7 +300,6 @@ export function MistakeVaultView({
           setItems((prev) =>
             prev.filter((item) => item.state.exerciseId !== vaultEntry.state.exerciseId),
           );
-          onNotify(t.toasts.vaultGraduated, 'success');
         } else if (updatedState) {
           setItems((prev) =>
             prev.map((item) =>
@@ -308,15 +307,6 @@ export function MistakeVaultView({
                 ? { ...item, state: updatedState }
                 : item,
             ),
-          );
-          onNotify(
-            cleanSolve
-              ? t.toasts.vaultProgressSaved(
-                  updatedState.streakCount,
-                  MISTAKE_VAULT_GRADUATION_STREAK,
-                )
-              : t.toasts.vaultRetryNeeded,
-            cleanSolve ? 'success' : 'warning',
           );
         } else {
           // Fallback local streak update when offline demo adapter returns empty mistakeVaultUpdated
@@ -326,7 +316,6 @@ export function MistakeVaultView({
             setItems((prev) =>
               prev.filter((item) => item.state.exerciseId !== vaultEntry.state.exerciseId),
             );
-            onNotify(t.toasts.vaultGraduated, 'success');
           } else {
             setItems((prev) =>
               prev.map((item) =>
@@ -335,17 +324,11 @@ export function MistakeVaultView({
                   : item,
               ),
             );
-            onNotify(
-              cleanSolve
-                ? t.toasts.vaultProgressSaved(nextStreak, MISTAKE_VAULT_GRADUATION_STREAK)
-                : t.toasts.vaultRetryNeeded,
-              cleanSolve ? 'success' : 'warning',
-            );
           }
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
-          onNotify(t.toasts.puzzleSessionLockedPreview, 'warning');
+          // Preview mode does not emit error toasts.
         } else {
           onNotify(t.toasts.vaultSaveError, 'error');
         }
@@ -375,13 +358,8 @@ export function MistakeVaultView({
         void recordVaultAttempt(outcome.state, activeVaultItem);
       } else if (outcome.kind === 'correct_step') {
         playSound(outcome.isCapture ? 'capture' : 'move');
-        onNotify(
-          t.toasts.puzzleCorrectStep(outcome.playerMoveSan ?? '', outcome.opponentReplySan ?? ''),
-          'info',
-        );
       } else {
         playSound('blunder');
-        onNotify(t.toasts.puzzleWrongRetry(outcome.playerMoveSan ?? ''), 'warning');
       }
       return;
     }
@@ -412,7 +390,6 @@ export function MistakeVaultView({
       return;
     }
     setActiveSession(res.state);
-    onNotify(t.toasts.puzzleHintRevealed, 'info');
   };
 
   const handleResetActive = () => {

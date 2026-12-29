@@ -209,20 +209,10 @@ export function ScorecardViewShell({
         } else {
           onRefreshGamification?.();
         }
-        onNotify?.(t.toasts.phase5Unlocked, 'success');
       } else if (saved.newlyUnlockedBadges && saved.newlyUnlockedBadges.length > 0) {
         onBadgesUnlocked?.(saved.newlyUnlockedBadges);
       } else {
         onRefreshGamification?.();
-        const serverQualified =
-          saved.streakDelta?.selfReviewValid ?? isPersistedSelfReviewQualified(payload);
-        if (serverQualified) {
-          onNotify?.(t.toasts.selfReviewSavedQualified, 'success');
-        } else if (!payload.completedBeforeEngine) {
-          onNotify?.(t.toasts.selfReviewSavedAfterEngine, 'info');
-        } else {
-          onNotify?.(t.toasts.selfReviewSavedDraft, 'info');
-        }
       }
       return true;
     } catch {

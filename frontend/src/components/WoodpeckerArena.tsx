@@ -317,7 +317,6 @@ export function WoodpeckerArena({
         setSelectedSquare(null);
         setStepBanner(null);
         setRunState((prev) => applyWoodpeckerModuleTimeout(prev, nextItemMs, nextRunSec));
-        onNotifyRef.current(tRef.current.toasts.woodpeckerBossClockExpired, 'warning');
       }
     }, 500);
     return () => {
@@ -357,25 +356,6 @@ export function WoodpeckerArena({
         setRunState((prev) => applyCheckpointedBatch(prev, payload.attempts.length, res));
         if (res.cycle.windowRemainingSec !== undefined && res.cycle.windowRemainingSec !== null) {
           setInitialWindowRemainingSec(res.cycle.windowRemainingSec + runElapsedSec);
-        }
-        if (res.cycleCompletedNow) {
-          onNotifyRef.current(
-            tRef.current.toasts.woodpeckerCycleCompleted(
-              res.cycle.cycleNumber,
-              res.cycle.accuracyPct,
-            ),
-            'success',
-          );
-        } else {
-          onNotifyRef.current(
-            tRef.current.toasts.woodpeckerBatchSaved(
-              res.acceptedAttemptsCount || payload.attempts.length,
-              res.cycle.cycleNumber,
-              res.cycle.completedCount,
-              res.cycle.deckSize,
-            ),
-            'success',
-          );
         }
       } catch {
         onNotifyRef.current(tRef.current.toasts.woodpeckerBatchError, 'error');
@@ -418,9 +398,6 @@ export function WoodpeckerArena({
         const res = await api.submitCurriculumSession(payload);
         setSessionResult(res);
         onProgressUpdatedRef.current(res.progress);
-        const sprintExempt =
-          res.streakDelta?.woodpeckerSprintExempt ??
-          payload.sessionType === 'woodpecker_sprint';
         if (
           res.newlyUnlockedBadges &&
           res.newlyUnlockedBadges.length > 0 &&
@@ -429,22 +406,10 @@ export function WoodpeckerArena({
           onBadgesUnlockedRef.current(res.newlyUnlockedBadges);
         } else {
           onRefreshGamificationRef.current?.();
-          if (res.unlockedPhaseIds.includes('phase_6')) {
-            onNotifyRef.current(
-              tRef.current.toasts.woodpeckerPhase6Unlocked(res.score100, res.stars),
-              'success',
-            );
-          } else {
-            onNotifyRef.current(
-              tRef.current.toasts.woodpeckerSessionSaved(res.score100, res.stars, sprintExempt),
-              res.passedGate ? 'success' : 'warning',
-            );
-          }
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          onNotifyRef.current(tRef.current.toasts.woodpeckerSessionLockedPreview, 'warning');
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.woodpeckerSessionError, 'error');
@@ -542,20 +507,6 @@ export function WoodpeckerArena({
       } else if (outcome.kind === 'wrong_failed') {
         setStepBanner(null);
         playSound('blunder');
-        if (outcome.blindGuessStreakAlert) {
-          onNotify(
-            t.toasts.woodpeckerBlindGuessStreakAlert(outcome.state.consecutiveBlindGuesses),
-            'warning',
-          );
-        } else if (outcome.blindGuessTriggered) {
-          onNotify(
-            t.toasts.woodpeckerBlindGuessWarning(
-              formatSolveTimeSec(elapsedMs),
-              WOODPECKER_BLIND_GUESS_PENALTY_PTS,
-            ),
-            'warning',
-          );
-        }
       }
 
       if (outcome.shouldCheckpointBatch) {

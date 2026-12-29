@@ -407,8 +407,8 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
       completedBeforeEngine: true,
     });
 
-    // Badge unlock toast for ACH-PR-02 + Engine Debrief unlocked immediately
-    expect(screen.getByRole('status')).toHaveTextContent(/honest mirror/i);
+    // Non-error ACH-PR-02 unlock toast is silenced (REQ-UX-021); Engine Debrief unlocks immediately
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByTestId('self-review-engine-gate')).toHaveAttribute(
       'data-engine-locked',
       'false',
@@ -448,7 +448,7 @@ describe('ScorecardViewShell & 5s Pulse (REQ-SCORE-001..003, REQ-FDBK-002)', () 
       'false',
     );
     expect(screen.getByText('4. Nxe5 (+5)')).toBeInTheDocument();
-    expect(onNotify).toHaveBeenCalledWith(COPY.uk.toasts.engineDebriefUnlockedEarly, 'warning');
+    expect(onNotify).not.toHaveBeenCalled();
 
     // Now type 205 words and save -> completedBeforeEngine MUST be false
     const longNotes = Array.from({ length: 205 }, (_, i) => `хід${i}`).join(' ');

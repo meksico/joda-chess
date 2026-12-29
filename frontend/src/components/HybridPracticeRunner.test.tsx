@@ -285,7 +285,7 @@ describe('HybridPracticeRunner & LessonCardRunner hybrid orchestration (#58)', (
       'ex_eg_3_4_6_010',
     ]);
     expect(submitted.attempts.every((a) => a.solved)).toBe(true);
-    expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/100\/100/i), 'success');
+    expect(onNotify).not.toHaveBeenCalled();
   });
 
   it('calls Stockfish Lv 7 during hold_draw sparring and updates live eval band pill in Ukrainian (UK)', async () => {
@@ -577,10 +577,7 @@ describe('HybridPracticeRunner & LessonCardRunner hybrid orchestration (#58)', (
       expect(screen.getByText(/Streak broken at 1\/6 — reset to 0\/6/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Restart Trial \(0\/6\)/i })).toBeInTheDocument();
     });
-    expect(onNotify).toHaveBeenCalledWith(
-      expect.stringMatching(/Streak reset to 0\/6 after missing round 2/i),
-      'warning',
-    );
+    expect(onNotify).not.toHaveBeenCalled();
     expect(submitMock).toHaveBeenCalledTimes(1);
     expect(onBadgesUnlocked).not.toHaveBeenCalled();
 
@@ -663,10 +660,7 @@ describe('HybridPracticeRunner & LessonCardRunner hybrid orchestration (#58)', (
     await waitFor(() => {
       expect(screen.getByText(/Phase 4 \(Imbalances\) Unlocked!/i)).toBeInTheDocument();
     });
-    expect(onNotify).toHaveBeenCalledWith(
-      expect.stringMatching(/Phase 4 \(Imbalances\) unlocked/i),
-      'success',
-    );
+    expect(onNotify).not.toHaveBeenCalled();
   });
 
   it('renders on EditorialArenaShell with hidden bottom nav, preserved module data attrs & zero visible dev IDs (#155)', () => {

@@ -56,7 +56,7 @@ test.describe('Phase 1 Mini-Games Dual-Rule Sandbox Engine (#39)', () => {
 
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toContainText(/90\/100/);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
   });
 
   test('plays 6x6 micro-chess (MG-1.4.1), 4x8 half-board (MG-1.4.3), scripted pawns (MG-1.1.4), and 8x8 Zero-Hang Boss (MG-1.4.6)', async ({

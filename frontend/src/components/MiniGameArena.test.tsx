@@ -199,7 +199,7 @@ describe('MiniGameArena (#39)', () => {
     expect(submittedPayload.attempts[0].hintsUsed).toBe(1);
 
     expect(onProgressUpdated).toHaveBeenCalledTimes(1);
-    expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/100\/100/i), 'success');
+    expect(onNotify).not.toHaveBeenCalled();
 
     // Next Module CTA navigates to newly unlocked module
     await user.click(screen.getByRole('button', { name: /Next Module/i }));
@@ -520,11 +520,9 @@ describe('MiniGameArena (#39)', () => {
     await user.click(screen.getByRole('button', { name: 'f7' }));
     await user.click(screen.getByRole('button', { name: 'g7' }));
     await waitFor(() => {
-      expect(lockedNotify).toHaveBeenCalledWith(
-        COPY.uk.toasts.sandboxSessionLockedPreview,
-        'warning',
-      );
+      expect(screen.getByText(COPY.uk.curriculum.sandboxLockedPreviewNote)).toBeInTheDocument();
     });
+    expect(lockedNotify).not.toHaveBeenCalled();
   });
 
   it('renders learn-arena__endgame for standalone Phase 3 hold_draw drill, supports Lv 6 Stockfish eval & submits win (#58)', async () => {

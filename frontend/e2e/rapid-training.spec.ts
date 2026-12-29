@@ -134,9 +134,9 @@ test.describe('Live Rapid Training Mode (#52, REQ-RAPID-001, REQ-UX-009)', () =>
     await page.getByRole('button', { name: /^Resume$/i }).click();
     await expect(clock).toHaveAttribute('data-running', 'true');
 
-    // Resign early (move 1) -> warning toast + game_over card
+    // Resign early (move 1) -> game_over card with zero warning toast
     await page.getByRole('button', { name: /resign current rapid game/i }).click();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Resigned early/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
     await expect(page.locator(`#${ANCHORS.coachCornerFeed}`)).toContainText(/You resigned on move 1/i);
 
     // Save game -> POST /api/games with full Rapid telemetry and server-issued gameId

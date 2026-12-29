@@ -137,7 +137,7 @@ describe('Upfront Google Sign-In Gate (REQ-INFRA-002)', () => {
     expect(auth.signInSpy).toHaveBeenCalledTimes(1);
     expect(window.location.pathname).toBe('/play');
     expect(window.location.search).toBe('?mode=rapid_training&tc=15%2B10&level=4');
-    expect(screen.getByRole('status')).toHaveTextContent(/kateryna@gmail\.com/i);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('shows accessible allowlist error and signs out when backend returns 403 Forbidden', async () => {

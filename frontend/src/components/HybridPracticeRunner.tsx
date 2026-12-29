@@ -410,10 +410,7 @@ export function HybridPracticeRunner({
   );
 
   const submitFinishedSession = useCallback(
-    async (
-      attemptsToSend: readonly CurriculumExerciseAttempt[],
-      options?: { silentNonBadgeToast?: boolean },
-    ) => {
+    async (attemptsToSend: readonly CurriculumExerciseAttempt[]) => {
       const sessionId = activeSessionIdRef.current;
       const durationSec = Math.max(
         1,
@@ -445,30 +442,10 @@ export function HybridPracticeRunner({
           onBadgesUnlockedRef.current(res.newlyUnlockedBadges);
         } else {
           onRefreshGamificationRef.current?.();
-          if (!options?.silentNonBadgeToast) {
-            if (res.unlockedPhaseIds.includes('phase_4')) {
-              onNotifyRef.current(
-                tRef.current.toasts.endgamePhase4Unlocked(res.score100, res.stars),
-                'success',
-              );
-            } else {
-              onNotifyRef.current(
-                tRef.current.curriculum.endgameHybridSessionSavedToast(
-                  res.score100,
-                  res.stars,
-                  res.passedGate,
-                ),
-                res.passedGate ? 'success' : 'warning',
-              );
-            }
-          }
         }
       } catch (err: unknown) {
         if (err instanceof CurriculumGateLockedError) {
           setLockedPreview(true);
-          if (!options?.silentNonBadgeToast) {
-            onNotifyRef.current(tRef.current.toasts.puzzleSessionLockedPreview, 'warning');
-          }
         } else {
           setSubmitError(true);
           onNotifyRef.current(tRef.current.toasts.puzzleSessionError, 'error');
@@ -524,8 +501,6 @@ export function HybridPracticeRunner({
         .slice(0, currentIndex)
         .filter((rec) => rec.status === 'solved').length;
       setStreakBrokenAt(brokenAt);
-      const target = requiredStreak ?? exercisesRef.current.length;
-      onNotifyRef.current(tRef.current.toasts.endgameStreakReset(brokenAt, target), 'warning');
       const sessionId = activeSessionIdRef.current;
       if (submittedSessionIdRef.current !== sessionId) {
         submittedSessionIdRef.current = sessionId;
@@ -534,7 +509,7 @@ export function HybridPracticeRunner({
           .map((rec) => rec.attempt)
           .filter((item): item is CurriculumExerciseAttempt => item !== null);
         if (partialAttempts.length > 0) {
-          void submitFinishedSession(partialAttempts, { silentNonBadgeToast: true });
+          void submitFinishedSession(partialAttempts);
         }
       }
     }
@@ -610,7 +585,6 @@ export function HybridPracticeRunner({
           const solvedBefore = recordsRef.current.filter((rec) => rec.status === 'solved').length;
           setStreakBrokenAt(solvedBefore);
         }
-        onNotifyRef.current(tRef.current.toasts.puzzleModuleTimedOut, 'warning');
         return;
       }
 
@@ -639,7 +613,6 @@ export function HybridPracticeRunner({
           return { ...prev, puzzleSession: updatedSession };
         });
         playSound('blunder');
-        onNotifyRef.current(tRef.current.toasts.puzzleItemTimedOut, 'warning');
       } else if (
         !isCurrentResolved &&
         isSandboxStep &&
@@ -656,7 +629,6 @@ export function HybridPracticeRunner({
           }
           return { ...prev, sandboxState: applyTimeoutLoss(prev.sandboxState) };
         });
-        onNotifyRef.current(tRef.current.toasts.woodpeckerSegmentTimedOut, 'warning');
       }
     }, 500);
 
@@ -944,21 +916,17 @@ export function HybridPracticeRunner({
         if (outcome.kind === 'solved') {
           setStepBanner(null);
           playSound('win');
-          onNotify(t.toasts.puzzleSolved(outcome.playerMoveSan ?? ''), 'success');
         } else if (outcome.kind === 'correct_step') {
           playSound(outcome.isCapture ? 'capture' : 'move');
           const pSan = outcome.playerMoveSan ?? '';
           const rSan = outcome.opponentReplySan ?? '';
           setStepBanner({ playerSan: pSan, replySan: rSan });
-          onNotify(t.toasts.puzzleCorrectStep(pSan, rSan), 'info');
         } else if (outcome.kind === 'wrong_failed') {
           setStepBanner(null);
           playSound('blunder');
-          onNotify(t.toasts.puzzleDiagnosticMissed(outcome.playerMoveSan ?? ''), 'warning');
         } else if (outcome.kind === 'wrong_retry') {
           setStepBanner(null);
           playSound('blunder');
-          onNotify(t.toasts.puzzleWrongRetry(outcome.playerMoveSan ?? ''), 'warning');
         }
         return;
       }
@@ -1003,9 +971,6 @@ export function HybridPracticeRunner({
           } else {
             playSound('move');
           }
-          if (nextState.lastMoveBlunder && nextState.lastMove) {
-            onNotify(t.toasts.sandboxHangDetected(nextState.lastMove.san), 'warning');
-          }
           return;
         }
       }
@@ -1027,7 +992,6 @@ export function HybridPracticeRunner({
       return;
     }
     setSlot((prev) => ({ ...prev, puzzleSession: res.state }));
-    onNotify(t.toasts.puzzleHintRevealed, 'info');
   };
 
   const handlePuzzleSkip = () => {
@@ -1055,7 +1019,6 @@ export function HybridPracticeRunner({
     if (!slot.puzzleSession || !activePuzzleItem) {
       return;
     }
-    const nextFlagged = !activePuzzleItem.flaggedForVault;
     const updatedSession = toggleVaultFlag(slot.puzzleSession);
     const updatedItem = getActivePuzzleItem(updatedSession);
     setSlot((prev) => ({ ...prev, puzzleSession: updatedSession }));
@@ -1065,12 +1028,10 @@ export function HybridPracticeRunner({
         prev.map((rec, idx) => (idx === currentIndex ? { ...rec, attempt } : rec)),
       );
     }
-    onNotify(t.toasts.puzzleVaultFlagged(nextFlagged), 'info');
   };
 
   const handleSandboxRewind = () => {
     if (undoStack.length === 0 || !activeSandbox || activeSandbox.outcome.status !== 'playing') {
-      onNotify(t.toasts.rewindUnavailable, 'info');
       return;
     }
     botTurnSeqRef.current += 1;
@@ -1080,7 +1041,6 @@ export function HybridPracticeRunner({
     setSlot((prev) => ({ ...prev, sandboxState: previous }));
     setSelectedSquare(null);
     setSandboxHintArrows([]);
-    onNotify(t.toasts.rewindSuccess(activeSandbox.lastMove?.san ?? null), 'info');
   };
 
   const handleSandboxHint = async () => {
@@ -1130,7 +1090,6 @@ export function HybridPracticeRunner({
       }
     }
     if (!hintMove) {
-      onNotify(t.toasts.engineNoMoves, 'info');
       return;
     }
     setSandboxHintArrows([{ from: hintMove.from, to: hintMove.to, color: 'green' }]);
@@ -1145,7 +1104,6 @@ export function HybridPracticeRunner({
           }
         : prev,
     );
-    onNotify(t.toasts.engineHint(hintMove.san, hintMove.uci), 'info');
   };
 
   const handleNextOrFinish = () => {
@@ -1201,7 +1159,6 @@ export function HybridPracticeRunner({
     setLockedPreview(false);
     setSubmitError(false);
     setStreakBrokenAt(null);
-    onNotify(t.toasts.puzzleRestarted, 'info');
   };
 
   const c = t.curriculum;

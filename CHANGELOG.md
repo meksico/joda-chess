@@ -2,6 +2,14 @@
 
 All notable changes to **JodaChess** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-29
+
+### Changed
+- Enforced strict error-only toast notifications (`REQ-UX-021`, `Closes #207`, `Refs #206`): `useToast()` ignores non-error calls without clearing active error toasts, and `ToastBanner.tsx` renders only when `toast.tone === 'error'`.
+- Promoted 4 genuine failure warnings (`routeNotices`, `coachError`, `copyFailed`, `examCheckpointError`) from `'warning'` to `'error'`, and removed all confirmation, status, and gameplay-warning `showToast`/`onNotify` emissions across `App.tsx`, `usePlayArenaController.ts`, and all arena/review components while preserving inline banners and all existing `'error'` toasts.
+- Added `frontend/src/hooks/useToast.test.ts` and updated Vitest unit tests and Playwright E2E toast assertions (including keeping 9-theme WCAG AA contrast audit on the promoted route error toast in `global-theme-overlays.spec.ts`).
+- Bumped unified SemVer to `1.6.1` across all 6 canonical files (`pyproject.toml`, `backend/src/jodachess/__init__.py`, `frontend/package.json`, `frontend/src/shared/version.ts`, `SRS.md`, `.env.example`) plus `frontend/package-lock.json`.
+
 ## [1.6.0] - 2026-12-28
 
 ### Deployed

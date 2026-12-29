@@ -41,7 +41,8 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toBeVisible();
     await page.getByRole('button', { name: 'a5', exact: true }).click();
     await page.getByRole('button', { name: 'a6', exact: true }).click();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // 3. Switch to Practice tab -> Hybrid Endgame Arena (#learn-arena__endgame)
     await page.getByRole('tab', { name: /Practice/i }).click();
@@ -210,7 +211,7 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     await page.getByRole('button', { name: 'd7', exact: true }).click();
     await expect(page.locator('[data-streak-current="0"][data-streak-broken="true"]')).toBeVisible();
     await expect(page.getByText(/Streak broken at 1\/6 — reset to 0\/6/i)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Streak reset to 0\/6/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Restart from Round 1 and clear all 6 consecutive alternating rounds -> ACH-PH-05 toast!
     await page.getByRole('button', { name: /Restart Trial \(0\/6\)/i }).click();
@@ -229,7 +230,7 @@ test.describe('Phase 3 Endgames: Lesson -> Practice -> Draw-Hold -> Streak Gate 
     }
 
     await expect(page.locator(`#${ANCHORS.learnArenaResult}`)).toBeVisible();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Lucena & Philidor Master/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
   });
 
   test('verifies EG-3.4.6 15:00 mixed Boss Gauntlet (8 diagnostic + 4 sparring) and Mistake Vault deep-link history', async ({

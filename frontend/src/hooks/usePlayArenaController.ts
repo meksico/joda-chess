@@ -387,7 +387,7 @@ export function usePlayArenaController({
         }
       } catch {
         if (mountedRef.current && coachRequestCounterRef.current === reqId) {
-          onNotify(t.toasts.coachError, 'warning');
+          onNotify(t.toasts.coachError, 'error');
         }
       }
     },
@@ -403,7 +403,6 @@ export function usePlayArenaController({
       switch (event.type) {
         case 'blunder_detected': {
           activeSoundFx.play('blunder');
-          onNotify(t.toasts.blunderDetected(event.blunder.playedMoveSan), 'warning');
           if (currentDelivery === 'debrief') {
             setDeferredDebriefCount((count) => count + 1);
             setDebriefNotes((prev) => [
@@ -596,12 +595,8 @@ export function usePlayArenaController({
     const declared = store.declareFlag(flaggedSide);
     if (declared) {
       activeSoundFx.play(flaggedSide === 'w' ? 'blunder' : 'win');
-      onNotify(
-        flaggedSide === 'w' ? t.toasts.rapidFlagWhite : t.toasts.rapidFlagBlack,
-        flaggedSide === 'w' ? 'warning' : 'success',
-      );
     }
-  }, [activeSoundFx, flaggedSide, onNotify, route.mode, store, t]);
+  }, [activeSoundFx, flaggedSide, route.mode, store]);
 
   const move12Enabled = route.mode === 'rapid_training' && route.checkin === 'move12';
   const completedFullMoves = getCompletedFullMoves(gameState.history.length);
@@ -630,16 +625,12 @@ export function usePlayArenaController({
       clockPausedByMove12Ref.current = false;
     }
     setMove12ModalOpen(true);
-    onNotify(t.toasts.move12CheckinOpened(completedFullMoves), 'info');
   }, [
-    completedFullMoves,
     gameState.history.length,
     gameState.status,
     move12Enabled,
     move12TriggerMove,
     move12Triggered,
-    onNotify,
-    t.toasts,
   ]);
 
   const resumeClockAfterMove12 = useCallback(() => {
@@ -666,21 +657,17 @@ export function usePlayArenaController({
       setMove12Capture(capture);
       setMove12ModalOpen(false);
       resumeClockAfterMove12();
-      onNotify(t.toasts.move12CheckinLogged(capture.imbalances.length), 'success');
     },
-    [onNotify, resumeClockAfterMove12, t.toasts],
+    [resumeClockAfterMove12],
   );
 
   const handleMove12Dismiss = useCallback(
     (reason: Move12DismissReason) => {
+      void reason;
       setMove12ModalOpen(false);
       resumeClockAfterMove12();
-      onNotify(
-        reason === 'timeout' ? t.toasts.move12CheckinTimedOut : t.toasts.move12CheckinDismissed,
-        'info',
-      );
     },
-    [onNotify, resumeClockAfterMove12, t.toasts],
+    [resumeClockAfterMove12],
   );
 
   const handleToggleMove12 = () => {
@@ -695,15 +682,10 @@ export function usePlayArenaController({
       level: route.level,
       ...(nextEnabled ? { checkin: 'move12' as const } : {}),
     });
-    onNotify(
-      nextEnabled ? t.toasts.move12Enabled(move12TriggerMove) : t.toasts.move12Disabled,
-      'info',
-    );
   };
 
   const handleChangeMove12TriggerMove = (nextMove: Move12TriggerMove) => {
     setMove12TriggerMove(nextMove);
-    onNotify(t.toasts.move12TriggerMoveChanged(nextMove), 'info');
   };
 
   const handleOpenMove12Modal = () => {
@@ -882,7 +864,6 @@ export function usePlayArenaController({
       }
       if (!result.bestMove) {
         setHintArrows([]);
-        onNotify(t.toasts.engineNoMoves, 'info');
         return;
       }
       const nextHintArrows: ArrowHint[] =
@@ -897,7 +878,6 @@ export function usePlayArenaController({
           : [];
       setHintArrows(nextHintArrows);
       const bestSan = uciToSan(activeFen, result.bestMove);
-      onNotify(t.toasts.engineHint(bestSan, result.bestMove), 'info');
       const summary = analyzePosition(activeFen, result);
       const facts = positionSummaryToBackendFacts(
         summary,
@@ -958,7 +938,6 @@ export function usePlayArenaController({
           tacticalFacts: targetFacts,
         },
       });
-      onNotify(t.toasts.coachExplained, 'info');
     } finally {
       if (mountedRef.current) {
         setIsAskingWhy(false);
@@ -1089,9 +1068,6 @@ export function usePlayArenaController({
         if (!visualAids.arrows) {
           onToggleVisualAid('arrows');
         }
-        onNotify(t.toasts.coachArrowsShown, 'info');
-      } else {
-        onNotify(t.toasts.coachArrowsNone, 'info');
       }
     }
 
@@ -1105,9 +1081,6 @@ export function usePlayArenaController({
         coachText: card.text,
         reaction,
       });
-      if (mountedRef.current) {
-        onNotify(t.toasts.reactionSaved(t.reactionLabels[reaction]), 'success');
-      }
     } catch {
       if (mountedRef.current) {
         onNotify(t.toasts.reactionError, 'error');
@@ -1121,22 +1094,14 @@ export function usePlayArenaController({
     if (nextMode === 'live') {
       setDeferredDebriefCount(0);
     }
-    onNotify(t.toasts.deliveryModeChanged(nextMode), 'info');
   };
 
   const handleRewind = () => {
-    const rewoundSan =
-      gameState.pendingBlunder?.playedMoveSan ??
-      gameState.history[gameState.history.length - 1]?.moveSan ??
-      null;
     const ok = store.rewind();
     if (ok) {
       setBlunderCard(null);
       setCoachArrows([]);
       activeSoundFx.play('move');
-      onNotify(t.toasts.rewindSuccess(rewoundSan), 'info');
-    } else {
-      onNotify(t.toasts.rewindUnavailable, 'info');
     }
   };
 
@@ -1144,11 +1109,6 @@ export function usePlayArenaController({
     setHintArrows([]);
     resetCoachSessionState(route);
     store.resetGame();
-    if (route.mode === 'rapid_training') {
-      onNotify(t.toasts.rapidStarted(route.tc, route.level), 'info');
-    } else {
-      onNotify(t.toasts.newGameStarted, 'info');
-    }
   };
 
   const handleToggleRapidTc = () => {
@@ -1164,7 +1124,6 @@ export function usePlayArenaController({
       level: route.level,
       ...(route.checkin ? { checkin: route.checkin } : {}),
     });
-    onNotify(t.toasts.rapidTimeControlChanged(nextTc), 'info');
   };
 
   const handleToggleRapidPause = () => {
@@ -1176,7 +1135,6 @@ export function usePlayArenaController({
     const next = current.running ? pauseRapidClock(current) : resumeRapidClock(current);
     rapidClockRef.current = next;
     setRapidClock(next);
-    onNotify(t.toasts.rapidClockPaused(!next.running), 'info');
   };
 
   const handleResignRapid = () => {
@@ -1193,11 +1151,6 @@ export function usePlayArenaController({
       setRapidClock(paused);
     }
     activeSoundFx.play('blunder');
-    if (resignedAt < 15) {
-      onNotify(t.toasts.rapidResignedEarly(resignedAt), 'warning');
-    } else {
-      onNotify(t.toasts.rapidResigned(resignedAt), 'info');
-    }
   };
 
   const handleFinishGame = async () => {
@@ -1260,20 +1213,6 @@ export function usePlayArenaController({
       } else {
         onRefreshGamification?.();
       }
-      const rapidQualified =
-        isRapid &&
-        (saved.streakDelta?.rapidGameValid ??
-          (movesCount >= 30 &&
-            (gameState.resignedAtMove === null || gameState.resignedAtMove >= 15)));
-      const customToast = isRapid
-        ? {
-            message: rapidQualified
-              ? t.toasts.rapidSavedQualified(route.tc, movesCount)
-              : t.toasts.rapidSavedUnqualified(route.tc, movesCount),
-            tone: (rapidQualified ? 'success' : 'info') as ToastTone,
-          }
-        : undefined;
-
       if (isRapid && move12Capture) {
         saveMove12Draft(saved.gameId, move12Capture);
       }
@@ -1283,12 +1222,11 @@ export function usePlayArenaController({
           saved.gameId,
           computed.scores5d,
           debriefNotes,
-          customToast,
+          undefined,
           isRapid ? 'review' : undefined,
           isRapid ? move12Capture : null,
         );
       } else {
-        onNotify(customToast?.message ?? t.toasts.gameSaved, customToast?.tone ?? 'success');
         onNavigate(
           isRapid
             ? { name: 'scorecard', gameId: saved.gameId, tab: 'review' }
@@ -1326,7 +1264,6 @@ export function usePlayArenaController({
         level: nextLevel,
         ...(nextCheckin ? { checkin: nextCheckin } : {}),
       });
-      onNotify(t.toasts.rapidStarted(nextTc, nextLevel), 'info');
       return;
     }
   };
@@ -1341,17 +1278,12 @@ export function usePlayArenaController({
         level: nextLevel,
         ...(route.checkin ? { checkin: route.checkin } : {}),
       });
-      onNotify(
-        t.toasts.rapidLevelChanged(nextLevel, BOT_LEVEL_ELO_LABELS[nextLevel]),
-        'info',
-      );
       return;
     }
     const currentLevel: SparringLevel =
       route.mode === 'sparring' ? route.level : 1;
     const nextLevel = ((currentLevel % 3) + 1) as SparringLevel;
     onNavigate({ name: 'play', mode: 'sparring', level: nextLevel });
-    onNotify(t.toasts.levelChanged(nextLevel), 'info');
   };
 
   const rapidMovesPlayed = Math.ceil(gameState.history.length / 2);

@@ -48,8 +48,9 @@ export function SelfReviewPanel({
   isSaving,
   onSaveReview,
   onOpenRadar,
-  onNotify,
+  onNotify: _onNotify,
 }: SelfReviewPanelProps) {
+  void _onNotify;
   const persistedReview = summary.selfReview ?? null;
 
   const [notes, setNotes] = useState<string>(() => {
@@ -153,7 +154,6 @@ export function SelfReviewPanel({
     setEngineRevealed(true);
     if (!persistedReview) {
       setRevealedBeforeSave(true);
-      onNotify?.(t.toasts.engineDebriefUnlockedEarly, 'warning');
     }
   };
 

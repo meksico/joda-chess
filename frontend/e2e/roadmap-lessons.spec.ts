@@ -129,7 +129,7 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await page.getByRole('button', { name: 'b2', exact: true }).click();
     await page.getByRole('button', { name: 'b4', exact: true }).click();
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     // Switch to UK bilingual mode
     await switchMenuLanguage(page, 'uk');
@@ -159,10 +159,11 @@ test.describe('Curriculum Roadmap 3D Zigzag, Deep-Link Routes & Interactive Less
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await expect(page.locator(`#${ANCHORS.learnArenaMicrocheck}`)).toContainText(/Solved/i);
 
-    // Missing module deep-link recovers cleanly to /roadmap with toast
+    // Missing module deep-link recovers cleanly to /roadmap with error toast
     await page.goto('/learn/nonexistent_module_id');
     await expect(page).toHaveURL(/\/roadmap\?phase=phase_1$/);
     await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveClass(/editorial-toast--error/);
   });
 
   test('keeps full-width slab board and unclipped wrapped action bar buttons in iOS Safari portrait 390x680 (#169)', async ({

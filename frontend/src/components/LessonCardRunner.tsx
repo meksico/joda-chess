@@ -315,13 +315,11 @@ export function LessonCardRunner({
           setMicroStatus('solved');
           setLastWrongSan(null);
           setConceptExpanded(false);
-          onNotify(t.toasts.lessonMicroCheckSolved(outcome.san), 'success');
         } else {
           setSelectedSquare(null);
           setMicroStatus('retry');
           setLastWrongSan(outcome.san);
           setHintRevealed(true);
-          onNotify(t.toasts.lessonMicroCheckRetry(outcome.san), 'warning');
         }
         return;
       }
@@ -347,7 +345,6 @@ export function LessonCardRunner({
 
   const handleResetBoard = () => {
     resetLessonBoardState(activeLesson);
-    onNotify(t.toasts.lessonBoardReset, 'info');
   };
 
   const useLessonExamRunner = useMemo(

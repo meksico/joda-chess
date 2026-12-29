@@ -74,7 +74,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     await page.locator(`#${ANCHORS.settingsModal}`).getByRole('button', { name: /Save Schedule/i }).click();
 
     await expect(page.locator(`#${ANCHORS.settingsModal}`)).toHaveCount(0);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
   });
 
   test('switches board theme (9 swatches) & tray/slab frame live in SettingsModal and persists across reload (#93)', async ({
@@ -198,7 +198,7 @@ test.describe('Streak HUD, Settings Modal, Fatigue Banner & /profile/badges Cabi
     expect(patchJson.settings.timezone).toBe('Europe/Kyiv');
 
     await expect(modal).toHaveCount(0);
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toBeVisible();
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
 
     const e2eHeaders = { Authorization: 'Bearer dev:tz-e2e@jodachess.local' };
     const apiOk = await request.patch('/api/me', {

@@ -508,7 +508,7 @@ test.describe('Phase 6 Yusupov Mastery Exams: LessonExamArena, Cooldown & Color-
     });
 
     await page.getByRole('button', { name: /Submit Exam \(0\/24\)/i }).click();
-    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toContainText(/Mastery School Graduate/i);
+    await expect(page.locator(`#${ANCHORS.toastBanner}`)).toHaveCount(0);
     await expect(page.locator('[data-badge-unlocked="ACH-PH-08"]')).toBeVisible();
   });
 
