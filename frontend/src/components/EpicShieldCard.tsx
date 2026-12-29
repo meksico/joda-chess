@@ -11,7 +11,6 @@ export interface EpicShieldCardProps {
   epic: HubEpicCardModel;
   theme: BoardThemeId;
   phaseLabel: string;
-  progressLabel: string;
   onSelect: (phaseId: PhaseId) => void;
 }
 
@@ -19,7 +18,6 @@ export function EpicShieldCard({
   epic,
   theme,
   phaseLabel,
-  progressLabel,
   onSelect,
 }: EpicShieldCardProps) {
   return (
@@ -53,17 +51,14 @@ export function EpicShieldCard({
           </span>
           <span className="editorial-shield-card__summary">{epic.summary}</span>
           <span className="editorial-shield-card__progress">
-            <span className="editorial-shield-card__progress-row">
-              <span>{progressLabel}</span>
-              <span className="editorial-tabular">
-                {epic.masteredModules}/{epic.totalModules}
-              </span>
-            </span>
             <span className="editorial-shield-card__bar">
               <span
                 className="editorial-shield-card__bar-fill"
                 style={{ width: `${epic.progressPct}%` }}
               />
+            </span>
+            <span className="editorial-shield-card__progress-count editorial-tabular">
+              {epic.masteredModules}/{epic.totalModules}
             </span>
           </span>
         </span>

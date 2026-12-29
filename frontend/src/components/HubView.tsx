@@ -216,7 +216,6 @@ export function HubView({
                 epic={epic}
                 theme={boardTheme}
                 phaseLabel={t.editorial.hubPhasePrefix(epic.order)}
-                progressLabel={t.editorial.hubProgressLabel}
                 onSelect={onOpenPhase}
               />
             ))}

@@ -3252,8 +3252,8 @@ a:focus-visible {
   flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
-  min-height: 162px;
-  padding: 30px 10px 32px;
+  min-height: 144px;
+  padding: 30px 10px 14px;
   background: var(--surface);
   color: var(--ink);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 23px), 50% 100%, 0 calc(100% - 23px));
@@ -3288,17 +3288,17 @@ a:focus-visible {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
-.editorial-shield-card__progress-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+.editorial-shield-card__progress-count {
+  display: block;
+  width: 100%;
+  text-align: center;
   color: var(--ink);
   font-size: 10px;
   font-weight: 700;
+  line-height: 1.1;
 }
 
 .editorial-shield-card__bar {
