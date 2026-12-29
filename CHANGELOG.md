@@ -4,6 +4,9 @@ All notable changes to **JodaChess** are documented in this file following [Sema
 
 ## [1.9.1] - 2026-12-29
 
+### Deployed
+- Live on Cloud Run `jodachess-poc` (`europe-west1`, revision `jodachess-poc-00029-xnq`, `https://jodachess-poc-j5fou6afaq-ew.a.run.app`, `min=0`/`max=3`, `1` vCPU, `512Mi`, Always-Free guardrails) preserving live `firebase` + `firestore` + `gemini` adapters, `GEMINI_API_KEY` secret (`jodachess-gemini-api-key:latest`), and `ACTIVE_PLAYABLE_RELEASES=v0.2.0,v0.3.0,v0.4.0`; verified `/api/health` (`1.9.1`, `ok`), `/api/auth/config` (`authProvider=firebase`, `firebaseConfig` present), `GET /play` and `GET /learn/mg_1_1_3` (`200 text/html; charset=utf-8`, `cache-control: no-cache`, `1,855 B`), `GET /assets/index-BTyPO7TD.css` (`200 text/css; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `216,182 B`, `.editorial-msg-deck__focus-window`, `.editorial-msg-deck__ticks`, `--msg-deck-drum-peak`, and `--msg-deck-rail-bg` present), and `GET /assets/index-CfSZ5Dee.js` (`200 text/javascript; charset=utf-8`, `cache-control: public, max-age=31536000, immutable`, `1,046,678 B`, `editorial-msg-deck__focus-window` and `1.9.1` present) (`Refs #230, #225, #224, #223, REQ-INFRA-001, REQ-UX-025`).
+
 ### Added
 - Pure 3D cylindrical wheel & knurled dial math helpers in `frontend/src/domain/arenaMessageFeed.ts` (`WheelCardTransform`, `computeWheelCardTransform`, `computeKnurlOffsetPx`, `computeCenteredCardOffsets`) with unit tests (`Closes #230`, `Refs #223, #224, #225, REQ-UX-025`).
 - 9-theme message wheel tokens in `frontend/src/index.css` (`--msg-deck-rail-bg`, `--msg-deck-drum-edge`, `--msg-deck-drum-mid`, `--msg-deck-drum-peak`, `--msg-deck-tick-minor`, `--msg-deck-tick-major`, `--msg-deck-needle-halo`, `--msg-deck-card-shadow`, `--msg-deck-card-shadow-active`) with dark metallic specular overrides for `sand`/`obsidian` while keeping exact `--msg-deck-needle` RGB values (`#D96B16` light / `#F5A623` dark).
